@@ -3,14 +3,14 @@ import { NextResponse } from "next/server";
 import { requireAdminRequest } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
 import { optionalNumber } from "@/lib/money";
-import { placeById, PLACES } from "@/lib/places";
+import { isKnownPlace, placeById } from "@/lib/places";
 import { clean, cleanMultiline, safeHttpUrl } from "@/lib/validate";
 
 function fields(body: Record<string, unknown>) {
   const placeId = clean(body.place_id, 40);
   const name = clean(body.name, 160);
   const address = clean(body.address, 240);
-  if (!name || !address || !PLACES.some((place) => place.id === placeId)) return null;
+  if (!name || !address || !isKnownPlace(placeId)) return null;
   const place = placeById(placeId);
   const latitude = optionalNumber(body.latitude);
   const longitude = optionalNumber(body.longitude);

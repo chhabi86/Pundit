@@ -4,7 +4,7 @@ import { apiError, langFrom } from "@/lib/api-messages";
 import { sql } from "@/lib/db";
 import { commissionAmount } from "@/lib/money";
 import { getPandit, listApprovedPandits, RITUALS } from "@/lib/pandits";
-import { PLACES } from "@/lib/places";
+import { isKnownPlace } from "@/lib/places";
 import { slotsForPandit } from "@/lib/slots";
 import { clientIp, hashIp, honeypotFilled, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean, cleanMultiline, contactOk, isDate, isTime } from "@/lib/validate";
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     !RITUALS.includes(ritual as (typeof RITUALS)[number]) ||
     !MODES.has(visitMode) ||
     !panditId ||
-    !PLACES.some((place) => place.id === clientPlaceId) ||
+    !isKnownPlace(clientPlaceId) ||
     !isDate(preferredDate) ||
     !isTime(preferredTime)
   ) {

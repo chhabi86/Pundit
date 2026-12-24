@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { JyotishProfile } from "@/lib/directory";
-import { PLACES } from "@/lib/places";
+import { PLACES, resolvePlaceId } from "@/lib/places";
 
 function ProfileFields({ profile }: { profile?: JyotishProfile }) {
   return (
@@ -41,7 +41,7 @@ function ProfileFields({ profile }: { profile?: JyotishProfile }) {
         </div>
         <div className="field">
           <label>City</label>
-          <select name="place_id" defaultValue={profile?.place_id ?? "etna-oh"}>
+          <select name="place_id" defaultValue={resolvePlaceId(profile?.place_id ?? "etna-oh")}>
             {PLACES.map((place) => (
               <option key={place.id} value={place.id}>
                 {place.city}, {place.country}

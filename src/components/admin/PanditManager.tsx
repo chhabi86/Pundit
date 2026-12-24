@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { PanditProfile } from "@/lib/pandits";
-import { PLACES } from "@/lib/places";
+import { PLACES, resolvePlaceId } from "@/lib/places";
 
 function Fields({ profile }: { profile?: PanditProfile }) {
   return (
@@ -18,7 +18,7 @@ function Fields({ profile }: { profile?: PanditProfile }) {
         <div className="field"><label>Experience years</label><input name="experience_years" type="number" defaultValue={profile?.experience_years ?? 1} /></div>
         <div className="field">
           <label>City</label>
-          <select name="place_id" defaultValue={profile?.place_id ?? "etna-oh"}>
+          <select name="place_id" defaultValue={resolvePlaceId(profile?.place_id ?? "etna-oh")}>
             {PLACES.map((place) => <option key={place.id} value={place.id}>{place.city}, {place.country}</option>)}
           </select>
         </div>

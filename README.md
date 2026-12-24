@@ -2,7 +2,7 @@
 
 BajgainJotish is a Vedic astrology site for Chhabi Sharma. The practice address is 112 Princess Street, Etna, Ohio. Visitors can read the Nepali patro and daily rashifal, ask a question, find a nearby Hindu temple, and request a Jyotish or pandit. BajgainJotish matches the request with a local practitioner and confirms the next step. There is no public booking fee.
 
-The default city and time zone are Etna, Ohio, America/New_York. Visitors can change country and city; the choice is remembered. Nepali is the default language, and English can be switched on. The public pages are translated. Admin stays in English.
+The default location is Ohio (Etna), United States, America/New_York. Visitors can change country and state or province; the choice is remembered. Nepali is the default language, and English can be switched on. The public pages are translated. Admin stays in English.
 
 ## Local development
 

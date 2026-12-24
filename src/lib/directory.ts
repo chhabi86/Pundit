@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import { placeById } from "./places";
+import { placeById, resolvePlaceId } from "./places";
 
 export type JyotishProfile = {
   id: string;
@@ -41,7 +41,7 @@ export async function listApprovedJyotish(placeId: string, mode: "in_person" | "
   );
   const modeOk = (row: JyotishProfile) =>
     mode === "any" || (mode === "in_person" ? row.offers_in_person : row.offers_virtual);
-  const local = rows.filter((row) => row.place_id === place.id && modeOk(row));
+  const local = rows.filter((row) => resolvePlaceId(row.place_id) === place.id && modeOk(row));
   if (local.length > 0) return { scope: "city" as const, profiles: local };
   const country = rows.filter((row) => row.country === place.country && modeOk(row));
   return { scope: country.length > 0 ? ("country" as const) : ("none" as const), profiles: country };

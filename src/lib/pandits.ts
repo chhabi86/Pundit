@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import { placeById } from "./places";
+import { placeById, resolvePlaceId } from "./places";
 
 export type PanditProfile = {
   id: string;
@@ -64,7 +64,7 @@ export async function listApprovedPandits(
   );
   const modeOk = (row: PanditProfile) =>
     mode === "any" || (mode === "in_person" ? row.offers_in_person : row.offers_virtual);
-  const local = rows.filter((row) => row.place_id === place.id && modeOk(row) && offersRitual(row, ritual));
+  const local = rows.filter((row) => resolvePlaceId(row.place_id) === place.id && modeOk(row) && offersRitual(row, ritual));
   if (local.length > 0) return { scope: "city" as const, profiles: local };
   const country = rows.filter((row) => row.country === place.country && modeOk(row) && offersRitual(row, ritual));
   return { scope: country.length > 0 ? ("country" as const) : ("none" as const), profiles: country };

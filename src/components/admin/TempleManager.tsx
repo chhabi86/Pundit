@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { Temple } from "@/lib/temples";
-import { PLACES } from "@/lib/places";
+import { PLACES, resolvePlaceId } from "@/lib/places";
 
 function Fields({ temple }: { temple?: Temple }) {
   return (
@@ -11,7 +11,7 @@ function Fields({ temple }: { temple?: Temple }) {
       <div className="field"><label>Address</label><input name="address" required defaultValue={temple?.address ?? ""} /></div>
       <div className="field">
         <label>City</label>
-        <select name="place_id" defaultValue={temple?.place_id ?? "etna-oh"}>
+        <select name="place_id" defaultValue={resolvePlaceId(temple?.place_id ?? "etna-oh")}>
           {PLACES.map((place) => <option key={place.id} value={place.id}>{place.city}, {place.country}</option>)}
         </select>
       </div>

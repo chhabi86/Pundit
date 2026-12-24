@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { apiError, langFrom } from "@/lib/api-messages";
 import { sql } from "@/lib/db";
-import { placeById, PLACES } from "@/lib/places";
+import { isKnownPlace, placeById } from "@/lib/places";
 import { clientIp, hashIp, honeypotFilled, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean, cleanMultiline, contactOk } from "@/lib/validate";
 
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const inPerson = body.offers_in_person === "yes" || body.offers_in_person === true;
   const virtual = body.offers_virtual === "yes" || body.offers_virtual === true;
 
-  if (!name || !bio || !rituals || !languages || !PLACES.some((place) => place.id === placeId) || (!inPerson && !virtual)) {
+  if (!name || !bio || !rituals || !languages || !isKnownPlace(placeId) || (!inPerson && !virtual)) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
   const contact = contactOk(email, phone);

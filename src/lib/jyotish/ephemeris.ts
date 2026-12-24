@@ -150,7 +150,20 @@ export function moonsetAt(place: Place, day: string): Date | null {
 
 /** Kept for the earlier Kathmandu checks. New calculations use sunriseAt. */
 export function kathmanduSunrise(day: string): Date {
-  return sunriseAt(placeById("kathmandu"), day);
+  return sunriseAt(
+    {
+      id: "kathmandu",
+      country: "Nepal",
+      countryNe: "नेपाल",
+      city: "Kathmandu",
+      cityNe: "काठमाडौं",
+      latitude: 27.7172,
+      longitude: 85.324,
+      elevationMeters: 1400,
+      timeZone: "Asia/Kathmandu",
+    },
+    day,
+  );
 }
 
 /**

@@ -3,14 +3,14 @@ import { NextResponse } from "next/server";
 import { requireAdminRequest } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
 import { optionalNumber } from "@/lib/money";
-import { placeById, PLACES } from "@/lib/places";
+import { isKnownPlace, placeById } from "@/lib/places";
 import { clean, cleanMultiline } from "@/lib/validate";
 
 const STATUSES = new Set(["pending", "approved", "inactive"]);
 
 function fields(body: Record<string, unknown>) {
   const placeId = clean(body.place_id, 40);
-  if (!PLACES.some((place) => place.id === placeId)) return null;
+  if (!isKnownPlace(placeId)) return null;
   const place = placeById(placeId);
   const name = clean(body.name, 120);
   const bioEn = cleanMultiline(body.bio_en, 2000);

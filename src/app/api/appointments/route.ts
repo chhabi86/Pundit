@@ -4,7 +4,7 @@ import { apiError, langFrom } from "@/lib/api-messages";
 import { sql } from "@/lib/db";
 import { getJyotish, listApprovedJyotish } from "@/lib/directory";
 import { commissionAmount } from "@/lib/money";
-import { PLACES } from "@/lib/places";
+import { isKnownPlace } from "@/lib/places";
 import { slotsForDate } from "@/lib/slots";
 import { clientIp, hashIp, honeypotFilled, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean, cleanMultiline, contactOk, isDate, isTime } from "@/lib/validate";
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     !TYPES.has(consultationType) ||
     !MODES.has(visitMode) ||
     !jyotishId ||
-    !PLACES.some((place) => place.id === clientPlaceId)
+    !isKnownPlace(clientPlaceId)
   ) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
