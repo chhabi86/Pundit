@@ -5,6 +5,7 @@ import { messages } from "@/lib/i18n";
 import { PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 import type { TempleResult } from "@/lib/temples";
+import { safeHttpUrl } from "@/lib/validate";
 
 type SearchResult = { scope: "nearby" | "country" | "none"; temples: TempleResult[] };
 
@@ -83,9 +84,11 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
               </p>
             ) : null}
             {temple.phone ? <p className="mt-1 text-sm">{temple.phone}</p> : null}
-            {temple.website ? (
+            {safeHttpUrl(temple.website) ? (
               <p className="mt-1 text-sm">
-                <a href={temple.website}>{m.website}</a>
+                <a href={safeHttpUrl(temple.website) ?? undefined} rel="noreferrer">
+                  {m.website}
+                </a>
               </p>
             ) : null}
             {temple.notes ? <p className="mt-2 text-sm leading-6 text-muted">{temple.notes}</p> : null}

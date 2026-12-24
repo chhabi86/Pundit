@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { matchCharts, type BirthMoment } from "@/lib/jyotish/matching";
+import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { isDate, isTime } from "@/lib/validate";
 
 function moment(value: unknown): BirthMoment | null {
@@ -17,8 +18,14 @@ export async function POST(request: Request) {
   const groom = moment(body.groom);
   const bride = moment(body.bride);
   if (!groom || !bride) return NextResponse.json({ error: "Invalid birth details" }, { status: 400 });
+  const ipHash = hashIp(clientIp(request));
+  if (await rateLimited(ipHash, "matching", 30)) {
+    return NextResponse.json({ error: "Too many matching requests" }, { status: 429 });
+  }
   try {
-    return NextResponse.json(matchCharts(groom, bride));
+    const result = matchCharts(groom, bride);
+    await recordSubmission(ipHash, "matching");
+    return NextResponse.json(result);
   } catch {
     return NextResponse.json({ error: "The matching could not be calculated" }, { status: 400 });
   }

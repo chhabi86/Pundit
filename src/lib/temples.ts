@@ -1,6 +1,7 @@
 import { sql } from "./db";
 import { distanceKm, formatDistance } from "./geo";
 import { placeById } from "./places";
+import { safeHttpUrl } from "./validate";
 
 export type Temple = {
   id: string;
@@ -37,6 +38,7 @@ export async function searchTemples(placeId: string) {
         : null;
       return {
         ...temple,
+        website: safeHttpUrl(temple.website),
         distance_km: km,
         distance_label: km === null ? null : formatDistance(km, place.country),
       };

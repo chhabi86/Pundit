@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { computeKundli } from "@/lib/jyotish/chart";
+import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { isDate, isTime } from "@/lib/validate";
 
 function num(value: unknown): number | null {
@@ -29,8 +30,14 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json({ error: "Invalid birth details" }, { status: 400 });
   }
+  const ipHash = hashIp(clientIp(request));
+  if (await rateLimited(ipHash, "kundli", 30)) {
+    return NextResponse.json({ error: "Too many chart requests" }, { status: 429 });
+  }
   try {
-    return NextResponse.json(computeKundli({ date, time, latitude, longitude, utcOffsetMinutes }));
+    const chart = computeKundli({ date, time, latitude, longitude, utcOffsetMinutes });
+    await recordSubmission(ipHash, "kundli");
+    return NextResponse.json(chart);
   } catch {
     return NextResponse.json({ error: "The chart could not be calculated" }, { status: 400 });
   }

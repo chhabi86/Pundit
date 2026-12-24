@@ -4,7 +4,7 @@ import { requireAdminRequest } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
 import { optionalNumber } from "@/lib/money";
 import { placeById, PLACES } from "@/lib/places";
-import { clean, cleanMultiline } from "@/lib/validate";
+import { clean, cleanMultiline, safeHttpUrl } from "@/lib/validate";
 
 function fields(body: Record<string, unknown>) {
   const placeId = clean(body.place_id, 40);
@@ -21,7 +21,7 @@ function fields(body: Record<string, unknown>) {
     latitude: latitude !== null && latitude >= -90 && latitude <= 90 ? latitude : place.latitude,
     longitude: longitude !== null && longitude >= -180 && longitude <= 180 ? longitude : place.longitude,
     phone: clean(body.phone, 40) || null,
-    website: clean(body.website, 300) || null,
+    website: safeHttpUrl(clean(body.website, 300)),
     notes: cleanMultiline(body.notes, 1000),
     featured: Boolean(body.featured),
     status: clean(body.status, 20) === "hidden" ? "hidden" : "published",

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminKeyMatches, configuredAdminKey, issueAdminCookie, requestIsSameOrigin } from "@/lib/admin-auth";
+import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { ADMIN_COOKIE } from "@/lib/site";
 
 export async function POST(request: Request) {
@@ -9,8 +10,13 @@ export async function POST(request: Request) {
   if (!configuredAdminKey()) {
     return NextResponse.json({ error: "Admin key is not configured" }, { status: 503 });
   }
+  const ipHash = hashIp(clientIp(request));
+  if (await rateLimited(ipHash, "admin-login")) {
+    return NextResponse.json({ error: "Too many admin key attempts" }, { status: 429 });
+  }
   const body = (await request.json().catch(() => ({}))) as { key?: string };
   if (!adminKeyMatches(typeof body.key === "string" ? body.key : "")) {
+    await recordSubmission(ipHash, "admin-login");
     return NextResponse.json({ error: "The admin key was not accepted" }, { status: 401 });
   }
   const response = NextResponse.json({ ok: true });

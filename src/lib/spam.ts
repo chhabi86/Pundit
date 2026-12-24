@@ -15,13 +15,13 @@ export function honeypotFilled(value: unknown): boolean {
   return typeof value === "string" && value.trim() !== "";
 }
 
-export async function rateLimited(ipHash: string, kind: string): Promise<boolean> {
+export async function rateLimited(ipHash: string, kind: string, max = 8): Promise<boolean> {
   const rows = await sql<{ count: string }>(
     `select count(*)::text as count from submission_log
      where ip_hash = $1 and kind = $2 and created_at > now() - interval '1 hour'`,
     [ipHash, kind],
   );
-  return Number(rows[0]?.count ?? 0) >= 8;
+  return Number(rows[0]?.count ?? 0) >= max;
 }
 
 export async function recordSubmission(ipHash: string, kind: string) {
