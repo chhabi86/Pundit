@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { adminKeyMatches, configuredAdminKey, issueAdminCookie, requestIsSameOrigin } from "@/lib/admin-auth";
+import { ADMIN_COOKIE } from "@/lib/site";
+
+export async function POST(request: Request) {
+  if (!requestIsSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  if (!configuredAdminKey()) {
+    return NextResponse.json({ error: "Admin key is not configured" }, { status: 503 });
+  }
+  const body = (await request.json().catch(() => ({}))) as { key?: string };
+  if (!adminKeyMatches(typeof body.key === "string" ? body.key : "")) {
+    return NextResponse.json({ error: "The admin key was not accepted" }, { status: 401 });
+  }
+  const response = NextResponse.json({ ok: true });
+  response.cookies.set(ADMIN_COOKIE, await issueAdminCookie(), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 14,
+  });
+  return response;
+}

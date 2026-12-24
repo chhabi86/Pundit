@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #1c1712;
+  --muted: #5e564c;
+  --paper: #f6f0e6;
+  --card: #fffaf3;
+  --line: #e2d5c3;
+  --indigo: #1b2744;
+  --indigo-2: #24345a;
+  --gold: #a67c3d;
+  --gold-2: #c4a15a;
+  --saffron: #b4532a;
+  --ok: #1f6b4a;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-indigo: var(--indigo);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-ne: var(--font-ne);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(196, 161, 90, 0.16), transparent 50%),
+    radial-gradient(900px 400px at 100% 0%, rgba(27, 39, 68, 0.08), transparent 46%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), "Segoe UI", sans-serif;
+}
+
+body.lang-ne {
+  font-family: var(--font-ne), var(--font-sans), sans-serif;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: var(--indigo);
+  color: white;
+  padding: 0.5rem 0.8rem;
+  z-index: 50;
+}
+
+.skip-link:focus { top: 0.75rem; }
+
+.shell {
+  width: min(1120px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  box-shadow: 0 10px 30px rgba(28, 23, 18, 0.04);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.75rem 1.15rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .menu-toggle { display: none; }
+}
+
+.btn-primary {
+  background: var(--indigo);
+  color: #f8f1e4;
+}
+
+.btn-primary:hover { background: var(--indigo-2); }
+
+.btn-gold {
+  background: var(--gold);
+  color: #1c1712;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--indigo);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field label, .label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.field input, .field select, .field textarea, .admin-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  font: inherit;
+  color: var(--ink);
+}
+
+.field textarea { min-height: 8rem; resize: vertical; }
+
+.hint { color: var(--muted); font-size: 0.88rem; }
+
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.mandala {
+  background-image:
+    radial-gradient(circle at 92% 8%, transparent 0 28px, rgba(166, 124, 61, 0.16) 29px 30px, transparent 31px),
+    radial-gradient(circle at 92% 8%, transparent 0 48px, rgba(27, 39, 68, 0.08) 49px 50px, transparent 51px);
+  background-repeat: no-repeat;
+}

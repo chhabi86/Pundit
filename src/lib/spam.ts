@@ -1,0 +1,29 @@
+import { createHash } from "node:crypto";
+import { sql } from "./db";
+
+export function clientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
+  return request.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+export function hashIp(ip: string): string {
+  return createHash("sha256").update(ip).digest("hex");
+}
+
+export function honeypotFilled(value: unknown): boolean {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+export async function rateLimited(ipHash: string, kind: string): Promise<boolean> {
+  const rows = await sql<{ count: string }>(
+    `select count(*)::text as count from submission_log
+     where ip_hash = $1 and kind = $2 and created_at > now() - interval '1 hour'`,
+    [ipHash, kind],
+  );
+  return Number(rows[0]?.count ?? 0) >= 8;
+}
+
+export async function recordSubmission(ipHash: string, kind: string) {
+  await sql("insert into submission_log (ip_hash, kind) values ($1, $2)", [ipHash, kind]);
+}

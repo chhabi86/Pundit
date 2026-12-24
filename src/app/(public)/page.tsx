@@ -1,0 +1,112 @@
+import Link from "next/link";
+import { getLang } from "@/lib/lang";
+import { t } from "@/lib/i18n";
+import { getProfile } from "@/lib/profile";
+import { ensureToday, getDayWithEntries, getSettings, todayInZone } from "@/lib/rashifal";
+import { RASHIS } from "@/lib/rashis";
+import { SITE_NAME } from "@/lib/site";
+
+export default async function HomePage() {
+  const lang = await getLang();
+  const profile = await getProfile();
+  const settings = await getSettings();
+  const today = todayInZone(settings.timezone);
+  await ensureToday();
+  const rashifal = await getDayWithEntries(today);
+  const published = rashifal?.day.status === "published";
+
+  return (
+    <>
+      <section className="shell grid items-center gap-10 py-12 md:grid-cols-[1.15fr_0.85fr] md:py-16">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gold">{t(lang, "heroKicker")}</p>
+          <h1 className="mt-3 font-serif text-5xl leading-[1.05] text-indigo md:text-6xl">{t(lang, "heroTitle")}</h1>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-muted">{t(lang, "heroLead")}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link className="btn btn-primary" href="/ask">
+              {t(lang, "ctaAsk")}
+            </Link>
+            <Link className="btn btn-gold" href="/book">
+              {t(lang, "ctaBook")}
+            </Link>
+            <Link className="btn btn-ghost" href="/rashifal">
+              {t(lang, "ctaRashifal")}
+            </Link>
+          </div>
+        </div>
+        <div className="card mandala relative overflow-hidden p-7">
+          <p className="text-sm font-semibold text-gold">{SITE_NAME}</p>
+          <h2 className="mt-2 font-serif text-3xl text-indigo">{profile.astrologer_name}</h2>
+          <p className="mt-3 leading-7 text-muted">{lang === "ne" ? profile.tagline_ne : profile.tagline_en}</p>
+          <dl className="mt-6 grid gap-2 text-sm">
+            <div>
+              <dt className="font-semibold">{t(lang, "hours")}</dt>
+              <dd>{lang === "ne" ? profile.hours_ne : profile.hours_en}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">{t(lang, "addressLabel")}</dt>
+              <dd>{lang === "ne" ? profile.address_ne : profile.address_en}</dd>
+            </div>
+          </dl>
+          {profile.is_sample ? <p className="mt-4 text-sm text-muted">{t(lang, "sampleNotice")}</p> : null}
+        </div>
+      </section>
+
+      <section className="shell py-6">
+        <h2 className="font-serif text-4xl text-indigo">{t(lang, "homeServicesTitle")}</h2>
+        <p className="mt-2 max-w-2xl text-muted">{t(lang, "homeServicesLead")}</p>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {[
+            ["serviceReading", "serviceReadingText"],
+            ["serviceKundli", "serviceKundliText"],
+            ["serviceMatch", "serviceMatchText"],
+            ["serviceAsk", "serviceAskText"],
+          ].map(([title, text]) => (
+            <article key={title} className="card p-5">
+              <h3 className="font-serif text-2xl text-indigo">{t(lang, title as "serviceReading")}</h3>
+              <p className="mt-2 leading-7 text-muted">{t(lang, text as "serviceReadingText")}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="shell py-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-4xl text-indigo">{t(lang, "homeRashifalTitle")}</h2>
+            <p className="mt-2 text-muted">{t(lang, "homeRashifalLead")}</p>
+          </div>
+          <Link href="/rashifal" className="btn btn-ghost">
+            {t(lang, "viewAllRashis")}
+          </Link>
+        </div>
+        {published && rashifal ? (
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {rashifal.entries.slice(0, 6).map((entry) => {
+              const rashi = RASHIS.find((item) => item.id === entry.rashi);
+              return (
+                <article key={entry.rashi} className="card p-4">
+                  <h3 className="font-semibold text-indigo">
+                    {rashi?.symbol} {rashi?.roman} · {rashi?.en}
+                  </h3>
+                  <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">
+                    {lang === "ne" ? entry.body_ne : entry.body_en}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="card mt-6 p-5">{t(lang, "rashifalPending")}</p>
+        )}
+      </section>
+
+      <section className="shell pb-8">
+        <div className="card p-6">
+          <h2 className="font-serif text-2xl text-indigo">{t(lang, "disclaimerTitle")}</h2>
+          <p className="mt-2 leading-7 text-muted">{t(lang, "disclaimer")}</p>
+        </div>
+      </section>
+    </>
+  );
+}
