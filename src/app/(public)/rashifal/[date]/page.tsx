@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PanchangCard } from "@/components/PanchangCard";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { namaksharInNepali } from "@/lib/jyotish/constants";
 import { computeDayRashifal } from "@/lib/jyotish/rashifal";
 import { getPlace } from "@/lib/place";
-import { DEFAULT_PLACE_ID, placeLabel } from "@/lib/places";
+import { DEFAULT_PLACE_ID } from "@/lib/places";
 import { ensureDay, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { isDate } from "@/lib/validate";
@@ -50,7 +49,6 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
       <p className="mt-3 text-sm text-muted">
         {record.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")}
       </p>
-      {record.panchang ? <PanchangCard panchang={record.panchang} lang={lang} placeName={placeLabel(place, lang)} /> : null}
       <div className="mt-8 grid gap-4">
         {record.entries.map((entry) => {
           const rashi = RASHIS.find((item) => item.id === entry.rashi);

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PanchangCard } from "@/components/PanchangCard";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { computeDayRashifal } from "@/lib/jyotish/rashifal";
@@ -38,8 +37,6 @@ export default async function RashifalPage() {
       <p className="mt-3 text-sm text-muted">
         {today} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
       </p>
-
-      {record?.panchang ? <PanchangCard panchang={record.panchang} lang={lang} placeName={placeLabel(place, lang)} /> : null}
 
       {published && record ? (
         <div className="mt-8 grid gap-4">
