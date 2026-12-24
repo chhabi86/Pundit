@@ -14,18 +14,18 @@ export default async function PublicLayout({ children }: { children: React.React
   await ensureRecentDays().catch(() => undefined);
   const profile = await getProfile();
   const nav = [
-    { href: "/", label: t(lang, "navHome") },
-    { href: "/about", label: t(lang, "navAbout") },
-    { href: "/services", label: t(lang, "navServices") },
-    { href: "/rashifal", label: t(lang, "navRashifal") },
-    { href: "/kundli", label: t(lang, "navKundli") },
-    { href: "/matching", label: t(lang, "navMatch") },
-    { href: "/ask", label: t(lang, "navAsk") },
-    { href: "/jyotish", label: t(lang, "navJyotish") },
-    { href: "/pandits", label: t(lang, "navPandits") },
-    { href: "/temples", label: t(lang, "navTemples") },
-    { href: "/book", label: t(lang, "navBook") },
-    { href: "/contact", label: t(lang, "navContact") },
+    { href: "/", ne: t("ne", "navHome"), en: "Home" },
+    { href: "/about", ne: t("ne", "navAbout"), en: "About" },
+    { href: "/services", ne: t("ne", "navServices"), en: "Services" },
+    { href: "/rashifal", ne: t("ne", "navRashifal"), en: "Daily Rashifal" },
+    { href: "/kundli", ne: t("ne", "navKundli"), en: "Kundli" },
+    { href: "/matching", ne: t("ne", "navMatch"), en: "Matching" },
+    { href: "/ask", ne: t("ne", "navAsk"), en: "Ask a Question" },
+    { href: "/jyotish", ne: t("ne", "navJyotish"), en: "Jyotish" },
+    { href: "/pandits", ne: t("ne", "navPandits"), en: "Pandits" },
+    { href: "/temples", ne: t("ne", "navTemples"), en: "Temples" },
+    { href: "/book", ne: t("ne", "navBook"), en: "Book Appointment" },
+    { href: "/contact", ne: t("ne", "navContact"), en: "Contact" },
   ];
 
   return (

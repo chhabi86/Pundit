@@ -7,7 +7,16 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PlacePicker } from "./PlacePicker";
 import type { Lang } from "@/lib/site";
 
-type Nav = { href: string; label: string }[];
+type Nav = { href: string; ne: string; en: string }[];
+
+function NavLabel({ ne, en }: { ne: string; en: string }) {
+  return (
+    <span className="nav-bilingual">
+      <span className="nav-bilingual-ne">{ne}</span>
+      <span className="nav-bilingual-en">({en})</span>
+    </span>
+  );
+}
 
 export function Header({
   lang,
@@ -52,10 +61,14 @@ export function Header({
           <LanguageSwitcher lang={lang} english={english} nepali={nepali} label={language} />
         </div>
       </div>
-      <nav className="shell hidden flex-wrap items-center gap-x-4 gap-y-2 pb-3 lg:flex" aria-label="Primary">
+      <nav className="shell hidden flex-wrap items-stretch justify-center gap-x-3 gap-y-2 pb-3 lg:flex" aria-label="Primary">
         {nav.map((item) => (
-          <Link key={item.href} href={item.href} className="whitespace-nowrap text-sm font-medium text-indigo no-underline hover:text-gold">
-            {item.label}
+          <Link
+            key={item.href}
+            href={item.href}
+            className="nav-bilingual-link text-indigo no-underline hover:text-gold"
+          >
+            <NavLabel ne={item.ne} en={item.en} />
           </Link>
         ))}
       </nav>
@@ -68,7 +81,7 @@ export function Header({
               className="rounded-xl border border-line bg-card px-3 py-2 no-underline"
               onClick={() => setOpen(false)}
             >
-              {item.label}
+              <NavLabel ne={item.ne} en={item.en} />
             </Link>
           ))}
         </nav>

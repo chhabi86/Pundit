@@ -139,6 +139,48 @@ a { color: inherit; }
   .menu-toggle { display: none; }
 }
 
+.nav-bilingual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.nav-bilingual-ne {
+  font-family: var(--font-ne), var(--font-sans), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.nav-bilingual-en {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.nav-bilingual-link:hover .nav-bilingual-en {
+  color: inherit;
+}
+
+#mobile-nav .nav-bilingual {
+  align-items: flex-start;
+  text-align: left;
+}
+
+#mobile-nav .nav-bilingual-ne {
+  font-size: 0.95rem;
+}
+
+#mobile-nav .nav-bilingual-en {
+  font-size: 0.75rem;
+}
+
 .btn-primary {
   background: var(--indigo);
   color: #f8f1e4;

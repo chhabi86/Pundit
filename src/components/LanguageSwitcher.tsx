@@ -20,19 +20,19 @@ export function LanguageSwitcher({ lang, english, nepali, label }: { lang: Lang;
     <div className="inline-flex items-center rounded-full border border-line bg-white p-0.5" role="group" aria-label={label}>
       <button
         type="button"
-        className={`rounded-full px-2.5 py-1 text-sm ${lang === "en" ? "bg-indigo text-white" : "text-indigo"}`}
-        aria-pressed={lang === "en"}
-        onClick={() => choose("en")}
-      >
-        {english}
-      </button>
-      <button
-        type="button"
         className={`rounded-full px-2.5 py-1 text-sm ${lang === "ne" ? "bg-indigo text-white" : "text-indigo"}`}
         aria-pressed={lang === "ne"}
         onClick={() => choose("ne")}
       >
         {nepali}
+      </button>
+      <button
+        type="button"
+        className={`rounded-full px-2.5 py-1 text-sm ${lang === "en" ? "bg-indigo text-white" : "text-indigo"}`}
+        aria-pressed={lang === "en"}
+        onClick={() => choose("en")}
+      >
+        {english}
       </button>
     </div>
   );
