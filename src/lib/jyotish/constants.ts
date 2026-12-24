@@ -82,6 +82,36 @@ export const PADA_SYLLABLES = [
   ["De", "Do", "Cha", "Chi"],
 ] as const;
 
+export const PADA_SYLLABLES_NE = [
+  ["चु", "चे", "चो", "ला"],
+  ["ली", "लू", "ले", "लो"],
+  ["अ", "इ", "उ", "ए"],
+  ["ओ", "वा", "वि", "वु"],
+  ["वे", "वो", "का", "कि"],
+  ["कु", "घ", "ङ", "छ"],
+  ["के", "को", "ह", "हि"],
+  ["हु", "हे", "हो", "ड"],
+  ["डि", "डु", "डे", "डो"],
+  ["मा", "मि", "मु", "मे"],
+  ["मो", "टा", "टि", "टु"],
+  ["टे", "टो", "पा", "पि"],
+  ["पु", "ष", "ण", "ठ"],
+  ["पे", "पो", "रा", "रि"],
+  ["रु", "रे", "रो", "ता"],
+  ["ति", "तु", "ते", "तो"],
+  ["ना", "नि", "नु", "ने"],
+  ["नो", "या", "यि", "यु"],
+  ["ये", "यो", "भा", "भि"],
+  ["भु", "धा", "फा", "ढ"],
+  ["भे", "भो", "जा", "जि"],
+  ["खि", "खु", "खे", "खो"],
+  ["गा", "गि", "गु", "गे"],
+  ["गो", "सा", "सि", "सु"],
+  ["से", "सो", "दा", "दि"],
+  ["दु", "थ", "झ", "त्र"],
+  ["दे", "दो", "चा", "चि"],
+] as const;
+
 export const TITHI_EN = [
   "Pratipada",
   "Dwitiya",
@@ -271,18 +301,26 @@ export function padaIndex(longitude: number): number {
   return Math.floor((norm360(longitude) % (360 / 27)) / span);
 }
 
-export function namaksharForRashi(rashi: number): string[] {
+export function namaksharForRashi(rashi: number, script: "en" | "ne" = "en"): string[] {
   const start = rashi * 30;
   const syllables: string[] = [];
+  const table = script === "ne" ? PADA_SYLLABLES_NE : PADA_SYLLABLES;
   for (let pada = 0; pada < 108; pada += 1) {
     const lon = pada * (360 / 108) + 0.001;
     if (Math.floor(lon / 30) !== rashi) continue;
     const nak = Math.floor(lon / (360 / 27));
     const padaInNak = Math.floor((lon % (360 / 27)) / (360 / 108));
-    syllables.push(PADA_SYLLABLES[nak][padaInNak]);
+    syllables.push(table[nak][padaInNak]);
   }
   void start;
   return syllables;
+}
+
+export function namaksharInNepali(value: string): string {
+  for (let rashi = 0; rashi < 12; rashi += 1) {
+    if (namaksharForRashi(rashi).join(", ") === value) return namaksharForRashi(rashi, "ne").join(", ");
+  }
+  return value;
 }
 
 export function houseFrom(fromRashi: number, planetRashi: number): number {

@@ -7,6 +7,7 @@ import { computeDayRashifal } from "@/lib/jyotish/rashifal";
 import { getPlace } from "@/lib/place";
 import { DEFAULT_PLACE_ID, placeLabel } from "@/lib/places";
 import { currentRashifalDay, ensureRecentDays, getDayWithEntries, listPublishedDays } from "@/lib/rashifal";
+import { namaksharInNepali } from "@/lib/jyotish/constants";
 import { RASHIS } from "@/lib/rashis";
 
 export const metadata: Metadata = { title: "Daily rashifal" };
@@ -52,7 +53,7 @@ export default async function RashifalPage() {
                 </h2>
                 {entry.namakshar ? (
                   <p className="mt-2 text-sm text-muted">
-                    {t(lang, "namakshar")}: {entry.namakshar}
+                    {t(lang, "namakshar")}: {lang === "ne" ? namaksharInNepali(entry.namakshar) : entry.namakshar}
                   </p>
                 ) : null}
                 <p className="mt-3 leading-8">{lang === "ne" ? entry.body_ne : entry.body_en}</p>

@@ -137,7 +137,7 @@ export function BookingForm({
           <p className="mt-2 leading-7">{m.meetingLater}</p>
         )}
         <h3 className="mt-4 font-serif text-2xl text-indigo">{m.nextSteps}</h3>
-        <p className="mt-2 leading-7">{m.bookingSuccess}</p>
+        <p className="mt-2 leading-7">{confirmation.mode === "virtual" ? m.bookingSuccessOnline : m.bookingSuccess}</p>
         <button
           type="button"
           className="btn btn-primary mt-5"
@@ -189,7 +189,7 @@ export function BookingForm({
       </fieldset>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="field">
-          <label htmlFor="book_country">{m.placeLabel}</label>
+          <label htmlFor="book_country">{m.countryLabel}</label>
           <select
             id="book_country"
             value={country}
@@ -208,7 +208,7 @@ export function BookingForm({
           </select>
         </div>
         <div className="field">
-          <label htmlFor="book_city">{m.placeLabel}</label>
+          <label htmlFor="book_city">{m.cityLabel}</label>
           <select id="book_city" value={cityId} onChange={(event) => setCityId(event.target.value)}>
             {cities.map((place) => (
               <option key={place.id} value={place.id}>

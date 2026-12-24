@@ -1,4 +1,4 @@
-import { GRAHA_EN, NAKSHATRAS, PADA_SYLLABLES, nakshatraIndex, padaIndex } from "./constants";
+import { GRAHA_EN, NAKSHATRAS, PADA_SYLLABLES, PADA_SYLLABLES_NE, nakshatraIndex, padaIndex } from "./constants";
 import { vimshottari } from "./dasha";
 import { grahaPositions, lagnaSidereal, lahiriAyanamsa } from "./ephemeris";
 import { RASHIS } from "../rashis";
@@ -46,6 +46,7 @@ export function computeKundli(input: BirthInput) {
     moonNakshatra: NAKSHATRAS[nak],
     moonPada: pada + 1,
     moonSyllable: PADA_SYLLABLES[nak][pada],
+    moonSyllableNe: PADA_SYLLABLES_NE[nak][pada],
     positions,
     dasha,
     houseSystem: "whole-sign" as const,

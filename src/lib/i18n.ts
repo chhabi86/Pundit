@@ -116,7 +116,9 @@ const en = {
     "Thank you. Chhabi Sharma will review your question. Keep the contact details you shared so a reply can reach you.",
   bookingSuccessTitle: "Your appointment request has been received",
   bookingSuccess:
-    "BajgainJotish will review the match and contact you to confirm. For an in-person visit, the Jyotish address is below. For an online sitting, a meeting link will be sent after the booking is confirmed.",
+    "BajgainJotish will review the match and contact you to confirm. The Jyotish address is below.",
+  bookingSuccessOnline:
+    "BajgainJotish will review the match and contact you to confirm. A meeting link will be sent after the booking is confirmed.",
   anotherQuestion: "Ask another question",
   anotherBooking: "Request another appointment",
   errorGeneric: "Something went wrong. Please try again.",
@@ -148,6 +150,7 @@ const en = {
   utcOffset: "UTC offset (minutes)",
   calculate: "Calculate",
   lagna: "Lagna",
+  graha: "Graha",
   house: "House",
   degree: "Degree",
   retrograde: "Retrograde",
@@ -178,6 +181,8 @@ const en = {
   noFestival: "No listed festival",
   grahaTitle: "Graha positions at sunrise",
   placeLabel: "Country and city",
+  countryLabel: "Country",
+  cityLabel: "City",
   calculatedFor: "Calculated for",
   visitMode: "How you want to meet",
   modeInPerson: "In person",
@@ -235,7 +240,9 @@ const en = {
   panditBookLead: "Choose the ritual, in person or online, and your city. Then pick a pandit and a time. BajgainJotish confirms the request.",
   panditSuccessTitle: "Your pandit request has been received",
   panditSuccess:
-    "BajgainJotish will review the match and contact you to confirm. For an in-person ceremony, the pandit address is below. For an online ceremony, a meeting link will be sent after confirmation.",
+    "BajgainJotish will review the match and contact you to confirm. The pandit address is below.",
+  panditSuccessOnline:
+    "BajgainJotish will review the match and contact you to confirm. A meeting link will be sent after confirmation.",
   matchedPandit: "Requested pandit",
   joinPandit: "Register as a pandit",
   joinPanditLead: "Send your details. The profile stays hidden until BajgainJotish approves it.",
@@ -367,7 +374,9 @@ const ne: Record<keyof typeof en, string> = {
     "धन्यवाद। छवि शर्माले तपाईंको प्रश्न हेर्नुहुनेछ। उत्तर पुग्न तपाईंले दिएको सम्पर्क राख्नुहोस्।",
   bookingSuccessTitle: "तपाईंको समय अनुरोध प्राप्त भयो",
   bookingSuccess:
-    "BajgainJotish ले मिलान हेरेर पुष्टि गर्न सम्पर्क गर्नेछ। प्रत्यक्ष भेट भए ज्योतिषको ठेगाना तल छ। अनलाइन परामर्श भए बुकिङ पुष्टि भएपछि बैठक लिंक पठाइनेछ।",
+    "BajgainJotish ले मिलान हेरेर पुष्टि गर्न सम्पर्क गर्नेछ। ज्योतिषको ठेगाना तल छ।",
+  bookingSuccessOnline:
+    "BajgainJotish ले मिलान हेरेर पुष्टि गर्न सम्पर्क गर्नेछ। बुकिङ पुष्टि भएपछि बैठक लिंक पठाइनेछ।",
   anotherQuestion: "अर्को प्रश्न सोध्नुहोस्",
   anotherBooking: "अर्को समय अनुरोध गर्नुहोस्",
   errorGeneric: "केही समस्या भयो। फेरि प्रयास गर्नुहोस्।",
@@ -399,6 +408,7 @@ const ne: Record<keyof typeof en, string> = {
   utcOffset: "युटिसी अन्तर (मिनेट)",
   calculate: "गणना गर्नुहोस्",
   lagna: "लग्न",
+  graha: "ग्रह",
   house: "भाव",
   degree: "अंश",
   retrograde: "वक्री",
@@ -429,6 +439,8 @@ const ne: Record<keyof typeof en, string> = {
   noFestival: "सूचीकृत चाड छैन",
   grahaTitle: "सूर्योदयको ग्रहस्थिति",
   placeLabel: "देश र शहर",
+  countryLabel: "देश",
+  cityLabel: "शहर",
   calculatedFor: "गणना गरिएको स्थान",
   visitMode: "भेट्ने तरिका",
   modeInPerson: "प्रत्यक्ष",
@@ -486,7 +498,9 @@ const ne: Record<keyof typeof en, string> = {
   panditBookLead: "कर्मकाण्ड, प्रत्यक्ष वा अनलाइन, र आफ्नो शहर छान्नुहोस्। त्यसपछि पण्डित र समय छान्नुहोस्। BajgainJotish ले अनुरोध पुष्टि गर्छ।",
   panditSuccessTitle: "तपाईंको पण्डित अनुरोध प्राप्त भयो",
   panditSuccess:
-    "BajgainJotish ले मिलान हेरेर पुष्टि गर्न सम्पर्क गर्नेछ। प्रत्यक्ष कर्मकाण्ड भए पण्डितको ठेगाना तल छ। अनलाइन कर्मकाण्ड भए पुष्टि पछि बैठक लिंक पठाइनेछ।",
+    "BajgainJotish ले मिलान हेरेर पुष्टि गर्न सम्पर्क गर्नेछ। पण्डितको ठेगाना तल छ।",
+  panditSuccessOnline:
+    "BajgainJotish ले मिलान हेरेर पुष्टि गर्न सम्पर्क गर्नेछ। पुष्टि पछि बैठक लिंक पठाइनेछ।",
   matchedPandit: "अनुरोध गरिएको पण्डित",
   joinPandit: "पण्डितका रूपमा दर्ता",
   joinPanditLead: "आफ्नो विवरण पठाउनुहोस्। BajgainJotish ले स्वीकृत नगरेसम्म प्रोफाइल लुकेको रहन्छ।",

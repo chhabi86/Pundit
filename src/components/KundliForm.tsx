@@ -12,6 +12,7 @@ type Chart = {
   moonNakshatra: { en: string; ne: string };
   moonPada: number;
   moonSyllable: string;
+  moonSyllableNe: string;
   positions: {
     id: string;
     nameEn: string;
@@ -107,18 +108,18 @@ export function KundliForm({
       {chart ? (
         <section className="card p-6">
           <h2 className="font-serif text-3xl text-indigo">
-            {m.lagna}: {chart.lagnaRashi.roman} · {chart.lagnaRashi.ne} {chart.lagnaDegree.toFixed(2)}°
+            {m.lagna}: {lang === "ne" ? chart.lagnaRashi.ne : `${chart.lagnaRashi.roman} · ${chart.lagnaRashi.en}`} {chart.lagnaDegree.toFixed(2)}°
           </h2>
           <p className="mt-2 text-muted">
             {m.ayanamsa}: {chart.ayanamsa.toFixed(4)}° · {m.nakshatra}:{" "}
             {lang === "ne" ? chart.moonNakshatra.ne : chart.moonNakshatra.en}, {m.pada} {chart.moonPada} · {m.namakshar}:{" "}
-            {chart.moonSyllable}
+            {lang === "ne" ? chart.moonSyllableNe : chart.moonSyllable}
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-line">
-                  <th className="py-2">Graha</th>
+                  <th className="py-2">{m.graha}</th>
                   <th>{m.rashi}</th>
                   <th>{m.degree}</th>
                   <th>{m.house}</th>
@@ -129,7 +130,7 @@ export function KundliForm({
                   <tr key={graha.id} className="border-b border-line/70">
                     <td className="py-2">{grahaName(graha.id, lang)}</td>
                     <td>
-                      {graha.rashiRoman} · {graha.rashiNe}
+                      {lang === "ne" ? graha.rashiNe : graha.rashiRoman}
                     </td>
                     <td>{graha.degree.toFixed(2)}°</td>
                     <td>

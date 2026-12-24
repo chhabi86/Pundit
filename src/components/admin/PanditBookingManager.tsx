@@ -94,7 +94,9 @@ export function PanditBookingManager({
               <label htmlFor={`pandit-${row.id}`}>Assigned pandit</label>
               <select id={`pandit-${row.id}`} name="pandit_id" defaultValue={row.pandit_id ?? ""}>
                 <option value="">Not assigned</option>
-                {pandits.map((person) => (
+                {pandits
+                  .filter((person) => person.status === "approved" || person.id === row.pandit_id)
+                  .map((person) => (
                   <option key={person.id} value={person.id}>{person.name} ({person.status})</option>
                 ))}
               </select>

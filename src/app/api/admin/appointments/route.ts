@@ -22,12 +22,18 @@ export async function PATCH(request: Request) {
   if (!id || !STATUSES.has(status)) {
     return NextResponse.json({ error: "Invalid appointment update" }, { status: 400 });
   }
-  if (jyotishId) {
-    const profile = await sql<{ id: string }>("select id from jyotish_profiles where id = $1", [jyotishId]);
-    if (!profile[0]) return NextResponse.json({ error: "Unknown Jyotish" }, { status: 400 });
-  }
-  const existing = await sql<{ share_token: string | null }>("select share_token from appointments where id = $1", [id]);
+  const existing = await sql<{ share_token: string | null; jyotish_id: string | null }>(
+    "select share_token, jyotish_id from appointments where id = $1",
+    [id],
+  );
   if (!existing[0]) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (jyotishId) {
+    const profile = await sql<{ id: string; status: string }>("select id, status from jyotish_profiles where id = $1", [jyotishId]);
+    if (!profile[0]) return NextResponse.json({ error: "Unknown Jyotish" }, { status: 400 });
+    if (profile[0].status !== "approved" && existing[0].jyotish_id !== jyotishId) {
+      return NextResponse.json({ error: "Only an approved Jyotish can be assigned" }, { status: 400 });
+    }
+  }
   const token = share ? existing[0].share_token || randomBytes(18).toString("hex") : existing[0].share_token;
   await sql(
     `update appointments

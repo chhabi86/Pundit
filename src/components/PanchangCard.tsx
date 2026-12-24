@@ -36,7 +36,7 @@ export function PanchangCard({
       `${ne ? panchang.moonRashiNe : `${panchang.moonRashiRoman} · ${panchang.moonRashiEn}`} · ${t(lang, "ends")} ${panchang.moonRashiEndsNpt} · ${ghadi(panchang.moonRashiEndsGhadi)}`,
     ],
     [t(lang, "sunRashi"), ne ? panchang.sunRashiNe : panchang.sunRashiEn],
-    [t(lang, "namakshar"), panchang.moonNamakshar],
+    [t(lang, "namakshar"), ne ? panchang.moonNamaksharNe || panchang.moonNamakshar : panchang.moonNamakshar],
     [t(lang, "sunrise"), panchang.sunriseNpt],
     [t(lang, "sunset"), panchang.sunsetLocal],
     [t(lang, "dinaman"), dinaman],

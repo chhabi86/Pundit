@@ -156,7 +156,9 @@ export function AppointmentManager({
               <label htmlFor={`jyotish-${row.id}`}>Assigned Jyotish</label>
               <select id={`jyotish-${row.id}`} name="jyotish_id" defaultValue={row.jyotish_id ?? ""}>
                 <option value="">Not assigned</option>
-                {jyotish.map((person) => (
+                {jyotish
+                  .filter((person) => person.status === "approved" || person.id === row.jyotish_id)
+                  .map((person) => (
                   <option key={person.id} value={person.id}>
                     {person.name} ({person.status})
                   </option>

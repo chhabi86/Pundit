@@ -8,6 +8,7 @@ import {
   KARANA_MOVABLE_NE,
   NAKSHATRAS,
   PADA_SYLLABLES,
+  PADA_SYLLABLES_NE,
   TITHI_EN,
   TITHI_NE,
   VARA_EN,
@@ -70,6 +71,7 @@ export type Panchang = {
   sunRashiEn: string;
   sunRashiNe: string;
   moonNamakshar: string;
+  moonNamaksharNe: string;
   sunSidereal: number;
   moonSidereal: number;
   bsEn: string;
@@ -279,6 +281,7 @@ export function panchangForDay(day: string, place: Place): Panchang {
     sunRashiEn: sunRashi.en,
     sunRashiNe: sunRashi.ne,
     moonNamakshar: PADA_SYLLABLES[nak][pada],
+    moonNamaksharNe: PADA_SYLLABLES_NE[nak][pada],
     sunSidereal: sun,
     moonSidereal: moon,
     bsEn: formatBs(bs, "en"),

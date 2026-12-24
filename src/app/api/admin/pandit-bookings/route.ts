@@ -17,9 +17,14 @@ export async function PATCH(request: Request) {
   const quotedFee = optionalNumber(body.quoted_fee);
   const commissionPercent = optionalNumber(body.commission_percent);
   if (!id || !STATUSES.has(status)) return NextResponse.json({ error: "Invalid booking update" }, { status: 400 });
+  const existing = await sql<{ pandit_id: string | null }>("select pandit_id from pandit_bookings where id = $1", [id]);
+  if (!existing[0]) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (panditId) {
-    const profile = await sql<{ id: string }>("select id from pandit_profiles where id = $1", [panditId]);
+    const profile = await sql<{ id: string; status: string }>("select id, status from pandit_profiles where id = $1", [panditId]);
     if (!profile[0]) return NextResponse.json({ error: "Unknown pandit" }, { status: 400 });
+    if (profile[0].status !== "approved" && existing[0].pandit_id !== panditId) {
+      return NextResponse.json({ error: "Only an approved pandit can be assigned" }, { status: 400 });
+    }
   }
   await sql(
     `update pandit_bookings

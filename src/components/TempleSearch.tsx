@@ -36,7 +36,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
     <div className="grid gap-4">
       <div className="card grid gap-4 p-5 md:grid-cols-2">
         <div className="field">
-          <label htmlFor="temple_country">{m.placeLabel}</label>
+          <label htmlFor="temple_country">{m.countryLabel}</label>
           <select
             id="temple_country"
             value={country}
@@ -55,7 +55,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
           </select>
         </div>
         <div className="field">
-          <label htmlFor="temple_city">{m.searchTemples}</label>
+          <label htmlFor="temple_city">{m.cityLabel}</label>
           <select id="temple_city" value={cityId} onChange={(event) => setCityId(event.target.value)}>
             {cities.map((place) => (
               <option key={place.id} value={place.id}>
