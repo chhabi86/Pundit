@@ -1,0 +1,77 @@
+import { GRAHA_EN, NAKSHATRAS, PADA_SYLLABLES, nakshatraIndex, padaIndex } from "./constants";
+import { vimshottari } from "./dasha";
+import { grahaPositions, lagnaSidereal, lahiriAyanamsa } from "./ephemeris";
+import { RASHIS } from "../rashis";
+
+export type BirthInput = {
+  date: string;
+  time: string;
+  latitude: number;
+  longitude: number;
+  utcOffsetMinutes: number;
+};
+
+export function localToUtc(date: string, time: string, utcOffsetMinutes: number): Date {
+  const sign = utcOffsetMinutes >= 0 ? "+" : "-";
+  const abs = Math.abs(utcOffsetMinutes);
+  const hh = String(Math.floor(abs / 60)).padStart(2, "0");
+  const mm = String(abs % 60).padStart(2, "0");
+  return new Date(`${date}T${time}:00${sign}${hh}:${mm}`);
+}
+
+export function computeKundli(input: BirthInput) {
+  const when = localToUtc(input.date, input.time, input.utcOffsetMinutes);
+  if (Number.isNaN(when.getTime())) throw new Error("Invalid birth moment");
+  const lagna = lagnaSidereal(when, input.latitude, input.longitude);
+  const lagnaRashi = Math.floor(lagna / 30);
+  const positions = grahaPositions(when).map((graha) => ({
+    ...graha,
+    house: ((graha.rashi - lagnaRashi + 12) % 12) + 1,
+    rashiRoman: RASHIS[graha.rashi].roman,
+    rashiNe: RASHIS[graha.rashi].ne,
+    rashiEn: RASHIS[graha.rashi].en,
+    nameEn: GRAHA_EN[graha.id],
+  }));
+  const moon = positions.find((item) => item.id === "chandra");
+  if (!moon) throw new Error("Moon missing");
+  const nak = nakshatraIndex(moon.sidereal);
+  const pada = padaIndex(moon.sidereal);
+  const dasha = vimshottari(moon.sidereal, when);
+  return {
+    whenUtc: when.toISOString(),
+    ayanamsa: lahiriAyanamsa(when),
+    lagna,
+    lagnaRashi: RASHIS[lagnaRashi],
+    lagnaDegree: lagna % 30,
+    moonNakshatra: NAKSHATRAS[nak],
+    moonPada: pada + 1,
+    moonSyllable: PADA_SYLLABLES[nak][pada],
+    positions,
+    dasha,
+    houseSystem: "whole-sign" as const,
+  };
+}
+
+export function kundliText(input: BirthInput, placeLabel: string): string {
+  const chart = computeKundli(input);
+  const lines = [
+    "Sidereal kundli, Lahiri ayanamsa, whole-sign houses.",
+    `Birth: ${input.date} ${input.time}, UTC offset ${input.utcOffsetMinutes} minutes. Place: ${placeLabel}.`,
+    `Coordinates: ${input.latitude.toFixed(4)}, ${input.longitude.toFixed(4)}.`,
+    `Ayanamsa: ${chart.ayanamsa.toFixed(4)}°.`,
+    `Lagna: ${chart.lagnaRashi.roman} (${chart.lagnaRashi.ne}) ${chart.lagnaDegree.toFixed(2)}°.`,
+    `Moon nakshatra: ${chart.moonNakshatra.en}, pada ${chart.moonPada}, namakshar ${chart.moonSyllable}.`,
+    "",
+    "Graha positions:",
+    ...chart.positions.map(
+      (graha) =>
+        `${graha.nameEn}: ${graha.rashiRoman} ${graha.degree.toFixed(2)}°, house ${graha.house}${graha.retrograde ? ", retrograde" : ""}`,
+    ),
+    "",
+    `Vimshottari at birth begins with ${chart.dasha.birthLord}, balance ${chart.dasha.balanceYears.toFixed(2)} years.`,
+    `Current mahadasha: ${chart.dasha.currentMahadasha.lord} (${chart.dasha.currentMahadasha.start} to ${chart.dasha.currentMahadasha.end}).`,
+    `Current antardasha: ${chart.dasha.currentAntardasha.lord} (${chart.dasha.currentAntardasha.start} to ${chart.dasha.currentAntardasha.end}).`,
+    "Dasha year length: 365.25636 days. This is a calculated aid for the astrologer, not a finished reading.",
+  ];
+  return lines.join("\n");
+}

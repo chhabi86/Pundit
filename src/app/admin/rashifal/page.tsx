@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RashifalEditor } from "@/components/admin/RashifalEditor";
-import { ensureRecentDays, getDayWithEntries, getSettings, listAllDays, todayInZone } from "@/lib/rashifal";
+import { currentRashifalDay, ensureRecentDays, getDayWithEntries, getSettings, listAllDays } from "@/lib/rashifal";
 
 export default async function AdminRashifalPage({
   searchParams,
@@ -9,7 +9,7 @@ export default async function AdminRashifalPage({
 }) {
   await ensureRecentDays();
   const settings = await getSettings();
-  const today = todayInZone(settings.timezone);
+  const today = currentRashifalDay();
   const params = await searchParams;
   const day = params.day && /^\d{4}-\d{2}-\d{2}$/.test(params.day) ? params.day : today;
   const record = await getDayWithEntries(day);
@@ -19,9 +19,16 @@ export default async function AdminRashifalPage({
     <div>
       <h1 className="font-serif text-4xl text-indigo">Daily rashifal</h1>
       <p className="mt-2 max-w-3xl text-muted">
-        Each day is generated from the built-in English and Nepali bank. Review, edit, publish, or regenerate.
-        Generated posts {settings.rashifal_auto_publish ? "go live automatically" : "wait for approval"}.
+        Each day is calculated from Lahiri sidereal transits at sunrise in Etna, Ohio. Review the basis, edit the wording,
+        publish, or regenerate. Generated posts {settings.rashifal_auto_publish ? "go live automatically" : "wait for approval"}.
       </p>
+      {record?.panchang ? (
+        <p className="mt-3 text-sm text-muted">
+          Sunrise {record.panchang.sunriseNpt} · Etna, Ohio · {record.panchang.tithiEn} · {record.panchang.nakshatraEn} pada{" "}
+          {record.panchang.nakshatraPada} · Moon in {record.panchang.moonRashiRoman} · ayanamsa{" "}
+          {record.panchang.ayanamsa.toFixed(4)}°
+        </p>
+      ) : null}
       <div className="mt-4 flex flex-wrap gap-2">
         {days.map((item) => (
           <Link

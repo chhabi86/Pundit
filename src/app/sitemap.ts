@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["", "/about", "/services", "/rashifal", "/ask", "/book", "/contact"];
+  const paths = ["", "/about", "/services", "/rashifal", "/kundli", "/matching", "/jyotish", "/jyotish/join", "/pandits", "/pandits/book", "/pandits/join", "/temples", "/ask", "/book", "/contact"];
   return paths.map((path) => ({
     url: path || "/",
     changeFrequency: path === "/rashifal" ? "daily" : "weekly",

@@ -2,11 +2,15 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { apiError, langFrom } from "@/lib/api-messages";
 import { sql } from "@/lib/db";
+import { getJyotish, listApprovedJyotish } from "@/lib/directory";
+import { commissionAmount } from "@/lib/money";
+import { PLACES } from "@/lib/places";
 import { slotsForDate } from "@/lib/slots";
 import { clientIp, hashIp, honeypotFilled, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean, cleanMultiline, contactOk, isDate, isTime } from "@/lib/validate";
 
 const TYPES = new Set(["reading", "written", "compatibility", "other"]);
+const MODES = new Set(["in_person", "virtual"]);
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
@@ -21,12 +25,31 @@ export async function POST(request: Request) {
   const birthDate = clean(body.birth_date, 10);
   const birthTime = clean(body.birth_time, 5);
   const birthPlace = clean(body.birth_place, 160);
+  const latitude = Number(body.birth_latitude);
+  const longitude = Number(body.birth_longitude);
+  const utcOffset = Number(body.birth_utc_offset);
+  const birthLatitude = Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 ? latitude : 39.966687;
+  const birthLongitude = Number.isFinite(longitude) && longitude >= -180 && longitude <= 180 ? longitude : -82.734094;
+  const birthOffset = Number.isFinite(utcOffset) && utcOffset >= -840 && utcOffset <= 840 ? Math.round(utcOffset) : -300;
   const preferredDate = clean(body.preferred_date, 10);
   const preferredTime = clean(body.preferred_time, 5);
   const consultationType = clean(body.consultation_type, 40);
   const notes = cleanMultiline(body.notes, 2000);
+  const jyotishId = clean(body.jyotish_id, 80);
+  const visitMode = clean(body.visit_mode, 20);
+  const clientPlaceId = clean(body.client_place_id, 40);
 
-  if (!name || !birthDate || !birthPlace || !preferredDate || !preferredTime || !TYPES.has(consultationType)) {
+  if (
+    !name ||
+    !birthDate ||
+    !birthPlace ||
+    !preferredDate ||
+    !preferredTime ||
+    !TYPES.has(consultationType) ||
+    !MODES.has(visitMode) ||
+    !jyotishId ||
+    !PLACES.some((place) => place.id === clientPlaceId)
+  ) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
   const contact = contactOk(email, phone);
@@ -36,7 +59,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
 
-  const open = await slotsForDate(preferredDate);
+  const profile = await getJyotish(jyotishId);
+  const matches = await listApprovedJyotish(clientPlaceId, visitMode as "in_person" | "virtual");
+  if (!profile || profile.status !== "approved" || !matches.profiles.some((row) => row.id === profile.id)) {
+    return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
+  }
+  if (visitMode === "in_person" && !profile.offers_in_person) {
+    return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
+  }
+  if (visitMode === "virtual" && !profile.offers_virtual) {
+    return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
+  }
+
+  const open = await slotsForDate(preferredDate, jyotishId);
   if (!open.includes(preferredTime)) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
@@ -49,8 +84,10 @@ export async function POST(request: Request) {
   await sql(
     `insert into appointments (
       id, name, email, phone, birth_date, birth_time, birth_place,
-      preferred_date, preferred_time, consultation_type, notes, status
-    ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'requested')`,
+      birth_latitude, birth_longitude, birth_utc_offset,
+      preferred_date, preferred_time, consultation_type, notes, status,
+      jyotish_id, visit_mode, client_place_id, quoted_fee, commission_percent, commission_amount
+    ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'requested',$15,$16,$17,$18,$19,$20)`,
     [
       randomUUID(),
       name,
@@ -59,12 +96,24 @@ export async function POST(request: Request) {
       birthDate,
       birthTime || null,
       birthPlace,
+      birthLatitude,
+      birthLongitude,
+      birthOffset,
       preferredDate,
       preferredTime,
       consultationType,
       notes || null,
+      jyotishId,
+      visitMode,
+      clientPlaceId,
+      profile.fee_amount,
+      profile.commission_percent,
+      commissionAmount(profile.fee_amount, profile.commission_percent),
     ],
   );
   await recordSubmission(ipHash, "appointment");
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true,
+    jyotish: { name: profile.name, address: profile.address },
+  });
 }

@@ -1,4 +1,6 @@
 import { sql } from "./db";
+import { getJyotish } from "./directory";
+import { getPandit } from "./pandits";
 import { getSettings } from "./rashifal";
 
 function toMinutes(value: string): number {
@@ -12,22 +14,53 @@ function fromMinutes(total: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-export async function slotsForDate(date: string): Promise<string[]> {
+export async function slotsForDate(date: string, jyotishId?: string): Promise<string[]> {
   const settings = await getSettings();
+  const profile = jyotishId ? await getJyotish(jyotishId) : null;
+  if (jyotishId && (!profile || profile.status !== "approved")) return [];
   const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
-  const workDays = settings.work_days.split(",").map((d) => Number(d.trim()));
+  const workDays = (profile?.work_days ?? settings.work_days).split(",").map((d) => Number(d.trim()));
   if (!workDays.includes(weekday)) return [];
 
-  const start = toMinutes(settings.work_start);
-  const end = toMinutes(settings.work_end);
+  const start = toMinutes(profile?.work_start ?? settings.work_start);
+  const end = toMinutes(profile?.work_end ?? settings.work_end);
+  const step = settings.slot_minutes;
+  const all: string[] = [];
+  for (let t = start; t + step <= end; t += step) all.push(fromMinutes(t));
+
+  const taken = jyotishId
+    ? await sql<{ preferred_time: string }>(
+        `select preferred_time from appointments
+         where preferred_date = $1 and jyotish_id = $2 and status in ('requested', 'matched', 'confirmed')`,
+        [date, jyotishId],
+      )
+    : await sql<{ preferred_time: string }>(
+        `select preferred_time from appointments
+         where preferred_date = $1 and status in ('requested', 'matched', 'confirmed')`,
+        [date],
+      );
+  const busy = new Set(taken.map((row) => row.preferred_time.slice(0, 5)));
+  return all.filter((slot) => !busy.has(slot));
+}
+
+export async function slotsForPandit(date: string, panditId: string): Promise<string[]> {
+  const settings = await getSettings();
+  const profile = await getPandit(panditId);
+  if (!profile || profile.status !== "approved") return [];
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+  const workDays = profile.work_days.split(",").map((d) => Number(d.trim()));
+  if (!workDays.includes(weekday)) return [];
+
+  const start = toMinutes(profile.work_start);
+  const end = toMinutes(profile.work_end);
   const step = settings.slot_minutes;
   const all: string[] = [];
   for (let t = start; t + step <= end; t += step) all.push(fromMinutes(t));
 
   const taken = await sql<{ preferred_time: string }>(
-    `select preferred_time from appointments
-     where preferred_date = $1 and status in ('requested', 'confirmed')`,
-    [date],
+    `select preferred_time from pandit_bookings
+     where preferred_date = $1 and pandit_id = $2 and status in ('requested', 'matched', 'confirmed')`,
+    [date, panditId],
   );
   const busy = new Set(taken.map((row) => row.preferred_time.slice(0, 5)));
   return all.filter((slot) => !busy.has(slot));

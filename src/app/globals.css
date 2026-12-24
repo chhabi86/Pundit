@@ -47,6 +47,11 @@ body.lang-ne {
 
 a { color: inherit; }
 
+.patro-day-active,
+.patro-day-active span {
+  color: #fff;
+}
+
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;

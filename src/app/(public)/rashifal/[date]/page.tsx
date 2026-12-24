@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PanchangCard } from "@/components/PanchangCard";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
-import { getDayWithEntries } from "@/lib/rashifal";
+import { computeDayRashifal } from "@/lib/jyotish/rashifal";
+import { getPlace } from "@/lib/place";
+import { DEFAULT_PLACE_ID, placeLabel } from "@/lib/places";
+import { ensureDay, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { isDate } from "@/lib/validate";
 
@@ -13,7 +17,19 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
   const { date } = await params;
   if (!isDate(date)) notFound();
   const lang = await getLang();
-  const record = await getDayWithEntries(date);
+  const place = await getPlace();
+  let record = null as Awaited<ReturnType<typeof getDayWithEntries>>;
+  if (place.id === DEFAULT_PLACE_ID) {
+    await ensureDay(date);
+    record = await getDayWithEntries(date);
+  } else {
+    const computed = computeDayRashifal(date, place);
+    record = {
+      day: { id: "live", day: date, status: "published", source: "generated", published_at: null, panchang_json: null, sunrise_npt: null, engine: null },
+      entries: computed.entries,
+      panchang: computed.panchang,
+    };
+  }
   if (!record || record.day.status !== "published") {
     return (
       <section className="shell py-12">
@@ -33,6 +49,7 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
       <p className="mt-3 text-sm text-muted">
         {record.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")}
       </p>
+      {record.panchang ? <PanchangCard panchang={record.panchang} lang={lang} placeName={placeLabel(place, lang)} /> : null}
       <div className="mt-8 grid gap-4">
         {record.entries.map((entry) => {
           const rashi = RASHIS.find((item) => item.id === entry.rashi);
@@ -41,10 +58,25 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
               <h2 className="font-serif text-3xl text-indigo">
                 {rashi?.roman} · {rashi?.ne} · {rashi?.en}
               </h2>
+              {entry.namakshar ? (
+                <p className="mt-2 text-sm text-muted">
+                  {t(lang, "namakshar")}: {entry.namakshar}
+                </p>
+              ) : null}
               <p className="mt-3 leading-8">{lang === "ne" ? entry.body_ne : entry.body_en}</p>
+              {(lang === "ne" ? entry.basis_ne : entry.basis_en) ? (
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-indigo">{t(lang, "basisTitle")}</summary>
+                  <p className="mt-2 text-sm leading-6 text-muted">{lang === "ne" ? entry.basis_ne : entry.basis_en}</p>
+                </details>
+              ) : null}
             </article>
           );
         })}
+      </div>
+      <div className="card mt-8 p-5">
+        <h2 className="font-serif text-2xl text-indigo">{t(lang, "methodTitle")}</h2>
+        <p className="mt-2 leading-7 text-muted">{t(lang, "methodBody")}</p>
       </div>
       <div className="card mt-8 p-5">
         <h2 className="font-serif text-2xl text-indigo">{t(lang, "disclaimerTitle")}</h2>

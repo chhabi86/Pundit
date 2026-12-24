@@ -10,15 +10,15 @@ insert into site_profile (
   'छवि शर्मा वैदिक ज्योतिषी हुनुहुन्छ। परामर्श जन्म कुण्डली, चलिरहेको दशा र बैठकमा ल्याइएको प्रश्नबाट तयार हुन्छ। अभ्यासमा कुण्डली हेराइ, लिखित कुण्डली, गुण मिलान र बाह्रै राशिको दैनिक राशिफल उपलब्ध छ। यो परिचय नमूना पाठ हो र प्रशासन क्षेत्रबाट फेर्न सकिन्छ।',
   '+977-9800000000',
   'consult@bajgainjotish.example',
-  'Kathmandu, Nepal (sample address)',
-  'काठमाडौं, नेपाल (नमूना ठेगाना)',
-  'Sunday to Friday, 10:00 to 17:00 Nepal time',
-  'आइतबारदेखि शुक्रबार, बिहान १०:०० देखि साँझ ५:०० नेपाल समय',
+  '112 Princess Street, Etna, Ohio',
+  '११२ प्रिन्सेस स्ट्रिट, एटना, ओहायो',
+  'Sunday to Friday, 10:00 to 17:00 Eastern time',
+  'आइतबारदेखि शुक्रबार, बिहान १०:०० देखि साँझ ५:०० पूर्वी समय',
   true
 ) on conflict (id) do nothing;
 
 insert into app_settings (id, rashifal_auto_publish, slot_minutes, work_start, work_end, work_days, timezone)
-values (1, true, 45, '10:00', '17:00', '0,1,2,3,4,5', 'Asia/Kathmandu')
+values (1, true, 45, '10:00', '17:00', '0,1,2,3,4,5', 'America/New_York')
 on conflict (id) do nothing;
 
 insert into questions (id, name, email, phone, birth_date, birth_time, birth_place, question, status, answer, is_sample)

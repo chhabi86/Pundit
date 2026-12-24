@@ -26,14 +26,14 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "BajgainJotish is the Vedic astrology practice of Chhabi Sharma. Ask a question, book a kundli reading, and read the daily rashifal.",
+    "BajgainJotish connects visitors with a local Jyotish or pandit, shows nearby Hindu temples, and publishes the Nepali patro and daily rashifal. Ask a question or book an in-person or online visit.",
   applicationName: SITE_NAME,
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = await getLang();
   return (
-    <html lang={lang}>
+    <html lang={lang} data-scroll-behavior="smooth">
       <head>
         <meta property="og:title" content="BajgainJotish" />
         <meta property="og:image" content="/og.jpg" />

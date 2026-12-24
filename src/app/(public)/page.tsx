@@ -1,22 +1,58 @@
 import Link from "next/link";
+import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { getPlace } from "@/lib/place";
+import { DEFAULT_PLACE_ID } from "@/lib/places";
 import { getProfile } from "@/lib/profile";
-import { ensureToday, getDayWithEntries, getSettings, todayInZone } from "@/lib/rashifal";
+import { computeDayRashifal } from "@/lib/jyotish/rashifal";
+import { currentRashifalDay, ensureToday, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { SITE_NAME } from "@/lib/site";
+import { isDate } from "@/lib/validate";
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   const lang = await getLang();
   const profile = await getProfile();
-  const settings = await getSettings();
-  const today = todayInZone(settings.timezone);
-  await ensureToday();
-  const rashifal = await getDayWithEntries(today);
+  const place = await getPlace();
+  const params = await searchParams;
+  const today = currentRashifalDay(place);
+  const patroDay = params.day && isDate(params.day) ? params.day : today;
+  let rashifal = null as Awaited<ReturnType<typeof getDayWithEntries>>;
+  if (place.id === DEFAULT_PLACE_ID) {
+    await ensureToday();
+    rashifal = await getDayWithEntries(today);
+  } else {
+    const computed = computeDayRashifal(today, place);
+    rashifal = {
+      day: { id: "live", day: today, status: "published", source: "generated", published_at: null, panchang_json: null, sunrise_npt: null, engine: null },
+      entries: computed.entries,
+      panchang: computed.panchang,
+    };
+  }
   const published = rashifal?.day.status === "published";
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ProfessionalService",
+            name: "BajgainJotish",
+            description:
+              "Find a local Jyotish or pandit, read the Nepali patro and daily rashifal, and ask a question.",
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: "112 Princess Street",
+              addressLocality: "Etna",
+              addressRegion: "Ohio",
+              addressCountry: "US",
+            },
+          }),
+        }}
+      />
       <section className="shell grid items-center gap-10 py-12 md:grid-cols-[1.15fr_0.85fr] md:py-16">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gold">{t(lang, "heroKicker")}</p>
@@ -31,6 +67,12 @@ export default async function HomePage() {
             </Link>
             <Link className="btn btn-ghost" href="/rashifal">
               {t(lang, "ctaRashifal")}
+            </Link>
+            <Link className="btn btn-ghost" href="/pandits">
+              {t(lang, "navPandits")}
+            </Link>
+            <Link className="btn btn-ghost" href="/temples">
+              {t(lang, "navTemples")}
             </Link>
           </div>
         </div>
@@ -51,6 +93,8 @@ export default async function HomePage() {
           {profile.is_sample ? <p className="mt-4 text-sm text-muted">{t(lang, "sampleNotice")}</p> : null}
         </div>
       </section>
+
+      <PatroCalendar lang={lang} place={place} day={patroDay} />
 
       <section className="shell py-6">
         <h2 className="font-serif text-4xl text-indigo">{t(lang, "homeServicesTitle")}</h2>

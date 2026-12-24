@@ -1,19 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PanchangCard } from "@/components/PanchangCard";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
-import { ensureRecentDays, getDayWithEntries, getSettings, listPublishedDays, todayInZone } from "@/lib/rashifal";
+import { computeDayRashifal } from "@/lib/jyotish/rashifal";
+import { getPlace } from "@/lib/place";
+import { DEFAULT_PLACE_ID, placeLabel } from "@/lib/places";
+import { currentRashifalDay, ensureRecentDays, getDayWithEntries, listPublishedDays } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 
 export const metadata: Metadata = { title: "Daily rashifal" };
 
 export default async function RashifalPage() {
   const lang = await getLang();
-  await ensureRecentDays();
-  const settings = await getSettings();
-  const today = todayInZone(settings.timezone);
-  const record = await getDayWithEntries(today);
-  const archive = (await listPublishedDays(21)).filter((item) => item.day !== today);
+  const place = await getPlace();
+  const today = currentRashifalDay(place);
+  let record = null as Awaited<ReturnType<typeof getDayWithEntries>>;
+  if (place.id === DEFAULT_PLACE_ID) {
+    await ensureRecentDays();
+    record = await getDayWithEntries(today);
+  } else {
+    const computed = computeDayRashifal(today, place);
+    record = {
+      day: { id: "live", day: today, status: "published", source: "generated", published_at: null, panchang_json: null, sunrise_npt: null, engine: null },
+      entries: computed.entries,
+      panchang: computed.panchang,
+    };
+  }
+  const archive = place.id === DEFAULT_PLACE_ID ? (await listPublishedDays(21)).filter((item) => item.day < today) : [];
   const published = record?.day.status === "published";
 
   return (
@@ -21,8 +35,10 @@ export default async function RashifalPage() {
       <h1 className="font-serif text-5xl text-indigo">{t(lang, "rashifalTitle")}</h1>
       <p className="mt-4 max-w-3xl text-lg leading-8 text-muted">{t(lang, "rashifalLead")}</p>
       <p className="mt-3 text-sm text-muted">
-        {today} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
+        {today} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
       </p>
+
+      {record?.panchang ? <PanchangCard panchang={record.panchang} lang={lang} placeName={placeLabel(place, lang)} /> : null}
 
       {published && record ? (
         <div className="mt-8 grid gap-4">
@@ -34,7 +50,18 @@ export default async function RashifalPage() {
                   <span aria-hidden="true">{rashi?.symbol} </span>
                   {rashi?.roman} · {rashi?.ne} · {rashi?.en}
                 </h2>
+                {entry.namakshar ? (
+                  <p className="mt-2 text-sm text-muted">
+                    {t(lang, "namakshar")}: {entry.namakshar}
+                  </p>
+                ) : null}
                 <p className="mt-3 leading-8">{lang === "ne" ? entry.body_ne : entry.body_en}</p>
+                {(lang === "ne" ? entry.basis_ne : entry.basis_en) ? (
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-indigo">{t(lang, "basisTitle")}</summary>
+                    <p className="mt-2 text-sm leading-6 text-muted">{lang === "ne" ? entry.basis_ne : entry.basis_en}</p>
+                  </details>
+                ) : null}
               </article>
             );
           })}
@@ -42,6 +69,11 @@ export default async function RashifalPage() {
       ) : (
         <p className="card mt-8 p-5">{t(lang, "rashifalPending")}</p>
       )}
+
+      <div className="card mt-8 p-5">
+        <h2 className="font-serif text-2xl text-indigo">{t(lang, "methodTitle")}</h2>
+        <p className="mt-2 leading-7 text-muted">{t(lang, "methodBody")}</p>
+      </div>
 
       <div className="card mt-8 p-5">
         <h2 className="font-serif text-2xl text-indigo">{t(lang, "disclaimerTitle")}</h2>

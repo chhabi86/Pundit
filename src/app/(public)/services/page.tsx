@@ -29,8 +29,20 @@ export default async function ServicesPage() {
         <Link className="btn btn-primary" href="/book">
           {t(lang, "ctaBook")}
         </Link>
+        <Link className="btn btn-ghost" href="/kundli">
+          {t(lang, "navKundli")}
+        </Link>
+        <Link className="btn btn-ghost" href="/matching">
+          {t(lang, "navMatch")}
+        </Link>
         <Link className="btn btn-ghost" href="/ask">
           {t(lang, "ctaAsk")}
+        </Link>
+        <Link className="btn btn-ghost" href="/pandits">
+          {t(lang, "navPandits")}
+        </Link>
+        <Link className="btn btn-ghost" href="/temples">
+          {t(lang, "navTemples")}
         </Link>
       </div>
     </section>

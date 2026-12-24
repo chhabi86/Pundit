@@ -2,9 +2,10 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { requireAdminRequest } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
-import { cleanMultiline } from "@/lib/validate";
+import { commissionAmount, optionalNumber } from "@/lib/money";
+import { clean, cleanMultiline } from "@/lib/validate";
 
-const STATUSES = new Set(["requested", "confirmed", "completed", "cancelled"]);
+const STATUSES = new Set(["requested", "matched", "confirmed", "completed", "cancelled"]);
 
 export async function PATCH(request: Request) {
   const denied = await requireAdminRequest(request, true);
@@ -14,17 +15,38 @@ export async function PATCH(request: Request) {
   const status = typeof body.status === "string" ? body.status : "";
   const horoscope = cleanMultiline(body.horoscope_text, 20000);
   const share = Boolean(body.horoscope_shared);
+  const jyotishId = clean(body.jyotish_id, 80);
+  const meetingLink = clean(body.meeting_link, 300);
+  const quotedFee = optionalNumber(body.quoted_fee);
+  const commissionPercent = optionalNumber(body.commission_percent);
   if (!id || !STATUSES.has(status)) {
     return NextResponse.json({ error: "Invalid appointment update" }, { status: 400 });
+  }
+  if (jyotishId) {
+    const profile = await sql<{ id: string }>("select id from jyotish_profiles where id = $1", [jyotishId]);
+    if (!profile[0]) return NextResponse.json({ error: "Unknown Jyotish" }, { status: 400 });
   }
   const existing = await sql<{ share_token: string | null }>("select share_token from appointments where id = $1", [id]);
   if (!existing[0]) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const token = share ? existing[0].share_token || randomBytes(18).toString("hex") : existing[0].share_token;
   await sql(
     `update appointments
-     set status = $2, horoscope_text = $3, horoscope_shared = $4, share_token = $5, updated_at = now()
+     set status = $2, horoscope_text = $3, horoscope_shared = $4, share_token = $5,
+         jyotish_id = $6, meeting_link = $7, quoted_fee = $8, commission_percent = $9,
+         commission_amount = $10, updated_at = now()
      where id = $1`,
-    [id, status, horoscope || null, share, token],
+    [
+      id,
+      status,
+      horoscope || null,
+      share,
+      token,
+      jyotishId || null,
+      meetingLink || null,
+      quotedFee,
+      commissionPercent,
+      commissionAmount(quotedFee, commissionPercent),
+    ],
   );
   return NextResponse.json({ ok: true, share_token: share ? token : null });
 }

@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { matchCharts, type BirthMoment } from "@/lib/jyotish/matching";
+import { isDate, isTime } from "@/lib/validate";
+
+function moment(value: unknown): BirthMoment | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  const date = typeof row.date === "string" ? row.date : "";
+  const time = typeof row.time === "string" && row.time ? row.time : "12:00";
+  const offset = typeof row.utcOffsetMinutes === "number" ? row.utcOffsetMinutes : Number(row.utcOffsetMinutes);
+  if (!isDate(date) || !isTime(time) || !Number.isFinite(offset)) return null;
+  return { date, time, utcOffsetMinutes: offset };
+}
+
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const groom = moment(body.groom);
+  const bride = moment(body.bride);
+  if (!groom || !bride) return NextResponse.json({ error: "Invalid birth details" }, { status: 400 });
+  try {
+    return NextResponse.json(matchCharts(groom, bride));
+  } catch {
+    return NextResponse.json({ error: "The matching could not be calculated" }, { status: 400 });
+  }
+}

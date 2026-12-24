@@ -4,7 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RASHIS } from "@/lib/rashis";
 
-type Entry = { rashi: string; body_en: string; body_ne: string };
+type Entry = {
+  rashi: string;
+  body_en: string;
+  body_ne: string;
+  basis_en?: string | null;
+  basis_ne?: string | null;
+  namakshar?: string | null;
+};
 
 export function RashifalEditor({
   day,
@@ -52,7 +59,7 @@ export function RashifalEditor({
           </button>
         )}
         <button type="button" className="btn btn-ghost" onClick={() => act("regenerate")}>
-          Regenerate from the built-in bank
+          Regenerate from calculated transits
         </button>
       </div>
       <p className="mt-3 text-sm text-muted">
@@ -67,6 +74,8 @@ export function RashifalEditor({
               <h2 className="font-serif text-2xl text-indigo">
                 {rashi?.roman} · {rashi?.ne} · {rashi?.en}
               </h2>
+              {entry.namakshar ? <p className="text-sm text-muted">Namakshar: {entry.namakshar}</p> : null}
+              {entry.basis_en ? <p className="text-sm leading-6 text-muted">{entry.basis_en}</p> : null}
               <div className="field">
                 <label htmlFor={`en-${entry.rashi}`}>English</label>
                 <textarea

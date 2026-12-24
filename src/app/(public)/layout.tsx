@@ -2,6 +2,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { getPlace } from "@/lib/place";
 import { getProfile } from "@/lib/profile";
 import { ensureRecentDays } from "@/lib/rashifal";
 
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
+  const place = await getPlace();
   await ensureRecentDays().catch(() => undefined);
   const profile = await getProfile();
   const nav = [
@@ -16,7 +18,12 @@ export default async function PublicLayout({ children }: { children: React.React
     { href: "/about", label: t(lang, "navAbout") },
     { href: "/services", label: t(lang, "navServices") },
     { href: "/rashifal", label: t(lang, "navRashifal") },
+    { href: "/kundli", label: t(lang, "navKundli") },
+    { href: "/matching", label: t(lang, "navMatch") },
     { href: "/ask", label: t(lang, "navAsk") },
+    { href: "/jyotish", label: t(lang, "navJyotish") },
+    { href: "/pandits", label: t(lang, "navPandits") },
+    { href: "/temples", label: t(lang, "navTemples") },
     { href: "/book", label: t(lang, "navBook") },
     { href: "/contact", label: t(lang, "navContact") },
   ];
@@ -34,6 +41,8 @@ export default async function PublicLayout({ children }: { children: React.React
         language={t(lang, "language")}
         english={t(lang, "english")}
         nepali={t(lang, "nepali")}
+        placeId={place.id}
+        placeLabel={t(lang, "placeLabel")}
       />
       <main id="content">{children}</main>
       <Footer
