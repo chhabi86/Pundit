@@ -36,8 +36,6 @@ export default async function PublicLayout({ children }: { children: React.React
       <Header
         lang={lang}
         nav={nav}
-        menu={t(lang, "menu")}
-        closeMenu={t(lang, "closeMenu")}
         language={t(lang, "language")}
         english={t(lang, "english")}
         nepali={t(lang, "nepali")}
