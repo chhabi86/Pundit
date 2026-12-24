@@ -7,55 +7,70 @@ import { weekdayIndex } from "@/lib/localtime";
 import { placeLabel, type Place } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
-const MOBILE_TITHI: Record<string, string> = {
-  Trayodashi: "Trayod.",
-  Chaturdashi: "Chaturd.",
-};
+const NE_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+
+function digits(value: string | number, lang: Lang) {
+  const text = String(value);
+  return lang === "ne" ? text.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]) : text;
+}
 
 export function PatroCalendar({
   lang,
   place,
   day,
+  today,
+  detailsOpen = false,
+  sidebar = false,
 }: {
   lang: Lang;
   place: Place;
   day: string;
+  today?: string;
+  detailsOpen?: boolean;
+  sidebar?: boolean;
 }) {
   const bs = adToBs(day);
   const length = bsMonthLength(bs.year, bs.month);
   const firstAd = bsToAd(bs.year, bs.month, 1);
+  const lastAd = bsToAd(bs.year, bs.month, length);
   const pad = weekdayIndex(firstAd);
   const selected = panchangForDay(day, place);
   const prev = bs.month === 1 ? { year: bs.year - 1, month: 12 } : { year: bs.year, month: bs.month - 1 };
   const next = bs.month === 12 ? { year: bs.year + 1, month: 1 } : { year: bs.year, month: bs.month + 1 };
   const monthName = lang === "ne" ? BS_MONTHS_NE[bs.month - 1] : BS_MONTHS_EN[bs.month - 1];
+  const todayKey = today ?? day;
 
   return (
-    <section className="shell py-8">
+    <section className={sidebar ? "patro-sidebar card p-3" : "shell py-8"}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif text-4xl text-indigo">{t(lang, "patroTitle")}</h2>
-          <p className="mt-2 max-w-3xl text-muted">{t(lang, "patroLead")}</p>
+          <h2 className={`font-serif text-indigo ${sidebar ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "patroLead")}</p>
           <p className="mt-1 text-sm text-muted">
             {placeLabel(place, lang)} · {place.timeZone}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link className="btn btn-ghost" href={`/?day=${bsToAd(prev.year, prev.month, 1)}`}>
+        <div className="flex flex-wrap gap-2">
+          <Link className="btn btn-ghost px-3 py-2 text-sm" href={`/?day=${bsToAd(prev.year, prev.month, 1)}`}>
             {t(lang, "prevMonth")}
           </Link>
-          <Link className="btn btn-ghost" href={`/?day=${bsToAd(next.year, next.month, 1)}`}>
+          <Link className="btn btn-ghost px-3 py-2 text-sm" href={`/?day=${bsToAd(next.year, next.month, 1)}`}>
             {t(lang, "nextMonth")}
           </Link>
         </div>
       </div>
-      <h3 className="mt-6 font-serif text-3xl text-indigo">
-        {monthName} {bs.year}
-      </h3>
-      <div className="mt-4 grid grid-cols-7 gap-1 text-center text-sm sm:gap-2">
+      <div className="mt-4 flex items-end justify-between gap-3">
+        <h3 className={`font-serif text-indigo ${sidebar ? "text-2xl" : "text-3xl"}`}>
+          {monthName} {digits(bs.year, lang)}
+        </h3>
+        <p className="text-sm text-muted">
+          {firstAd} – {lastAd}
+        </p>
+      </div>
+      <div className="patro-grid mt-3 grid grid-cols-7 gap-1 text-center">
         {(lang === "ne" ? ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map(
-          (name) => (
-            <div key={name} className="font-semibold text-indigo">
+          (name, index) => (
+            <div key={name} className={`py-1 text-xs font-semibold ${index === 6 ? "text-saffron" : "text-indigo"}`}>
               {name}
             </div>
           ),
@@ -67,29 +82,36 @@ export function PatroCalendar({
           const gate = index + 1;
           const ad = bsToAd(bs.year, bs.month, gate);
           const info = panchangForDay(ad, place);
-          const active = ad === day;
+          const selectedDay = ad === day;
+          const isToday = ad === todayKey;
+          const saturday = weekdayIndex(ad) === 6;
+          const badge = lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn;
+          const festivals = lang === "ne" ? info.festivalsNe : info.festivalsEn;
           const tithiFull = lang === "ne" ? info.tithiNe : info.tithiEn;
-          const tithi =
-            lang === "ne"
-              ? info.tithiNe.replace("शुक्ल ", "").replace("कृष्ण ", "")
-              : info.tithiEn.replace("Shukla ", "").replace("Krishna ", "");
-          const compact = MOBILE_TITHI[tithi] ?? tithi;
           return (
             <Link
               key={ad}
-              href={`/?day=${ad}`}
-              title={tithiFull}
-              className={`rounded-xl border px-0.5 py-1 no-underline sm:p-2 ${active ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"}`}
+              href={`/?day=${ad}&open=1#patro-details`}
+              title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}`}
+              aria-current={selectedDay ? "date" : undefined}
+              className={`patro-cell rounded-lg border px-0.5 py-1 no-underline ${selectedDay ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"} ${isToday ? "patro-day-today" : ""} ${saturday && !selectedDay ? "patro-day-sat" : ""}`}
             >
-              <span className="block font-serif text-lg sm:text-xl">{gate}</span>
-              <span className="block text-[0.65rem] opacity-80 sm:text-[0.7rem]">{ad.slice(8)}</span>
-              <span className="mt-1 block text-[0.58rem] leading-3 sm:hidden">{compact}</span>
-              <span className="mt-1 hidden text-[0.7rem] leading-4 sm:block">{lang === "ne" ? info.tithiNe : tithi}</span>
+              <span className="block font-serif text-lg leading-none">{digits(gate, lang)}</span>
+              <span className="mt-0.5 block text-[0.62rem] leading-3 opacity-75">{digits(ad.slice(8), lang)}</span>
+              <span className="patro-badge mt-1 block text-[0.58rem] leading-3">{badge}</span>
+              {isToday ? <span className="sr-only">{t(lang, "todayMark")}</span> : null}
             </Link>
           );
         })}
       </div>
-      <PanchangCard panchang={selected} lang={lang} placeName={placeLabel(place, lang)} />
+      <PanchangCard
+        panchang={selected}
+        lang={lang}
+        placeName={placeLabel(place, lang)}
+        collapsible={sidebar}
+        compact={sidebar}
+        defaultOpen={detailsOpen}
+      />
     </section>
   );
 }

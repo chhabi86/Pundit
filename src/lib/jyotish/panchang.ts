@@ -29,6 +29,7 @@ import {
   sunsetAt,
 } from "./ephemeris";
 import { adToBs, formatBs, nepalSambat, purnimantaMonthAt, shakaDate } from "./sambat";
+import { festivalsForDay } from "./festivals";
 
 export type GhadiPala = { ghadi: number; pala: number };
 
@@ -87,6 +88,8 @@ export type Panchang = {
   lunarMonthNe: string;
   festivalsEn: string[];
   festivalsNe: string[];
+  festivalBadgeEn: string;
+  festivalBadgeNe: string;
   rahuEn: string;
   yamagandaEn: string;
   gulikaEn: string;
@@ -172,40 +175,6 @@ const RAHU = [8, 2, 7, 5, 6, 4, 3];
 const YAMA = [5, 4, 3, 2, 1, 7, 6];
 const GULIKA = [7, 6, 5, 4, 3, 2, 1];
 
-function festivals(day: string, tithi: number, sunNow: number, sunNext: number, bsDay: number, bsMonth: number) {
-  const en: string[] = [];
-  const ne: string[] = [];
-  if (tithi === 10 || tithi === 25) {
-    en.push("Ekadashi");
-    ne.push("एकादशी");
-  }
-  if (tithi === 14) {
-    en.push("Purnima");
-    ne.push("पूर्णिमा");
-  }
-  if (tithi === 29) {
-    en.push("Amavasya");
-    ne.push("औंसी");
-  }
-  if (rashiIndex(sunNow) !== rashiIndex(sunNext)) {
-    en.push("Sankranti");
-    ne.push("संक्रान्ति");
-  }
-  if (bsMonth === 1 && bsDay === 1) {
-    en.push("Nepali New Year");
-    ne.push("नयाँ वर्ष");
-  }
-  if (day.slice(5) === "12-25") {
-    en.push("Christmas");
-    ne.push("क्रिसमस");
-  }
-  if (day.slice(5) === "01-01") {
-    en.push("New Year’s Day");
-    ne.push("नयाँ वर्षको दिन");
-  }
-  return { en, ne };
-}
-
 export function panchangForDay(day: string, place: Place): Panchang {
   const key = `${place.id}:${day}`;
   const cached = cache.get(key);
@@ -236,7 +205,18 @@ export function panchangForDay(day: string, place: Place): Panchang {
   const ns = nepalSambat(place, day);
   const lunar = purnimantaMonthAt(place, day);
   const nextSunrise = sunriseAt(place, addOne(day));
-  const feast = festivals(day, tithi, sun, sunMoon(nextSunrise).sun, bs.day, bs.month);
+  const feast = festivalsForDay({
+    day,
+    tithi,
+    lunarMonthEn: lunar.lunarEn,
+    varaIndex,
+    sunRashiNow: rashiIndex(sun),
+    sunRashiNext: rashiIndex(sunMoon(nextSunrise).sun),
+    bsMonth: bs.month,
+    bsDay: bs.day,
+    tithiShortEn: TITHI_EN[tithi],
+    tithiShortNe: TITHI_NE[tithi],
+  });
   const moonrise = moonriseAt(place, day);
   const moonset = moonsetAt(place, day);
   const positions = grahaPositions(sunrise);
@@ -297,6 +277,8 @@ export function panchangForDay(day: string, place: Place): Panchang {
     lunarMonthNe: lunar.lunarNe,
     festivalsEn: feast.en,
     festivalsNe: feast.ne,
+    festivalBadgeEn: feast.badgeEn,
+    festivalBadgeNe: feast.badgeNe,
     rahuEn: partWindow(sunrise, sunset, RAHU[varaIndex], zone),
     yamagandaEn: partWindow(sunrise, sunset, YAMA[varaIndex], zone),
     gulikaEn: partWindow(sunrise, sunset, GULIKA[varaIndex], zone),

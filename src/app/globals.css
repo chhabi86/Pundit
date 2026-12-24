@@ -52,6 +52,28 @@ a { color: inherit; }
   color: #fff;
 }
 
+.patro-day-today:not(.patro-day-active) {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.patro-day-sat .font-serif {
+  color: var(--saffron);
+}
+
+.patro-cell .patro-badge {
+  color: var(--saffron);
+}
+
+.patro-day-active .patro-badge {
+  color: #fff;
+}
+
+.patro-sidebar .patro-badge {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
@@ -72,6 +94,26 @@ a { color: inherit; }
 .shell {
   width: min(1120px, calc(100% - 2rem));
   margin-inline: auto;
+}
+
+.panchang-fold > summary {
+  list-style: none;
+}
+
+.panchang-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.panchang-fold .panchang-hide {
+  display: none;
+}
+
+.panchang-fold[open] .panchang-show {
+  display: none;
+}
+
+.panchang-fold[open] .panchang-hide {
+  display: inline-flex;
 }
 
 .card {

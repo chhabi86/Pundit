@@ -31,6 +31,11 @@
  * and tithi at local sunrise, with the year counted from 879 CE and the new year
  * at Kartik Shukla Pratipada.
  *
+ * Festivals and vratas use the tithi at local sunrise and the Purnimanta lunar
+ * month shown on the patro. Ekadashi names follow the month and paksha, such as
+ * Saphala Ekadashi on Pausha Krishna Ekadashi. Sankranti is the day the Sun
+ * enters the next sidereal rashi before the following sunrise.
+ *
  * Chandra gochar houses follow the owner's rule: 1, 3, 6, 7, 10, 11 favourable;
  * 2, 4, 5, 9, 12 caution; 8 Chandrashtama. Other graha houses follow common
  * gochara tables. Rahu kalam, Yamaganda, Gulika, and Abhijit are the usual

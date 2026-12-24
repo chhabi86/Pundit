@@ -6,16 +6,24 @@ export function PanchangCard({
   panchang,
   lang,
   placeName,
+  collapsible = false,
+  compact = false,
+  defaultOpen = false,
 }: {
   panchang: Panchang;
   lang: Lang;
   placeName: string;
+  collapsible?: boolean;
+  compact?: boolean;
+  defaultOpen?: boolean;
 }) {
   const ne = lang === "ne";
   const ghadi = (value: string) => (ne ? value.replace("ghadi", "घडी").replace("pala", "पला") : value);
   const dinaman = ne ? panchang.dinaman.replace(" h ", " घण्टा ").replace(" min", " मिनेट") : panchang.dinaman;
+  const festivals = ne ? panchang.festivalsNe : panchang.festivalsEn;
   const rows: [string, string][] = [
     [t(lang, "bsDate"), ne ? panchang.bsNe : panchang.bsEn],
+    [t(lang, "adDate"), panchang.day],
     [t(lang, "vara"), ne ? panchang.varaNe : panchang.varaEn],
     [t(lang, "nepalSambat"), ne ? panchang.nepalSambatNe : panchang.nepalSambatEn],
     [t(lang, "shaka"), ne ? panchang.shakaNe : panchang.shakaEn],
@@ -47,19 +55,29 @@ export function PanchangCard({
     [t(lang, "yamaganda"), panchang.yamagandaEn],
     [t(lang, "gulika"), panchang.gulikaEn],
     [t(lang, "abhijit"), panchang.abhijitEn],
-    [
-      t(lang, "festivals"),
-      (ne ? panchang.festivalsNe : panchang.festivalsEn).join(", ") || t(lang, "noFestival"),
-    ],
   ];
 
-  return (
-    <section className="card mt-8 p-5">
-      <h2 className="font-serif text-3xl text-indigo">
-        {t(lang, "panchangTitle")} · {placeName}
-      </h2>
-      <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "panchangLead")}</p>
-      <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+  const title = `${t(lang, "panchangTitle")} · ${placeName}`;
+  const heading = ne ? `${panchang.bsNe}, ${panchang.varaNe}` : `${panchang.bsEn}, ${panchang.varaEn}`;
+  const details = (
+    <>
+      <p className="mt-3 font-serif text-xl leading-7 text-indigo">{heading}</p>
+      <p className="text-sm text-muted">
+        {panchang.day} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
+      </p>
+      {festivals.length ? (
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {festivals.map((name) => (
+            <li key={name} className="rounded-full bg-[#f3e6d4] px-2.5 py-1 text-sm font-semibold text-saffron">
+              {name}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 text-sm text-muted">{t(lang, "noFestival")}</p>
+      )}
+      <p className="mt-3 text-sm leading-6 text-muted">{t(lang, "panchangLead")}</p>
+      <dl className={`mt-4 grid gap-3 ${compact ? "" : "sm:grid-cols-2"}`}>
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt className="text-sm font-semibold text-indigo">{label}</dt>
@@ -68,7 +86,7 @@ export function PanchangCard({
         ))}
       </dl>
       <h3 className="mt-5 font-serif text-2xl text-indigo">{t(lang, "grahaTitle")}</h3>
-      <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+      <ul className={`mt-2 grid gap-1 text-sm ${compact ? "" : "sm:grid-cols-2"}`}>
         {panchang.grahas.map((graha) => (
           <li key={graha.id}>
             {ne ? graha.nameNe : graha.nameEn}: {ne ? graha.rashiNe : graha.rashiEn} {graha.degree.toFixed(2)}°
@@ -76,6 +94,31 @@ export function PanchangCard({
           </li>
         ))}
       </ul>
+    </>
+  );
+
+  if (collapsible) {
+    return (
+      <details id="patro-details" className="panchang-fold card mt-4 p-4" open={defaultOpen || undefined}>
+        <summary className="flex cursor-pointer flex-col items-start gap-2">
+          <span className="font-serif text-xl leading-7 text-indigo">{title}</span>
+          <span className="text-sm text-muted">{heading}</span>
+          <span className="panchang-show inline-flex rounded-full border border-line px-3 py-1 text-sm font-semibold text-indigo">
+            {t(lang, "panchangShow")}
+          </span>
+          <span className="panchang-hide inline-flex rounded-full border border-line px-3 py-1 text-sm font-semibold text-indigo">
+            {t(lang, "panchangHide")}
+          </span>
+        </summary>
+        {details}
+      </details>
+    );
+  }
+
+  return (
+    <section className="card mt-8 p-5">
+      <h2 className="font-serif text-3xl text-indigo">{title}</h2>
+      {details}
     </section>
   );
 }

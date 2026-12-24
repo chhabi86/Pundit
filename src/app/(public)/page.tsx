@@ -11,7 +11,7 @@ import { RASHIS } from "@/lib/rashis";
 import { SITE_NAME } from "@/lib/site";
 import { isDate } from "@/lib/validate";
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ day?: string; open?: string }> }) {
   const lang = await getLang();
   const profile = await getProfile();
   const place = await getPlace();
@@ -94,63 +94,69 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      <PatroCalendar lang={lang} place={place} day={patroDay} />
-
-      <section className="shell py-6">
-        <h2 className="font-serif text-4xl text-indigo">{t(lang, "homeServicesTitle")}</h2>
-        <p className="mt-2 max-w-2xl text-muted">{t(lang, "homeServicesLead")}</p>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {[
-            ["serviceReading", "serviceReadingText"],
-            ["serviceKundli", "serviceKundliText"],
-            ["serviceMatch", "serviceMatchText"],
-            ["serviceAsk", "serviceAskText"],
-          ].map(([title, text]) => (
-            <article key={title} className="card p-5">
-              <h3 className="font-serif text-2xl text-indigo">{t(lang, title as "serviceReading")}</h3>
-              <p className="mt-2 leading-7 text-muted">{t(lang, text as "serviceReadingText")}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="shell py-10">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-serif text-4xl text-indigo">{t(lang, "homeRashifalTitle")}</h2>
-            <p className="mt-2 text-muted">{t(lang, "homeRashifalLead")}</p>
-          </div>
-          <Link href="/rashifal" className="btn btn-ghost">
-            {t(lang, "viewAllRashis")}
-          </Link>
-        </div>
-        {published && rashifal ? (
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {rashifal.entries.slice(0, 6).map((entry) => {
-              const rashi = RASHIS.find((item) => item.id === entry.rashi);
-              return (
-                <article key={entry.rashi} className="card p-4">
-                  <h3 className="font-semibold text-indigo">
-                    {rashi?.symbol} {rashi?.roman} · {rashi?.en}
-                  </h3>
-                  <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">
-                    {lang === "ne" ? entry.body_ne : entry.body_en}
-                  </p>
+      <div className="shell grid items-start gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="min-w-0">
+          <section className="py-2">
+            <h2 className="font-serif text-4xl text-indigo">{t(lang, "homeServicesTitle")}</h2>
+            <p className="mt-2 max-w-2xl text-muted">{t(lang, "homeServicesLead")}</p>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              {[
+                ["serviceReading", "serviceReadingText"],
+                ["serviceKundli", "serviceKundliText"],
+                ["serviceMatch", "serviceMatchText"],
+                ["serviceAsk", "serviceAskText"],
+              ].map(([title, text]) => (
+                <article key={title} className="card p-5">
+                  <h3 className="font-serif text-2xl text-indigo">{t(lang, title as "serviceReading")}</h3>
+                  <p className="mt-2 leading-7 text-muted">{t(lang, text as "serviceReadingText")}</p>
                 </article>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="card mt-6 p-5">{t(lang, "rashifalPending")}</p>
-        )}
-      </section>
+              ))}
+            </div>
+          </section>
 
-      <section className="shell pb-8">
-        <div className="card p-6">
-          <h2 className="font-serif text-2xl text-indigo">{t(lang, "disclaimerTitle")}</h2>
-          <p className="mt-2 leading-7 text-muted">{t(lang, "disclaimer")}</p>
+          <section className="py-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="font-serif text-4xl text-indigo">{t(lang, "homeRashifalTitle")}</h2>
+                <p className="mt-2 text-muted">{t(lang, "homeRashifalLead")}</p>
+              </div>
+              <Link href="/rashifal" className="btn btn-ghost">
+                {t(lang, "viewAllRashis")}
+              </Link>
+            </div>
+            {published && rashifal ? (
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {rashifal.entries.slice(0, 6).map((entry) => {
+                  const rashi = RASHIS.find((item) => item.id === entry.rashi);
+                  return (
+                    <article key={entry.rashi} className="card p-4">
+                      <h3 className="font-semibold text-indigo">
+                        {rashi?.symbol} {rashi?.roman} · {rashi?.en}
+                      </h3>
+                      <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">
+                        {lang === "ne" ? entry.body_ne : entry.body_en}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="card mt-6 p-5">{t(lang, "rashifalPending")}</p>
+            )}
+          </section>
+
+          <section className="pb-4">
+            <div className="card p-6">
+              <h2 className="font-serif text-2xl text-indigo">{t(lang, "disclaimerTitle")}</h2>
+              <p className="mt-2 leading-7 text-muted">{t(lang, "disclaimer")}</p>
+            </div>
+          </section>
         </div>
-      </section>
+
+        <aside className="min-w-0">
+          <PatroCalendar lang={lang} place={place} day={patroDay} today={today} detailsOpen={params.open === "1"} sidebar />
+        </aside>
+      </div>
     </>
   );
 }
