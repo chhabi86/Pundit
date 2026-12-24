@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { getIdentity } from "../../cursor/identity";
+import { getIdentity, requireTeamRole } from "../../cursor/identity";
 import { sql } from "./db";
 import { ADMIN_COOKIE } from "./site";
 
@@ -61,27 +61,19 @@ export function adminKeyMatches(candidate: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-const OWNER_SUB_SECRET = "admin_owner_sub";
-
-async function ownerIdentityMatches(sub: string): Promise<boolean> {
-  const existing = await sql<{ value: string }>("select value from app_secrets where name = $1", [
-    OWNER_SUB_SECRET,
-  ]);
-  if (existing[0]?.value) return existing[0].value === sub;
-  await sql("insert into app_secrets (name, value) values ($1, $2) on conflict (name) do nothing", [
-    OWNER_SUB_SECRET,
-    sub,
-  ]);
-  const stored = await sql<{ value: string }>("select value from app_secrets where name = $1", [
-    OWNER_SUB_SECRET,
-  ]);
-  return stored[0]?.value === sub;
+function signedInOwner(identity: Awaited<ReturnType<typeof getIdentity>>): boolean {
+  if (!identity.verified || identity.kind !== "person") return false;
+  if (identity.appVisibility === "private") return true;
+  if (identity.appVisibility === "team") {
+    return !(requireTeamRole(identity, ["admin"]) instanceof Response);
+  }
+  return false;
 }
 
 export async function getAdminAccess(headerSource?: Headers): Promise<AdminAccess> {
   const hdrs = headerSource ?? (await headers());
   const identity = await getIdentity(hdrs);
-  if (identity.verified && identity.kind === "person" && (await ownerIdentityMatches(identity.sub))) {
+  if (signedInOwner(identity) && identity.verified) {
     return {
       ok: true,
       label: identity.name || "Owner",
