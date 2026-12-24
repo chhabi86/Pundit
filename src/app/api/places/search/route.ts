@@ -1,0 +1,19 @@
+import { NextResponse } from "next/server";
+import { searchLiveTemples } from "@/lib/osm-temples";
+import { isKnownPlace } from "@/lib/places";
+import { clientIp, hashIp, rateLimited } from "@/lib/spam";
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const placeId = url.searchParams.get("place") ?? "";
+  const query = url.searchParams.get("q") ?? "";
+  if (!isKnownPlace(placeId)) {
+    return NextResponse.json({ error: "Unknown place" }, { status: 400 });
+  }
+  const ipHash = hashIp(clientIp(request));
+  if (await rateLimited(ipHash, "place-search", 80)) {
+    return NextResponse.json({ error: "Too many searches" }, { status: 429 });
+  }
+  const result = await searchLiveTemples(placeId, query);
+  return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
+}

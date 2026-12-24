@@ -47,7 +47,6 @@ export async function POST(request: Request) {
     !preferredTime ||
     !TYPES.has(consultationType) ||
     !MODES.has(visitMode) ||
-    !jyotishId ||
     !isKnownPlace(clientPlaceId)
   ) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
@@ -59,19 +58,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
 
-  const profile = await getJyotish(jyotishId);
+  const wantsMatch = !jyotishId || jyotishId === "match";
+  const profile = wantsMatch ? null : await getJyotish(jyotishId);
   const matches = await listApprovedJyotish(clientPlaceId, visitMode as "in_person" | "virtual");
-  if (!profile || profile.status !== "approved" || !matches.profiles.some((row) => row.id === profile.id)) {
+  if (!wantsMatch && (!profile || profile.status !== "approved" || !matches.profiles.some((row) => row.id === profile.id))) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
-  if (visitMode === "in_person" && !profile.offers_in_person) {
+  if (profile && visitMode === "in_person" && !profile.offers_in_person) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
-  if (visitMode === "virtual" && !profile.offers_virtual) {
+  if (profile && visitMode === "virtual" && !profile.offers_virtual) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
 
-  const open = await slotsForDate(preferredDate, jyotishId);
+  const open = await slotsForDate(preferredDate, wantsMatch ? undefined : jyotishId);
   if (!open.includes(preferredTime)) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
@@ -103,17 +103,17 @@ export async function POST(request: Request) {
       preferredTime,
       consultationType,
       notes || null,
-      jyotishId,
+      wantsMatch ? null : jyotishId,
       visitMode,
       clientPlaceId,
-      profile.fee_amount,
-      profile.commission_percent,
-      commissionAmount(profile.fee_amount, profile.commission_percent),
+      profile?.fee_amount ?? null,
+      profile?.commission_percent ?? null,
+      commissionAmount(profile?.fee_amount ?? null, profile?.commission_percent ?? null),
     ],
   );
   await recordSubmission(ipHash, "appointment");
   return NextResponse.json({
     ok: true,
-    jyotish: { name: profile.name, address: profile.address },
+    jyotish: { name: profile?.name || "BajgainJotish", address: profile?.address || "" },
   });
 }

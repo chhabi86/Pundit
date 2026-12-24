@@ -29,7 +29,7 @@ const COLUMNS = `id, name, address, place_id, country, city, latitude, longitude
 
 export async function searchTemples(placeId: string) {
   const place = placeById(placeId);
-  const rows = await sql<Temple>(`select ${COLUMNS} from temples where status = 'published'`);
+  const rows = await sql<Temple>(`select ${COLUMNS} from temples where status = 'published' and is_sample = false`);
   const ranked = rows
     .map((temple) => {
       const hasPoint = temple.latitude !== null && temple.longitude !== null;

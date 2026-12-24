@@ -73,7 +73,7 @@ export function PanditBookingForm({
     }
     let cancelled = false;
     setSlotState("loading");
-    fetch(`/api/slots?date=${encodeURIComponent(date)}&pandit=${encodeURIComponent(panditId)}`)
+    fetch(`/api/slots?date=${encodeURIComponent(date)}${panditId === "match" ? "" : `&pandit=${encodeURIComponent(panditId)}`}`)
       .then((response) => response.json())
       .then((payload: { slots?: string[] }) => {
         if (cancelled) return;
@@ -216,6 +216,14 @@ export function PanditBookingForm({
         <h2 className="font-serif text-2xl text-indigo">{m.matchingPandits}</h2>
         {matches?.scope === "country" ? <p className="mt-2 text-sm text-muted">{m.panditCountryFallback}</p> : null}
         {matches && matches.profiles.length === 0 ? <p className="mt-2 text-sm text-muted">{m.noLocalPandit}</p> : null}
+        <button
+          type="button"
+          className={panditId === "match" ? "btn btn-primary mt-3" : "btn btn-gold mt-3"}
+          aria-pressed={panditId === "match"}
+          onClick={() => setPanditId("match")}
+        >
+          {m.matchOption}
+        </button>
         <div className="mt-3 grid gap-3">
           {matches?.profiles.map((profile) => (
             <PanditCard

@@ -37,7 +37,7 @@ const COLUMNS = `id, name, photo_url, bio_en, bio_ne, specialties, languages, ex
 export async function listApprovedJyotish(placeId: string, mode: "in_person" | "virtual" | "any") {
   const place = placeById(placeId);
   const rows = await sql<JyotishProfile>(
-    `select ${COLUMNS} from jyotish_profiles where status = 'approved' order by featured desc, is_sample, name`,
+    `select ${COLUMNS} from jyotish_profiles where status = 'approved' and is_sample = false order by featured desc, name`,
   );
   const modeOk = (row: JyotishProfile) =>
     mode === "any" || (mode === "in_person" ? row.offers_in_person : row.offers_virtual);

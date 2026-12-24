@@ -5,7 +5,7 @@ import { sql } from "@/lib/db";
 import { commissionAmount } from "@/lib/money";
 import { getPandit, listApprovedPandits, RITUALS } from "@/lib/pandits";
 import { isKnownPlace } from "@/lib/places";
-import { slotsForPandit } from "@/lib/slots";
+import { slotsForDate, slotsForPandit } from "@/lib/slots";
 import { clientIp, hashIp, honeypotFilled, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean, cleanMultiline, contactOk, isDate, isTime } from "@/lib/validate";
 
@@ -31,7 +31,6 @@ export async function POST(request: Request) {
     !name ||
     !RITUALS.includes(ritual as (typeof RITUALS)[number]) ||
     !MODES.has(visitMode) ||
-    !panditId ||
     !isKnownPlace(clientPlaceId) ||
     !isDate(preferredDate) ||
     !isTime(preferredTime)
@@ -42,12 +41,13 @@ export async function POST(request: Request) {
   if (contact === "missing") return NextResponse.json({ error: apiError(lang, "errorContact") }, { status: 400 });
   if (contact === "email") return NextResponse.json({ error: apiError(lang, "errorEmail") }, { status: 400 });
 
-  const profile = await getPandit(panditId);
+  const wantsMatch = !panditId || panditId === "match";
+  const profile = wantsMatch ? null : await getPandit(panditId);
   const matches = await listApprovedPandits(clientPlaceId, visitMode as "in_person" | "virtual", ritual);
-  if (!profile || profile.status !== "approved" || !matches.profiles.some((row) => row.id === profile.id)) {
+  if (!wantsMatch && (!profile || profile.status !== "approved" || !matches.profiles.some((row) => row.id === profile.id))) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
-  const open = await slotsForPandit(preferredDate, panditId);
+  const open = wantsMatch ? await slotsForDate(preferredDate) : await slotsForPandit(preferredDate, panditId);
   if (!open.includes(preferredTime)) {
     return NextResponse.json({ error: apiError(lang, "errorRequired") }, { status: 400 });
   }
@@ -70,15 +70,15 @@ export async function POST(request: Request) {
       ritual,
       visitMode,
       clientPlaceId,
-      panditId,
+      wantsMatch ? null : panditId,
       preferredDate,
       preferredTime,
       notes || null,
-      profile.fee_amount,
-      profile.commission_percent,
-      commissionAmount(profile.fee_amount, profile.commission_percent),
+      profile?.fee_amount ?? null,
+      profile?.commission_percent ?? null,
+      commissionAmount(profile?.fee_amount ?? null, profile?.commission_percent ?? null),
     ],
   );
   await recordSubmission(ipHash, "pandit-booking");
-  return NextResponse.json({ ok: true, pandit: { name: profile.name, address: profile.address } });
+  return NextResponse.json({ ok: true, pandit: { name: profile?.name || "BajgainJotish", address: profile?.address || "" } });
 }

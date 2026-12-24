@@ -67,7 +67,7 @@ export function BookingForm({
     }
     let cancelled = false;
     setSlotState("loading");
-    fetch(`/api/slots?date=${encodeURIComponent(date)}&jyotish=${encodeURIComponent(jyotishId)}`)
+    fetch(`/api/slots?date=${encodeURIComponent(date)}${jyotishId === "match" ? "" : `&jyotish=${encodeURIComponent(jyotishId)}`}`)
       .then((response) => response.json())
       .then((payload: { slots?: string[] }) => {
         if (cancelled) return;
@@ -223,6 +223,14 @@ export function BookingForm({
         <h2 className="font-serif text-2xl text-indigo">{m.matchingJyotish}</h2>
         {matches?.scope === "country" ? <p className="mt-2 text-sm text-muted">{m.countryFallback}</p> : null}
         {matches && matches.profiles.length === 0 ? <p className="mt-2 text-sm text-muted">{m.noLocalJyotish}</p> : null}
+        <button
+          type="button"
+          className={jyotishId === "match" ? "btn btn-primary mt-3" : "btn btn-gold mt-3"}
+          aria-pressed={jyotishId === "match"}
+          onClick={() => setJyotishId("match")}
+        >
+          {m.matchOption}
+        </button>
         <div className="mt-3 grid gap-3">
           {matches?.profiles.map((profile) => (
             <JyotishCard

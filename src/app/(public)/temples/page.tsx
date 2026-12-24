@@ -6,7 +6,7 @@ import { getPlace } from "@/lib/place";
 
 export const metadata: Metadata = {
   title: "Hindu temples nearby",
-  description: "Search for Hindu temples near your city, with address, distance, and contact details when known.",
+  description: "Search for real Hindu temples near your selected state or province, with address, distance, and map links.",
 };
 
 export default async function TemplesPage() {

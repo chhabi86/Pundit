@@ -60,7 +60,7 @@ export async function listApprovedPandits(
 ) {
   const place = placeById(placeId);
   const rows = await sql<PanditProfile>(
-    `select ${COLUMNS} from pandit_profiles where status = 'approved' order by featured desc, is_sample, name`,
+    `select ${COLUMNS} from pandit_profiles where status = 'approved' and is_sample = false order by featured desc, name`,
   );
   const modeOk = (row: PanditProfile) =>
     mode === "any" || (mode === "in_person" ? row.offers_in_person : row.offers_virtual);

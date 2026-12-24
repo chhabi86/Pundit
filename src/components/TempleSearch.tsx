@@ -2,40 +2,66 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { messages } from "@/lib/i18n";
-import { PLACES } from "@/lib/places";
+import type { LiveTemple } from "@/lib/osm-temples";
+import { countriesInOrder, PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
-import type { TempleResult } from "@/lib/temples";
-import { safeHttpUrl } from "@/lib/validate";
 
-type SearchResult = { scope: "nearby" | "country" | "none"; temples: TempleResult[] };
+type SearchResult = { source?: string; label?: string; temples: LiveTemple[] };
 
 export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string }) {
   const m = messages(lang);
   const start = PLACES.find((place) => place.id === placeId) ?? PLACES[0];
   const [country, setCountry] = useState(start.country);
   const [cityId, setCityId] = useState(start.id);
+  const [query, setQuery] = useState("");
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [result, setResult] = useState<SearchResult | null>(null);
-  const countries = useMemo(() => [...new Set(PLACES.map((place) => place.country))], []);
+  const requestId = useMemo(() => ({ current: 0 }), []);
+  const countries = useMemo(() => countriesInOrder(), []);
   const cities = PLACES.filter((place) => place.country === country);
 
+  async function runSearch(nextPlace = cityId, nextQuery = query) {
+    const current = ++requestId.current;
+    setPending(true);
+    setFailed(false);
+    try {
+      const response = await fetch(`/api/places/search?place=${encodeURIComponent(nextPlace)}&q=${encodeURIComponent(nextQuery)}`);
+      const payload = (await response.json()) as SearchResult;
+      if (current !== requestId.current) return;
+      if (!response.ok) {
+        setFailed(true);
+        setResult({ temples: [] });
+        return;
+      }
+      setResult({ temples: payload.temples ?? [], source: payload.source, label: payload.label });
+    } catch {
+      if (current !== requestId.current) return;
+      setFailed(true);
+      setResult({ temples: [] });
+    } finally {
+      if (current === requestId.current) setPending(false);
+    }
+  }
+
   useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/temples?place=${encodeURIComponent(cityId)}`)
-      .then((response) => response.json())
-      .then((payload: SearchResult) => {
-        if (!cancelled) setResult(payload);
-      })
-      .catch(() => {
-        if (!cancelled) setResult({ scope: "none", temples: [] });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [cityId]);
+    const next = PLACES.find((place) => place.id === placeId) ?? PLACES[0];
+    setCountry(next.country);
+    setCityId(next.id);
+    void runSearch(next.id, "");
+    // Search when the visitor's saved location changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placeId]);
 
   return (
     <div className="grid gap-4">
-      <div className="card grid gap-4 p-5 md:grid-cols-2">
+      <form
+        className="card grid gap-4 p-5 md:grid-cols-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void runSearch();
+        }}
+      >
         <div className="field">
           <label htmlFor="temple_country">{m.countryLabel}</label>
           <select
@@ -44,8 +70,14 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
             onChange={(event) => {
               const nextCountry = event.target.value;
               setCountry(nextCountry);
-              const first = PLACES.find((place) => place.country === nextCountry);
-              if (first) setCityId(first.id);
+              const first =
+                nextCountry === "United States"
+                  ? PLACES.find((place) => place.id === "etna-oh")
+                  : PLACES.find((place) => place.country === nextCountry);
+              if (first) {
+                setCityId(first.id);
+                void runSearch(first.id, query);
+              }
             }}
           >
             {countries.map((item) => (
@@ -57,7 +89,14 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
         </div>
         <div className="field">
           <label htmlFor="temple_city">{m.cityLabel}</label>
-          <select id="temple_city" value={cityId} onChange={(event) => setCityId(event.target.value)}>
+          <select
+            id="temple_city"
+            value={cityId}
+            onChange={(event) => {
+              setCityId(event.target.value);
+              void runSearch(event.target.value, query);
+            }}
+          >
             {cities.map((place) => (
               <option key={place.id} value={place.id}>
                 {lang === "ne" ? place.cityNe : place.city}
@@ -65,33 +104,57 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
             ))}
           </select>
         </div>
-      </div>
-      {result?.scope === "country" ? <p className="text-sm text-muted">{m.templeCountryFallback}</p> : null}
-      {result && result.temples.length === 0 ? <p>{m.noTemples}</p> : null}
+        <div className="field md:col-span-2">
+          <label htmlFor="temple_query">{m.areaQuery}</label>
+          <div className="flex flex-wrap gap-2">
+            <input
+              id="temple_query"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={m.areaQueryHint}
+              className="min-w-0 flex-1"
+            />
+            <button className="btn btn-primary" type="submit">
+              {m.searchTemples}
+            </button>
+          </div>
+        </div>
+      </form>
+      {pending ? <p>{m.searching}</p> : null}
+      {result?.label ? <p className="text-sm text-muted">{m.calculatedFor}: {result.label}</p> : null}
+      {failed && !pending ? <p>{m.errorGeneric}</p> : null}
+      {result && result.temples.length === 0 && !pending && !failed ? <p>{m.noTemples}</p> : null}
       <div className="grid gap-4 md:grid-cols-2">
         {result?.temples.map((temple) => (
           <article key={temple.id} className="card p-5">
             <h2 className="font-serif text-2xl text-indigo">{temple.name}</h2>
             <p className="mt-1 text-sm text-muted">
-              {temple.city}, {temple.country}
+              {temple.city}, {temple.state}, {temple.country}
             </p>
-            {temple.featured ? <p className="mt-1 text-sm font-semibold text-gold">{m.featured}</p> : null}
-            {temple.is_sample ? <p className="mt-1 text-sm text-gold">{m.sampleTemple}</p> : null}
+            <p className="mt-1 text-sm font-semibold text-gold">{temple.source === "osm" ? m.osmSource : m.verifiedFallback}</p>
             <p className="mt-3 leading-7">{temple.address}</p>
-            {temple.distance_label ? (
-              <p className="mt-2 text-sm">
-                {m.distance}: {temple.distance_label}
+            <p className="mt-2 text-sm">
+              {m.distance}: {temple.distance_label}
+            </p>
+            {temple.phone ? <p className="mt-1 text-sm">{temple.phone}</p> : null}
+            {temple.hours ? (
+              <p className="mt-1 text-sm">
+                {m.openingHours}: {temple.hours}
               </p>
             ) : null}
-            {temple.phone ? <p className="mt-1 text-sm">{temple.phone}</p> : null}
-            {safeHttpUrl(temple.website) ? (
-              <p className="mt-1 text-sm">
-                <a href={safeHttpUrl(temple.website) ?? undefined} rel="noreferrer">
+            <p className="mt-2 flex flex-wrap gap-3 text-sm">
+              {temple.website ? (
+                <a href={temple.website} rel="noreferrer">
                   {m.website}
                 </a>
-              </p>
-            ) : null}
-            {temple.notes ? <p className="mt-2 text-sm leading-6 text-muted">{temple.notes}</p> : null}
+              ) : null}
+              <a href={temple.mapsUrl} rel="noreferrer">
+                {m.openMaps}
+              </a>
+              <a href={temple.osmUrl} rel="noreferrer">
+                OpenStreetMap
+              </a>
+            </p>
           </article>
         ))}
       </div>

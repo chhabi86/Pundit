@@ -6,7 +6,7 @@ import { getPlace } from "@/lib/place";
 
 export const metadata: Metadata = { title: "Book a pandit" };
 
-export default async function PanditBookPage({ searchParams }: { searchParams: Promise<{ pandit?: string }> }) {
+export default async function PanditBookPage({ searchParams }: { searchParams: Promise<{ pandit?: string; match?: string; place?: string }> }) {
   const lang = await getLang();
   const place = await getPlace();
   const params = await searchParams;
@@ -16,7 +16,7 @@ export default async function PanditBookPage({ searchParams }: { searchParams: P
         <h1 className="font-serif text-5xl text-indigo">{t(lang, "panditBookTitle")}</h1>
         <p className="mt-4 leading-8 text-muted">{t(lang, "panditBookLead")}</p>
       </div>
-      <PanditBookingForm lang={lang} placeId={place.id} initialPanditId={params.pandit} />
+      <PanditBookingForm lang={lang} placeId={params.place || place.id} initialPanditId={params.match === "1" ? "match" : params.pandit} />
     </section>
   );
 }

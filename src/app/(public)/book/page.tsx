@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Book a local Jyotish through BajgainJotish for an in-person visit or an online sitting.",
 };
 
-export default async function BookPage({ searchParams }: { searchParams: Promise<{ jyotish?: string }> }) {
+export default async function BookPage({ searchParams }: { searchParams: Promise<{ jyotish?: string; match?: string; place?: string }> }) {
   const lang = await getLang();
   const place = await getPlace();
   const params = await searchParams;
@@ -19,7 +19,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
         <h1 className="font-serif text-5xl text-indigo">{t(lang, "bookTitle")}</h1>
         <p className="mt-4 leading-8 text-muted">{t(lang, "bookLead")}</p>
       </div>
-      <BookingForm lang={lang} placeId={place.id} initialJyotishId={params.jyotish} />
+      <BookingForm lang={lang} placeId={params.place || place.id} initialJyotishId={params.match === "1" ? "match" : params.jyotish} />
     </section>
   );
 }
