@@ -9,6 +9,20 @@ import type { Lang } from "@/lib/site";
 
 const NE_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
 
+const SHORT_BADGE: Record<string, string> = {
+  Pratipada: "Pratip.",
+  Chaturthi: "Chatur.",
+  Panchami: "Panch.",
+  Ekadashi: "Ekad.",
+  Dwadashi: "Dwad.",
+  Trayodashi: "Trayod.",
+  Chaturdashi: "Chaturd.",
+  Sankranti: "Sankr.",
+  Shivaratri: "Shiv.",
+  Janmashtami: "Janma.",
+  "New Year": "New yr",
+};
+
 function digits(value: string | number, lang: Lang) {
   const text = String(value);
   return lang === "ne" ? text.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]) : text;
@@ -85,7 +99,8 @@ export function PatroCalendar({
           const selectedDay = ad === day;
           const isToday = ad === todayKey;
           const saturday = weekdayIndex(ad) === 6;
-          const badge = lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn;
+          const badgeFull = lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn;
+          const badge = lang === "ne" ? badgeFull : (SHORT_BADGE[badgeFull] ?? badgeFull);
           const festivals = lang === "ne" ? info.festivalsNe : info.festivalsEn;
           const tithiFull = lang === "ne" ? info.tithiNe : info.tithiEn;
           return (

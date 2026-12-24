@@ -69,9 +69,8 @@ a { color: inherit; }
 }
 
 .patro-sidebar .patro-badge {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 :focus-visible {
