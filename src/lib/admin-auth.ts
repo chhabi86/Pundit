@@ -88,10 +88,24 @@ export async function getAdminAccess(headerSource?: Headers): Promise<AdminAcces
   return { ok: false, reason: "signin" };
 }
 
+function headerOrigin(value: string | null): string | null {
+  if (!value || value === "null") return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
 export function requestIsSameOrigin(request: Request): boolean {
   const site = request.headers.get("sec-fetch-site");
   if (site === "same-origin" || site === "none") return true;
   if (site) return false;
-  const origin = request.headers.get("origin");
-  return Boolean(origin && origin !== "null");
+  const origin = headerOrigin(request.headers.get("origin"));
+  if (!origin) return false;
+  const referer = request.headers.get("referer");
+  if (!referer) return true;
+  return headerOrigin(referer) === origin;
 }

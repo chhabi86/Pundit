@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
 import { currentRashifalDay, ensureToday, getSettings } from "@/lib/rashifal";
 import { SITE_NAME } from "@/lib/site";
 
 export default async function AdminHomePage() {
+  if (!(await requireAdminPage())) return null;
   await ensureToday();
   const settings = await getSettings();
   const today = currentRashifalDay();

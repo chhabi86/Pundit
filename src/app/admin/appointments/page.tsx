@@ -1,8 +1,10 @@
 import { AppointmentManager, type AppointmentRow } from "@/components/admin/AppointmentManager";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
 import { listAllJyotish } from "@/lib/directory";
 
 export default async function AdminAppointmentsPage() {
+  if (!(await requireAdminPage())) return null;
   const rows = await sql<AppointmentRow>(
     `select a.id, a.name, a.email, a.phone, a.birth_date, a.birth_time, a.birth_place, a.preferred_date, a.preferred_time,
             a.consultation_type, a.notes, a.status, a.horoscope_text, a.horoscope_shared, a.share_token, a.is_sample,

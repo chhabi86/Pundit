@@ -1,7 +1,9 @@
 import { TempleManager } from "@/components/admin/TempleManager";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { listAllTemples } from "@/lib/temples";
 
 export default async function AdminTemplesPage() {
+  if (!(await requireAdminPage())) return null;
   const rows = await listAllTemples();
   return (
     <div>

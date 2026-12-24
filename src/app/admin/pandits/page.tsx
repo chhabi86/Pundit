@@ -1,7 +1,9 @@
 import { PanditManager } from "@/components/admin/PanditManager";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { listAllPandits } from "@/lib/pandits";
 
 export default async function AdminPanditsPage() {
+  if (!(await requireAdminPage())) return null;
   const rows = await listAllPandits();
   return (
     <div>

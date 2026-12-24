@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getAdminAccess, requestIsSameOrigin } from "./admin-auth";
 
+export async function requireAdminPage(): Promise<boolean> {
+  const access = await getAdminAccess();
+  return access.ok;
+}
+
 export async function requireAdminRequest(request: Request, mutate = false) {
   if (mutate && !requestIsSameOrigin(request)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });

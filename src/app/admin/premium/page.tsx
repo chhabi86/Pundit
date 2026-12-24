@@ -1,5 +1,6 @@
 import { sql } from "@/lib/db";
 import { PremiumEditor } from "@/components/admin/PremiumEditor";
+import { requireAdminPage } from "@/lib/admin-guard";
 
 type Offer = {
   id: string;
@@ -10,6 +11,7 @@ type Offer = {
 };
 
 export default async function AdminPremiumPage() {
+  if (!(await requireAdminPage())) return null;
   const offers = await sql<Offer>("select id, name_en, description_en, price_note, status from premium_offers order by id");
   return (
     <div>

@@ -1,7 +1,9 @@
 import { SettingsForm } from "@/components/admin/SettingsForm";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { getSettings } from "@/lib/rashifal";
 
 export default async function AdminSettingsPage() {
+  if (!(await requireAdminPage())) return null;
   const settings = await getSettings();
   return (
     <div>

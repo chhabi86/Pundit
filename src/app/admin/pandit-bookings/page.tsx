@@ -1,8 +1,10 @@
 import { PanditBookingManager, type PanditBookingRow } from "@/components/admin/PanditBookingManager";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
 import { listAllPandits } from "@/lib/pandits";
 
 export default async function AdminPanditBookingsPage() {
+  if (!(await requireAdminPage())) return null;
   const rows = await sql<PanditBookingRow>(
     `select b.id, b.name, b.email, b.phone, b.ritual, b.visit_mode, b.client_place_id, b.pandit_id,
             b.preferred_date, b.preferred_time, b.notes, b.status, b.meeting_link,

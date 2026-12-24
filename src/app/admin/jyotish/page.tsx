@@ -1,7 +1,9 @@
 import { JyotishManager } from "@/components/admin/JyotishManager";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { listAllJyotish } from "@/lib/directory";
 
 export default async function AdminJyotishPage() {
+  if (!(await requireAdminPage())) return null;
   const rows = await listAllJyotish();
   return (
     <div>

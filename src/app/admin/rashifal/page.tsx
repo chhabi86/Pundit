@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RashifalEditor } from "@/components/admin/RashifalEditor";
+import { requireAdminPage } from "@/lib/admin-guard";
 import { currentRashifalDay, ensureRecentDays, getDayWithEntries, getSettings, listAllDays } from "@/lib/rashifal";
 
 export default async function AdminRashifalPage({
@@ -7,6 +8,7 @@ export default async function AdminRashifalPage({
 }: {
   searchParams: Promise<{ day?: string }>;
 }) {
+  if (!(await requireAdminPage())) return null;
   await ensureRecentDays();
   const settings = await getSettings();
   const today = currentRashifalDay();
