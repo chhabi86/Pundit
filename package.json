@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "npx --yes tsx --test scripts/rashifal-rollover.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

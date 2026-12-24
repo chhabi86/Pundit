@@ -135,8 +135,25 @@ a { color: inherit; }
   cursor: pointer;
 }
 
+.menu-toggle { display: inline-flex; }
+
 @media (min-width: 1024px) {
   .menu-toggle { display: none; }
+}
+
+.mobile-nav {
+  max-height: min(calc(100dvh - 4.5rem), calc(100dvh - 9.25rem));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 430px) {
+  header .font-serif {
+    font-size: 1.05rem;
+  }
 }
 
 .nav-bilingual {
@@ -175,10 +192,12 @@ a { color: inherit; }
 
 #mobile-nav .nav-bilingual-ne {
   font-size: 0.95rem;
+  white-space: normal;
 }
 
 #mobile-nav .nav-bilingual-en {
   font-size: 0.75rem;
+  white-space: normal;
 }
 
 .btn-primary {

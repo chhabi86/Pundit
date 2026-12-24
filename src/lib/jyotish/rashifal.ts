@@ -3,16 +3,16 @@ import {
   GOCHAR_GOOD,
   GRAHA_EN,
   GRAHA_NE,
-  MOON_CAUTION,
-  MOON_FAVORABLE,
+  NAKSHATRAS,
   houseFrom,
+  nakshatraIndex,
   namaksharForRashi,
 } from "./constants";
 import type { Place } from "../places";
-import { drishtiHouses, grahaPositions, sunriseAt, type GrahaPosition } from "./ephemeris";
+import { grahaPositions, lagnaSidereal, sunriseAt, type GrahaPosition } from "./ephemeris";
 import { panchangForDay, type Panchang } from "./panchang";
 
-export const RASHIFAL_ENGINE = "siddhanta-lahiri-v3";
+export const RASHIFAL_ENGINE = "siddhanta-lahiri-v5";
 
 export type ComputedRashifal = {
   rashi: RashiId;
@@ -21,37 +21,66 @@ export type ComputedRashifal = {
   basis_en: string;
   basis_ne: string;
   namakshar: string;
+  influence_en: string;
+  influence_ne: string;
 };
 
-function moonTone(house: number): "favorable" | "caution" | "chandrashtama" {
-  if (house === 8) return "chandrashtama";
-  if (MOON_FAVORABLE.includes(house)) return "favorable";
-  if (MOON_CAUTION.includes(house)) return "caution";
-  return "caution";
+const ORDER = ["surya", "chandra", "mangal", "budha", "guru", "shukra", "shani", "rahu", "ketu"] as const;
+
+const WEEKDAY_COLOR = [
+  { en: "white", ne: "सेतो" },
+  { en: "red", ne: "रातो" },
+  { en: "green", ne: "हरियो" },
+  { en: "yellow", ne: "पहेंलो" },
+  { en: "white", ne: "सेतो" },
+  { en: "blue", ne: "नीलो" },
+  { en: "saffron", ne: "केसरी" },
+];
+
+function favorable(id: string, house: number) {
+  return GOCHAR_GOOD[id]?.includes(house) ?? false;
 }
 
-function grahaLine(positions: GrahaPosition[], fromRashi: number, lang: "en" | "ne"): string {
-  return positions
-    .filter((item) => item.id !== "chandra")
-    .map((item) => {
-      const house = houseFrom(fromRashi, item.rashi);
-      const good = GOCHAR_GOOD[item.id]?.includes(house);
-      const name = lang === "ne" ? GRAHA_NE[item.id] : GRAHA_EN[item.id];
-      const retro = item.retrograde ? (lang === "ne" ? ", वक्री" : ", retrograde") : "";
-      const verdict = good ? (lang === "ne" ? "अनुकूल" : "favourable") : lang === "ne" ? "सावधानी" : "caution";
-      return `${name} ${lang === "ne" ? "भाव" : "house"} ${house} (${verdict}${retro})`;
-    })
-    .join("; ");
+function grahaName(id: string, lang: "en" | "ne") {
+  return lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id];
 }
 
-function aspectNotes(positions: GrahaPosition[], moonRashi: number, lang: "en" | "ne"): string {
-  const hits = positions
-    .filter((item) => item.id !== "chandra" && drishtiHouses(item.rashi, moonRashi, item.id))
-    .map((item) => (lang === "ne" ? GRAHA_NE[item.id] : GRAHA_EN[item.id]));
-  if (hits.length === 0) {
-    return lang === "ne" ? "चन्द्रमाथि कुनै ग्रहको पूर्ण दृष्टि छैन।" : "No graha casts a full aspect on the Moon.";
+function houseOf(positions: GrahaPosition[], id: string, fromRashi: number) {
+  const graha = positions.find((item) => item.id === id);
+  if (!graha) throw new Error(`Missing ${id}`);
+  return houseFrom(fromRashi, graha.rashi);
+}
+
+function influenceLine(positions: GrahaPosition[], fromRashi: number, lang: "en" | "ne") {
+  const moonHouse = houseOf(positions, "chandra", fromRashi);
+  const keys = ["guru", "shani", "mangal", "budha"] as const;
+  const bits = keys.map((id) => {
+    const graha = positions.find((item) => item.id === id);
+    const house = houseOf(positions, id, fromRashi);
+    const retro = graha?.retrograde ? (lang === "ne" ? " वक्री" : " vakri") : "";
+    return `${grahaName(id, lang)} ${house}${retro}`;
+  });
+  if (lang === "ne") {
+    return `आजको ग्रह गोचर: चन्द्र भाव ${moonHouse}; ${bits.join(", ")}।`;
   }
-  return lang === "ne" ? `चन्द्रमाथि दृष्टि: ${hits.join(", ")}।` : `Aspects on the Moon: ${hits.join(", ")}.`;
+  return `Today's Graha Influence: Moon house ${moonHouse}; ${bits.join(", ")}.`;
+}
+
+function chartBasis(positions: GrahaPosition[], lagna: number, lang: "en" | "ne") {
+  const lagnaRashi = RASHIS[Math.floor(lagna / 30)];
+  const lagnaName = lang === "ne" ? lagnaRashi.ne : lagnaRashi.roman;
+  const rows = ORDER.map((id) => {
+    const graha = positions.find((item) => item.id === id);
+    if (!graha) return "";
+    const rashi = RASHIS[graha.rashi];
+    const nak = NAKSHATRAS[nakshatraIndex(graha.sidereal)];
+    const retro = graha.retrograde ? (lang === "ne" ? " वक्री" : " retrograde") : "";
+    const rashiName = lang === "ne" ? rashi.ne : rashi.roman;
+    const nakName = lang === "ne" ? nak.ne : nak.en;
+    return `${grahaName(id, lang)} ${rashiName} ${graha.degree.toFixed(2)}° ${nakName}${retro}`;
+  });
+  if (lang === "ne") return `सूर्योदय लग्न ${lagnaName} ${(lagna % 30).toFixed(2)}°। ${rows.join("; ")}।`;
+  return `Sunrise lagna ${lagnaName} ${(lagna % 30).toFixed(2)}°. ${rows.join("; ")}.`;
 }
 
 export function computeDayRashifal(
@@ -66,62 +95,70 @@ export function computeDayRashifal(
   const positions = grahaPositions(sunrise);
   const moon = positions.find((item) => item.id === "chandra");
   if (!moon) throw new Error("Moon position missing");
+  const lagna = lagnaSidereal(sunrise, place.latitude, place.longitude);
   const panchang = panchangForDay(day, place);
+  const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
+  const color = WEEKDAY_COLOR[weekday] ?? WEEKDAY_COLOR[0];
+  const moonNak = nakshatraIndex(moon.sidereal);
 
   const entries = RASHIS.map((rashi, index) => {
-    const house = houseFrom(index, moon.rashi);
-    const tone = moonTone(house);
+    const houses = Object.fromEntries(ORDER.map((id) => [id, houseOf(positions, id, index)])) as Record<(typeof ORDER)[number], number>;
+    const moonHouse = houses.chandra;
+    const chandrashtama = moonHouse === 8;
+    const lucky = ((moonNak + index) % 9) + 1;
     const syllables = namaksharForRashi(index).join(", ");
-    const moonNameEn = RASHIS[moon.rashi].roman;
-    const moonNameNe = RASHIS[moon.rashi].ne;
+    const influenceEn = influenceLine(positions, index, "en");
+    const influenceNe = influenceLine(positions, index, "ne");
 
-    let bodyEn: string;
-    let bodyNe: string;
-    if (tone === "chandrashtama") {
-      bodyEn = `Chandrashtama: the Moon is transiting ${moonNameEn}, the 8th house from ${rashi.roman}. Classical Chandra gochar treats this as a day for restraint in travel, speech, and new commitments. Keep decisions small and reversible.`;
-      bodyNe = `चन्द्राष्टम: चन्द्र ${moonNameNe} राशिमा छ, ${rashi.ne}बाट आठौं भाव। शास्त्रीय चन्द्र गोचरले यस दिन यात्रा, बोली र नयाँ प्रतिबद्धतामा संयम राख्न भन्छ। निर्णय साना र फर्काउन सकिने राख्नुहोस्।`;
-    } else if (tone === "favorable") {
-      bodyEn = `The Moon is in ${moonNameEn}, house ${house} from ${rashi.roman}. Chandra gochar counts houses 1, 3, 6, 7, 10 and 11 as favourable, so the day supports steady effort, meetings, and finishing work already begun.`;
-      bodyNe = `चन्द्र ${moonNameNe} राशिमा छ, ${rashi.ne}बाट भाव ${house}। चन्द्र गोचरले १, ३, ६, ७, १० र ११ भावलाई अनुकूल मान्छ, त्यसैले आज स्थिर प्रयास, भेटघाट र सुरु भएको काम सक्न सहयोग मिल्छ।`;
-    } else {
-      bodyEn = `The Moon is in ${moonNameEn}, house ${house} from ${rashi.roman}. Chandra gochar treats houses 2, 4, 5, 9 and 12 as requiring caution. Avoid unnecessary expense, haste, and disputes; review before you commit.`;
-      bodyNe = `चन्द्र ${moonNameNe} राशिमा छ, ${rashi.ne}बाट भाव ${house}। चन्द्र गोचरले २, ४, ५, ९ र १२ भावमा सावधानी माग्छ। अनावश्यक खर्च, हतार र विवादबाट बच्नुहोस्; प्रतिबद्ध हुनुअघि फेरि हेर्नुहोस्।`;
-    }
+    const careerGood = favorable("surya", houses.surya) || favorable("shani", houses.shani) || houses.surya === 10 || houses.guru === 10;
+    const moneyGood = houses.guru === 2 || houses.guru === 11 || houses.shukra === 2 || houses.shukra === 11 || moonHouse === 11;
+    const loveGood = favorable("shukra", houses.shukra) || houses.chandra === 7 || houses.guru === 7;
+    const healthCare = chandrashtama || houses.mangal === 6 || houses.shani === 6 || houses.mangal === 8;
 
-    const support = positions.filter(
-      (item) => item.id !== "chandra" && GOCHAR_GOOD[item.id]?.includes(houseFrom(index, item.rashi)),
-    );
-    const cautionGrahas = positions.filter(
-      (item) => item.id !== "chandra" && !GOCHAR_GOOD[item.id]?.includes(houseFrom(index, item.rashi)),
-    );
-    const supportEn = support.map((item) => GRAHA_EN[item.id]).join(", ");
-    const supportNe = support.map((item) => GRAHA_NE[item.id]).join(", ");
-    if (support.length > 0) {
-      bodyEn += ` Supporting transits from this rashi: ${supportEn}.`;
-      bodyNe += ` यस राशिबाट सहयोगी गोचर: ${supportNe}।`;
-    } else {
-      bodyEn += " No other graha is in a classically favourable transit house from this rashi today.";
-      bodyNe += " आज यस राशिबाट अन्य ग्रह शास्त्रीय अनुकूल गोचर भावमा छैनन्।";
-    }
-    const retro = cautionGrahas.filter((item) => item.retrograde && item.id !== "rahu" && item.id !== "ketu");
-    if (retro.length > 0) {
-      bodyEn += ` Retrograde and not in a favourable house from this rashi: ${retro.map((item) => GRAHA_EN[item.id]).join(", ")}.`;
-      bodyNe += ` यस राशिबाट अनुकूल भावमा नभई वक्री: ${retro.map((item) => GRAHA_NE[item.id]).join(", ")}।`;
-    }
+    const retro = positions.filter((item) => item.retrograde && item.id !== "rahu" && item.id !== "ketu" && !favorable(item.id, houseOf(positions, item.id, index)));
+
+    const bodyEn = [
+      chandrashtama
+        ? `Chandrashtama: the Moon is at ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].roman}, ${NAKSHATRAS[moonNak].en}, the 8th from ${rashi.roman}. Keep travel, speech, and new commitments restrained.`
+        : `The Moon is at ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].roman}, ${NAKSHATRAS[moonNak].en}, house ${moonHouse} from ${rashi.roman}. ${favorable("chandra", moonHouse) ? "Chandra gochar is favourable for steady work." : "Chandra gochar asks for caution before you commit."}`,
+      `Career: Surya is in house ${houses.surya} and Shani in house ${houses.shani} from ${rashi.roman}. ${careerGood ? "Work already underway can move if you stay specific." : "Do not force a new role today; finish the duty in front of you."}`,
+      `Finance: Guru is in house ${houses.guru} and Shukra in house ${houses.shukra}. ${moneyGood ? "Gains are more likely from completed agreements than from speculation." : "Review expenses twice and avoid lending what you cannot spare."}`,
+      `Relationships: Shukra's transit house is ${houses.shukra} and the Moon's is ${moonHouse}. ${loveGood ? "A calm, practical kindness will be received well." : "Listen fully before answering; do not turn a small slight into a contest."}`,
+      `Health: Mangal is in house ${houses.mangal} and Shani in house ${houses.shani}. ${healthCare ? "Protect sleep, and do not push through pain or haste." : "Regular meals and a short walk will keep the day steady."}`,
+      `Lucky colour ${color.en}, lucky number ${lucky}.`,
+      retro.length > 0
+        ? `Caution: ${retro.map((item) => GRAHA_EN[item.id]).join(", ")} ${retro.length === 1 ? "is" : "are"} retrograde and not in a favourable house from this rashi.`
+        : houses.rahu === 8 || houses.ketu === 8
+          ? "Caution: Rahu or Ketu occupies the 8th from this rashi, so avoid hidden risks and unclear papers."
+          : "No extra caution beyond the Moon's house is required if you keep promises small and clear.",
+    ].join(" ");
+
+    const bodyNe = [
+      chandrashtama
+        ? `चन्द्राष्टम: चन्द्र ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].ne}, ${NAKSHATRAS[moonNak].ne}, ${rashi.ne}बाट आठौं। यात्रा, बोली र नयाँ प्रतिबद्धतामा संयम राख्नुहोस्।`
+        : `चन्द्र ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].ne}, ${NAKSHATRAS[moonNak].ne}, ${rashi.ne}बाट भाव ${moonHouse}। ${favorable("chandra", moonHouse) ? "चन्द्र गोचर स्थिर कामका लागि अनुकूल छ।" : "चन्द्र गोचरले प्रतिबद्ध हुनुअघि सावधानी माग्छ।"}`,
+      `करियर: ${rashi.ne}बाट सूर्य भाव ${houses.surya} र शनि भाव ${houses.shani} मा छन्। ${careerGood ? "काम स्पष्ट राखे सुरु भएको काम अघि बढ्न सक्छ।" : "आज नयाँ भूमिका नजिक्याउनुहोस्; अगाडिको कर्तव्य सक्नुहोस्।"}`,
+      `धन: गुरु भाव ${houses.guru} र शुक्र भाव ${houses.shukra} मा छन्। ${moneyGood ? "सट्टाभन्दा पूरा भएको सहमतिबाट लाभ बढी सम्भव छ।" : "खर्च दुई पटक हेर्नुहोस् र नभ्याउने कुरा नदिनुहोस्।"}`,
+      `सम्बन्ध: शुक्रको गोचर भाव ${houses.shukra} र चन्द्रको भाव ${moonHouse} हो। ${loveGood ? "शान्त र व्यावहारिक दया राम्ररी लिइनेछ।" : "उत्तर दिनुअघि पूरा सुन्नुहोस्; सानो चित्त दुखाइलाई होड नबनाउनुहोस्।"}`,
+      `स्वास्थ्य: मंगल भाव ${houses.mangal} र शनि भाव ${houses.shani} मा छन्। ${healthCare ? "निद्रा जोगाउनुहोस्, पीडा वा हतारमा नदगुर्नुहोस्।" : "नियमित भोजन र छोटो हिँडाइले दिन स्थिर राख्छ।"}`,
+      `शुभ रङ ${color.ne}, शुभ अङ्क ${lucky}।`,
+      retro.length > 0
+        ? `सावधानी: ${retro.map((item) => GRAHA_NE[item.id]).join(", ")} वक्री छन् र यस राशिबाट अनुकूल भावमा छैनन्।`
+        : houses.rahu === 8 || houses.ketu === 8
+          ? "सावधानी: राहु वा केतु यस राशिबाट आठौंमा छन्, लुकेको जोखिम र अस्पष्ट कागजबाट बच्नुहोस्।"
+          : "वचन सानो र स्पष्ट राखे चन्द्रको भावबाहेक थप सावधानी चाहिँदैन।",
+    ].join(" ");
 
     const basisEn = [
       `Sunrise ${place.city} ${panchang.sunriseNpt} ${place.timeZone}. Lahiri ayanamsa ${panchang.ayanamsa.toFixed(4)}°.`,
-      `Moon sidereal ${moon.sidereal.toFixed(2)}° in ${moonNameEn}, house ${house} from ${rashi.roman}. Chandra gochar: ${tone === "favorable" ? "favourable" : tone}.`,
-      `${grahaLine(positions, index, "en")}.`,
-      aspectNotes(positions, moon.rashi, "en"),
+      chartBasis(positions, lagna, "en"),
+      influenceEn,
       `Namakshar: ${syllables}.`,
     ].join(" ");
-
     const basisNe = [
       `${place.cityNe} सूर्योदय ${panchang.sunriseNpt} स्थानीय समय। लाहिरी अयनांश ${panchang.ayanamsa.toFixed(4)}°।`,
-      `चन्द्र निरयण ${moon.sidereal.toFixed(2)}°, ${moonNameNe}, ${rashi.ne}बाट भाव ${house}। चन्द्र गोचर: ${tone === "chandrashtama" ? "चन्द्राष्टम" : tone === "favorable" ? "अनुकूल" : "सावधानी"}।`,
-      `${grahaLine(positions, index, "ne")}।`,
-      aspectNotes(positions, moon.rashi, "ne"),
+      chartBasis(positions, lagna, "ne"),
+      influenceNe,
       `नामाक्षर: ${syllables}।`,
     ].join(" ");
 
@@ -132,6 +169,8 @@ export function computeDayRashifal(
       basis_en: basisEn,
       basis_ne: basisNe,
       namakshar: syllables,
+      influence_en: influenceEn,
+      influence_ne: influenceNe,
     };
   });
 

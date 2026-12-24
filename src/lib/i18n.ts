@@ -51,8 +51,9 @@ const en = {
   servicesTitle: "Services",
   servicesLead: "Book a local Jyotish for a reading, a written kundli, or matching. Visits can be in person at the Jyotish address or online.",
   rashifalTitle: "Daily rashifal",
+  rashifalRollover: "Updates daily at 6:00 AM local time",
   rashifalLead:
-    "Guidance for all twelve rashis, written from the day’s sidereal transits. The Vedic day begins at local sunrise.",
+    "Guidance for all twelve rashis, written from the sunrise kundali and the nine graha transits of that day. Before 6:00 AM local time, yesterday's reading stays current.",
   panchangTitle: "Panchang",
   panchangLead: "Tithi, nakshatra, yoga, and karana at local sunrise. End times are clock time and ghadi-pala from sunrise.",
   sunrise: "Sunrise",
@@ -74,7 +75,7 @@ const en = {
   basisTitle: "Astrological basis",
   methodTitle: "How this rashifal is calculated",
   methodBody:
-    "Tithi, nakshatra, yoga, and karana follow Siddhanta Shiromani (Bhaskara II, 1150 CE): one tithi for each 12 degrees of Moon–Sun elongation, one nakshatra and one yoga for each 13 degrees 20 minutes, and one karana for each 6 degrees. Ghadi and pala are counted from local sunrise, with 60 ghadi in a day. The Siddhanta’s own medieval planetary motions are not used. Apparent positions come from the astronomy-engine ephemeris, then the Lahiri ayanamsa is subtracted. That ayanamsa starts from 23.857092 degrees at J2000 and is advanced with IAU 2006 precession and nutation; it approximates the Swiss Ephemeris Lahiri value and is not the Swiss Ephemeris program. Rahu and Ketu are the mean lunar nodes. Sunrise uses the chosen city’s coordinates. Bikram Sambat follows the published Nepali calendar table, Shaka follows the Indian national calendar, and Nepal Sambat follows the lunar month at sunrise. Festivals and vratas use the tithi at local sunrise and the same Purnimanta lunar month shown on the patro, including named Ekadashi, Purnima, Amavasya, Pradosh, Sankranti, and the major Nepali observances tied to those tithis. Chandra gochar houses 1, 3, 6, 7, 10, and 11 are favourable; houses 2, 4, 5, 9, and 12 call for caution; the 8th house is Chandrashtama. Rahu kalam, Yamaganda, Gulika, and Abhijit are the usual daytime divisions on a patro, not planetary calculations from the Siddhanta. The basis under each rashi lists the transits used for that reading.",
+    "Tithi, nakshatra, yoga, and karana follow Siddhanta Shiromani (Bhaskara II, 1150 CE): one tithi for each 12 degrees of Moon–Sun elongation, one nakshatra and one yoga for each 13 degrees 20 minutes, and one karana for each 6 degrees. Ghadi and pala are counted from local sunrise, with 60 ghadi in a day. The Siddhanta’s own medieval planetary motions are not used. Apparent positions come from the astronomy-engine ephemeris, then the Lahiri ayanamsa is subtracted. That ayanamsa starts from 23.857092 degrees at J2000 and is advanced with IAU 2006 precession and nutation; it approximates the Swiss Ephemeris Lahiri value and is not the Swiss Ephemeris program. Rahu and Ketu are the mean lunar nodes. Sunrise uses the chosen city’s coordinates. Bikram Sambat follows the published Nepali calendar table, Shaka follows the Indian national calendar, and Nepal Sambat follows the lunar month at sunrise. Festivals and vratas use the tithi at local sunrise and the same Purnimanta lunar month shown on the patro, including named Ekadashi, Purnima, Amavasya, Pradosh, Sankranti, and the major Nepali observances tied to those tithis. Chandra gochar houses 1, 3, 6, 7, 10, and 11 are favourable; houses 2, 4, 5, 9, and 12 call for caution; the 8th house is Chandrashtama. Rahu kalam, Yamaganda, Gulika, and Abhijit are the usual daytime divisions on a patro, not planetary calculations from the Siddhanta. Each reading uses the sunrise lagna and the houses of all nine grahas counted from that rashi. The basis under each rashi lists those positions.",
   rashifalArchive: "Past days",
   rashifalToday: "Today",
   rashifalGenerated: "Generated guidance",
@@ -330,7 +331,8 @@ const ne: Record<keyof typeof en, string> = {
   servicesTitle: "सेवाहरू",
   servicesLead: "कुण्डली हेराइ, लिखित कुण्डली वा गुण मिलानका लागि स्थानीय ज्योतिष बुक गर्नुहोस्। भेट ज्योतिषको ठेगानामा प्रत्यक्ष वा अनलाइन हुन सक्छ।",
   rashifalTitle: "दैनिक राशिफल",
-  rashifalLead: "बाह्रै राशिको मार्गदर्शन, दिनको निरयण गोचरबाट लेखिएको। वैदिक दिन स्थानीय सूर्योदयबाट सुरु हुन्छ।",
+  rashifalRollover: "हरेक दिन बिहान ६:०० स्थानीय समयमा अद्यावधिक",
+  rashifalLead: "बाह्रै राशिको मार्गदर्शन, त्यस दिनको सूर्योदय कुण्डली र नौ ग्रहको गोचरबाट लेखिएको। स्थानीय समय बिहान ६:०० अघि हिजोको राशिफल नै रहन्छ।",
   panchangTitle: "पञ्चाङ्ग",
   panchangLead: "स्थानीय सूर्योदयको तिथि, नक्षत्र, योग र करण। समाप्ति समय घडीको समय र सूर्योदयबाट घडी-पला दुवैमा।",
   sunrise: "सूर्योदय",
@@ -352,7 +354,7 @@ const ne: Record<keyof typeof en, string> = {
   basisTitle: "ज्योतिषीय आधार",
   methodTitle: "यो राशिफल कसरी गणना हुन्छ",
   methodBody:
-    "तिथि, नक्षत्र, योग र करण सिद्धान्त शिरोमणि (भास्कराचार्य, सन् ११५०) का अङ्गअनुसार छन्: चन्द्र र सूर्यको अन्तरको प्रत्येक १२ अंशमा एक तिथि, प्रत्येक १३ अंश २० कलामा एक नक्षत्र र एक योग, र प्रत्येक ६ अंशमा एक करण। घडी र पला स्थानीय सूर्योदयबाट गनिन्छ, एक दिनमा ६० घडी। सिद्धान्तका मध्यकालीन ग्रहगति यहाँ प्रयोग गरिएका छैनन्। स्पष्ट स्थिति astronomy-engine बाट लिइन्छ, त्यसपछि लाहिरी अयनांश घटाइन्छ। यो अयनांश J2000 मा २३.८५७०९२ अंशबाट सुरु भई IAU 2006 अयन र नति अनुसार बढ्छ; यो स्विस एफेमेरिसको लाहिरी मानको अनुमान हो, स्विस एफेमेरिस कार्यक्रम होइन। राहु र केतु मध्यम चन्द्रपात हुन्। सूर्योदय छानिएको शहरको अक्षांश, देशान्तर र उचाइबाट निकालिन्छ। विक्रम संवत् प्रकाशित नेपाली पात्रो तालिकाअनुसार, शक संवत् भारतीय राष्ट्रिय पात्रोअनुसार, र नेपाल संवत् सूर्योदयको चन्द्र मासअनुसार छ। चाडपर्व र व्रत स्थानीय सूर्योदयको तिथि र पात्रोमा देखाइएको पूर्णिमान्त चन्द्र मासअनुसार छन्, नामसहितको एकादशी, पूर्णिमा, औंसी, प्रदोष, संक्रान्ति र ती तिथिमा पर्ने मुख्य नेपाली पर्वसहित। चन्द्र गोचरमा १, ३, ६, ७, १० र ११ भाव अनुकूल, २, ४, ५, ९ र १२ भावमा सावधानी, र आठौं भाव चन्द्राष्टम। राहुकाल, यमगण्ड, गुलिक र अभिजित पात्रोका दिनका भाग हुन्, सिद्धान्तका ग्रहगणना होइनन्। प्रत्येक राशिको आधारमा त्यस पाठका गोचर लेखिएका छन्।",
+    "तिथि, नक्षत्र, योग र करण सिद्धान्त शिरोमणि (भास्कराचार्य, सन् ११५०) का अङ्गअनुसार छन्: चन्द्र र सूर्यको अन्तरको प्रत्येक १२ अंशमा एक तिथि, प्रत्येक १३ अंश २० कलामा एक नक्षत्र र एक योग, र प्रत्येक ६ अंशमा एक करण। घडी र पला स्थानीय सूर्योदयबाट गनिन्छ, एक दिनमा ६० घडी। सिद्धान्तका मध्यकालीन ग्रहगति यहाँ प्रयोग गरिएका छैनन्। स्पष्ट स्थिति astronomy-engine बाट लिइन्छ, त्यसपछि लाहिरी अयनांश घटाइन्छ। यो अयनांश J2000 मा २३.८५७०९२ अंशबाट सुरु भई IAU 2006 अयन र नति अनुसार बढ्छ; यो स्विस एफेमेरिसको लाहिरी मानको अनुमान हो, स्विस एफेमेरिस कार्यक्रम होइन। राहु र केतु मध्यम चन्द्रपात हुन्। सूर्योदय छानिएको शहरको अक्षांश, देशान्तर र उचाइबाट निकालिन्छ। विक्रम संवत् प्रकाशित नेपाली पात्रो तालिकाअनुसार, शक संवत् भारतीय राष्ट्रिय पात्रोअनुसार, र नेपाल संवत् सूर्योदयको चन्द्र मासअनुसार छ। चाडपर्व र व्रत स्थानीय सूर्योदयको तिथि र पात्रोमा देखाइएको पूर्णिमान्त चन्द्र मासअनुसार छन्, नामसहितको एकादशी, पूर्णिमा, औंसी, प्रदोष, संक्रान्ति र ती तिथिमा पर्ने मुख्य नेपाली पर्वसहित। चन्द्र गोचरमा १, ३, ६, ७, १० र ११ भाव अनुकूल, २, ४, ५, ९ र १२ भावमा सावधानी, र आठौं भाव चन्द्राष्टम। राहुकाल, यमगण्ड, गुलिक र अभिजित पात्रोका दिनका भाग हुन्, सिद्धान्तका ग्रहगणना होइनन्। प्रत्येक पाठले सूर्योदय लग्न र त्यस राशिबाट गनिएका नौ ग्रहका भाव प्रयोग गर्छ। प्रत्येक राशिको आधारमा ती स्थिति लेखिएका छन्।",
   rashifalArchive: "अघिल्ला दिन",
   rashifalToday: "आज",
   rashifalGenerated: "तयार पारिएको मार्गदर्शन",

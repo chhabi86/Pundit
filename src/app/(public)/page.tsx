@@ -6,6 +6,7 @@ import { getPlace } from "@/lib/place";
 import { DEFAULT_PLACE_ID } from "@/lib/places";
 import { getProfile } from "@/lib/profile";
 import { computeDayRashifal } from "@/lib/jyotish/rashifal";
+import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { currentRashifalDay, ensureToday, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { SITE_NAME } from "@/lib/site";
@@ -17,7 +18,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const place = await getPlace();
   const params = await searchParams;
   const today = currentRashifalDay(place);
-  const patroDay = params.day && isDate(params.day) ? params.day : today;
+  const patroDay = params.day && isDate(params.day) ? params.day : vedicDay(place);
   let rashifal = null as Awaited<ReturnType<typeof getDayWithEntries>>;
   if (place.id === DEFAULT_PLACE_ID) {
     await ensureToday();

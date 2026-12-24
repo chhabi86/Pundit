@@ -37,6 +37,9 @@ export default async function RashifalPage() {
       <p className="mt-3 text-sm text-muted">
         {today} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
       </p>
+      <p className="mt-1 text-sm text-muted">
+        {t(lang, "rashifalRollover")} · {place.timeZone}
+      </p>
 
       {published && record ? (
         <div className="mt-8 grid gap-4">
@@ -52,6 +55,9 @@ export default async function RashifalPage() {
                   <p className="mt-2 text-sm text-muted">
                     {t(lang, "namakshar")}: {lang === "ne" ? namaksharInNepali(entry.namakshar) : entry.namakshar}
                   </p>
+                ) : null}
+                {(lang === "ne" ? entry.influence_ne : entry.influence_en) ? (
+                  <p className="mt-2 text-sm font-semibold text-indigo">{lang === "ne" ? entry.influence_ne : entry.influence_en}</p>
                 ) : null}
                 <p className="mt-3 leading-8">{lang === "ne" ? entry.body_ne : entry.body_en}</p>
                 {(lang === "ne" ? entry.basis_ne : entry.basis_en) ? (

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "./db";
 import { computeDayRashifal, RASHIFAL_ENGINE } from "./jyotish/rashifal";
-import { vedicDay } from "./jyotish/ephemeris";
+import { addDays, localDate } from "./localtime";
 import { DEFAULT_PLACE_ID, placeById, type Place } from "./places";
 import type { Panchang } from "./jyotish/panchang";
 import { RASHIS, type RashiId } from "./rashis";
@@ -24,6 +24,8 @@ export type RashifalEntry = {
   basis_en: string | null;
   basis_ne: string | null;
   namakshar: string | null;
+  influence_en: string | null;
+  influence_ne: string | null;
 };
 
 export function generateRashifal(day: string, place: Place = placeById(DEFAULT_PLACE_ID)) {
@@ -60,15 +62,40 @@ export function todayInZone(timeZone: string): string {
   }).format(new Date());
 }
 
-export function currentRashifalDay(place: Place = placeById(DEFAULT_PLACE_ID)): string {
-  return vedicDay(place);
+/** Daily rashifal rolls over at 6:00 AM in the visitor's IANA time zone. */
+export const RASHIFAL_ROLLOVER_HOUR = 6;
+
+export function localHourInZone(timeZone: string, now = new Date()): number {
+  const hour = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "2-digit",
+    hourCycle: "h23",
+  })
+    .formatToParts(now)
+    .find((part) => part.type === "hour")?.value;
+  return Number(hour ?? "0");
+}
+
+/**
+ * Active rashifal date for a location. Before 6:00 AM local time, yesterday's
+ * local date is still current. At 6:00 AM and after, the local civil date is used.
+ * The sunrise kundali is still calculated for that chosen date.
+ */
+export function rashifalDayForZone(timeZone: string, now = new Date()): string {
+  const localDay = localDate(now, timeZone);
+  if (localHourInZone(timeZone, now) < RASHIFAL_ROLLOVER_HOUR) return addDays(localDay, -1);
+  return localDay;
+}
+
+export function currentRashifalDay(place: Place = placeById(DEFAULT_PLACE_ID), now = new Date()): string {
+  return rashifalDayForZone(place.timeZone, now);
 }
 
 async function storeComputed(dayId: string, day: string, overwriteBodies: boolean) {
   const computed = computeDayRashifal(day, placeById(DEFAULT_PLACE_ID));
   await sql(
-    "update rashifal_days set panchang_json = $2, sunrise_npt = $3, engine = $4, updated_at = now() where id = $1",
-    [dayId, JSON.stringify(computed.panchang), computed.panchang.sunriseNpt, RASHIFAL_ENGINE],
+    "update rashifal_days set panchang_json = $2, sunrise_npt = $3, updated_at = now() where id = $1",
+    [dayId, JSON.stringify(computed.panchang), computed.panchang.sunriseNpt],
   );
   const present = new Map(
     (
@@ -82,9 +109,9 @@ async function storeComputed(dayId: string, day: string, overwriteBodies: boolea
     if (!present.has(entry.rashi)) {
       try {
         await sql(
-          `insert into rashifal_entries (id, day_id, rashi, body_en, body_ne, basis_en, basis_ne, namakshar)
-           values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-          [randomUUID(), dayId, entry.rashi, entry.body_en, entry.body_ne, entry.basis_en, entry.basis_ne, entry.namakshar],
+          `insert into rashifal_entries (id, day_id, rashi, body_en, body_ne, basis_en, basis_ne, namakshar, influence_en, influence_ne)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          [randomUUID(), dayId, entry.rashi, entry.body_en, entry.body_ne, entry.basis_en, entry.basis_ne, entry.namakshar, entry.influence_en, entry.influence_ne],
         );
       } catch {
         // Another request may have inserted the same rashi.
@@ -94,19 +121,21 @@ async function storeComputed(dayId: string, day: string, overwriteBodies: boolea
     if (overwriteBodies) {
       await sql(
         `update rashifal_entries
-         set body_en = $3, body_ne = $4, basis_en = $5, basis_ne = $6, namakshar = $7
+         set body_en = $3, body_ne = $4, basis_en = $5, basis_ne = $6, namakshar = $7, influence_en = $8, influence_ne = $9
          where day_id = $1 and rashi = $2`,
-        [dayId, entry.rashi, entry.body_en, entry.body_ne, entry.basis_en, entry.basis_ne, entry.namakshar],
+        [dayId, entry.rashi, entry.body_en, entry.body_ne, entry.basis_en, entry.basis_ne, entry.namakshar, entry.influence_en, entry.influence_ne],
       );
-    } else if (!present.get(entry.rashi)) {
+    } else {
       await sql(
         `update rashifal_entries
-         set basis_en = $3, basis_ne = $4, namakshar = $5
+         set basis_en = coalesce(basis_en, $3), basis_ne = coalesce(basis_ne, $4), namakshar = coalesce(namakshar, $5),
+             influence_en = coalesce(influence_en, $6), influence_ne = coalesce(influence_ne, $7)
          where day_id = $1 and rashi = $2`,
-        [dayId, entry.rashi, entry.basis_en, entry.basis_ne, entry.namakshar],
+        [dayId, entry.rashi, entry.basis_en, entry.basis_ne, entry.namakshar, entry.influence_en, entry.influence_ne],
       );
     }
   }
+  await sql("update rashifal_days set engine = $2, updated_at = now() where id = $1", [dayId, RASHIFAL_ENGINE]);
 }
 
 export async function regenerateDay(day: string): Promise<void> {
@@ -192,7 +221,7 @@ export async function getDayWithEntries(day: string) {
   const record = days[0];
   if (!record) return null;
   const entries = await sql<RashifalEntry>(
-    "select rashi, body_en, body_ne, basis_en, basis_ne, namakshar from rashifal_entries where day_id = $1",
+    "select rashi, body_en, body_ne, basis_en, basis_ne, namakshar, influence_en, influence_ne from rashifal_entries where day_id = $1",
     [record.id],
   );
   const order = new Map(RASHIS.map((rashi, index) => [rashi.id, index]));

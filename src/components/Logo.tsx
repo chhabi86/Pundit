@@ -10,7 +10,7 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <path d="M24 8v6M24 34v6M8 24h6M34 24h6M13 13l4 4M31 31l4 4M35 13l-4 4M17 31l-4 4" stroke="#c4a15a" strokeWidth="1.2" />
         <circle cx="24" cy="24" r="2.4" fill="#c4a15a" />
       </svg>
-      <span className="font-serif text-[1.35rem] tracking-tight text-indigo">{SITE_NAME}</span>
+      <span className="truncate font-serif text-[1.35rem] tracking-tight text-indigo">{SITE_NAME}</span>
     </span>
   );
 }
