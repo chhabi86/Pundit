@@ -4,6 +4,7 @@ import { grahaPositions, lagnaSidereal, lahiriAyanamsa } from "./ephemeris";
 import { RASHIS } from "../rashis";
 import type { Place } from "../places";
 import { buildSaralReport } from "./saral-kundli";
+import { buildChina } from "./china";
 
 export type BirthInput = {
   date: string;
@@ -40,6 +41,33 @@ export function computeKundli(input: BirthInput) {
   const nak = nakshatraIndex(moon.sidereal);
   const pada = padaIndex(moon.sidereal);
   const dasha = vimshottari(moon.sidereal, when);
+  const saral = input.place
+    ? buildSaralReport({
+        date: input.date,
+        time: input.time,
+        when,
+        place: input.place,
+        lagnaRashi,
+        lagnaDegree: lagna % 30,
+        moonSidereal: moon.sidereal,
+        positions,
+      })
+    : null;
+  const china =
+    input.place && saral
+      ? buildChina({
+          date: input.date,
+          time: input.time,
+          when,
+          place: input.place,
+          lagnaRashi,
+          lagnaDegree: lagna % 30,
+          moonRashi: moon.rashi,
+          moonSidereal: moon.sidereal,
+          positions,
+          saral,
+        })
+      : null;
   return {
     whenUtc: when.toISOString(),
     ayanamsa: lahiriAyanamsa(when),
@@ -53,18 +81,8 @@ export function computeKundli(input: BirthInput) {
     positions,
     dasha,
     houseSystem: "whole-sign" as const,
-    saral: input.place
-      ? buildSaralReport({
-          date: input.date,
-          time: input.time,
-          when,
-          place: input.place,
-          lagnaRashi,
-          lagnaDegree: lagna % 30,
-          moonSidereal: moon.sidereal,
-          positions,
-        })
-      : null,
+    saral,
+    china,
   };
 }
 

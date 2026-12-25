@@ -301,6 +301,69 @@ a { color: inherit; }
 
 .hint { color: var(--muted); font-size: 0.88rem; }
 
+.china-scroll {
+  position: relative;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 1.2rem 1.6rem 1.4rem;
+  color: #2a2118;
+  background-color: #f6f1e3;
+  background-image:
+    radial-gradient(rgba(120, 90, 40, 0.05) 0.6px, transparent 0.7px),
+    linear-gradient(180deg, rgba(255, 252, 244, 0.7), rgba(236, 224, 196, 0.35));
+  background-size: 3px 3px, 100% 100%;
+  border: 1px solid #c9b48a;
+  box-shadow: 0 10px 30px rgba(70, 48, 20, 0.08);
+  font-family: var(--font-ne), serif;
+}
+.china-border, .china-border-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background:
+    repeating-linear-gradient(180deg, #9d1d28 0 8px, #1c1712 8px 10px, transparent 10px 16px),
+    repeating-linear-gradient(90deg, transparent 0 4px, rgba(157, 29, 40, 0.35) 4px 6px);
+}
+.china-border { left: 0; }
+.china-border-right { right: 0; }
+.china-lotus { text-align: center; }
+.china-lotus svg { width: 180px; height: 64px; }
+.china-flourish {
+  height: 8px;
+  margin: 0.2rem 1.5rem 0.6rem;
+  background: repeating-linear-gradient(90deg, #9d1d28 0 10px, transparent 10px 14px, #1c1712 14px 16px, transparent 16px 22px);
+}
+.china-scroll h2, .china-scroll h3 { text-align: center; color: #7a1f1f; font-size: 1.35rem; margin: 0.4rem 0; }
+.china-verse { text-align: center; line-height: 1.7; font-size: 0.92rem; }
+.china-lines p {
+  margin: 0;
+  padding: 0.28rem 0.15rem;
+  border-bottom: 1px solid rgba(122, 31, 31, 0.28);
+  line-height: 1.55;
+  font-size: 0.92rem;
+}
+.china-lines b { color: #7a1f1f; font-weight: 700; }
+.china-rule { border-top: 3px double #7a1f1f; margin: 0.7rem 0; }
+.china-graha { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.2rem; text-align: center; font-size: 0.78rem; }
+.china-graha div { display: grid; gap: 0.1rem; }
+.china-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.china-chart-title { text-align: center; color: #7a1f1f; margin: 0 0 0.3rem; }
+.china-chart svg { width: 100%; height: auto; }
+.china-dasha { margin-top: 0.6rem; }
+.china-dasha > p { text-align: center; color: #7a1f1f; margin: 0 0 0.3rem; }
+.china-dasha-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); gap: 0.25rem; }
+.china-dasha-row div { border: 1px solid rgba(122, 31, 31, 0.35); padding: 0.25rem; text-align: center; font-size: 0.72rem; display: grid; }
+@media (max-width: 520px) {
+  .china-charts { grid-template-columns: 1fr; }
+  .china-graha { font-size: 0.68rem; }
+}
+@media print {
+  body * { visibility: hidden; }
+  #china-scroll, #china-scroll * { visibility: visible; }
+  #china-scroll { position: absolute; left: 0; top: 0; width: 100%; max-width: none; box-shadow: none; }
+}
+
 .hp {
   position: absolute;
   left: -10000px;

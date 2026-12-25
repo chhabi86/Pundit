@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
+import { ChinaScroll } from "@/components/ChinaScroll";
 import { KundliReport } from "@/components/KundliReport";
 import { messages } from "@/lib/i18n";
 import { placeById, placeLabel } from "@/lib/places";
@@ -32,6 +33,7 @@ type Chart = {
     currentAntardasha: { lord: string; start: string; end: string };
   };
   saral: Parameters<typeof KundliReport>[0]["report"] | null;
+  china: Parameters<typeof ChinaScroll>[0]["china"] | null;
 };
 
 function grahaName(id: string, lang: Lang): string {
@@ -43,12 +45,18 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
   const [chart, setChart] = useState<(Chart & { calculatedFor?: string | null }) | null>(null);
   const [error, setError] = useState("");
   const [calculatedFor, setCalculatedFor] = useState("");
+  const [names, setNames] = useState({ child: "", father: "", mother: "" });
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     const data = new FormData(event.currentTarget);
     const placeIdValue = String(data.get("birth_place") ?? "");
+    setNames({
+      child: String(data.get("child_name") ?? ""),
+      father: String(data.get("father_name") ?? ""),
+      mother: String(data.get("mother_name") ?? ""),
+    });
     const response = await fetch("/api/kundli", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -83,12 +91,39 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
           </div>
         </div>
         <BirthPlaceFields lang={lang} placeId={placeId} prefix="birth" />
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="field">
+            <label htmlFor="child_name">{lang === "ne" ? "नाम (वैकल्पिक)" : "Name (optional) / नाम"}</label>
+            <input id="child_name" name="child_name" type="text" autoComplete="name" />
+          </div>
+          <div className="field">
+            <label htmlFor="father_name">{lang === "ne" ? "पिताको नाम (वैकल्पिक)" : "Father's name (optional) / पिताको नाम"}</label>
+            <input id="father_name" name="father_name" type="text" />
+          </div>
+          <div className="field">
+            <label htmlFor="mother_name">{lang === "ne" ? "माताको नाम (वैकल्पिक)" : "Mother's name (optional) / माताको नाम"}</label>
+            <input id="mother_name" name="mother_name" type="text" />
+          </div>
+        </div>
         <button className="btn btn-primary w-fit" type="submit">
           {m.calculate}
         </button>
         {error ? <p role="alert">{error}</p> : null}
       </form>
 
+      {chart?.china ? (
+        <div className="grid gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">
+              {lang === "ne" ? "परम्परागत चिना" : "Traditional China / चिना"}
+            </p>
+            <button className="btn btn-primary" type="button" onClick={() => window.print()}>
+              {lang === "ne" ? "चिना छाप्नुहोस् / PDF" : "Print / Save China as PDF"}
+            </button>
+          </div>
+          <ChinaScroll china={chart.china} childName={names.child} fatherName={names.father} motherName={names.mother} />
+        </div>
+      ) : null}
       {chart ? (
         <section className="card p-6">
           <p className="text-sm text-muted">
