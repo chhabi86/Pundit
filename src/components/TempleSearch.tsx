@@ -26,7 +26,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
     setPending(true);
     setFailed(false);
     try {
-      const response = await fetch(`/api/places/search?place=${encodeURIComponent(nextPlace)}&q=${encodeURIComponent(nextQuery)}`);
+      const response = await fetch(`/api/temples?place=${encodeURIComponent(nextPlace)}&q=${encodeURIComponent(nextQuery)}`);
       const payload = (await response.json()) as SearchResult;
       if (current !== requestId.current) return;
       if (!response.ok) {

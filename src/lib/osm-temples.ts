@@ -23,9 +23,23 @@ export type LiveTemple = {
 };
 
 type CacheEntry = { expires: number; temples: LiveTemple[] };
+type OsmElement = {
+  type: string;
+  id: number;
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+  tags?: Record<string, string>;
+};
 
 const USER_AGENT = "BajgainJotish/1.0 (temple search; https://bajgain-jotish.apps.grok.bot)";
 const CACHE_MS = 18 * 60 * 60 * 1000;
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://lz4.overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+const HINDU_NAME = "Mandir|मन्दिर|Temple|Mahadev|Devi|Shiva|Vishnu|Durga|Kali|Krishna|Hanuman|Dham|Ashram|Pashupati|Pathibhara|Baraha";
 const cache = globalThis as unknown as { templeSearchCache?: Map<string, CacheEntry> };
 
 function store() {
@@ -41,11 +55,19 @@ function osmLink(type: string, id: number) {
   return `https://www.openstreetmap.org/${type}/${id}`;
 }
 
+function provinceName(place: Place) {
+  return place.city.replace(/\s*\(.*\)$/, "").trim();
+}
+
 async function fetchJson(url: string, init: RequestInit, timeoutMs: number) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, { ...init, signal: controller.signal, headers: { "User-Agent": USER_AGENT, ...(init.headers ?? {}) } });
+    const response = await fetch(url, {
+      ...init,
+      signal: controller.signal,
+      headers: { "User-Agent": USER_AGENT, Accept: "application/json", ...(init.headers ?? {}) },
+    });
     if (!response.ok) throw new Error(`upstream ${response.status}`);
     return response.json();
   } finally {
@@ -69,7 +91,7 @@ async function geocode(query: string, place: Place) {
 function addressFromTags(tags: Record<string, string>, place: Place) {
   const street = [tags["addr:housenumber"], tags["addr:street"]].filter(Boolean).join(" ");
   const city = tags["addr:city"] || tags["addr:town"] || tags["addr:village"] || "";
-  const state = tags["addr:state"] || place.city.replace(/\s*\(.*\)$/, "");
+  const state = tags["addr:state"] || provinceName(place);
   const parts = [street, city, state, tags["addr:postcode"], place.country].filter(Boolean);
   return {
     address: parts.join(", ") || `${place.city}, ${place.country}`,
@@ -79,29 +101,30 @@ function addressFromTags(tags: Record<string, string>, place: Place) {
 }
 
 function looksHindu(tags: Record<string, string>) {
-  const name = tags.name ?? "";
-  if (!name.trim() || /^place of worship$/i.test(name.trim())) return false;
+  const name = `${tags.name ?? ""} ${tags["name:en"] ?? ""}`.trim();
+  if (!name || /^place of worship$/i.test(name)) return false;
   const religion = (tags.religion ?? "").toLowerCase();
   if (religion && religion !== "hindu") return false;
-  if (/church|mosque|gurudwara|sikh|jain|cathedral|chapel/i.test(name)) return false;
+  if (/church|mosque|gurudwara|sikh|jain|cathedral|chapel|gonpa|gompa|stupa|school|vidya|vidhya|college|campus|hotel|hospital|evangel|gospel|baptist|methodist|lutheran|presbyterian|fellowship|ministry/i.test(name)) {
+    return false;
+  }
   if (religion === "hindu") return true;
-  return /mandir|ashram|sanatan|pashupati|swaminarayan|iskcon|baps|hindu/i.test(name);
+  return /mandir|मन्दिर|mahadev|devi|shiva|vishnu|durga|kali|krishna|hanuman|dham|ashram|pashupati|pathibhara|baraha|hindu/i.test(name);
 }
 
 async function overpass(lat: number, lon: number, radiusM: number) {
-  const query = `[out:json][timeout:20];
+  const query = `[out:json][timeout:15];
 (
   nwr["amenity"="place_of_worship"]["religion"="hindu"](around:${radiusM},${lat},${lon});
-  nwr["amenity"="place_of_worship"]["name"~"Mandir|Temple|Ashram|Sanatan|Pashupati|Shiva|Vishnu|Krishna|Durga|Ganesh|Hanuman|Swaminarayan|ISKCON|BAPS",i](around:${radiusM},${lat},${lon});
+  nwr["amenity"="place_of_worship"]["name"~"${HINDU_NAME}",i](around:${radiusM},${lat},${lon});
 );
 out center tags;`;
-  const endpoints = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
   let lastError: unknown;
-  for (const endpoint of endpoints) {
+  for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
       const body = new URLSearchParams({ data: query });
-      return (await fetchJson(endpoint, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 18000)) as {
-        elements?: { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[];
+      return (await fetchJson(endpoint, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 20000)) as {
+        elements?: OsmElement[];
       };
     } catch (error) {
       lastError = error;
@@ -139,10 +162,120 @@ function toLive(
   };
 }
 
-function fallbackNear(origin: { latitude: number; longitude: number }, place: Place, radiusKm: number) {
-  return VERIFIED_TEMPLES.filter((temple) => distanceKm(origin, temple) <= radiusKm).map((temple) =>
-    toLive({ ...temple, hours: null, source: "verified" }, origin, place.country),
-  );
+function fromElements(elements: OsmElement[], place: Place, origin: { latitude: number; longitude: number }) {
+  return elements
+    .filter((el) => looksHindu(el.tags ?? {}))
+    .map((el) => {
+      const tags = el.tags ?? {};
+      const lat = el.lat ?? el.center?.lat;
+      const lon = el.lon ?? el.center?.lon;
+      if (lat === undefined || lon === undefined || !tags.name) return null;
+      const addr = addressFromTags(tags, place);
+      return toLive(
+        {
+          id: `osm-${el.type}-${el.id}`,
+          name: tags.name,
+          address: addr.address,
+          city: addr.city,
+          state: addr.state,
+          country: place.country,
+          latitude: lat,
+          longitude: lon,
+          phone: tags.phone || tags["contact:phone"] || null,
+          website: tags.website || tags["contact:website"] || null,
+          hours: tags.opening_hours || null,
+          osmUrl: osmLink(el.type, el.id),
+          source: "osm",
+        },
+        origin,
+        place.country,
+      );
+    })
+    .filter((row): row is LiveTemple => row !== null);
+}
+
+async function nominatimTemples(place: Place, origin: { latitude: number; longitude: number }, query: string) {
+  const area = query.trim() || `${provinceName(place)}, ${place.country}`;
+  const searches = [`Mandir ${area}`, `temple ${area}`];
+  const found: LiveTemple[] = [];
+  for (const search of searches) {
+    const url = new URL("https://nominatim.openstreetmap.org/search");
+    url.searchParams.set("format", "json");
+    url.searchParams.set("limit", "8");
+    url.searchParams.set("addressdetails", "1");
+    url.searchParams.set("q", search);
+    try {
+      const rows = (await fetchJson(url.toString(), { method: "GET" }, 8000)) as {
+        osm_type?: string;
+        osm_id?: number;
+        lat?: string;
+        lon?: string;
+        display_name?: string;
+        name?: string;
+        type?: string;
+        class?: string;
+      }[];
+      for (const row of rows) {
+        const lat = Number(row.lat);
+        const lon = Number(row.lon);
+        const name = row.name || row.display_name?.split(",")[0] || "";
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || !row.osm_type || !row.osm_id) continue;
+        if (!looksHindu({ name, religion: "" })) continue;
+        const type = row.osm_type === "node" || row.osm_type === "way" || row.osm_type === "relation" ? row.osm_type : "node";
+        found.push(
+          toLive(
+            {
+              id: `osm-${type}-${row.osm_id}`,
+              name,
+              address: row.display_name || `${place.city}, ${place.country}`,
+              city: place.city,
+              state: provinceName(place),
+              country: place.country,
+              latitude: lat,
+              longitude: lon,
+              phone: null,
+              website: null,
+              hours: null,
+              osmUrl: osmLink(type, row.osm_id),
+              source: "osm",
+            },
+            origin,
+            place.country,
+          ),
+        );
+      }
+    } catch {
+      // Try the next Nominatim query if this one fails.
+    }
+  }
+  return found;
+}
+
+function sameProvince(templeState: string, place: Place) {
+  const state = templeState.toLowerCase();
+  const province = provinceName(place).toLowerCase();
+  return state === province || state.includes(province) || province.includes(state);
+}
+
+function fallbackFor(origin: { latitude: number; longitude: number }, place: Place, radiusKm: number, provinceWide: boolean) {
+  return VERIFIED_TEMPLES.filter((temple) => {
+    if (temple.country !== place.country) return false;
+    if (provinceWide && sameProvince(temple.state, place)) return true;
+    return distanceKm(origin, temple) <= radiusKm;
+  }).map((temple) => toLive({ ...temple, hours: null, source: "verified" }, origin, place.country));
+}
+
+function dedupe(temples: LiveTemple[]) {
+  const seen = new Set<string>();
+  const rows: LiveTemple[] = [];
+  for (const temple of temples) {
+    const key = temple.name.toLowerCase().replace(/iskon/g, "iskcon");
+    if (seen.has(key) || seen.has(temple.id)) continue;
+    seen.add(key);
+    seen.add(temple.id);
+    rows.push(temple);
+  }
+  return rows;
 }
 
 export async function searchLiveTemples(placeId: string, query = "") {
@@ -150,6 +283,7 @@ export async function searchLiveTemples(placeId: string, query = "") {
   let origin = { latitude: place.latitude, longitude: place.longitude };
   let label = `${place.city}, ${place.country}`;
   const trimmed = query.trim().slice(0, 80);
+  const provinceWide = trimmed.length === 0;
   if (trimmed) {
     try {
       const hit = await geocode(trimmed, place);
@@ -162,59 +296,34 @@ export async function searchLiveTemples(placeId: string, query = "") {
     }
   }
 
-  const cacheKey = `${origin.latitude.toFixed(3)},${origin.longitude.toFixed(3)}`;
+  const radiusKm = provinceWide ? 100 : 50;
+  const cacheKey = `${place.id}|${origin.latitude.toFixed(3)},${origin.longitude.toFixed(3)}|${radiusKm}`;
   const cached = store().get(cacheKey);
-  if (cached && cached.expires > Date.now()) {
+  if (cached && cached.expires > Date.now() && cached.temples.length > 0) {
     return { label, origin, source: "cache" as const, temples: cached.temples };
   }
 
   let live: LiveTemple[] = [];
-  let radiusKm = 50;
   try {
-    for (const radius of [50, 80]) {
-      radiusKm = radius;
-      const payload = await overpass(origin.latitude, origin.longitude, radius * 1000);
-      live = (payload.elements ?? [])
-        .filter((el) => looksHindu(el.tags ?? {}))
-        .map((el) => {
-          const tags = el.tags ?? {};
-          const lat = el.lat ?? el.center?.lat;
-          const lon = el.lon ?? el.center?.lon;
-          if (lat === undefined || lon === undefined) return null;
-          const addr = addressFromTags(tags, place);
-          return toLive(
-            {
-              id: `osm-${el.type}-${el.id}`,
-              name: tags.name,
-              address: addr.address,
-              city: addr.city,
-              state: addr.state,
-              country: place.country,
-              latitude: lat,
-              longitude: lon,
-              phone: tags.phone || tags["contact:phone"] || null,
-              website: tags.website || tags["contact:website"] || null,
-              hours: tags.opening_hours || null,
-              osmUrl: osmLink(el.type, el.id),
-              source: "osm",
-            },
-            origin,
-            place.country,
-          );
-        })
-        .filter((row): row is LiveTemple => row !== null);
-      if (live.length >= 3) break;
-    }
+    const payload = await overpass(origin.latitude, origin.longitude, radiusKm * 1000);
+    live = fromElements(payload.elements ?? [], place, origin);
   } catch {
     live = [];
   }
 
-  const fallback = fallbackNear(origin, place, radiusKm);
-  const seen = new Set(live.map((temple) => temple.name.toLowerCase().replace(/iskon/g, "iskcon")));
-  const merged = [...live, ...fallback.filter((temple) => !seen.has(temple.name.toLowerCase()))]
-    .filter((temple, index, rows) => rows.findIndex((row) => row.name.toLowerCase().replace(/iskon/g, "iskcon") === temple.name.toLowerCase().replace(/iskon/g, "iskcon")) === index)
+  if (live.length < 3) {
+    const extra = await nominatimTemples(place, origin, trimmed);
+    live = dedupe([...live, ...extra]);
+  }
+
+  const fallback = fallbackFor(origin, place, radiusKm, provinceWide);
+  const provinceVerified = provinceWide ? fallback.filter((temple) => sameProvince(temple.state, place)) : [];
+  const merged = dedupe([...provinceVerified, ...live, ...fallback])
     .sort((a, b) => a.distance_km - b.distance_km)
     .slice(0, 30);
-  store().set(cacheKey, { expires: Date.now() + CACHE_MS, temples: merged });
-  return { label, origin, source: live.length > 0 ? ("osm" as const) : ("verified" as const), temples: merged };
+  const pinned = dedupe([...provinceVerified, ...merged]).slice(0, 30);
+  if (pinned.length > 0) {
+    store().set(cacheKey, { expires: Date.now() + CACHE_MS, temples: pinned });
+  }
+  return { label, origin, source: live.length > 0 ? ("osm" as const) : ("verified" as const), temples: pinned };
 }
