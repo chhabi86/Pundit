@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { PanchangCard } from "@/components/PanchangCard";
+import { PatroJump } from "@/components/PatroJump";
 import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
+import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
 import { BS_MONTHS_EN, BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
 import { weekdayIndex } from "@/lib/localtime";
 import { placeLabel, type Place } from "@/lib/places";
@@ -74,7 +76,8 @@ export function PatroCalendar({
             {placeLabel(place, lang)} · {place.timeZone}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-end gap-2">
+          <PatroJump lang={lang} year={bs.year} month={bs.month} basePath={basePath} startYear={BS_START_YEAR} endYear={BS_END_YEAR} />
           <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(bsToAd(prev.year, prev.month, 1))}>
             {t(lang, "prevMonth")}
           </Link>

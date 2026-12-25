@@ -1,0 +1,60 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import type { Lang } from "@/lib/site";
+
+const MONTHS_EN = ["Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
+const MONTHS_NE = ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"];
+
+const NE_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+
+function digits(value: number, lang: Lang) {
+  const text = String(value);
+  return lang === "ne" ? text.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]) : text;
+}
+
+export function PatroJump({
+  lang,
+  year,
+  month,
+  basePath,
+  startYear,
+  endYear,
+}: {
+  lang: Lang;
+  year: number;
+  month: number;
+  basePath: string;
+  startYear: number;
+  endYear: number;
+}) {
+  const router = useRouter();
+  const months = lang === "ne" ? MONTHS_NE : MONTHS_EN;
+  const go = (nextYear: number, nextMonth: number) => {
+    router.push(`${basePath}?bsYear=${nextYear}&bsMonth=${nextMonth}`);
+  };
+  return (
+    <div className="patro-jump">
+      <label>
+        {lang === "ne" ? "वर्ष" : "Year"}
+        <select value={year} onChange={(event) => go(Number(event.target.value), month)}>
+          {Array.from({ length: endYear - startYear + 1 }, (_, index) => startYear + index).map((item) => (
+            <option key={item} value={item}>
+              {digits(item, lang)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {lang === "ne" ? "महिना" : "Month"}
+        <select value={month} onChange={(event) => go(year, Number(event.target.value))}>
+          {months.map((name, index) => (
+            <option key={name} value={index + 1}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}

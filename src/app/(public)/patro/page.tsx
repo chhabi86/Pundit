@@ -3,20 +3,20 @@ import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { getPlace } from "@/lib/place";
-import { isDate } from "@/lib/validate";
+import { patroDayFromParams } from "@/lib/patro-day";
 
 export const metadata: Metadata = { title: "Nepali Patro" };
 
 export default async function PatroPage({
   searchParams,
 }: {
-  searchParams: Promise<{ day?: string; open?: string }>;
+  searchParams: Promise<{ day?: string; open?: string; bsYear?: string; bsMonth?: string }>;
 }) {
   const lang = await getLang();
   const place = await getPlace();
   const params = await searchParams;
   const today = vedicDay(place);
-  const day = params.day && isDate(params.day) ? params.day : today;
+  const day = patroDayFromParams(params, today);
 
   return (
     <PatroCalendar

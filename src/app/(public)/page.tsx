@@ -10,15 +10,15 @@ import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { currentRashifalDay, ensureToday, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { SITE_NAME } from "@/lib/site";
-import { isDate } from "@/lib/validate";
+import { patroDayFromParams } from "@/lib/patro-day";
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ day?: string; open?: string }> }) {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ day?: string; open?: string; bsYear?: string; bsMonth?: string }> }) {
   const lang = await getLang();
   const profile = await getProfile();
   const place = await getPlace();
   const params = await searchParams;
   const today = currentRashifalDay(place);
-  const patroDay = params.day && isDate(params.day) ? params.day : vedicDay(place);
+  const patroDay = patroDayFromParams(params, vedicDay(place));
   let rashifal = null as Awaited<ReturnType<typeof getDayWithEntries>>;
   if (place.id === DEFAULT_PLACE_ID) {
     await ensureToday();
