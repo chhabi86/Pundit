@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { birthPlaceFromId } from "@/lib/birth-place";
 import { matchCharts, type BirthMoment } from "@/lib/jyotish/matching";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { isDate, isTime } from "@/lib/validate";
@@ -8,7 +9,8 @@ function moment(value: unknown): BirthMoment | null {
   const row = value as Record<string, unknown>;
   const date = typeof row.date === "string" ? row.date : "";
   const time = typeof row.time === "string" && row.time ? row.time : "12:00";
-  const offset = typeof row.utcOffsetMinutes === "number" ? row.utcOffsetMinutes : Number(row.utcOffsetMinutes);
+  const fromPlace = typeof row.placeId === "string" ? birthPlaceFromId(row.placeId, date, time) : null;
+  const offset = fromPlace?.utcOffsetMinutes ?? (typeof row.utcOffsetMinutes === "number" ? row.utcOffsetMinutes : Number(row.utcOffsetMinutes));
   if (!isDate(date) || !isTime(time) || !Number.isFinite(offset)) return null;
   return { date, time, utcOffsetMinutes: offset };
 }

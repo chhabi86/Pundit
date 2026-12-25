@@ -143,7 +143,7 @@ const en = {
   readDay: "Read this day",
   kundliTitle: "Calculate a kundli",
   kundliLead:
-    "Enter birth date, time, and place. The chart uses Lahiri sidereal positions, whole-sign houses, and Vimshottari dasha. Times are converted with the UTC offset you enter.",
+    "Enter birth date, time, country, and place of birth. The chart uses Lahiri sidereal positions, whole-sign houses, and Vimshottari dasha. The time-zone offset is taken from that place on the birth date.",
   matchTitle: "Ashtakoota matching",
   matchLead:
     "Gun milan from each person’s sidereal Moon rashi and nakshatra. The first person is counted as the groom and the second as the bride, as the traditional tables require.",
@@ -160,7 +160,7 @@ const en = {
   groom: "Groom",
   bride: "Bride",
   totalScore: "Total",
-  placeHint: "The practice location is filled in. Change the coordinates if the birth was elsewhere.",
+  placeHint: "Choose the country and place of birth. Coordinates and the time-zone offset are calculated from that place and the birth date.",
   patroTitle: "Nepali patro",
   sunriseGrahaTitle: "Sunrise Planetary Positions (सूर्योदयको ग्रहस्थिति)",
   sunriseGrahaLead: "Sidereal positions at local sunrise for the selected day and place.",
@@ -425,7 +425,7 @@ const ne: Record<keyof typeof en, string> = {
   readDay: "यो दिन पढ्नुहोस्",
   kundliTitle: "कुण्डली गणना",
   kundliLead:
-    "जन्म मिति, समय र स्थान लेख्नुहोस्। कुण्डली लाहिरी निरयण स्थिति, पूर्ण राशि भाव र विंशोत्तरी दशा प्रयोग गर्छ। समय तपाईंले दिएको युटिसी अन्तरले बदलिन्छ।",
+    "जन्म मिति, समय, देश र जन्म स्थान छान्नुहोस्। कुण्डली लाहिरी निरयण स्थिति, पूर्ण राशि भाव र विंशोत्तरी दशा प्रयोग गर्छ। समय क्षेत्र जन्म मितिको त्यस स्थानअनुसार लिइन्छ।",
   matchTitle: "अष्टकूट मिलान",
   matchLead:
     "प्रत्येक व्यक्तिको निरयण चन्द्र राशि र नक्षत्रबाट गुण मिलान। परम्परागत तालिकाअनुसार पहिलो व्यक्ति वर र दोस्रो वधू मानिन्छ।",
@@ -442,7 +442,7 @@ const ne: Record<keyof typeof en, string> = {
   groom: "वर",
   bride: "वधू",
   totalScore: "जम्मा",
-  placeHint: "अभ्यासको स्थान भरिएको छ। जन्म अन्यत्र भए अक्षांश र देशान्तर फेर्नुहोस्।",
+  placeHint: "जन्मको देश र स्थान छान्नुहोस्। अक्षांश, देशान्तर र समय क्षेत्र जन्म मितिअनुसार आफैं निकालिन्छ।",
   patroTitle: "नेपाली पात्रो",
   sunriseGrahaTitle: "सूर्योदयको ग्रहस्थिति",
   sunriseGrahaLead: "छानिएको दिन र स्थानको स्थानीय सूर्योदयको निरयण ग्रहस्थिति।",

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { messages } from "@/lib/i18n";
+import { placeById, placeLabel } from "@/lib/places";
 import { RASHIS } from "@/lib/rashis";
 import type { Lang } from "@/lib/site";
 
@@ -13,10 +15,11 @@ type Match = {
   bride: { rashi: number; nakshatra: string; nakshatraNe: string };
 };
 
-export function MatchForm({ lang }: { lang: Lang }) {
+export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
   const m = messages(lang);
   const [result, setResult] = useState<Match | null>(null);
   const [error, setError] = useState("");
+  const [calculatedFor, setCalculatedFor] = useState("");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,12 +32,12 @@ export function MatchForm({ lang }: { lang: Lang }) {
         groom: {
           date: data.get("groom_date"),
           time: data.get("groom_time"),
-          utcOffsetMinutes: data.get("groom_offset"),
+          placeId: data.get("groom_place"),
         },
         bride: {
           date: data.get("bride_date"),
           time: data.get("bride_time"),
-          utcOffsetMinutes: data.get("bride_offset"),
+          placeId: data.get("bride_place"),
         },
       }),
     });
@@ -44,6 +47,9 @@ export function MatchForm({ lang }: { lang: Lang }) {
       setError(m.errorGeneric);
       return;
     }
+    setCalculatedFor(
+      `${m.groom}: ${placeLabel(placeById(String(data.get("groom_place") ?? "")), lang)} · ${m.bride}: ${placeLabel(placeById(String(data.get("bride_place") ?? "")), lang)}`,
+    );
     setResult(payload);
   }
 
@@ -61,10 +67,7 @@ export function MatchForm({ lang }: { lang: Lang }) {
               <label htmlFor="groom_time">{m.birthTime}</label>
               <input id="groom_time" name="groom_time" type="time" defaultValue="12:00" />
             </div>
-            <div className="field">
-              <label htmlFor="groom_offset">{m.utcOffset}</label>
-              <input id="groom_offset" name="groom_offset" type="number" defaultValue="345" />
-            </div>
+            <BirthPlaceFields lang={lang} placeId={placeId} prefix="groom" />
           </fieldset>
           <fieldset className="grid gap-3">
             <legend className="font-semibold text-indigo">{m.bride}</legend>
@@ -76,10 +79,7 @@ export function MatchForm({ lang }: { lang: Lang }) {
               <label htmlFor="bride_time">{m.birthTime}</label>
               <input id="bride_time" name="bride_time" type="time" defaultValue="12:00" />
             </div>
-            <div className="field">
-              <label htmlFor="bride_offset">{m.utcOffset}</label>
-              <input id="bride_offset" name="bride_offset" type="number" defaultValue="345" />
-            </div>
+            <BirthPlaceFields lang={lang} placeId={placeId} prefix="bride" />
           </fieldset>
         </div>
         <button className="btn btn-primary w-fit" type="submit">
@@ -89,7 +89,10 @@ export function MatchForm({ lang }: { lang: Lang }) {
       </form>
       {result ? (
         <section className="card p-6">
-          <h2 className="font-serif text-3xl text-indigo">
+          <p className="text-sm text-muted">
+            {m.calculatedFor}: {calculatedFor}
+          </p>
+          <h2 className="mt-2 font-serif text-3xl text-indigo">
             {m.totalScore}: {result.total} / {result.max}
           </h2>
           <p className="mt-2 text-muted">

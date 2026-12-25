@@ -5,6 +5,7 @@ import type { publicJyotish } from "@/lib/directory";
 import { messages } from "@/lib/i18n";
 import { PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
+import { BirthPlaceFields } from "./BirthPlaceFields";
 import { JyotishCard } from "./JyotishCard";
 
 type MatchResult = { scope: "city" | "country" | "none"; profiles: ReturnType<typeof publicJyotish>[] };
@@ -97,6 +98,7 @@ export function BookingForm({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         ...data,
+        birth_place_id: data.birth_place,
         preferred_time: time,
         jyotish_id: jyotishId,
         visit_mode: mode,
@@ -317,25 +319,14 @@ export function BookingForm({
           <input id="birth_time" name="birth_time" type="time" />
         </div>
         <div className="field">
-          <label htmlFor="birth_place">{m.birthPlace}</label>
-          <input id="birth_place" name="birth_place" required maxLength={160} />
+          <label htmlFor="birth_city">
+            {m.birthPlace} <span className="hint">({m.optional})</span>
+          </label>
+          <input id="birth_city" name="birth_city" maxLength={80} />
         </div>
       </div>
       <p className="hint">{m.placeHint}</p>
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="field">
-          <label htmlFor="birth_latitude">{m.latitude}</label>
-          <input id="birth_latitude" name="birth_latitude" type="number" step="0.0001" defaultValue="39.9667" />
-        </div>
-        <div className="field">
-          <label htmlFor="birth_longitude">{m.longitude}</label>
-          <input id="birth_longitude" name="birth_longitude" type="number" step="0.0001" defaultValue="-82.7341" />
-        </div>
-        <div className="field">
-          <label htmlFor="birth_utc_offset">{m.utcOffset}</label>
-          <input id="birth_utc_offset" name="birth_utc_offset" type="number" defaultValue="-300" />
-        </div>
-      </div>
+      <BirthPlaceFields lang={lang} placeId={placeId} prefix="birth" />
       <div className="field">
         <label htmlFor="notes">
           {m.notes} <span className="hint">({m.optional})</span>

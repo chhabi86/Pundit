@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { messages } from "@/lib/i18n";
+import { placeById, placeLabel } from "@/lib/places";
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
 import type { Lang } from "@/lib/site";
 
@@ -34,37 +36,28 @@ function grahaName(id: string, lang: Lang): string {
   return (lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id]) ?? id;
 }
 
-export function KundliForm({
-  lang,
-  latitude,
-  longitude,
-  utcOffsetMinutes,
-}: {
-  lang: Lang;
-  latitude: number;
-  longitude: number;
-  utcOffsetMinutes: number;
-}) {
+export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
   const m = messages(lang);
-  const [chart, setChart] = useState<Chart | null>(null);
+  const [chart, setChart] = useState<(Chart & { calculatedFor?: string | null }) | null>(null);
   const [error, setError] = useState("");
+  const [calculatedFor, setCalculatedFor] = useState("");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     const data = new FormData(event.currentTarget);
+    const placeIdValue = String(data.get("birth_place") ?? "");
     const response = await fetch("/api/kundli", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         date: data.get("date"),
         time: data.get("time"),
-        latitude: data.get("latitude"),
-        longitude: data.get("longitude"),
-        utcOffsetMinutes: data.get("utcOffsetMinutes"),
+        placeId: placeIdValue,
       }),
     });
-    const payload = (await response.json().catch(() => null)) as Chart | null;
+    const payload = (await response.json().catch(() => null)) as (Chart & { calculatedFor?: string | null }) | null;
+    setCalculatedFor(placeLabel(placeById(placeIdValue), lang));
     if (!response.ok || !payload || !payload.lagnaRashi) {
       setChart(null);
       setError(m.errorGeneric);
@@ -86,19 +79,8 @@ export function KundliForm({
             <label htmlFor="time">{m.birthTime}</label>
             <input id="time" name="time" type="time" required defaultValue="12:00" />
           </div>
-          <div className="field">
-            <label htmlFor="latitude">{m.latitude}</label>
-            <input id="latitude" name="latitude" type="number" step="0.0001" required defaultValue={latitude} />
-          </div>
-          <div className="field">
-            <label htmlFor="longitude">{m.longitude}</label>
-            <input id="longitude" name="longitude" type="number" step="0.0001" required defaultValue={longitude} />
-          </div>
         </div>
-        <div className="field max-w-xs">
-          <label htmlFor="utcOffsetMinutes">{m.utcOffset}</label>
-          <input id="utcOffsetMinutes" name="utcOffsetMinutes" type="number" required defaultValue={utcOffsetMinutes} />
-        </div>
+        <BirthPlaceFields lang={lang} placeId={placeId} prefix="birth" />
         <button className="btn btn-primary w-fit" type="submit">
           {m.calculate}
         </button>
@@ -107,7 +89,10 @@ export function KundliForm({
 
       {chart ? (
         <section className="card p-6">
-          <h2 className="font-serif text-3xl text-indigo">
+          <p className="text-sm text-muted">
+            {m.calculatedFor}: {calculatedFor || chart.calculatedFor}
+          </p>
+          <h2 className="mt-2 font-serif text-3xl text-indigo">
             {m.lagna}: {lang === "ne" ? chart.lagnaRashi.ne : `${chart.lagnaRashi.roman} · ${chart.lagnaRashi.en}`} {chart.lagnaDegree.toFixed(2)}°
           </h2>
           <p className="mt-2 text-muted">

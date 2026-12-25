@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { birthPlaceFromId } from "@/lib/birth-place";
 import { computeKundli } from "@/lib/jyotish/chart";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { isDate, isTime } from "@/lib/validate";
@@ -12,9 +13,10 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const date = typeof body.date === "string" ? body.date : "";
   const time = typeof body.time === "string" ? body.time : "";
-  const latitude = num(body.latitude);
-  const longitude = num(body.longitude);
-  const utcOffsetMinutes = num(body.utcOffsetMinutes);
+  const fromPlace = typeof body.placeId === "string" ? birthPlaceFromId(body.placeId, date, time) : null;
+  const latitude = fromPlace?.latitude ?? num(body.latitude);
+  const longitude = fromPlace?.longitude ?? num(body.longitude);
+  const utcOffsetMinutes = fromPlace?.utcOffsetMinutes ?? num(body.utcOffsetMinutes);
   if (
     !isDate(date) ||
     !isTime(time) ||
@@ -37,7 +39,7 @@ export async function POST(request: Request) {
   try {
     const chart = computeKundli({ date, time, latitude, longitude, utcOffsetMinutes });
     await recordSubmission(ipHash, "kundli");
-    return NextResponse.json(chart);
+    return NextResponse.json({ ...chart, calculatedFor: fromPlace?.label ?? null });
   } catch {
     return NextResponse.json({ error: "The chart could not be calculated" }, { status: 400 });
   }
