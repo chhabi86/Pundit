@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { buildChina } from "@/lib/jyotish/china";
 
 type China = ReturnType<typeof buildChina>;
@@ -47,23 +48,24 @@ function LotusChart({ title, houses }: { title: string; houses: China["lagnaChar
 
 function DashaTable({
   title,
+  note,
   labels,
   columns,
 }: {
   title: string;
+  note?: string;
   labels: string[];
   columns: string[][];
 }) {
   return (
     <div className="china-dasha">
-      <div className="china-rule" />
-      <p>{title}</p>
-      <div className="china-dasha-line" />
+      <p className="china-dasha-sub">{title}</p>
+      {note ? <p className="china-dasha-note">{note}</p> : null}
       <div className="china-dasha-scroll">
         <table>
           <tbody>
             {labels.map((label, row) => (
-              <tr key={label || "lords"}>
+              <tr key={`${title}-${label || "lords"}`}>
                 <th>{label}</th>
                 {columns.map((column, index) => (
                   <td key={`${title}-${row}-${index}`}>{column[row]}</td>
@@ -74,6 +76,17 @@ function DashaTable({
         </table>
       </div>
     </div>
+  );
+}
+
+function DashaSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="china-dasha-section">
+      <div className="china-rule" />
+      <p>{title}</p>
+      <div className="china-dasha-line" />
+      {children}
+    </section>
   );
 }
 
@@ -146,21 +159,41 @@ export function ChinaScroll({
         <LotusChart title="लग्न" houses={china.lagnaChart} />
         <LotusChart title="रासी" houses={china.moonChart} />
       </div>
-      <DashaTable
-        title="त्रिभागी दशा"
-        labels={["", "वर्ष", "महिना", "जम्मा वर्ष", "जम्मा महिना", "संवत्"]}
-        columns={china.tribhagi.map((row) => [row.short, row.years, row.months, row.totalYears, row.totalMonths, row.samvat])}
-      />
-      <DashaTable
-        title="योगिनी दशा"
-        labels={["", "वर्ष", "१ चक्र", "२ चक्र", "संवत्"]}
-        columns={china.yogini.map((row) => [row.short, row.years, row.cycle1, row.cycle2, row.samvat])}
-      />
-      <DashaTable
-        title="विंशोत्तरी दशा"
-        labels={["", "वर्ष", "जम्मा", "संवत्"]}
-        columns={china.vimshottari.map((row) => [row.short, row.years, row.total, row.samvat])}
-      />
+      <DashaSection title="त्रिभागी दशा">
+        <DashaTable
+          title="त्रिभागी सामान्य"
+          labels={["", "वर्ष", "महिना", "जम्मा वर्ष", "जम्मा महिना"]}
+          columns={china.tribhagiSamanya.map((row) => [row.short, row.years, row.months, row.totalYears, row.totalMonths])}
+        />
+        <div className="china-dasha-line" />
+        <DashaTable
+          title="त्रिभागी भुक्त"
+          note={china.tribhagiBalance}
+          labels={["", "वर्ष", "महिना", "जम्मा वर्ष", "जम्मा महिना", "संवत्"]}
+          columns={china.tribhagiBhukta.map((row) => [row.short, row.years, row.months, row.totalYears, row.totalMonths, row.samvat])}
+        />
+      </DashaSection>
+      <DashaSection title="योगिनी दशा">
+        <DashaTable
+          title="योगिनी सामान्य"
+          labels={["", "वर्ष", "१ चक्र", "२ चक्र"]}
+          columns={china.yoginiSamanya.map((row) => [row.short, row.years, row.cycle1, row.cycle2])}
+        />
+        <div className="china-dasha-line" />
+        <DashaTable
+          title="योगिनी भुक्त"
+          note={china.yoginiBalance}
+          labels={["", "वर्ष", "१ चक्र", "२ चक्र", "संवत्"]}
+          columns={china.yoginiBhukta.map((row) => [row.short, row.years, row.cycle1, row.cycle2, row.samvat])}
+        />
+      </DashaSection>
+      <DashaSection title="विंशोत्तरी दशा">
+        <DashaTable
+          title="विंशोत्तरी सामान्य"
+          labels={["", "वर्ष", "जम्मा"]}
+          columns={china.vimshottariSamanya.map((row) => [row.short, row.years, row.total])}
+        />
+      </DashaSection>
       <div className="china-border china-border-right" aria-hidden="true" />
     </article>
   );

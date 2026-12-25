@@ -135,7 +135,33 @@ function compactYears(years: number, months: number) {
   return months === 0 ? neNum(years) : `${neNum(years)}.${neNum(months)}`;
 }
 
-function dashaColumns(
+function ymd(years: number) {
+  const totalDays = Math.max(0, Math.round(years * 360));
+  return {
+    years: Math.floor(totalDays / 360),
+    months: Math.floor((totalDays % 360) / 30),
+    days: totalDays % 30,
+  };
+}
+
+function balanceLine(fullYears: number, remainingYears: number) {
+  const elapsed = ymd(Math.max(0, fullYears - remainingYears));
+  const left = ymd(remainingYears);
+  return `भुक्त: ${neNum(elapsed.years)} वर्ष ${neNum(elapsed.months)} महिना ${neNum(elapsed.days)} दिन · शेष (भोग्य): ${neNum(left.years)} वर्ष ${neNum(left.months)} महिना ${neNum(left.days)} दिन`;
+}
+
+function samanyaColumns(rows: { lord?: string; id?: string; years: number }[], short: (id: string) => string) {
+  let running = 0;
+  return rows.map((row) => {
+    const id = row.lord ?? row.id ?? "";
+    const span = yearsMonths(row.years);
+    running += span.years * 12 + span.months;
+    const age = splitMonths(running);
+    return { short: short(id), years: span.years, months: span.months, ageYears: age.years, ageMonths: age.months };
+  });
+}
+
+function bhuktaColumns(
   rows: { lord?: string; id?: string; years: number; end: string }[],
   balance: number,
   short: (id: string) => string,
@@ -143,7 +169,7 @@ function dashaColumns(
   let running = 0;
   return rows.map((row, index) => {
     const id = row.lord ?? row.id ?? "";
-    const span = yearsMonths(index === 0 ? balance : row.years);
+    const span = index === 0 ? ymd(balance) : yearsMonths(row.years);
     running += span.years * 12 + span.months;
     const age = splitMonths(running);
     const end = bsLabel(row.end);
@@ -157,39 +183,6 @@ function dashaColumns(
       endMonth: end.monthNumber,
     };
   });
-}
-
-function tribhagiBand(rows: { lord: string; years: number; end: string }[], balance: number) {
-  return dashaColumns(rows, balance, (id) => GRAHA_SHORT[id] ?? id).map((column) => ({
-    short: column.short,
-    years: neNum(column.years),
-    months: neNum(column.months),
-    totalYears: neNum(column.ageYears),
-    totalMonths: neNum(column.ageMonths),
-    samvat: `${column.endYear}/${neNum(column.endMonth)}`,
-  }));
-}
-
-function yoginiBand(
-  first: { id: string; years: number; end: string }[],
-  balance: number,
-) {
-  return dashaColumns(first, balance, (id) => YOGINI_SHORT[id] ?? id).map((column) => ({
-    short: column.short,
-    years: compactYears(column.years, column.months),
-    cycle1: compactYears(column.ageYears, column.ageMonths),
-    cycle2: compactYears(column.ageYears + 36, column.ageMonths),
-    samvat: column.endYear,
-  }));
-}
-
-function vimshottariBand(rows: { lord: string; years: number; end: string }[], balance: number) {
-  return dashaColumns(rows, balance, (id) => GRAHA_SHORT[id] ?? id).map((column) => ({
-    short: column.short,
-    years: compactYears(column.years, column.months),
-    total: compactYears(column.ageYears, column.ageMonths),
-    samvat: column.endYear,
-  }));
 }
 
 export function buildChina(input: {
@@ -303,8 +296,38 @@ export function buildChina(input: {
     }),
     lagnaChart: houses(input.lagnaRashi),
     moonChart: houses(input.moonRashi),
-    tribhagi: tribhagiBand(input.saral.tribhagi, input.saral.tribBalance),
-    yogini: yoginiBand(input.saral.yogini.slice(0, 8), input.saral.yogBalance),
-    vimshottari: vimshottariBand(input.saral.vimshottari, input.saral.vimBalance),
+    tribhagiSamanya: samanyaColumns(input.saral.tribhagi, (id) => GRAHA_SHORT[id] ?? id).map((column) => ({
+      short: column.short,
+      years: neNum(column.years),
+      months: neNum(column.months),
+      totalYears: neNum(column.ageYears),
+      totalMonths: neNum(column.ageMonths),
+    })),
+    tribhagiBalance: balanceLine(input.saral.tribhagi[0]?.years ?? 0, input.saral.tribBalance),
+    tribhagiBhukta: bhuktaColumns(input.saral.tribhagi, input.saral.tribBalance, (id) => GRAHA_SHORT[id] ?? id).map((column) => ({
+      short: column.short,
+      years: neNum(column.years),
+      months: neNum(column.months),
+      totalYears: neNum(column.ageYears),
+      totalMonths: neNum(column.ageMonths),
+      samvat: `${column.endYear}/${neNum(column.endMonth)}`,
+    })),
+    yoginiSamanya: samanyaColumns(input.saral.yogini.slice(0, 8), (id) => YOGINI_SHORT[id] ?? id).map((column, index, all) => {
+      const cycle1 = all.slice(0, index + 1).reduce((sum, item) => sum + item.years, 0);
+      return { short: column.short, years: neNum(column.years), cycle1: neNum(cycle1), cycle2: neNum(cycle1 + 36) };
+    }),
+    yoginiBalance: balanceLine(input.saral.yogini[0]?.years ?? 0, input.saral.yogBalance),
+    yoginiBhukta: bhuktaColumns(input.saral.yogini.slice(0, 8), input.saral.yogBalance, (id) => YOGINI_SHORT[id] ?? id).map((column) => ({
+      short: column.short,
+      years: compactYears(column.years, column.months),
+      cycle1: compactYears(column.ageYears, column.ageMonths),
+      cycle2: compactYears(column.ageYears + 36, column.ageMonths),
+      samvat: column.endYear,
+    })),
+    vimshottariSamanya: samanyaColumns(input.saral.vimshottari, (id) => GRAHA_SHORT[id] ?? id).map((column, index, all) => ({
+      short: column.short,
+      years: neNum(column.years),
+      total: neNum(all.slice(0, index + 1).reduce((sum, item) => sum + item.years, 0)),
+    })),
   };
 }

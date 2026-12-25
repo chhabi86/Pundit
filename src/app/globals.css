@@ -352,8 +352,10 @@ a { color: inherit; }
 .china-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .china-chart-title { text-align: center; color: #7a1f1f; margin: 0 0 0.3rem; }
 .china-chart svg { width: 100%; height: auto; }
-.china-dasha { margin-top: 0.2rem; }
-.china-dasha > p { text-align: center; color: #7a1f1f; margin: 0.15rem 0; font-size: 1.15rem; }
+.china-dasha-section > p { text-align: center; color: #7a1f1f; margin: 0.15rem 0; font-size: 1.2rem; }
+.china-dasha { margin-top: 0.35rem; }
+.china-dasha-sub { text-align: center; color: #7a1f1f; margin: 0.15rem 0; font-size: 1.02rem; }
+.china-dasha-note { text-align: center; color: #5e564c; margin: 0.1rem 0 0.3rem; font-size: 0.82rem; }
 .china-dasha-line { border-top: 1px solid #7a1f1f; margin: 0.15rem 0 0.35rem; }
 .china-dasha-scroll { overflow-x: auto; max-width: 100%; }
 .china-dasha table { width: 100%; min-width: 38rem; border-collapse: collapse; table-layout: fixed; }
