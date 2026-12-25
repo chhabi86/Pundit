@@ -301,6 +301,10 @@ a { color: inherit; }
 
 .hint { color: var(--muted); font-size: 0.88rem; }
 
+.patro-lagan-wrap { display: grid; gap: 0.45rem; margin-top: 0.45rem; width: 100%; }
+.patro-lagan { font-size: 0.86rem; line-height: 1.45; color: var(--ink); }
+.patro-lagan-dates a { color: var(--indigo); font-weight: 700; text-decoration: none; }
+
 .china-scroll {
   position: relative;
   width: 100%;

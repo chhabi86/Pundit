@@ -1,6 +1,8 @@
 import type { Lang } from "@/lib/site";
 import { t } from "@/lib/i18n";
 import type { Panchang } from "@/lib/jyotish/panchang";
+import { LaganNote } from "@/components/LaganNote";
+import type { Place } from "@/lib/places";
 
 export function PanchangCard({
   panchang,
@@ -9,6 +11,9 @@ export function PanchangCard({
   collapsible = false,
   compact = false,
   defaultOpen = false,
+  place,
+  day,
+  basePath = "/patro",
 }: {
   panchang: Panchang;
   lang: Lang;
@@ -16,6 +21,9 @@ export function PanchangCard({
   collapsible?: boolean;
   compact?: boolean;
   defaultOpen?: boolean;
+  place?: Place;
+  day?: string;
+  basePath?: string;
 }) {
   const ne = lang === "ne";
   const ghadi = (value: string) => (ne ? value.replace("ghadi", "घडी").replace("pala", "पला") : value);
@@ -73,6 +81,7 @@ export function PanchangCard({
         {panchang.day} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
       </p>
       <p className="patro-sun-line mt-2 text-sm font-semibold leading-6 text-indigo">{sunLine}</p>
+      {place && day && !collapsible ? <LaganNote lang={lang} place={place} day={day} basePath={basePath} /> : null}
       {festivals.length ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {festivals.map((name) => (
@@ -112,6 +121,7 @@ export function PanchangCard({
           <span className="font-serif text-xl leading-7 text-indigo">{title}</span>
           <span className="text-sm text-muted">{heading}</span>
           <span className="patro-sun-summary text-sm font-semibold leading-6 text-indigo">{sunLine}</span>
+          {place && day ? <LaganNote lang={lang} place={place} day={day} basePath={basePath} /> : null}
           <span className="panchang-show inline-flex rounded-full border border-line px-3 py-1 text-sm font-semibold text-indigo">
             {t(lang, "panchangShow")}
           </span>
