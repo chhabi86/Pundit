@@ -303,7 +303,9 @@ a { color: inherit; }
 
 .china-scroll {
   position: relative;
+  width: 100%;
   max-width: 620px;
+  min-width: 0;
   margin: 0 auto;
   padding: 1.2rem 1.6rem 1.4rem;
   color: #2a2118;
@@ -350,10 +352,28 @@ a { color: inherit; }
 .china-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .china-chart-title { text-align: center; color: #7a1f1f; margin: 0 0 0.3rem; }
 .china-chart svg { width: 100%; height: auto; }
-.china-dasha { margin-top: 0.6rem; }
-.china-dasha > p { text-align: center; color: #7a1f1f; margin: 0 0 0.3rem; }
-.china-dasha-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); gap: 0.25rem; }
-.china-dasha-row div { border: 1px solid rgba(122, 31, 31, 0.35); padding: 0.25rem; text-align: center; font-size: 0.72rem; display: grid; }
+.china-dasha { margin-top: 0.2rem; }
+.china-dasha > p { text-align: center; color: #7a1f1f; margin: 0.15rem 0; font-size: 1.15rem; }
+.china-dasha-line { border-top: 1px solid #7a1f1f; margin: 0.15rem 0 0.35rem; }
+.china-dasha-scroll { overflow-x: auto; max-width: 100%; }
+.china-dasha table { width: 100%; min-width: 38rem; border-collapse: collapse; table-layout: fixed; }
+.china-dasha th, .china-dasha td {
+  border: 0;
+  background: transparent;
+  padding: 0.12rem 0.1rem;
+  text-align: center;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.china-dasha th {
+  width: 4.6rem;
+  text-align: left;
+  color: #6d6256;
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+.china-dasha td { color: #2a2118; font-size: 0.86rem; }
+.china-dasha tr:first-child td { color: #7a1f1f; font-weight: 700; }
 @media (max-width: 520px) {
   .china-charts { grid-template-columns: 1fr; }
   .china-graha { font-size: 0.68rem; }
@@ -362,6 +382,8 @@ a { color: inherit; }
   body * { visibility: hidden; }
   #china-scroll, #china-scroll * { visibility: visible; }
   #china-scroll { position: absolute; left: 0; top: 0; width: 100%; max-width: none; box-shadow: none; }
+  .china-dasha-scroll { overflow: visible; }
+  .china-dasha table { min-width: 0; }
 }
 
 .hp {

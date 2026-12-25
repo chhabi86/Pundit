@@ -108,9 +108,15 @@ function ghatiText(value: { ghati: number; pala: number }) {
 function bsLabel(day: string) {
   try {
     const bs = adToBs(day);
-    return { year: neNum(bs.year), yearNumber: bs.year, month: BS_MONTHS_NE[bs.month - 1], day: neNum(bs.day), ok: true };
+    return { year: neNum(bs.year), yearNumber: bs.year, month: BS_MONTHS_NE[bs.month - 1], monthNumber: bs.month, day: neNum(bs.day), ok: true };
   } catch {
-    return { year: neNum(day.slice(0, 4)), yearNumber: Number(day.slice(0, 4)), month: day.slice(5, 7), day: neNum(day.slice(8, 10)), ok: false };
+    const [year, month, date] = day.split("-").map(Number);
+    const afterNewYear = month > 4 || (month === 4 && date >= 14);
+    const bsYear = afterNewYear ? year + 57 : year + 56;
+    const startYear = afterNewYear ? year : year - 1;
+    const elapsed = Math.round((Date.UTC(year, month - 1, date) - Date.UTC(startYear, 3, 14)) / 86400000);
+    const bsMonth = Math.min(12, Math.max(1, Math.floor(elapsed / 30.436875) + 1));
+    return { year: neNum(bsYear), yearNumber: bsYear, month: BS_MONTHS_NE[bsMonth - 1], monthNumber: bsMonth, day: neNum(date), ok: false };
   }
 }
 
@@ -121,22 +127,69 @@ function yearsMonths(years: number) {
   return { years: whole, months };
 }
 
-function dashaBand(
+function splitMonths(total: number) {
+  return { years: Math.floor(total / 12), months: total % 12 };
+}
+
+function compactYears(years: number, months: number) {
+  return months === 0 ? neNum(years) : `${neNum(years)}.${neNum(months)}`;
+}
+
+function dashaColumns(
   rows: { lord?: string; id?: string; years: number; end: string }[],
   balance: number,
   short: (id: string) => string,
 ) {
+  let running = 0;
   return rows.map((row, index) => {
     const id = row.lord ?? row.id ?? "";
     const span = yearsMonths(index === 0 ? balance : row.years);
+    running += span.years * 12 + span.months;
+    const age = splitMonths(running);
     const end = bsLabel(row.end);
     return {
       short: short(id),
-      years: neNum(span.years),
-      months: neNum(span.months),
-      end: `${end.year} ${end.month}`,
+      years: span.years,
+      months: span.months,
+      ageYears: age.years,
+      ageMonths: age.months,
+      endYear: end.year,
+      endMonth: end.monthNumber,
     };
   });
+}
+
+function tribhagiBand(rows: { lord: string; years: number; end: string }[], balance: number) {
+  return dashaColumns(rows, balance, (id) => GRAHA_SHORT[id] ?? id).map((column) => ({
+    short: column.short,
+    years: neNum(column.years),
+    months: neNum(column.months),
+    totalYears: neNum(column.ageYears),
+    totalMonths: neNum(column.ageMonths),
+    samvat: `${column.endYear}/${neNum(column.endMonth)}`,
+  }));
+}
+
+function yoginiBand(
+  first: { id: string; years: number; end: string }[],
+  balance: number,
+) {
+  return dashaColumns(first, balance, (id) => YOGINI_SHORT[id] ?? id).map((column) => ({
+    short: column.short,
+    years: compactYears(column.years, column.months),
+    cycle1: compactYears(column.ageYears, column.ageMonths),
+    cycle2: compactYears(column.ageYears + 36, column.ageMonths),
+    samvat: column.endYear,
+  }));
+}
+
+function vimshottariBand(rows: { lord: string; years: number; end: string }[], balance: number) {
+  return dashaColumns(rows, balance, (id) => GRAHA_SHORT[id] ?? id).map((column) => ({
+    short: column.short,
+    years: compactYears(column.years, column.months),
+    total: compactYears(column.ageYears, column.ageMonths),
+    samvat: column.endYear,
+  }));
 }
 
 export function buildChina(input: {
@@ -250,8 +303,8 @@ export function buildChina(input: {
     }),
     lagnaChart: houses(input.lagnaRashi),
     moonChart: houses(input.moonRashi),
-    tribhagi: dashaBand(input.saral.tribhagi, input.saral.tribBalance, (id) => GRAHA_SHORT[id] ?? id),
-    yogini: dashaBand(input.saral.yogini.slice(0, 8), input.saral.yogBalance, (id) => YOGINI_SHORT[id] ?? id),
-    vimshottari: dashaBand(input.saral.vimshottari, input.saral.vimBalance, (id) => GRAHA_SHORT[id] ?? id),
+    tribhagi: tribhagiBand(input.saral.tribhagi, input.saral.tribBalance),
+    yogini: yoginiBand(input.saral.yogini.slice(0, 8), input.saral.yogBalance),
+    vimshottari: vimshottariBand(input.saral.vimshottari, input.saral.vimBalance),
   };
 }
