@@ -2,6 +2,8 @@ import { GRAHA_EN, NAKSHATRAS, PADA_SYLLABLES, PADA_SYLLABLES_NE, nakshatraIndex
 import { vimshottari } from "./dasha";
 import { grahaPositions, lagnaSidereal, lahiriAyanamsa } from "./ephemeris";
 import { RASHIS } from "../rashis";
+import type { Place } from "../places";
+import { buildSaralReport } from "./saral-kundli";
 
 export type BirthInput = {
   date: string;
@@ -9,6 +11,7 @@ export type BirthInput = {
   latitude: number;
   longitude: number;
   utcOffsetMinutes: number;
+  place?: Place;
 };
 
 export function localToUtc(date: string, time: string, utcOffsetMinutes: number): Date {
@@ -50,6 +53,18 @@ export function computeKundli(input: BirthInput) {
     positions,
     dasha,
     houseSystem: "whole-sign" as const,
+    saral: input.place
+      ? buildSaralReport({
+          date: input.date,
+          time: input.time,
+          when,
+          place: input.place,
+          lagnaRashi,
+          lagnaDegree: lagna % 30,
+          moonSidereal: moon.sidereal,
+          positions,
+        })
+      : null,
   };
 }
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
+import { KundliReport } from "@/components/KundliReport";
 import { messages } from "@/lib/i18n";
 import { placeById, placeLabel } from "@/lib/places";
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
@@ -30,6 +31,7 @@ type Chart = {
     currentMahadasha: { lord: string; start: string; end: string };
     currentAntardasha: { lord: string; start: string; end: string };
   };
+  saral: Parameters<typeof KundliReport>[0]["report"] | null;
 };
 
 function grahaName(id: string, lang: Lang): string {
@@ -98,7 +100,7 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
           <p className="mt-2 text-muted">
             {m.ayanamsa}: {chart.ayanamsa.toFixed(4)}° · {m.nakshatra}:{" "}
             {lang === "ne" ? chart.moonNakshatra.ne : chart.moonNakshatra.en}, {m.pada} {chart.moonPada} · {m.namakshar}:{" "}
-            {lang === "ne" ? chart.moonSyllableNe : chart.moonSyllable}
+            {chart.saral ? chart.saral.syllable : lang === "ne" ? chart.moonSyllableNe : chart.moonSyllable}
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -140,6 +142,7 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
           </p>
         </section>
       ) : null}
+      {chart?.saral ? <KundliReport report={chart.saral} lang={lang} /> : null}
     </div>
   );
 }

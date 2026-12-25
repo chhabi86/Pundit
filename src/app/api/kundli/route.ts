@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many chart requests" }, { status: 429 });
   }
   try {
-    const chart = computeKundli({ date, time, latitude, longitude, utcOffsetMinutes });
+    const chart = computeKundli({ date, time, latitude, longitude, utcOffsetMinutes, place: fromPlace?.place });
     await recordSubmission(ipHash, "kundli");
     return NextResponse.json({ ...chart, calculatedFor: fromPlace?.label ?? null });
   } catch {
