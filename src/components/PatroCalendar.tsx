@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PanchangCard } from "@/components/PanchangCard";
+import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
 import { BS_MONTHS_EN, BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
@@ -35,6 +36,8 @@ export function PatroCalendar({
   today,
   detailsOpen = false,
   sidebar = false,
+  basePath = "/",
+  collapsible = true,
 }: {
   lang: Lang;
   place: Place;
@@ -42,6 +45,8 @@ export function PatroCalendar({
   today?: string;
   detailsOpen?: boolean;
   sidebar?: boolean;
+  basePath?: string;
+  collapsible?: boolean;
 }) {
   const bs = adToBs(day);
   const length = bsMonthLength(bs.year, bs.month);
@@ -54,8 +59,13 @@ export function PatroCalendar({
   const monthName = lang === "ne" ? BS_MONTHS_NE[bs.month - 1] : BS_MONTHS_EN[bs.month - 1];
   const todayKey = today ?? day;
 
+  const dayHref = (ad: string, open = false) =>
+    `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`;
+
   return (
-    <section className={sidebar ? "patro-sidebar card p-3" : "shell py-8"}>
+    <section className={sidebar ? "patro-sidebar" : "shell py-8"}>
+      <SunriseGrahas panchang={selected} lang={lang} compact={sidebar} />
+      <div className={sidebar ? "card p-3" : undefined}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className={`font-serif text-indigo ${sidebar ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
@@ -65,10 +75,10 @@ export function PatroCalendar({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link className="btn btn-ghost px-3 py-2 text-sm" href={`/?day=${bsToAd(prev.year, prev.month, 1)}`}>
+          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(bsToAd(prev.year, prev.month, 1))}>
             {t(lang, "prevMonth")}
           </Link>
-          <Link className="btn btn-ghost px-3 py-2 text-sm" href={`/?day=${bsToAd(next.year, next.month, 1)}`}>
+          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(bsToAd(next.year, next.month, 1))}>
             {t(lang, "nextMonth")}
           </Link>
         </div>
@@ -106,7 +116,7 @@ export function PatroCalendar({
           return (
             <Link
               key={ad}
-              href={`/?day=${ad}&open=1#patro-details`}
+              href={dayHref(ad, true)}
               title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}`}
               aria-current={selectedDay ? "date" : undefined}
               className={`patro-cell rounded-lg border px-0.5 py-1 no-underline ${selectedDay ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"} ${isToday ? "patro-day-today" : ""} ${saturday && !selectedDay ? "patro-day-sat" : ""}`}
@@ -123,10 +133,11 @@ export function PatroCalendar({
         panchang={selected}
         lang={lang}
         placeName={placeLabel(place, lang)}
-        collapsible={sidebar}
+        collapsible={collapsible}
         compact={sidebar}
         defaultOpen={detailsOpen}
       />
+      </div>
     </section>
   );
 }

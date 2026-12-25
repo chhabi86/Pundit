@@ -3,6 +3,7 @@ import type { Lang } from "./site";
 const en = {
   skip: "Skip to content",
   navHome: "Home",
+  navPatro: "Nepali Patro",
   navAbout: "About",
   navServices: "Services",
   navRashifal: "Daily rashifal",
@@ -161,6 +162,8 @@ const en = {
   totalScore: "Total",
   placeHint: "The practice location is filled in. Change the coordinates if the birth was elsewhere.",
   patroTitle: "Nepali patro",
+  sunriseGrahaTitle: "Sunrise Planetary Positions (सूर्योदयको ग्रहस्थिति)",
+  sunriseGrahaLead: "Sidereal positions at local sunrise for the selected day and place.",
   panchangShow: "Show panchang",
   panchangHide: "Hide panchang",
   patroLead: "Bikram Sambat calendar for the chosen city. Today is marked. Open a day to see its date, tithi, and festivals. Before local sunrise, the patro still shows the previous Vedic day.",
@@ -283,6 +286,7 @@ const en = {
 const ne: Record<keyof typeof en, string> = {
   skip: "मुख्य सामग्रीमा जानुहोस्",
   navHome: "गृहपृष्ठ",
+  navPatro: "नेपाली पात्रो",
   navAbout: "ज्योतिषीबारे",
   navServices: "सेवाहरू",
   navRashifal: "दैनिक राशिफल",
@@ -440,6 +444,8 @@ const ne: Record<keyof typeof en, string> = {
   totalScore: "जम्मा",
   placeHint: "अभ्यासको स्थान भरिएको छ। जन्म अन्यत्र भए अक्षांश र देशान्तर फेर्नुहोस्।",
   patroTitle: "नेपाली पात्रो",
+  sunriseGrahaTitle: "सूर्योदयको ग्रहस्थिति",
+  sunriseGrahaLead: "छानिएको दिन र स्थानको स्थानीय सूर्योदयको निरयण ग्रहस्थिति।",
   panchangShow: "पञ्चाङ्ग देखाउनुहोस्",
   panchangHide: "पञ्चाङ्ग लुकाउनुहोस्",
   patroLead: "छानिएको शहरको विक्रम संवत् पात्रो। आजको दिन चिह्नित छ। मिति, तिथि र चाड हेर्न दिन खोल्नुहोस्। स्थानीय सूर्योदयअघि पात्रो अघिल्लो वैदिक दिन देखाउँछ।",

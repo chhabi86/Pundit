@@ -45,7 +45,7 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 border-b border-line/80 bg-[#f6f0e6]/95 backdrop-blur">
       <div className="shell flex items-center gap-2 py-2 lg:py-3">
-        <Link href="/" className="mr-auto min-w-0 no-underline" aria-label="BajgainJotish">
+        <Link href="/" className="mr-auto min-w-0 no-underline" aria-label="BajgainJotish (बजगाईँ ज्योतिषी)">
           <Logo />
         </Link>
         <div className="hidden min-w-0 items-center gap-2 lg:flex">

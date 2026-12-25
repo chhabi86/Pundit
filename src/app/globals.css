@@ -138,8 +138,13 @@ a { color: inherit; }
 .mobile-nav {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.3rem;
-  padding-bottom: 0.55rem;
+  gap: 0.28rem;
+  padding-bottom: 0.5rem;
+}
+
+.sunrise-grahas {
+  border-color: #d7c39a;
+  background: #fffaf3;
 }
 
 .mobile-nav-link {
@@ -187,9 +192,31 @@ a { color: inherit; }
   .mobile-nav { display: none; }
 }
 
+.brand-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  min-width: 0;
+  font-size: 1.35rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.brand-title-ne {
+  font-family: var(--font-ne), var(--font-serif), sans-serif;
+  font-size: 0.92em;
+  font-weight: 600;
+}
+
 @media (max-width: 430px) {
-  header .font-serif {
-    font-size: 1.05rem;
+  header .brand-lockup svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  header .brand-title {
+    font-size: 0.92rem;
+    gap: 0.18rem;
   }
 }
 
