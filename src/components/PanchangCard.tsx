@@ -59,12 +59,20 @@ export function PanchangCard({
 
   const title = `${t(lang, "panchangTitle")} · ${placeName}`;
   const heading = ne ? `${panchang.bsNe}, ${panchang.varaNe}` : `${panchang.bsEn}, ${panchang.varaEn}`;
+  const clock = (value: string) => {
+    const time = value.includes(",") ? value.split(",").pop()?.trim() ?? value : value;
+    return ne ? time.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)] ?? digit) : time;
+  };
+  const sunLine = ne
+    ? `सूर्योदय: ${clock(panchang.sunriseNpt)} · सूर्यास्त: ${clock(panchang.sunsetLocal)}`
+    : `Sunrise (सूर्योदय): ${clock(panchang.sunriseNpt)} · Sunset (सूर्यास्त): ${clock(panchang.sunsetLocal)}`;
   const details = (
     <>
       <p className="mt-3 font-serif text-xl leading-7 text-indigo">{heading}</p>
       <p className="text-sm text-muted">
         {panchang.day} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
       </p>
+      <p className="patro-sun-line mt-2 text-sm font-semibold leading-6 text-indigo">{sunLine}</p>
       {festivals.length ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {festivals.map((name) => (
@@ -103,6 +111,7 @@ export function PanchangCard({
         <summary className="flex cursor-pointer flex-col items-start gap-2">
           <span className="font-serif text-xl leading-7 text-indigo">{title}</span>
           <span className="text-sm text-muted">{heading}</span>
+          <span className="patro-sun-summary text-sm font-semibold leading-6 text-indigo">{sunLine}</span>
           <span className="panchang-show inline-flex rounded-full border border-line px-3 py-1 text-sm font-semibold text-indigo">
             {t(lang, "panchangShow")}
           </span>

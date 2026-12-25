@@ -115,6 +115,15 @@ a { color: inherit; }
   display: inline-flex;
 }
 
+.panchang-fold[open] .patro-sun-summary {
+  display: none;
+}
+
+.patro-sun-line,
+.patro-sun-summary {
+  overflow-wrap: anywhere;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--line);
