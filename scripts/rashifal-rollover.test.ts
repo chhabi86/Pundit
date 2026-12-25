@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { localToUtc } from "../src/lib/localtime";
 import { currentRashifalDay, localHourInZone, rashifalDayForZone } from "../src/lib/rashifal";
-import { placeById } from "../src/lib/places";
+import { countriesInOrder, PLACES, placeById } from "../src/lib/places";
 
 const zones = [
   { zone: "America/New_York", placeId: "etna-oh" },
   { zone: "Asia/Kathmandu", placeId: "np-bagmati" },
+  { zone: "Asia/Thimphu", placeId: "bt-thimphu" },
 ] as const;
 
 for (const item of zones) {
@@ -24,6 +25,15 @@ for (const item of zones) {
     assert.equal(currentRashifalDay(place, atSix), "2026-12-24");
   });
 }
+
+test("Bhutan is listed with Thimphu first and all 20 dzongkhags", () => {
+  const bhutan = PLACES.filter((place) => place.country === "Bhutan");
+  assert.equal(countriesInOrder().length, 15);
+  assert.equal(bhutan.length, 20);
+  assert.equal(bhutan[0]?.id, "bt-thimphu");
+  assert.equal(bhutan[0]?.countryNe, "भुटान");
+  assert.ok(bhutan.every((place) => place.timeZone === "Asia/Thimphu"));
+});
 
 test("the same instant can be a different rashifal day in New York and Kathmandu", () => {
   // 06:00 in Kathmandu is still the previous evening in New York.
