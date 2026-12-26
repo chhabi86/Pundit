@@ -19,7 +19,7 @@ const CHAUMASA = new Set([4, 5, 6, 7]);
 const BIBAHA_NAK = new Set([3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26]);
 const BRATA_NAK = new Set([0, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26]);
 const BIBAHA_TITHI = new Set([1, 2, 3, 5, 7, 8, 10, 11, 12, 13, 15]);
-const BRATA_TITHI = new Set([2, 3, 5, 7, 10, 11, 12, 13]);
+const BRATA_TITHI = new Set([2, 3, 5, 7, 10, 11, 12]);
 const BAD_YOGA = new Set([0, 5, 8, 9, 12, 14, 16, 18, 26]);
 
 function sunMoon(date: Date) {
@@ -215,6 +215,8 @@ export function laganForDay(day: string, place: Place, kind: LaganKind): LaganDa
   if (combustPlanet(sunrise, "shukra") && combustPlanet(grahaPositions(sunriseCached(place, addDaysSafe(day)), false), "shukra")) {
     return fail("Venus is combust", "शुक्र अस्त");
   }
+  if (combustWithinThreeDays(place, day, "guru")) return fail("Jupiter combustion sutak", "गुरु अस्त सुतक");
+  if (combustWithinThreeDays(place, day, "shukra")) return fail("Venus combustion sutak", "शुक्र अस्त सुतक");
   if (!scanDay(day, place, kind)) return fail("No clean lagna window", "शुद्ध लग्न छैन");
   return { ad: day, bsDay: bs.day, ok: true, reasonEn: "", reasonNe: "" };
 }
@@ -269,6 +271,18 @@ export type YearMuhurat = {
   selectedBratabandha: LaganDay;
   adhika: boolean;
 };
+
+function combustWithinThreeDays(place: Place, day: string, planet: "guru" | "shukra") {
+  const start = sunriseCached(place, day).getTime();
+  const end = sunriseCached(place, addDaysSafe(day)).getTime();
+  const horizon = 3 * 24 * 60 * 60 * 1000;
+  return (
+    combustAt(new Date(start), planet) ||
+    combustAt(new Date(end), planet) ||
+    combustAt(new Date(start + horizon), planet) ||
+    combustAt(new Date(end + horizon), planet)
+  );
+}
 
 function combustAt(date: Date, planet: "guru" | "shukra") {
   const positions = grahaPositions(date, false);
