@@ -1,6 +1,5 @@
 import { RASHIS, type RashiId } from "../rashis";
 import {
-  GOCHAR_GOOD,
   GRAHA_EN,
   GRAHA_NE,
   NAKSHATRAS,
@@ -11,8 +10,16 @@ import {
 import type { Place } from "../places";
 import { grahaPositions, lagnaSidereal, sunriseAt, type GrahaPosition } from "./ephemeris";
 import { panchangForDay, type Panchang } from "./panchang";
+import {
+  GRAHA_DAAN,
+  gocharPhala,
+  isGocharFavorable,
+  partName,
+  phalaPortion,
+  type GocharPlanet,
+} from "./jyotih-sara-gochar";
 
-export const RASHIFAL_ENGINE = "siddhanta-lahiri-v5";
+export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v1";
 
 export type ComputedRashifal = {
   rashi: RashiId;
@@ -37,41 +44,37 @@ const WEEKDAY_COLOR = [
   { en: "saffron", ne: "केसरी" },
 ];
 
-function favorable(id: string, house: number) {
-  return GOCHAR_GOOD[id]?.includes(house) ?? false;
-}
-
 function grahaName(id: string, lang: "en" | "ne") {
   return lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id];
 }
 
-function houseOf(positions: GrahaPosition[], id: string, fromRashi: number) {
+function grahaOf(positions: GrahaPosition[], id: string) {
   const graha = positions.find((item) => item.id === id);
   if (!graha) throw new Error(`Missing ${id}`);
-  return houseFrom(fromRashi, graha.rashi);
+  return graha;
+}
+
+function houseOf(positions: GrahaPosition[], id: string, fromRashi: number) {
+  return houseFrom(fromRashi, grahaOf(positions, id).rashi);
 }
 
 function influenceLine(positions: GrahaPosition[], fromRashi: number, lang: "en" | "ne") {
-  const moonHouse = houseOf(positions, "chandra", fromRashi);
-  const keys = ["guru", "shani", "mangal", "budha"] as const;
-  const bits = keys.map((id) => {
-    const graha = positions.find((item) => item.id === id);
-    const house = houseOf(positions, id, fromRashi);
-    const retro = graha?.retrograde ? (lang === "ne" ? " वक्री" : " vakri") : "";
-    return `${grahaName(id, lang)} ${house}${retro}`;
+  const bits = ORDER.map((id) => {
+    const graha = grahaOf(positions, id);
+    const house = houseFrom(fromRashi, graha.rashi);
+    const phala = gocharPhala(id, house);
+    const word = lang === "ne" ? phala.ne : phala.en;
+    return `${grahaName(id, lang)} ${house} ${word}`;
   });
-  if (lang === "ne") {
-    return `आजको ग्रह गोचर: चन्द्र भाव ${moonHouse}; ${bits.join(", ")}।`;
-  }
-  return `Today's Graha Influence: Moon house ${moonHouse}; ${bits.join(", ")}.`;
+  if (lang === "ne") return `ज्योतिःसारः गोचर: ${bits.join("; ")}।`;
+  return `Jyotih Sara gochar: ${bits.join("; ")}.`;
 }
 
 function chartBasis(positions: GrahaPosition[], lagna: number, lang: "en" | "ne") {
   const lagnaRashi = RASHIS[Math.floor(lagna / 30)];
   const lagnaName = lang === "ne" ? lagnaRashi.ne : lagnaRashi.roman;
   const rows = ORDER.map((id) => {
-    const graha = positions.find((item) => item.id === id);
-    if (!graha) return "";
+    const graha = grahaOf(positions, id);
     const rashi = RASHIS[graha.rashi];
     const nak = NAKSHATRAS[nakshatraIndex(graha.sidereal)];
     const retro = graha.retrograde ? (lang === "ne" ? " वक्री" : " retrograde") : "";
@@ -81,6 +84,62 @@ function chartBasis(positions: GrahaPosition[], lagna: number, lang: "en" | "ne"
   });
   if (lang === "ne") return `सूर्योदय लग्न ${lagnaName} ${(lagna % 30).toFixed(2)}°। ${rows.join("; ")}।`;
   return `Sunrise lagna ${lagnaName} ${(lagna % 30).toFixed(2)}°. ${rows.join("; ")}.`;
+}
+
+function planetLine(
+  id: GocharPlanet,
+  positions: GrahaPosition[],
+  fromRashi: number,
+  lang: "en" | "ne",
+) {
+  const graha = grahaOf(positions, id);
+  const house = houseFrom(fromRashi, graha.rashi);
+  const phala = gocharPhala(id, house);
+  const portion = phalaPortion(id, graha.degree);
+  const name = grahaName(id, lang);
+  const chart = phala.differs
+    ? lang === "ne"
+      ? ` पाठ श्लोकअनुसार छ। गोचरचक्रम्मा भने ${phala.chartNe} छ।`
+      : ` The reading follows the verse. The gochar chart instead gives ${phala.chartEn}.`
+    : "";
+  const ruleEn =
+    id === "budha"
+      ? "Mercury gives its result throughout the sign"
+      : id === "rahu" || id === "ketu"
+        ? "Verse 22 does not assign Rahu or Ketu a portion of the sign"
+        : `${name} gives its result in the ${id === "surya" || id === "mangal" ? "first" : "last"} third of the sign`;
+  const timing = portion.active
+    ? lang === "ne"
+      ? `${portion.ruleNe}। अहिले ${graha.degree.toFixed(2)}°, राशिको ${partName(portion.part, "ne")}।`
+      : `${ruleEn}. Now at ${graha.degree.toFixed(2)}°, ${partName(portion.part, "en")} of the sign.`
+    : lang === "ne"
+      ? `${portion.ruleNe}। अहिले ${graha.degree.toFixed(2)}°, राशिको ${partName(portion.part, "ne")}, त्यसैले मुख्य फल अझै पूर्ण छैन।`
+      : `${ruleEn}. Now at ${graha.degree.toFixed(2)}°, ${partName(portion.part, "en")} of the sign, so the main result is not yet at full strength.`;
+  if (lang === "ne") return `${name} भाव ${house}: ${phala.ne}।${chart} ${timing}`;
+  return `${name} in house ${house}: ${phala.en}.${chart} ${timing}`;
+}
+
+function remedyLine(positions: GrahaPosition[], fromRashi: number, lang: "en" | "ne") {
+  const needy = ORDER.filter((id) => {
+    const graha = grahaOf(positions, id);
+    const house = houseFrom(fromRashi, graha.rashi);
+    if (isGocharFavorable(id, house)) return false;
+    const portion = phalaPortion(id, graha.degree);
+    return id === "chandra" || portion.active;
+  });
+  if (needy.length === 0) {
+    return lang === "ne"
+      ? "आज यस राशिबाट चन्द्र र मुख्य ग्रहका गोचर अनुकूल छन्। ज्योतिःसारःको दान यस दिन आवश्यक देखिँदैन।"
+      : "The Moon and the stronger transits from this rashi are favourable today. Jyotih Sara does not call for a daan on this day.";
+  }
+  const bits = needy.map((id) => {
+    const daan = GRAHA_DAAN[id];
+    return lang === "ne" ? `${grahaName(id, "ne")}: ${daan.ne}` : `${grahaName(id, "en")}: ${daan.en}`;
+  });
+  if (lang === "ne") {
+    return `प्रतिकूल गोचरका लागि ज्योतिःसारः, नवग्रहदानचक्रम्: ${bits.join("; ")}। चन्द्रको प्रतिकूल भाव सधैं लेखिन्छ। अरू ग्रहको दान त्यतिबेला लेखिन्छ जब ग्रह राशिको त्यस अंशमा हुन्छ जहाँ पुस्तकले मुख्य फल दिन्छ भन्छ।`;
+  }
+  return `Jyotih Sara Navagraha Daan Chakra for the unfavourable transits: ${bits.join("; ")}. The Moon is listed whenever its house is unfavourable. Other planets are listed only while they are in the part of the sign where Jyotih Sara says they give their main result.`;
 }
 
 export function computeDayRashifal(
@@ -93,8 +152,7 @@ export function computeDayRashifal(
 } {
   const sunrise = sunriseAt(place, day);
   const positions = grahaPositions(sunrise);
-  const moon = positions.find((item) => item.id === "chandra");
-  if (!moon) throw new Error("Moon position missing");
+  const moon = grahaOf(positions, "chandra");
   const lagna = lagnaSidereal(sunrise, place.latitude, place.longitude);
   const panchang = panchangForDay(day, place);
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
@@ -102,64 +160,46 @@ export function computeDayRashifal(
   const moonNak = nakshatraIndex(moon.sidereal);
 
   const entries = RASHIS.map((rashi, index) => {
-    const houses = Object.fromEntries(ORDER.map((id) => [id, houseOf(positions, id, index)])) as Record<(typeof ORDER)[number], number>;
-    const moonHouse = houses.chandra;
-    const chandrashtama = moonHouse === 8;
+    const moonHouse = houseOf(positions, "chandra", index);
     const lucky = ((moonNak + index) % 9) + 1;
     const syllables = namaksharForRashi(index).join(", ");
     const influenceEn = influenceLine(positions, index, "en");
     const influenceNe = influenceLine(positions, index, "ne");
-
-    const careerGood = favorable("surya", houses.surya) || favorable("shani", houses.shani) || houses.surya === 10 || houses.guru === 10;
-    const moneyGood = houses.guru === 2 || houses.guru === 11 || houses.shukra === 2 || houses.shukra === 11 || moonHouse === 11;
-    const loveGood = favorable("shukra", houses.shukra) || houses.chandra === 7 || houses.guru === 7;
-    const healthCare = chandrashtama || houses.mangal === 6 || houses.shani === 6 || houses.mangal === 8;
-
-    const retro = positions.filter((item) => item.retrograde && item.id !== "rahu" && item.id !== "ketu" && !favorable(item.id, houseOf(positions, item.id, index)));
+    const moonPhala = gocharPhala("chandra", moonHouse);
 
     const bodyEn = [
-      chandrashtama
-        ? `Chandrashtama: the Moon is at ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].roman}, ${NAKSHATRAS[moonNak].en}, the 8th from ${rashi.roman}. Keep travel, speech, and new commitments restrained.`
-        : `The Moon is at ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].roman}, ${NAKSHATRAS[moonNak].en}, house ${moonHouse} from ${rashi.roman}. ${favorable("chandra", moonHouse) ? "Chandra gochar is favourable for steady work." : "Chandra gochar asks for caution before you commit."}`,
-      `Career: Surya is in house ${houses.surya} and Shani in house ${houses.shani} from ${rashi.roman}. ${careerGood ? "Work already underway can move if you stay specific." : "Do not force a new role today; finish the duty in front of you."}`,
-      `Finance: Guru is in house ${houses.guru} and Shukra in house ${houses.shukra}. ${moneyGood ? "Gains are more likely from completed agreements than from speculation." : "Review expenses twice and avoid lending what you cannot spare."}`,
-      `Relationships: Shukra's transit house is ${houses.shukra} and the Moon's is ${moonHouse}. ${loveGood ? "A calm, practical kindness will be received well." : "Listen fully before answering; do not turn a small slight into a contest."}`,
-      `Health: Mangal is in house ${houses.mangal} and Shani in house ${houses.shani}. ${healthCare ? "Protect sleep, and do not push through pain or haste." : "Regular meals and a short walk will keep the day steady."}`,
-      `Lucky colour ${color.en}, lucky number ${lucky}.`,
-      retro.length > 0
-        ? `Caution: ${retro.map((item) => GRAHA_EN[item.id]).join(", ")} ${retro.length === 1 ? "is" : "are"} retrograde and not in a favourable house from this rashi.`
-        : houses.rahu === 8 || houses.ketu === 8
-          ? "Caution: Rahu or Ketu occupies the 8th from this rashi, so avoid hidden risks and unclear papers."
-          : "No extra caution beyond the Moon's house is required if you keep promises small and clear.",
-    ].join(" ");
+      `This reading follows Jyotih Sara gochar counted from ${rashi.roman}. The Moon is at ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].roman}, ${NAKSHATRAS[moonNak].en}, house ${moonHouse}: ${moonPhala.en}.`,
+      moonHouse === 8 ? "The Moon in the 8th is Chandrashtama, and Jyotih Sara gives illness for that house." : "",
+      ...ORDER.map((id) => planetLine(id, positions, index, "en")),
+      remedyLine(positions, index, "en"),
+      `Site helper, not from Jyotih Sara: lucky colour ${color.en}, lucky number ${lucky}.`,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     const bodyNe = [
-      chandrashtama
-        ? `चन्द्राष्टम: चन्द्र ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].ne}, ${NAKSHATRAS[moonNak].ne}, ${rashi.ne}बाट आठौं। यात्रा, बोली र नयाँ प्रतिबद्धतामा संयम राख्नुहोस्।`
-        : `चन्द्र ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].ne}, ${NAKSHATRAS[moonNak].ne}, ${rashi.ne}बाट भाव ${moonHouse}। ${favorable("chandra", moonHouse) ? "चन्द्र गोचर स्थिर कामका लागि अनुकूल छ।" : "चन्द्र गोचरले प्रतिबद्ध हुनुअघि सावधानी माग्छ।"}`,
-      `करियर: ${rashi.ne}बाट सूर्य भाव ${houses.surya} र शनि भाव ${houses.shani} मा छन्। ${careerGood ? "काम स्पष्ट राखे सुरु भएको काम अघि बढ्न सक्छ।" : "आज नयाँ भूमिका नजिक्याउनुहोस्; अगाडिको कर्तव्य सक्नुहोस्।"}`,
-      `धन: गुरु भाव ${houses.guru} र शुक्र भाव ${houses.shukra} मा छन्। ${moneyGood ? "सट्टाभन्दा पूरा भएको सहमतिबाट लाभ बढी सम्भव छ।" : "खर्च दुई पटक हेर्नुहोस् र नभ्याउने कुरा नदिनुहोस्।"}`,
-      `सम्बन्ध: शुक्रको गोचर भाव ${houses.shukra} र चन्द्रको भाव ${moonHouse} हो। ${loveGood ? "शान्त र व्यावहारिक दया राम्ररी लिइनेछ।" : "उत्तर दिनुअघि पूरा सुन्नुहोस्; सानो चित्त दुखाइलाई होड नबनाउनुहोस्।"}`,
-      `स्वास्थ्य: मंगल भाव ${houses.mangal} र शनि भाव ${houses.shani} मा छन्। ${healthCare ? "निद्रा जोगाउनुहोस्, पीडा वा हतारमा नदगुर्नुहोस्।" : "नियमित भोजन र छोटो हिँडाइले दिन स्थिर राख्छ।"}`,
-      `शुभ रङ ${color.ne}, शुभ अङ्क ${lucky}।`,
-      retro.length > 0
-        ? `सावधानी: ${retro.map((item) => GRAHA_NE[item.id]).join(", ")} वक्री छन् र यस राशिबाट अनुकूल भावमा छैनन्।`
-        : houses.rahu === 8 || houses.ketu === 8
-          ? "सावधानी: राहु वा केतु यस राशिबाट आठौंमा छन्, लुकेको जोखिम र अस्पष्ट कागजबाट बच्नुहोस्।"
-          : "वचन सानो र स्पष्ट राखे चन्द्रको भावबाहेक थप सावधानी चाहिँदैन।",
-    ].join(" ");
+      `ज्योतिःसारः गोचर, ${rashi.ne}बाट गनिएको। चन्द्र ${moon.degree.toFixed(2)}° ${RASHIS[moon.rashi].ne}, ${NAKSHATRAS[moonNak].ne}, भाव ${moonHouse}: ${moonPhala.ne}।`,
+      moonHouse === 8 ? "चन्द्र आठौंमा चन्द्राष्टम हो, र ज्योतिःसारःले त्यस भावमा रोग भन्छ।" : "",
+      ...ORDER.map((id) => planetLine(id, positions, index, "ne")),
+      remedyLine(positions, index, "ne"),
+      `साइट सहायक, ज्योतिःसारःबाट होइन: शुभ रङ ${color.ne}, शुभ अङ्क ${lucky}।`,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     const basisEn = [
       `Sunrise ${place.city} ${panchang.sunriseNpt} ${place.timeZone}. Lahiri ayanamsa ${panchang.ayanamsa.toFixed(4)}°.`,
       chartBasis(positions, lagna, "en"),
       influenceEn,
       `Namakshar: ${syllables}.`,
+      "House results, daan, and the degree rule follow Jyotih Sara, printed pages 353-360.",
     ].join(" ");
     const basisNe = [
       `${place.cityNe} सूर्योदय ${panchang.sunriseNpt} स्थानीय समय। लाहिरी अयनांश ${panchang.ayanamsa.toFixed(4)}°।`,
       chartBasis(positions, lagna, "ne"),
       influenceNe,
       `नामाक्षर: ${syllables}।`,
+      "भावफल, दान र अंशको नियम ज्योतिःसारः, पृष्ठ ३५३–३६० अनुसार छ।",
     ].join(" ");
 
     return {

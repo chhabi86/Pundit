@@ -268,18 +268,8 @@ export const GRAHA_NE: Record<string, string> = {
   ketu: "केतु",
 };
 
-/** Favourable transit houses counted from the natal Moon, as used in common gochara tables. */
-export const GOCHAR_GOOD: Record<string, number[]> = {
-  surya: [3, 6, 10, 11],
-  chandra: [1, 3, 6, 7, 10, 11],
-  mangal: [3, 6, 11],
-  budha: [2, 4, 6, 8, 10, 11],
-  guru: [2, 5, 7, 9, 11],
-  shukra: [1, 2, 3, 4, 5, 8, 9, 11, 12],
-  shani: [3, 6, 11],
-  rahu: [3, 6, 11],
-  ketu: [3, 6, 11],
-};
+/** Favourable transit houses counted from the natal Moon, from Jyotih Sara gochar results. */
+export { JYOTIH_SARA_GOOD as GOCHAR_GOOD } from "./jyotih-sara-gochar";
 
 export const MOON_FAVORABLE = [1, 3, 6, 7, 10, 11];
 export const MOON_CAUTION = [2, 4, 5, 9, 12];

@@ -10,3 +10,7 @@
 
 - [`Muhurta-Bhaskar-Complete.pdf`](./Muhurta-Bhaskar-Complete.pdf) — complete scan of the physical book, title page through p. 120.
 - [`muhurta-bhaskar-lagan-rules.md`](./muhurta-bhaskar-lagan-rules.md) — extracted Bibaha and Bratabandha lagan rule specification.
+
+## Daily gochar
+
+- [`jyotih-sara-gochar-rules.md`](./jyotih-sara-gochar-rules.md) — house-by-house gochar, daan, and transit-timing tables from *ज्योतिःसारः* printed pages ३५३–३६०.
