@@ -260,6 +260,7 @@ export type CombustionEvent = {
 const STRONG_BIBAHA = new Set([3, 4, 11, 12, 14, 16, 20, 25, 26]);
 const STRONG_BRATA = new Set([3, 4, 7, 12, 13, 14, 16, 20, 21, 25, 26]);
 const yearCache = new Map<string, YearMuhurat>();
+const monthMuhuratCache = new Map<string, MonthMuhurat>();
 
 export type YearMuhurat = {
   bsYear: number;
@@ -267,6 +268,22 @@ export type YearMuhurat = {
   shukra: CombustionEvent[];
   bibaha: MuhuratRow[];
   bratabandha: MuhuratRow[];
+  selectedBibaha: LaganDay;
+  selectedBratabandha: LaganDay;
+  adhika: boolean;
+};
+
+export type MonthMuhurat = {
+  bsYear: number;
+  bsMonth: number;
+  guru: CombustionEvent[];
+  shukra: CombustionEvent[];
+  bibaha: MuhuratRow[];
+  bratabandha: MuhuratRow[];
+  bibahaEmptyEn: string;
+  bibahaEmptyNe: string;
+  bratabandhaEmptyEn: string;
+  bratabandhaEmptyNe: string;
   selectedBibaha: LaganDay;
   selectedBratabandha: LaganDay;
   adhika: boolean;
@@ -354,6 +371,70 @@ function rowFor(day: string, place: Place, kind: LaganKind, hit: ScanHit): Muhur
     lagna: hit.lagna,
     grade: gradeFor(day, kind, hit),
   };
+}
+
+function emptyMonthReason(days: LaganDay[], kind: LaganKind, day: string) {
+  const blocked = monthBlockReason(day, kind);
+  if (blocked) return blocked;
+  const reasons = days.filter((item) => !item.ok);
+  const pick = (test: (reason: string) => boolean) => reasons.find((item) => test(item.reasonEn));
+  const chosen =
+    pick((reason) => reason === "Adhika masa") ??
+    pick((reason) => reason.includes("combust") && !reason.includes("sutak")) ??
+    pick((reason) => reason.includes("sutak")) ??
+    pick((reason) => reason === "No clean lagna window") ??
+    reasons[0];
+  if (!chosen) return { en: "No qualifying day", ne: "योग्य दिन छैन" };
+  if (chosen.reasonEn === "No clean lagna window") return { en: "No qualifying day", ne: "योग्य दिन छैन" };
+  return { en: chosen.reasonEn, ne: chosen.reasonNe };
+}
+
+export function monthMuhurat(day: string, place: Place): MonthMuhurat {
+  const bs = adToBs(day);
+  const key = `${place.id}:${bs.year}:${bs.month}`;
+  const cached = monthMuhuratCache.get(key);
+  const selectedBibaha = laganForDay(day, place, "bibaha");
+  const selectedBratabandha = laganForDay(day, place, "bratabandha");
+  if (cached) return { ...cached, selectedBibaha, selectedBratabandha };
+
+  const length = bsMonthLength(bs.year, bs.month);
+  const first = bsToAd(bs.year, bs.month, 1);
+  const last = bsToAd(bs.year, bs.month, length);
+  const bibahaDays: LaganDay[] = [];
+  const bratabandhaDays: LaganDay[] = [];
+  const bibaha: MuhuratRow[] = [];
+  const bratabandha: MuhuratRow[] = [];
+  let adhika = false;
+  for (let index = 0; index < length; index += 1) {
+    const cursor = bsToAd(bs.year, bs.month, index + 1);
+    if (isAdhikaMasa(place, cursor)) adhika = true;
+    const bibahaDay = laganForDay(cursor, place, "bibaha");
+    const brataDay = laganForDay(cursor, place, "bratabandha");
+    bibahaDays.push(bibahaDay);
+    bratabandhaDays.push(brataDay);
+    if (bibahaDay.ok) bibaha.push(rowFor(cursor, place, "bibaha", scanDay(cursor, place, "bibaha")!));
+    if (brataDay.ok) bratabandha.push(rowFor(cursor, place, "bratabandha", scanDay(cursor, place, "bratabandha")!));
+  }
+  const combustion = combustionPair(place, sunriseCached(place, first), sunriseCached(place, addDaysSafe(last)));
+  const bibahaEmpty = bibaha.length ? { en: "", ne: "" } : emptyMonthReason(bibahaDays, "bibaha", first);
+  const bratabandhaEmpty = bratabandha.length ? { en: "", ne: "" } : emptyMonthReason(bratabandhaDays, "bratabandha", first);
+  const result: MonthMuhurat = {
+    bsYear: bs.year,
+    bsMonth: bs.month,
+    guru: combustion.guru,
+    shukra: combustion.shukra,
+    bibaha,
+    bratabandha,
+    bibahaEmptyEn: bibahaEmpty.en,
+    bibahaEmptyNe: bibahaEmpty.ne,
+    bratabandhaEmptyEn: bratabandhaEmpty.en,
+    bratabandhaEmptyNe: bratabandhaEmpty.ne,
+    selectedBibaha,
+    selectedBratabandha,
+    adhika,
+  };
+  monthMuhuratCache.set(key, result);
+  return result;
 }
 
 export function yearMuhurat(day: string, place: Place): YearMuhurat {
