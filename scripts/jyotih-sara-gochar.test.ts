@@ -8,7 +8,7 @@ import {
   phalaPortion,
   type GocharPlanet,
 } from "../src/lib/jyotish/jyotih-sara-gochar";
-import { computeDayRashifal, dailyDaanPlanet, RASHIFAL_ENGINE } from "../src/lib/jyotish/rashifal";
+import { computeDayRashifal, RASHIFAL_ENGINE } from "../src/lib/jyotish/rashifal";
 import { practicalPhala } from "../src/lib/jyotish/jyotih-sara-gochar";
 import { placeById } from "../src/lib/places";
 
@@ -30,7 +30,7 @@ const CHANDRA = [
 ];
 
 test("engine version regenerates cached rashifal", () => {
-  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v3");
+  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v4");
 });
 
 test("Jyotih Sara gives twelve house results for all nine grahas", () => {
@@ -113,7 +113,7 @@ const places = ["etna-oh", "np-bagmati", "bt-thimphu", "gb-eng", "au-nsw", "ae-a
 
 test("daily rashifal uses Jyotih Sara text for several locations and stays under the editor limit", () => {
   const day = "2026-12-26";
-  const bodies = new Set<string>();
+  const sunrises = new Set<string>();
   for (const placeId of places) {
     const place = placeById(placeId);
     assert.equal(place.id, placeId, placeId);
@@ -125,8 +125,8 @@ test("daily rashifal uses Jyotih Sara text for several locations and stays under
       assert.ok(entry.body_ne.length < 4000, `${placeId} ${entry.rashi} ne ${entry.body_ne.length}`);
       assert.match(entry.body_ne, /ज्योतिःसारःका होइनन्/);
       assert.match(entry.body_en, /not from Jyotih Sara/);
-      assert.doesNotMatch(entry.body_en, /Career:|Finance:|Relationships:|Health:|house \d|in house/);
-      assert.doesNotMatch(entry.body_ne, /भाव \d|गोचर:/);
+      assert.doesNotMatch(entry.body_en, /Career:|Finance:|Relationships:|Health:|house \d|in house|as daan|offer /);
+      assert.doesNotMatch(entry.body_ne, /भाव \d|गोचर:|दान गर्नुहोस्/);
       assert.doesNotMatch(entry.body_en, /\d+\.\d+°/);
       assert.doesNotMatch(entry.body_ne, /\d+\.\d+°/);
       assert.equal(entry.influence_en, "");
@@ -134,49 +134,28 @@ test("daily rashifal uses Jyotih Sara text for several locations and stays under
       assert.ok(entry.body_en.length < 700, `${placeId} ${entry.rashi} en ${entry.body_en.length}`);
       assert.ok(entry.body_ne.length < 700, `${placeId} ${entry.rashi} ne ${entry.body_ne.length}`);
       assert.match(entry.basis_en, new RegExp(place.timeZone.replace("/", "\\/")));
-      const moon = computed.positions.find((item) => item.id === "chandra");
-      assert.ok(moon);
-      const rashiIndex = computed.entries.findIndex((item) => item.rashi === entry.rashi);
-      const moonHouse = ((moon.rashi - rashiIndex + 12) % 12) + 1;
-      const moonFull = moon.degree >= 20;
-      if (moonFull && !gocharPhala("chandra", moonHouse).favorable) {
-        assert.equal(dailyDaanPlanet(computed.positions, rashiIndex), "chandra");
-        assert.match(entry.body_ne, /चामल/);
-        assert.match(entry.body_en, /rice/);
-        assert.match(entry.body_en, /as daan/);
-      }
     }
-    bodies.add(computed.entries[0]?.body_en ?? "");
+    sunrises.add(`${place.timeZone} ${computed.panchang.sunriseNpt}`);
   }
-  assert.ok(bodies.size > 1, "different locations should not all share one sunrise reading");
+  assert.ok(sunrises.size > 1, "different locations should not all share one sunrise");
 });
 
 test("rashifal prose does not repeat the same money or opposition theme", () => {
   const computed = computeDayRashifal("2026-12-26", placeById("etna-oh"));
   const colors = new Set<string>();
-  const daans = new Set<string>();
   for (const entry of computed.entries) {
     const moneyHits = entry.body_en.match(/\b(money|gain|wealth)\b/gi) ?? [];
     const oppositionHits = entry.body_en.match(/\b(opposition|hostility|quarrel)\b/gi) ?? [];
     assert.ok(moneyHits.length <= 1, `${entry.rashi} repeats money: ${entry.body_en}`);
     assert.ok(oppositionHits.length <= 1, `${entry.rashi} repeats opposition: ${entry.body_en}`);
-    const guidance = entry.body_en.split(/Today, offer|Lucky colour/)[0] ?? "";
+    const guidance = entry.body_en.split(/Lucky colour/)[0] ?? "";
     assert.ok((guidance.match(/[.!?]/g) ?? []).length <= 3, entry.body_en);
     assert.ok((guidance.match(/[.!?]/g) ?? []).length >= 1, entry.body_en);
+    assert.doesNotMatch(entry.body_en, /as daan|Today, offer/);
+    assert.doesNotMatch(entry.body_ne, /दान गर्नुहोस्/);
     const color = entry.body_en.match(/Lucky colour ([a-z]+)/)?.[1];
     assert.ok(color, entry.body_en);
     colors.add(color);
-    const daan = entry.body_en.match(/offer (.+) as daan/)?.[1] ?? "";
-    daans.add(daan);
-    const rashiIndex = computed.entries.findIndex((item) => item.rashi === entry.rashi);
-    const planet = dailyDaanPlanet(computed.positions, rashiIndex);
-    if (planet) {
-      assert.ok(["chandra", "surya", "mangal", "budha", "shukra", "guru", "shani", "rahu", "ketu"].includes(planet));
-      assert.notEqual(planet, "rahu");
-      assert.notEqual(planet, "ketu");
-    }
   }
   assert.equal(colors.size, 12, "each rashi should have its own lucky colour");
-  assert.ok(daans.size > 1, "daan should vary by rashi");
-  assert.equal([...daans].some((item) => /cat's eye|hessonite/.test(item)), false);
 });

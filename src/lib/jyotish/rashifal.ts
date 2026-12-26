@@ -10,15 +10,9 @@ import {
 import type { Place } from "../places";
 import { grahaPositions, lagnaSidereal, sunriseAt, type GrahaPosition } from "./ephemeris";
 import { panchangForDay, type Panchang } from "./panchang";
-import {
-  GRAHA_DAAN,
-  isGocharFavorable,
-  phalaPortion,
-  practicalPhala,
-  type GocharPlanet,
-} from "./jyotih-sara-gochar";
+import { phalaPortion, practicalPhala, type GocharPlanet } from "./jyotih-sara-gochar";
 
-export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v3";
+export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v4";
 
 export type ComputedRashifal = {
   rashi: RashiId;
@@ -47,9 +41,6 @@ const RASHI_COLOR = [
   { en: "grey", ne: "खरानी" },
   { en: "gold", ne: "सुनौलो" },
 ];
-
-const PRIMARY_DAAN: GocharPlanet[] = ["chandra", "surya", "mangal", "budha", "shukra"];
-const SLOW_DAAN: GocharPlanet[] = ["guru", "shani", "rahu", "ketu"];
 
 type Theme =
   | "gain"
@@ -172,25 +163,6 @@ function dayLines(positions: GrahaPosition[], fromRashi: number, lang: "en" | "n
   return lines.slice(0, 3);
 }
 
-export function dailyDaanPlanet(positions: GrahaPosition[], fromRashi: number): GocharPlanet | null {
-  const unfavorable = (id: GocharPlanet) => isFull(positions, id) && !isGocharFavorable(id, houseOf(positions, id, fromRashi));
-  const primary = PRIMARY_DAAN.find(unfavorable);
-  if (primary) return primary;
-  const primaryInForce = PRIMARY_DAAN.some((id) => isFull(positions, id));
-  if (primaryInForce) return null;
-  return SLOW_DAAN.find(unfavorable) ?? null;
-}
-
-function remedyLine(positions: GrahaPosition[], fromRashi: number, lang: "en" | "ne") {
-  const id = dailyDaanPlanet(positions, fromRashi);
-  if (!id) return "";
-  const items = lang === "ne" ? GRAHA_DAAN[id].ne : GRAHA_DAAN[id].en;
-  if (lang === "ne") return `आज ${items} दान गर्नुहोस्।`;
-  const parts = items.split(", ");
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}` : items;
-  return `Today, offer ${list} as daan.`;
-}
-
 export function computeDayRashifal(
   day: string,
   place: Place,
@@ -216,7 +188,6 @@ export function computeDayRashifal(
     const bodyEn = [
       ...dayLines(positions, index, "en"),
       moonFull && moonHouse === 8 ? "This is Chandrashtama, so keep travel and new commitments light." : "",
-      remedyLine(positions, index, "en"),
       `Lucky colour ${color.en}, lucky number ${lucky}. These two are not from Jyotih Sara.`,
     ]
       .filter(Boolean)
@@ -225,7 +196,6 @@ export function computeDayRashifal(
     const bodyNe = [
       ...dayLines(positions, index, "ne"),
       moonFull && moonHouse === 8 ? "आज चन्द्राष्टम छ, यात्रा र नयाँ कबुल कम राख्नुहोस्।" : "",
-      remedyLine(positions, index, "ne"),
       `शुभ रङ ${color.ne}, शुभ अङ्क ${lucky}। यी दुई ज्योतिःसारःका होइनन्।`,
     ]
       .filter(Boolean)
