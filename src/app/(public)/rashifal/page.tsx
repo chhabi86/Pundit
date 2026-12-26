@@ -72,11 +72,6 @@ export default async function RashifalPage() {
       )}
 
       <div className="card mt-8 p-5">
-        <h2 className="font-serif text-2xl text-indigo">{t(lang, "methodTitle")}</h2>
-        <p className="mt-2 leading-7 text-muted">{t(lang, "methodBody")}</p>
-      </div>
-
-      <div className="card mt-8 p-5">
         <h2 className="font-serif text-2xl text-indigo">{t(lang, "disclaimerTitle")}</h2>
         <p className="mt-2 leading-7 text-muted">{t(lang, "disclaimer")}</p>
       </div>
