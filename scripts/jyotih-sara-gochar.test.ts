@@ -9,6 +9,7 @@ import {
   type GocharPlanet,
 } from "../src/lib/jyotish/jyotih-sara-gochar";
 import { computeDayRashifal, RASHIFAL_ENGINE } from "../src/lib/jyotish/rashifal";
+import { practicalPhala } from "../src/lib/jyotish/jyotih-sara-gochar";
 import { placeById } from "../src/lib/places";
 
 const PLANETS: GocharPlanet[] = ["surya", "chandra", "mangal", "budha", "guru", "shukra", "shani", "rahu", "ketu"];
@@ -29,7 +30,7 @@ const CHANDRA = [
 ];
 
 test("engine version regenerates cached rashifal", () => {
-  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v1");
+  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v2");
 });
 
 test("Jyotih Sara gives twelve house results for all nine grahas", () => {
@@ -86,6 +87,18 @@ test("verse 22 weights the degree inside the sign", () => {
   assert.ok(phalaPortion("surya", 14).weight < phalaPortion("surya", 4).weight);
 });
 
+test("every house has a short practical reading", () => {
+  for (const planet of PLANETS) {
+    for (let house = 1; house <= 12; house += 1) {
+      const text = practicalPhala(planet, house);
+      assert.ok(text.ne.length > 8);
+      assert.ok(text.en.length > 8);
+      assert.doesNotMatch(text.ne, /भाव/);
+      assert.doesNotMatch(text.en, /house/i);
+    }
+  }
+});
+
 test("daan items come from the Jyotih Sara navagraha chart", () => {
   assert.match(GRAHA_DAAN.chandra.ne, /चामल/);
   assert.match(GRAHA_DAAN.chandra.ne, /दही/);
@@ -110,21 +123,29 @@ test("daily rashifal uses Jyotih Sara text for several locations and stays under
     for (const entry of computed.entries) {
       assert.ok(entry.body_en.length < 4000, `${placeId} ${entry.rashi} en ${entry.body_en.length}`);
       assert.ok(entry.body_ne.length < 4000, `${placeId} ${entry.rashi} ne ${entry.body_ne.length}`);
-      assert.match(entry.body_ne, /ज्योतिःसारः/);
-      assert.match(entry.body_en, /Jyotih Sara/);
-      assert.match(entry.body_ne, /साइट सहायक, ज्योतिःसारःबाट होइन/);
-      assert.match(entry.body_en, /Site helper, not from Jyotih Sara/);
-      assert.doesNotMatch(entry.body_en, /Career:|Finance:|Relationships:|Health:/);
+      assert.match(entry.body_ne, /ज्योतिःसारःका होइनन्/);
+      assert.match(entry.body_en, /not from Jyotih Sara/);
+      assert.doesNotMatch(entry.body_en, /Career:|Finance:|Relationships:|Health:|house \d|in house/);
+      assert.doesNotMatch(entry.body_ne, /भाव \d|गोचर:/);
+      assert.doesNotMatch(entry.body_en, /\d+\.\d+°/);
+      assert.doesNotMatch(entry.body_ne, /\d+\.\d+°/);
+      assert.equal(entry.influence_en, "");
+      assert.equal(entry.influence_ne, "");
+      assert.ok(entry.body_en.length < 700, `${placeId} ${entry.rashi} en ${entry.body_en.length}`);
+      assert.ok(entry.body_ne.length < 700, `${placeId} ${entry.rashi} ne ${entry.body_ne.length}`);
       assert.match(entry.basis_en, new RegExp(place.timeZone.replace("/", "\\/")));
       const moon = computed.positions.find((item) => item.id === "chandra");
       assert.ok(moon);
       const rashiIndex = computed.entries.findIndex((item) => item.rashi === entry.rashi);
       const moonHouse = ((moon.rashi - rashiIndex + 12) % 12) + 1;
-      const phala = gocharPhala("chandra", moonHouse);
-      assert.match(entry.body_ne, new RegExp(phala.ne));
-      if (!phala.favorable) {
-        assert.match(entry.body_ne, /चामल, दही, सेतो वस्त्र/);
-        assert.match(entry.body_en, /rice, curd, white cloth/);
+      const moonFull = moon.degree >= 20;
+      if (moonFull) {
+        assert.match(entry.body_ne, new RegExp(practicalPhala("chandra", moonHouse).ne));
+        if (!gocharPhala("chandra", moonHouse).favorable) {
+          assert.match(entry.body_ne, /चामल/);
+          assert.match(entry.body_en, /rice/);
+          assert.match(entry.body_en, /as daan/);
+        }
       }
     }
     bodies.add(computed.entries[0]?.body_en ?? "");

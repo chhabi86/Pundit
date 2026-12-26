@@ -62,10 +62,7 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
                   {t(lang, "namakshar")}: {lang === "ne" ? namaksharInNepali(entry.namakshar) : entry.namakshar}
                 </p>
               ) : null}
-              {(lang === "ne" ? entry.influence_ne : entry.influence_en) ? (
-                <p className="mt-2 text-sm font-semibold text-indigo">{lang === "ne" ? entry.influence_ne : entry.influence_en}</p>
-              ) : null}
-              <p className="mt-3 whitespace-pre-line leading-8">{lang === "ne" ? entry.body_ne : entry.body_en}</p>
+              <p className="mt-3 leading-8">{lang === "ne" ? entry.body_ne : entry.body_en}</p>
               {(lang === "ne" ? entry.basis_ne : entry.basis_en) ? (
                 <details className="mt-3">
                   <summary className="cursor-pointer text-sm font-semibold text-indigo">{t(lang, "basisTitle")}</summary>

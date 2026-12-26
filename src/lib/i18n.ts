@@ -54,7 +54,7 @@ const en = {
   rashifalTitle: "Daily rashifal",
   rashifalRollover: "Updates daily at 6:00 AM local time",
   rashifalLead:
-    "Guidance for all twelve rashis from Jyotih Sara: the sunrise kundali, the nine graha transits, the house results, and the daan for an unfavourable transit. Before 6:00 AM local time, yesterday's reading stays current.",
+    "Short daily guidance for all twelve rashis, written from Jyotih Sara. Before 6:00 AM local time, yesterday's reading stays current.",
   panchangTitle: "Panchang",
   panchangLead: "Tithi, nakshatra, yoga, and karana at local sunrise. End times are clock time and ghadi-pala from sunrise.",
   sunrise: "Sunrise",
@@ -336,7 +336,7 @@ const ne: Record<keyof typeof en, string> = {
   servicesLead: "कुण्डली हेराइ, लिखित कुण्डली वा गुण मिलानका लागि स्थानीय ज्योतिष बुक गर्नुहोस्। भेट ज्योतिषको ठेगानामा प्रत्यक्ष वा अनलाइन हुन सक्छ।",
   rashifalTitle: "दैनिक राशिफल",
   rashifalRollover: "हरेक दिन बिहान ६:०० स्थानीय समयमा अद्यावधिक",
-  rashifalLead: "बाह्रै राशिको मार्गदर्शन ज्योतिःसारःअनुसार: सूर्योदय कुण्डली, नौ ग्रहको गोचर, भावफल, र प्रतिकूल गोचरको दान। स्थानीय समय बिहान ६:०० अघि हिजोको राशिफल नै रहन्छ।",
+  rashifalLead: "बाह्रै राशिको छोटो दैनिक मार्गदर्शन, ज्योतिःसारःअनुसार लेखिएको। स्थानीय समय बिहान ६:०० अघि हिजोको राशिफल नै रहन्छ।",
   panchangTitle: "पञ्चाङ्ग",
   panchangLead: "स्थानीय सूर्योदयको तिथि, नक्षत्र, योग र करण। समाप्ति समय घडीको समय र सूर्योदयबाट घडी-पला दुवैमा।",
   sunrise: "सूर्योदय",

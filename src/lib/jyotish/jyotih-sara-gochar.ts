@@ -223,3 +223,133 @@ export function partName(part: "adi" | "madhya" | "antya", lang: "en" | "ne") {
   if (lang === "ne") return part === "adi" ? "आदि" : part === "madhya" ? "मध्य" : "अन्त्य";
   return part === "adi" ? "first third" : part === "madhya" ? "middle third" : "last third";
 }
+
+const PRACTICAL: Record<GocharPlanet, { ne: string; en: string }[]> = {
+  surya: [
+    g("आज यात्रा वा स्थान परिवर्तनको कुरा आउन सक्छ।", "Travel or a change of place may come up today."),
+    g("आज डर वा हिचकिचाहटले काम रोक्न सक्छ।", "Hesitation or worry may slow the day."),
+    g("आज कामबाट राम्रो फल र समृद्धि आउन सक्छ।", "Work can bring a good result and some prosperity."),
+    g("आज धनको कुरा अघि बढ्न सक्छ।", "Money matters can move forward today."),
+    g("आज मान घट्ने वा अप्ठ्यारो महसुस हुन सक्छ।", "You may feel slighted or held back today."),
+    g("आज विरोधी कमजोर पर्छन्, अडान राख्नुहोस्।", "Opposition is weaker today, so hold your ground."),
+    g("आज सवारी वा बाटोमा सावधानी राख्नुहोस्।", "Take care with vehicles and the road today."),
+    g("आज शरीरमा पीडा वा थकान हुन सक्छ।", "The body may feel pain or fatigue today."),
+    g("आज अनुहारको चमक र आत्मविश्वास घट्न सक्छ।", "Confidence and ease may dip today."),
+    g("आज सोचेको काम पूरा हुने योग छ।", "A hoped-for task can be completed today."),
+    g("आज लाभको योग छ।", "There is a chance of gain today."),
+    g("आज खर्च बढ्न सक्छ।", "Spending may rise today."),
+  ],
+  chandra: [
+    g("आज राम्रो भोजन र सन्तुष्टि मिल्नेछ।", "Good food and a sense of ease are likely today."),
+    g("आज धन खर्च हुन सक्छ, हिसाब राख्नुहोस्।", "Money may go out today, so keep an eye on spending."),
+    g("आज लाभ हुने योग छ।", "There is a chance of gain today."),
+    g("आज पेटमा असजिलो हुन सक्छ, खानपानमा ध्यान दिनुहोस्।", "The stomach may feel uneasy, so eat carefully."),
+    g("आज काम बिग्रन सक्छ, हतार नगर्नुहोस्।", "Work can go wrong today, so do not rush."),
+    g("आज लाभ हुनेछ।", "Gain is likely today."),
+    g("आज धन आउने योग छ।", "Money can come in today."),
+    g("आज स्वास्थ्यमा सावधानी राख्नुहोस्।", "Take care of your health today."),
+    g("आज अधिकारी वा कामकाजमा झमेला आउन सक्छ।", "Dealings with authority may be troublesome today."),
+    g("आज मन शान्त र सुखद रहनेछ।", "The mind can stay calm and comfortable today."),
+    g("आज लाभ हुनेछ।", "Gain is likely today."),
+    g("आज मनमा शोक वा चिन्ता आउन सक्छ।", "Sorrow or worry may weigh on the mind today."),
+  ],
+  mangal: [
+    g("आज डर वा झगडाबाट बच्नुहोस्।", "Avoid fear and quarrels today."),
+    g("आज नोक्सानी हुन सक्छ, सावधानी राख्नुहोस्।", "A loss is possible today, so stay careful."),
+    g("आज धन आउने योग छ।", "Money can come in today."),
+    g("आज काममा वृद्धि हुन सक्छ।", "Work can increase today."),
+    g("आज धनको नोक्सानी हुन सक्छ।", "Money may be lost today."),
+    g("आज धन घट्न सक्छ, खर्च रोक्नुहोस्।", "Funds may shrink, so hold back spending."),
+    g("आज शरीरमा कडा पीडा वा चोटबाट बच्नुहोस्।", "Guard against sharp pain or injury today."),
+    g("आज रोग वा हतियारको डरबाट सावधान रहनुहोस्।", "Be careful about illness and sharp risk today."),
+    g("आज मन भारी हुन सक्छ।", "The mood may feel heavy today."),
+    g("आज मेहनतबाट लाभ हुन सक्छ।", "Effort can bring a gain today."),
+    g("आज लाभ हुनेछ।", "Gain is likely today."),
+    g("आज खर्च बढ्न सक्छ।", "Spending may rise today."),
+  ],
+  budha: [
+    g("आज काममा बाधा वा अल्झन आउन सक्छ।", "Work may feel blocked or tangled today."),
+    g("आज धनको कुरा बन्न सक्छ।", "A money matter can work out today."),
+    g("आज विरोधीबाट सावधान रहनुहोस्।", "Stay alert to opposition today."),
+    g("आज धन प्राप्त हुन सक्छ।", "Money can be received today."),
+    g("आज पीडा वा असजिलो हुन सक्छ।", "Pain or discomfort is possible today."),
+    g("आज अवस्था स्थिर रहनेछ।", "Conditions can stay steady today."),
+    g("आज बोली र सम्झौतामा पीडा हुन सक्छ।", "Talks and agreements may bring strain today."),
+    g("आज धनलाभ हुन सक्छ।", "A gain of money is possible today."),
+    g("आज मनमा खेद रहन सक्छ।", "Regret may linger today."),
+    g("आज काममा सुख र सहजता रहनेछ।", "Work can feel easier and more comfortable today."),
+    g("आज लाभ हुनेछ।", "Gain is likely today."),
+    g("आज धन घट्न सक्छ।", "Money may decrease today."),
+  ],
+  guru: [
+    g("आज डर वा अन्योल रहन सक्छ।", "Fear or uncertainty may remain today."),
+    g("आज धन आउने योग छ।", "Money can come in today."),
+    g("आज पीडा वा क्लेश हुन सक्छ।", "Pain or distress is possible today."),
+    g("आज विरोधी बढ्न सक्छन्।", "Opposition may increase today."),
+    g("आज सुख मिल्नेछ।", "Comfort is likely today."),
+    g("आज मनमा शोक आउन सक्छ।", "Sorrow may touch the day."),
+    g("आज मान र सहयोग मिल्न सक्छ।", "Respect and support can come today."),
+    g("आज स्वास्थ्यमा सावधानी राख्नुहोस्।", "Take care of your health today."),
+    g("आज सुख रहनेछ।", "The day can stay comfortable."),
+    g("आज मान घट्ने महसुस हुन सक्छ।", "You may feel overlooked today."),
+    g("आज धन र मान दुवै मिल्न सक्छ।", "Money and respect can both come today."),
+    g("आज पीडा वा असजिलो हुन सक्छ।", "Pain or discomfort is possible today."),
+  ],
+  shukra: [
+    g("आज विरोधी शान्त हुन सक्छन्।", "Opposition may ease today."),
+    g("आज धनलाभ हुन सक्छ।", "A gain of money is possible today."),
+    g("आज धेरै सुख मिल्न सक्छ।", "The day can bring a good deal of comfort."),
+    g("आज धन आउने योग छ।", "Money can come in today."),
+    g("आज सन्तान वा घरपरिवारबाट खुसी मिल्न सक्छ।", "Joy may come through children or family today."),
+    g("आज विरोधी बढ्न सक्छन्।", "Opposition may increase today."),
+    g("आज मनमा शोक आउन सक्छ।", "Sorrow may touch the day."),
+    g("आज धन प्राप्त हुन सक्छ।", "Money can be received today."),
+    g("आज राम्रो वस्त्र वा सरसामान मिल्न सक्छ।", "Good clothing or belongings may come today."),
+    g("आज पीडा वा असजिलो हुन सक्छ।", "Pain or discomfort is possible today."),
+    g("आज धन बढ्ने योग छ।", "Wealth can increase today."),
+    g("आज धनको लाभ हुन सक्छ।", "A gain of money is possible today."),
+  ],
+  shani: [
+    g("आज सोचाइ धमिलो हुन सक्छ, ठूलो निर्णय सार्नुहोस्।", "Judgment may be clouded, so postpone a big decision."),
+    g("आज क्लेश वा झन्झट आउन सक्छ।", "Distress or bother may come today."),
+    g("आज विरोधी बढ्न सक्छन्।", "Opposition may increase today."),
+    g("आज सुख मिल्न सक्छ।", "Comfort is possible today."),
+    g("आज सन्तानबाट सुख मिल्न सक्छ।", "Happiness may come through children today."),
+    g("आज शरीरमा आराम मिल्न सक्छ।", "The body may feel easier today."),
+    g("आज दोष वा आरोपबाट बच्नुहोस्।", "Avoid fault-finding and blame today."),
+    g("आज पीडा हुन सक्छ।", "Pain is possible today."),
+    g("आज सुख मिल्न सक्छ।", "Comfort is possible today."),
+    g("आज धनको कमी महसुस हुन सक्छ।", "Money may feel tight today."),
+    g("आज धनलाभ हुन सक्छ।", "A gain of money is possible today."),
+    g("आज धेरै किसिमको बाधा आउन सक्छ, संयम राख्नुहोस्।", "Several kinds of trouble may come, so stay restrained."),
+  ],
+  rahu: rahuKetuPractical(),
+  ketu: rahuKetuPractical(),
+};
+
+function g(ne: string, en: string) {
+  return { ne, en };
+}
+
+function rahuKetuPractical() {
+  return [
+    g("आज नोक्सानीबाट सावधान रहनुहोस्।", "Watch for loss today."),
+    g("आज धनको कमी महसुस हुन सक्छ।", "Money may feel short today."),
+    g("आज धन आउने योग छ।", "Money can come in today."),
+    g("आज घर वा काममा कलह हुन सक्छ।", "A quarrel at home or at work is possible today."),
+    g("आज मनमा शोक आउन सक्छ।", "Sorrow may touch the day."),
+    g("आज धन आउने योग छ।", "Money can come in today."),
+    g("आज पीडा वा विवाद हुन सक्छ।", "Pain or dispute is possible today."),
+    g("आज गलत काम वा दबाबबाट बच्नुहोस्।", "Stay away from wrongdoing and pressure today."),
+    g("आज वैर बढ्न सक्छ।", "Hostility may increase today."),
+    g("आज सुख मिल्न सक्छ।", "Comfort is possible today."),
+    g("आज सुख रहनेछ।", "The day can stay comfortable."),
+    g("आज धन घट्न सक्छ।", "Money may decrease today."),
+  ];
+}
+
+export function practicalPhala(planet: GocharPlanet, house: number) {
+  const item = PRACTICAL[planet][house - 1];
+  if (!item) throw new Error(`Missing practical phala for ${planet} house ${house}`);
+  return item;
+}
