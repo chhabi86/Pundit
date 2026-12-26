@@ -27,6 +27,7 @@ import {
   moonsetAt,
   sunriseAt,
   sunsetAt,
+  sunMoonSidereal,
 } from "./ephemeris";
 import { adToBs, formatBs, nepalSambat, purnimantaMonthAt, shakaDate } from "./sambat";
 import { festivalsForDay } from "./festivals";
@@ -100,11 +101,7 @@ export type Panchang = {
 const cache = new Map<string, Panchang>();
 
 function sunMoon(date: Date) {
-  const positions = grahaPositions(date);
-  const sun = positions.find((item) => item.id === "surya");
-  const moon = positions.find((item) => item.id === "chandra");
-  if (!sun || !moon) throw new Error("Missing luminaries");
-  return { sun: sun.sidereal, moon: moon.sidereal };
+  return sunMoonSidereal(date);
 }
 
 function tithiIndex(date: Date): number {

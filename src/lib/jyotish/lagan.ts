@@ -1,7 +1,7 @@
 import type { Place } from "../places";
 import { formatLocal, localDate, weekdayIndex } from "../localtime";
 import { nakshatraIndex, norm360, rashiIndex } from "./constants";
-import { grahaPositions, lagnaSidereal, sunriseAt } from "./ephemeris";
+import { grahaPositions, lagnaSidereal, sunMoonSidereal, sunriseAt } from "./ephemeris";
 import { adToBs, bsMonthLength, bsToAd } from "./sambat";
 
 export type LaganKind = "bibaha" | "bratabandha";
@@ -21,7 +21,6 @@ const BRATA_NAK = new Set([0, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 18, 19, 
 const BIBAHA_TITHI = new Set([1, 2, 3, 5, 7, 8, 10, 11, 12, 13, 15]);
 const BRATA_TITHI = new Set([2, 3, 5, 7, 10, 11, 12, 13]);
 const BAD_YOGA = new Set([0, 5, 8, 9, 12, 14, 16, 18, 26]);
-const adhikaCache = new Map<string, boolean>();
 
 function sunMoon(date: Date) {
   const positions = grahaPositions(date);
@@ -41,7 +40,18 @@ function separation(a: number, b: number) {
   return delta > 180 ? 360 - delta : delta;
 }
 
+const newMoonCache = new Map<string, Date>();
+
 function findNewMoon(start: Date, direction: 1 | -1) {
+  const cacheKey = `${start.getTime()}:${direction}`;
+  const cached = newMoonCache.get(cacheKey);
+  if (cached) return cached;
+  const found = findNewMoonUncached(start, direction);
+  newMoonCache.set(cacheKey, found);
+  return found;
+}
+
+function findNewMoonUncached(start: Date, direction: 1 | -1) {
   let cursor = start;
   for (let step = 0; step < 80; step += 1) {
     const next = new Date(cursor.getTime() + direction * 12 * 60 * 60 * 1000);
@@ -74,24 +84,18 @@ function sunriseCached(place: Place, day: string) {
   return rise;
 }
 
+const lunarSpanCache = new Map<string, { start: number; end: number; adhika: boolean }>();
+
 function isAdhikaMasa(place: Place, day: string) {
-  const dayKey = `${place.id}:${day}`;
-  const dayCached = adhikaCache.get(dayKey);
-  if (dayCached !== undefined) return dayCached;
   const sunrise = sunriseCached(place, day);
+  const span = lunarSpanCache.get(place.id);
+  if (span && sunrise.getTime() >= span.start && sunrise.getTime() < span.end) return span.adhika;
   const previous = findNewMoon(sunrise, -1);
-  const key = `${place.id}:${previous.toISOString().slice(0, 13)}`;
-  const cached = adhikaCache.get(key);
-  if (cached !== undefined) {
-    adhikaCache.set(dayKey, cached);
-    return cached;
-  }
   const next = findNewMoon(new Date(previous.getTime() + 36 * 60 * 60 * 1000), 1);
   const startRashi = rashiIndex(sunMoon(previous).sun);
   const endRashi = rashiIndex(sunMoon(new Date(next.getTime() - 60 * 60 * 1000)).sun);
   const adhika = startRashi === endRashi;
-  adhikaCache.set(key, adhika);
-  adhikaCache.set(dayKey, adhika);
+  lunarSpanCache.set(place.id, { start: previous.getTime(), end: next.getTime(), adhika });
   return adhika;
 }
 
@@ -109,9 +113,8 @@ function combustPlanet(positions: ReturnType<typeof grahaPositions>, planet: "gu
   return separation(body.sidereal, sun.sidereal) <= orb;
 }
 
-function lagnaClean(place: Place, when: Date, kind: LaganKind) {
+function lagnaClean(place: Place, when: Date, kind: LaganKind, positions: ReturnType<typeof grahaPositions>) {
   const lagna = Math.floor(lagnaSidereal(when, place.latitude, place.longitude) / 30);
-  const positions = grahaPositions(when);
   for (const graha of positions) {
     const house = ((graha.rashi - lagna + 12) % 12) + 1;
     if (house === 11) continue;
@@ -123,17 +126,12 @@ function lagnaClean(place: Place, when: Date, kind: LaganKind) {
   return lagna + 1;
 }
 
-function windowOk(place: Place, when: Date, kind: LaganKind) {
-  const positions = grahaPositions(when);
-  const sun = positions.find((item) => item.id === "surya");
-  const moon = positions.find((item) => item.id === "chandra");
-  if (!sun || !moon) return null;
-  if (combustPlanet(positions, "guru") || combustPlanet(positions, "shukra")) return null;
-  const tithi = Math.floor(norm360(moon.sidereal - sun.sidereal) / 12);
+function panchangWindow(kind: LaganKind, sun: number, moon: number) {
+  const tithi = Math.floor(norm360(moon - sun) / 12);
   const number = tithiNumber(tithi);
-  const nak = nakshatraIndex(moon.sidereal);
-  const yoga = Math.floor(norm360(sun.sidereal + moon.sidereal) / (360 / 27));
-  const karana = Math.floor(norm360(moon.sidereal - sun.sidereal) / 6);
+  const nak = nakshatraIndex(moon);
+  const yoga = Math.floor(norm360(sun + moon) / (360 / 27));
+  const karana = Math.floor(norm360(moon - sun) / 6);
   if (number === 4 || number === 9 || number === 14 || (number === 15 && tithi >= 15)) return null;
   if (karana !== 0 && karana < 57 && (karana - 1) % 7 === 6) return null;
   if (kind === "bibaha") {
@@ -141,21 +139,61 @@ function windowOk(place: Place, when: Date, kind: LaganKind) {
   } else if (!BRATA_TITHI.has(number) || !BRATA_NAK.has(nak) || number === 8) {
     return null;
   }
-  const clean = lagnaClean(place, when, kind);
-  if (!clean) return null;
-  return { lagna: clean, tithi: number, nak, yoga, clean: true, badYoga: BAD_YOGA.has(yoga) };
+  return { tithi: number, nak, yoga };
 }
 
+function windowOk(
+  place: Place,
+  when: Date,
+  kind: LaganKind,
+  luminaries: { sun: number; moon: number },
+  full?: ReturnType<typeof grahaPositions>,
+) {
+  const window = panchangWindow(kind, luminaries.sun, luminaries.moon);
+  if (!window) return null;
+  const positions = full ?? grahaPositions(when, false);
+  if (combustPlanet(positions, "guru") || combustPlanet(positions, "shukra")) return null;
+  const clean = lagnaClean(place, when, kind, positions);
+  if (!clean) return null;
+  return { lagna: clean, tithi: window.tithi, nak: window.nak, yoga: window.yoga, clean: true, badYoga: BAD_YOGA.has(window.yoga) };
+}
+
+type ScanHit = { lagna: number; tithi: number; nak: number; clean: boolean; badYoga: boolean };
+
+const scanCache = new Map<string, Record<LaganKind, ScanHit | null>>();
+
 function scanDay(day: string, place: Place, kind: LaganKind) {
+  return scanBoth(day, place)[kind];
+}
+
+function scanBoth(day: string, place: Place) {
+  const cacheKey = `${place.id}:${day}`;
+  const cached = scanCache.get(cacheKey);
+  if (cached) return cached;
+  const found = scanBothUncached(day, place);
+  scanCache.set(cacheKey, found);
+  return found;
+}
+
+function scanBothUncached(day: string, place: Place, kinds: LaganKind[] = ["bibaha", "bratabandha"]) {
   const start = sunriseCached(place, day);
   const end = sunriseCached(place, addDaysSafe(day));
-  let best: { lagna: number; tithi: number; nak: number; clean: boolean; badYoga: boolean } | null = null;
+  const found: Record<LaganKind, ScanHit | null> = { bibaha: null, bratabandha: null };
   for (let time = start.getTime(); time < end.getTime(); time += 10 * 60 * 1000) {
-    const hit = windowOk(place, new Date(time), kind);
-    if (!hit) continue;
-    if (!best || (!hit.badYoga && best.badYoga)) best = hit;
+    const when = new Date(time);
+    const luminaries = sunMoonSidereal(when);
+    let positions: ReturnType<typeof grahaPositions> | undefined;
+    for (const kind of kinds) {
+      if (found[kind] && !found[kind]?.badYoga) continue;
+      if (!panchangWindow(kind, luminaries.sun, luminaries.moon)) continue;
+      positions ??= grahaPositions(when, false);
+      const hit = windowOk(place, when, kind, luminaries, positions);
+      if (!hit) continue;
+      if (!found[kind] || (!hit.badYoga && found[kind]?.badYoga)) found[kind] = hit;
+    }
+    if (kinds.every((kind) => found[kind] && !found[kind]?.badYoga)) break;
   }
-  return best;
+  return found;
 }
 
 export function laganForDay(day: string, place: Place, kind: LaganKind): LaganDay {
@@ -170,11 +208,11 @@ export function laganForDay(day: string, place: Place, kind: LaganKind): LaganDa
     return fail("Tuesday and Saturday are avoided", "मंगलबार र शनिबार छाडिन्छ");
   }
   if (isAdhikaMasa(place, day)) return fail("Adhika masa", "अधिक मास");
-  const sunrise = grahaPositions(sunriseCached(place, day));
-  if (combustPlanet(sunrise, "guru") && combustPlanet(grahaPositions(sunriseCached(place, addDaysSafe(day))), "guru")) {
+  const sunrise = grahaPositions(sunriseCached(place, day), false);
+  if (combustPlanet(sunrise, "guru") && combustPlanet(grahaPositions(sunriseCached(place, addDaysSafe(day)), false), "guru")) {
     return fail("Jupiter is combust", "गुरु अस्त");
   }
-  if (combustPlanet(sunrise, "shukra") && combustPlanet(grahaPositions(sunriseCached(place, addDaysSafe(day))), "shukra")) {
+  if (combustPlanet(sunrise, "shukra") && combustPlanet(grahaPositions(sunriseCached(place, addDaysSafe(day)), false), "shukra")) {
     return fail("Venus is combust", "शुक्र अस्त");
   }
   if (!scanDay(day, place, kind)) return fail("No clean lagna window", "शुद्ध लग्न छैन");
@@ -233,7 +271,7 @@ export type YearMuhurat = {
 };
 
 function combustAt(date: Date, planet: "guru" | "shukra") {
-  const positions = grahaPositions(date);
+  const positions = grahaPositions(date, false);
   const sun = positions.find((item) => item.id === "surya");
   const body = positions.find((item) => item.id === planet);
   if (!sun || !body) return false;
@@ -241,39 +279,41 @@ function combustAt(date: Date, planet: "guru" | "shukra") {
   return separation(body.sidereal, sun.sidereal) <= orb;
 }
 
-function combustionEvents(place: Place, start: Date, end: Date, planet: "guru" | "shukra"): CombustionEvent[] {
-  const events: CombustionEvent[] = [];
-  let previous = combustAt(start, planet);
+function combustionPair(place: Place, start: Date, end: Date) {
+  const guru: CombustionEvent[] = [];
+  const shukra: CombustionEvent[] = [];
+  const previous = { guru: combustAt(start, "guru"), shukra: combustAt(start, "shukra") };
   for (let time = start.getTime() + 6 * 60 * 60 * 1000; time <= end.getTime(); time += 6 * 60 * 60 * 1000) {
-    const current = combustAt(new Date(time), planet);
-    if (current !== previous) {
+    const positions = grahaPositions(new Date(time), false);
+    for (const planet of ["guru", "shukra"] as const) {
+      const current = combustPlanet(positions, planet);
+      if (current === previous[planet]) continue;
       let lo = time - 6 * 60 * 60 * 1000;
       let hi = time;
       for (let i = 0; i < 20; i += 1) {
         const mid = (lo + hi) / 2;
-        if (combustAt(new Date(mid), planet) === previous) lo = mid;
+        if (combustAt(new Date(mid), planet) === previous[planet]) lo = mid;
         else hi = mid;
       }
       const when = new Date(hi);
       const ad = localDate(when, place.timeZone);
       const bs = adToBs(ad);
       const clock = formatLocal(when, place.timeZone).split(",").pop()?.trim() ?? "";
-      events.push({ planet, kind: current ? "asta" : "udaya", ad, bsMonth: bs.month, bsDay: bs.day, time: clock });
-      previous = current;
-    } else {
-      previous = current;
+      (planet === "guru" ? guru : shukra).push({
+        planet,
+        kind: current ? "asta" : "udaya",
+        ad,
+        bsMonth: bs.month,
+        bsDay: bs.day,
+        time: clock,
+      });
+      previous[planet] = current;
     }
   }
-  return events;
+  return { guru, shukra };
 }
 
-function bestLagna(place: Place, day: string, kind: LaganKind) {
-  return scanDay(day, place, kind)?.lagna ?? 1;
-}
-
-function gradeFor(day: string, place: Place, kind: LaganKind): MuhuratGrade {
-  const hit = scanDay(day, place, kind);
-  if (!hit) return "kanishtham";
+function gradeFor(day: string, kind: LaganKind, hit: ScanHit): MuhuratGrade {
   const vara = weekdayIndex(day);
   let score = 0;
   if ([2, 3, 5, 7, 10, 11, 13].includes(hit.tithi)) score += 2;
@@ -288,17 +328,17 @@ function gradeFor(day: string, place: Place, kind: LaganKind): MuhuratGrade {
   return "kanishtham";
 }
 
-function rowFor(day: string, place: Place, kind: LaganKind): MuhuratRow {
+function rowFor(day: string, place: Place, kind: LaganKind, hit: ScanHit): MuhuratRow {
   const bs = adToBs(day);
-  const month = new Date(`${day}T12:00:00Z`).toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+  const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(day.slice(5, 7)) - 1];
   return {
     ad: day,
     bsMonth: bs.month,
     bsDay: bs.day,
     gregorian: `${month} ${Number(day.slice(8))}`,
     vara: weekdayIndex(day),
-    lagna: bestLagna(place, day, kind),
-    grade: gradeFor(day, place, kind),
+    lagna: hit.lagna,
+    grade: gradeFor(day, kind, hit),
   };
 }
 
@@ -321,13 +361,16 @@ export function yearMuhurat(day: string, place: Place): YearMuhurat {
     if (cursor === first || cursor.endsWith("-01") || cursor.endsWith("-15")) {
       if (isAdhikaMasa(place, cursor)) adhika = true;
     }
-    if (laganForDay(cursor, place, "bibaha").ok) bibaha.push(rowFor(cursor, place, "bibaha"));
-    if (laganForDay(cursor, place, "bratabandha").ok) bratabandha.push(rowFor(cursor, place, "bratabandha"));
+    const bibahaDay = laganForDay(cursor, place, "bibaha");
+    const brataDay = laganForDay(cursor, place, "bratabandha");
+    if (bibahaDay.ok) bibaha.push(rowFor(cursor, place, "bibaha", scanDay(cursor, place, "bibaha")!));
+    if (brataDay.ok) bratabandha.push(rowFor(cursor, place, "bratabandha", scanDay(cursor, place, "bratabandha")!));
   }
+  const combustion = combustionPair(place, start, end);
   const result: YearMuhurat = {
     bsYear: bs.year,
-    guru: combustionEvents(place, start, end, "guru"),
-    shukra: combustionEvents(place, start, end, "shukra"),
+    guru: combustion.guru,
+    shukra: combustion.shukra,
     bibaha,
     bratabandha,
     selectedBibaha,

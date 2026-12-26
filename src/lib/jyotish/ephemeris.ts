@@ -82,7 +82,15 @@ function isRetrograde(id: GrahaId, date: Date): boolean {
   return delta < 0;
 }
 
-export function grahaPositions(date: Date): GrahaPosition[] {
+export function sunMoonSidereal(date: Date) {
+  const ayanamsa = lahiriAyanamsa(date);
+  return {
+    sun: norm360(Astronomy.SunPosition(date).elon - ayanamsa),
+    moon: norm360(Astronomy.EclipticGeoMoon(date).lon - ayanamsa),
+  };
+}
+
+export function grahaPositions(date: Date, motion = true): GrahaPosition[] {
   const ayanamsa = lahiriAyanamsa(date);
   const rows: GrahaPosition[] = BODIES.map(({ id }) => {
     const tropical = tropicalLongitude(id, date);
@@ -93,7 +101,7 @@ export function grahaPositions(date: Date): GrahaPosition[] {
       sidereal,
       rashi: Math.floor(sidereal / 30),
       degree: sidereal % 30,
-      retrograde: isRetrograde(id, date),
+      retrograde: motion || id === "shukra" ? isRetrograde(id, date) : false,
     };
   });
   const rahuTrop = meanRahuTropical(date);
