@@ -12,7 +12,7 @@ import { grahaPositions, lagnaSidereal, sunriseAt, type GrahaPosition } from "./
 import { panchangForDay, type Panchang } from "./panchang";
 import { phalaPortion, practicalPhala, type GocharPlanet } from "./jyotih-sara-gochar";
 
-export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v4";
+export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v5";
 
 export type ComputedRashifal = {
   rashi: RashiId;
@@ -188,7 +188,7 @@ export function computeDayRashifal(
     const bodyEn = [
       ...dayLines(positions, index, "en"),
       moonFull && moonHouse === 8 ? "This is Chandrashtama, so keep travel and new commitments light." : "",
-      `Lucky colour ${color.en}, lucky number ${lucky}. These two are not from Jyotih Sara.`,
+      `Lucky colour ${color.en}, lucky number ${lucky}.`,
     ]
       .filter(Boolean)
       .join(" ");
@@ -196,7 +196,7 @@ export function computeDayRashifal(
     const bodyNe = [
       ...dayLines(positions, index, "ne"),
       moonFull && moonHouse === 8 ? "आज चन्द्राष्टम छ, यात्रा र नयाँ कबुल कम राख्नुहोस्।" : "",
-      `शुभ रङ ${color.ne}, शुभ अङ्क ${lucky}। यी दुई ज्योतिःसारःका होइनन्।`,
+      `शुभ रङ ${color.ne}, शुभ अङ्क ${lucky}।`,
     ]
       .filter(Boolean)
       .join(" ");
