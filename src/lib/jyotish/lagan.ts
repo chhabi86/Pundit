@@ -1,7 +1,7 @@
 import type { Place } from "../places";
 import { formatLocal, localDate, weekdayIndex } from "../localtime";
 import { nakshatraIndex, norm360, rashiIndex } from "./constants";
-import { grahaPositions, lagnaSidereal, sunMoonSidereal, sunriseAt } from "./ephemeris";
+import { grahaPositions, lagnaSidereal, sunMoonSidereal, sunriseAt, sunsetAt } from "./ephemeris";
 import { adToBs, bsMonthLength, bsToAd } from "./sambat";
 
 export type LaganKind = "bibaha" | "bratabandha";
@@ -74,6 +74,7 @@ function findNewMoonUncached(start: Date, direction: 1 | -1) {
 }
 
 const sunriseCache = new Map<string, Date>();
+const sunsetCache = new Map<string, Date>();
 
 function sunriseCached(place: Place, day: string) {
   const key = `${place.id}:${day}`;
@@ -82,6 +83,15 @@ function sunriseCached(place: Place, day: string) {
   const rise = sunriseAt(place, day);
   sunriseCache.set(key, rise);
   return rise;
+}
+
+function sunsetCached(place: Place, day: string) {
+  const key = `${place.id}:${day}`;
+  const cached = sunsetCache.get(key);
+  if (cached) return cached;
+  const set = sunsetAt(place, day);
+  sunsetCache.set(key, set);
+  return set;
 }
 
 const lunarSpanCache = new Map<string, { start: number; end: number; adhika: boolean }>();
@@ -136,7 +146,7 @@ function panchangWindow(kind: LaganKind, sun: number, moon: number) {
   if (karana !== 0 && karana < 57 && (karana - 1) % 7 === 6) return null;
   if (kind === "bibaha") {
     if (!BIBAHA_TITHI.has(number) || !BIBAHA_NAK.has(nak)) return null;
-  } else if (!BRATA_TITHI.has(number) || !BRATA_NAK.has(nak) || number === 8) {
+  } else if (tithi >= 19 || !BRATA_TITHI.has(number) || !BRATA_NAK.has(nak) || number === 8) {
     return null;
   }
   return { tithi: number, nak, yoga };
@@ -177,6 +187,7 @@ function scanBoth(day: string, place: Place) {
 
 function scanBothUncached(day: string, place: Place, kinds: LaganKind[] = ["bibaha", "bratabandha"]) {
   const start = sunriseCached(place, day);
+  const sunset = sunsetCached(place, day);
   const end = sunriseCached(place, addDaysSafe(day));
   const found: Record<LaganKind, ScanHit | null> = { bibaha: null, bratabandha: null };
   for (let time = start.getTime(); time < end.getTime(); time += 10 * 60 * 1000) {
@@ -184,6 +195,7 @@ function scanBothUncached(day: string, place: Place, kinds: LaganKind[] = ["biba
     const luminaries = sunMoonSidereal(when);
     let positions: ReturnType<typeof grahaPositions> | undefined;
     for (const kind of kinds) {
+      if (kind === "bratabandha" && time >= sunset.getTime()) continue;
       if (found[kind] && !found[kind]?.badYoga) continue;
       if (!panchangWindow(kind, luminaries.sun, luminaries.moon)) continue;
       positions ??= grahaPositions(when, false);
@@ -191,7 +203,9 @@ function scanBothUncached(day: string, place: Place, kinds: LaganKind[] = ["biba
       if (!hit) continue;
       if (!found[kind] || (!hit.badYoga && found[kind]?.badYoga)) found[kind] = hit;
     }
-    if (kinds.every((kind) => found[kind] && !found[kind]?.badYoga)) break;
+    const bibahaDone = !kinds.includes("bibaha") || Boolean(found.bibaha && !found.bibaha.badYoga);
+    const bratabandhaDone = !kinds.includes("bratabandha") || time >= sunset.getTime() || Boolean(found.bratabandha && !found.bratabandha.badYoga);
+    if (bibahaDone && bratabandhaDone) break;
   }
   return found;
 }
