@@ -18,7 +18,7 @@ import {
   type GocharPlanet,
 } from "./jyotih-sara-gochar";
 
-export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v2";
+export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v3";
 
 export type ComputedRashifal = {
   rashi: RashiId;
@@ -33,15 +33,47 @@ export type ComputedRashifal = {
 
 const ORDER = ["surya", "chandra", "mangal", "budha", "guru", "shukra", "shani", "rahu", "ketu"] as const;
 
-const WEEKDAY_COLOR = [
-  { en: "white", ne: "सेतो" },
+const RASHI_COLOR = [
   { en: "red", ne: "रातो" },
-  { en: "green", ne: "हरियो" },
-  { en: "yellow", ne: "पहेंलो" },
   { en: "white", ne: "सेतो" },
-  { en: "blue", ne: "नीलो" },
+  { en: "green", ne: "हरियो" },
+  { en: "silver", ne: "चाँदी" },
   { en: "saffron", ne: "केसरी" },
+  { en: "cream", ne: "क्रिम" },
+  { en: "pink", ne: "गुलाबी" },
+  { en: "maroon", ne: "मैरुन" },
+  { en: "yellow", ne: "पहेंलो" },
+  { en: "blue", ne: "नीलो" },
+  { en: "grey", ne: "खरानी" },
+  { en: "gold", ne: "सुनौलो" },
 ];
+
+const PRIMARY_DAAN: GocharPlanet[] = ["chandra", "surya", "mangal", "budha", "shukra"];
+const SLOW_DAAN: GocharPlanet[] = ["guru", "shani", "rahu", "ketu"];
+
+type Theme =
+  | "gain"
+  | "loss"
+  | "opposition"
+  | "ease"
+  | "sorrow"
+  | "health"
+  | "workGood"
+  | "workBad"
+  | "family"
+  | "caution";
+
+const THEME: Record<GocharPlanet, Theme[]> = {
+  surya: ["caution", "caution", "gain", "gain", "sorrow", "workGood", "caution", "health", "sorrow", "workGood", "gain", "loss"],
+  chandra: ["ease", "loss", "gain", "health", "workBad", "gain", "gain", "health", "caution", "ease", "gain", "sorrow"],
+  mangal: ["opposition", "loss", "gain", "workGood", "loss", "loss", "health", "health", "sorrow", "gain", "gain", "loss"],
+  budha: ["workBad", "gain", "opposition", "gain", "health", "ease", "sorrow", "gain", "sorrow", "workGood", "gain", "loss"],
+  guru: ["caution", "gain", "health", "opposition", "ease", "sorrow", "ease", "health", "ease", "sorrow", "gain", "health"],
+  shukra: ["ease", "gain", "ease", "gain", "family", "opposition", "sorrow", "gain", "gain", "health", "gain", "gain"],
+  shani: ["caution", "sorrow", "opposition", "ease", "family", "ease", "caution", "health", "ease", "loss", "gain", "caution"],
+  rahu: ["loss", "loss", "gain", "opposition", "sorrow", "gain", "health", "caution", "opposition", "ease", "ease", "loss"],
+  ketu: ["loss", "loss", "gain", "opposition", "sorrow", "gain", "health", "caution", "opposition", "ease", "ease", "loss"],
+};
 
 function grahaName(id: string, lang: "en" | "ne") {
   return lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id];
@@ -77,47 +109,86 @@ function chartBasis(positions: GrahaPosition[], lagna: number, lang: "en" | "ne"
   return `Sunrise lagna ${lagnaName} ${(lagna % 30).toFixed(2)}°. ${rows.join("; ")}.`;
 }
 
-function pickActive(positions: GrahaPosition[], fromRashi: number, ids: GocharPlanet[], used: Set<GocharPlanet>) {
-  return ids.find((id) => !used.has(id) && isFull(positions, id)) ?? null;
-}
-
-function sentence(id: GocharPlanet, positions: GrahaPosition[], fromRashi: number, lang: "en" | "ne") {
-  const house = houseOf(positions, id, fromRashi);
-  const text = practicalPhala(id, house);
-  return lang === "ne" ? text.ne : text.en;
+function activeThemes(positions: GrahaPosition[], fromRashi: number) {
+  const themes = new Set<Theme>();
+  for (const id of ORDER) {
+    if (!isFull(positions, id)) continue;
+    const house = houseOf(positions, id, fromRashi);
+    themes.add(THEME[id][house - 1] ?? "caution");
+  }
+  return themes;
 }
 
 function dayLines(positions: GrahaPosition[], fromRashi: number, lang: "en" | "ne") {
-  const used = new Set<GocharPlanet>();
+  const themes = activeThemes(positions, fromRashi);
   const lines: string[] = [];
-  const themes: GocharPlanet[][] = [
-    ["chandra"],
-    ["surya", "shani", "budha"],
-    ["guru", "shukra", "mangal"],
-    ["shukra", "chandra", "guru"],
-    ["mangal", "shani", "chandra"],
-    ["rahu", "ketu"],
-  ];
-  for (const theme of themes) {
-    const id = pickActive(positions, fromRashi, theme, used);
-    if (!id) continue;
-    used.add(id);
-    lines.push(sentence(id, positions, fromRashi, lang));
+  const ne = lang === "ne";
+
+  if (themes.has("gain") && themes.has("loss")) {
+    lines.push(ne ? "आज धन आउन सक्छ, तर खर्च वा नोक्सानीमा पनि ध्यान दिनुहोस्।" : "Money can come in today, but watch spending and possible loss.");
+  } else if (themes.has("gain") && themes.has("workBad")) {
+    lines.push(ne ? "आज धनको कुरा बन्न सक्छ, तर काममा हतार नगर्नुहोस्।" : "A money matter can work out today, but do not rush the work.");
+  } else if (themes.has("gain")) {
+    lines.push(ne ? "आज काम र धनको कुरा अघि बढ्न सक्छ।" : "Work and money matters can move forward today.");
+  } else if (themes.has("loss") && themes.has("workBad")) {
+    lines.push(ne ? "आज काममा बाधा आउन सक्छ, र खर्चमा पनि सावधानी चाहिन्छ।" : "Work may meet a delay today, and spending needs care.");
+  } else if (themes.has("loss")) {
+    lines.push(ne ? "आज खर्च र नोक्सानीमा सावधानी राख्नुहोस्।" : "Be careful with spending and possible loss today.");
+  } else if (themes.has("workGood")) {
+    lines.push(ne ? "आज काम सहज रूपमा अघि बढ्न सक्छ।" : "Work can move ahead more easily today.");
+  } else if (themes.has("workBad")) {
+    lines.push(ne ? "आज काममा बाधा आउन सक्छ, हतार नगर्नुहोस्।" : "Work may meet a delay today, so do not rush.");
   }
+
+  if (themes.has("family") && themes.has("ease")) {
+    lines.push(ne ? "घरपरिवार र मन दुवैमा सहजता रहन सक्छ।" : "Home and mood can both feel easier today.");
+  } else if (themes.has("family")) {
+    lines.push(ne ? "आज घरपरिवारबाट खुसी मिल्न सक्छ।" : "Joy may come through family today.");
+  } else if (themes.has("ease") && themes.has("sorrow")) {
+    lines.push(ne ? "मन केही सहज हुन सक्छ, तर चिन्ता पनि नजिक रहन सक्छ।" : "The mood may ease, though worry can still sit close.");
+  } else if (themes.has("ease")) {
+    lines.push(ne ? "आज मन र सम्बन्धमा सहजता रहन सक्छ।" : "Mood and relationships can feel easier today.");
+  } else if (themes.has("sorrow")) {
+    lines.push(ne ? "आज मन भारी हुन सक्छ, बोली नरम राख्नुहोस्।" : "The mood may feel heavy today, so keep speech gentle.");
+  } else if (themes.has("opposition")) {
+    lines.push(ne ? "आज विवाद वा विरोधबाट टाढा रहनुहोस्।" : "Stay clear of quarrels and opposition today.");
+  }
+
+  if (themes.has("health")) {
+    lines.push(ne ? "आज स्वास्थ्य र शरीरमा सावधानी राख्नुहोस्।" : "Take care of health and the body today.");
+  } else if (themes.has("opposition") && !lines.some((line) => line.includes(ne ? "विवाद" : "quarrel"))) {
+    lines.push(ne ? "आज विवाद वा विरोधबाट टाढा रहनुहोस्।" : "Stay clear of quarrels and opposition today.");
+  } else if (themes.has("caution")) {
+    lines.push(ne ? "आज हतार र ठूलो निर्णयमा संयम राख्नुहोस्।" : "Stay measured with haste and big decisions today.");
+  }
+
   if (lines.length === 0) {
     const fallback = ORDER.find((id) => isFull(positions, id));
-    if (fallback) lines.push(sentence(fallback, positions, fromRashi, lang));
+    if (fallback) {
+      const text = practicalPhala(fallback, houseOf(positions, fallback, fromRashi));
+      lines.push(ne ? text.ne : text.en);
+    }
   }
-  return lines;
+  return lines.slice(0, 3);
+}
+
+export function dailyDaanPlanet(positions: GrahaPosition[], fromRashi: number): GocharPlanet | null {
+  const unfavorable = (id: GocharPlanet) => isFull(positions, id) && !isGocharFavorable(id, houseOf(positions, id, fromRashi));
+  const primary = PRIMARY_DAAN.find(unfavorable);
+  if (primary) return primary;
+  const primaryInForce = PRIMARY_DAAN.some((id) => isFull(positions, id));
+  if (primaryInForce) return null;
+  return SLOW_DAAN.find(unfavorable) ?? null;
 }
 
 function remedyLine(positions: GrahaPosition[], fromRashi: number, lang: "en" | "ne") {
-  const priority: GocharPlanet[] = ["chandra", "shani", "guru", "mangal", "surya", "rahu", "ketu", "shukra", "budha"];
-  const id = priority.find((planet) => isFull(positions, planet) && !isGocharFavorable(planet, houseOf(positions, planet, fromRashi)));
+  const id = dailyDaanPlanet(positions, fromRashi);
   if (!id) return "";
   const items = lang === "ne" ? GRAHA_DAAN[id].ne : GRAHA_DAAN[id].en;
   if (lang === "ne") return `आज ${items} दान गर्नुहोस्।`;
-  return `Today, offer ${items} as daan.`;
+  const parts = items.split(", ");
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}` : items;
+  return `Today, offer ${list} as daan.`;
 }
 
 export function computeDayRashifal(
@@ -133,12 +204,11 @@ export function computeDayRashifal(
   const moon = grahaOf(positions, "chandra");
   const lagna = lagnaSidereal(sunrise, place.latitude, place.longitude);
   const panchang = panchangForDay(day, place);
-  const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
-  const color = WEEKDAY_COLOR[weekday] ?? WEEKDAY_COLOR[0];
   const moonNak = nakshatraIndex(moon.sidereal);
 
   const entries = RASHIS.map((rashi, index) => {
     const lucky = ((moonNak + index) % 9) + 1;
+    const color = RASHI_COLOR[index] ?? RASHI_COLOR[0];
     const syllables = namaksharForRashi(index).join(", ");
     const moonHouse = houseOf(positions, "chandra", index);
     const moonFull = isFull(positions, "chandra");
