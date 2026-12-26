@@ -1,3 +1,4 @@
+import React from "react";
 import Link from "next/link";
 import { monthMuhurat, type CombustionEvent, type MuhuratRow } from "@/lib/jyotish/lagan";
 import { NAKSHATRAS } from "@/lib/jyotish/constants";
@@ -18,27 +19,14 @@ function digits(value: string | number, lang: Lang) {
   return lang === "ne" ? text.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]) : text;
 }
 
-function eventLine(event: CombustionEvent | undefined, lang: Lang, missingNe: string, missingEn: string) {
-  if (!event) return lang === "ne" ? missingNe : missingEn;
+function eventLine(event: CombustionEvent, lang: Lang) {
   const month = lang === "ne" ? BS_MONTHS_NE[event.bsMonth - 1] : BS_MONTHS_EN[event.bsMonth - 1];
   return `${month} ${digits(event.bsDay, lang)} · ${digits(event.time, lang)}`;
 }
 
-function MuhuratList({
-  rows,
-  lang,
-  basePath,
-  emptyNe,
-  emptyEn,
-}: {
-  rows: MuhuratRow[];
-  lang: Lang;
-  basePath: string;
-  emptyNe: string;
-  emptyEn: string;
-}) {
+function MuhuratList({ rows, lang, basePath }: { rows: MuhuratRow[]; lang: Lang; basePath: string }) {
   const ne = lang === "ne";
-  if (!rows.length) return <p>{ne ? emptyNe : emptyEn}</p>;
+  if (!rows.length) return null;
   return (
     <ul className="patro-muhurat-list">
       {rows.map((row) => {
@@ -81,6 +69,13 @@ export function LaganNote({
   const guruUdaya = month.guru.find((event) => event.kind === "udaya");
   const shukraAsta = month.shukra.find((event) => event.kind === "asta");
   const shukraUdaya = month.shukra.find((event) => event.kind === "udaya");
+  const shuddhi = [
+    guruAsta ? { ne: "बृहस्पति अस्त", en: "Jupiter setting", event: guruAsta } : null,
+    guruUdaya ? { ne: "बृहस्पति उदय", en: "Jupiter rising", event: guruUdaya } : null,
+    shukraAsta ? { ne: "शुक्रास्त", en: "Venus setting", event: shukraAsta } : null,
+    shukraUdaya ? { ne: "शुक्रोदय", en: "Venus rising", event: shukraUdaya } : null,
+  ].filter((item) => item !== null);
+  const showShuddhi = shuddhi.length > 0 || month.adhika;
   return (
     <div className="patro-lagan-wrap">
       <p className="patro-lagan-status">
@@ -88,40 +83,38 @@ export function LaganNote({
         {" · "}
         {ne ? "व्रतबन्ध लगन" : "Bratabandha Lagan"}: {bratabandha.ok ? (ne ? "आज लगन छ" : "lagan today") : ne ? `आज लगन छैन · ${bratabandha.reasonNe}` : `no lagan today · ${bratabandha.reasonEn}`}
       </p>
+      {showShuddhi || month.bratabandha.length || month.bibaha.length ? (
       <div className="patro-muhurat-grid">
-        <section>
-          <h3>{ne ? `समय शुद्धि — ${monthName} ${digits(month.bsYear, lang)}` : `Samaya Shuddhi — ${monthName} ${month.bsYear}`}</h3>
-          <p>{ne ? "बृहस्पति अस्त" : "Jupiter setting"}: {eventLine(guruAsta, lang, "यस महिना छैन", "none this month")}</p>
-          <p>{ne ? "बृहस्पति उदय" : "Jupiter rising"}: {eventLine(guruUdaya, lang, "यस महिना छैन", "none this month")}</p>
-          <p>{ne ? "शुक्रास्त" : "Venus setting"}: {eventLine(shukraAsta, lang, "यस महिना छैन", "none this month")}</p>
-          <p>{ne ? "शुक्रोदय" : "Venus rising"}: {eventLine(shukraUdaya, lang, "यस महिना छैन", "none this month")}</p>
-          <p className="patro-muhurat-note">
-            {ne
-              ? `मुहूर्त-भास्कर। विस्तारित नियम: अधिक मास${month.adhika ? " यस महिना छ" : ""}, र गुरु/शुक्र अस्त, वृद्ध, बाल। व्रतबन्धमा कृष्ण द्वितीया र तृतीया मात्र, प्रयोगकर्ताको सेटिङ।`
-              : `Muhurta-Bhaskar. Extended settings: Adhika Masa${month.adhika ? " is present this month" : ""}, and Guru/Shukra asta, vriddha, and bala. Bratabandha keeps Krishna Dwitiya and Tritiya only, the earlier user setting.`}
-          </p>
-        </section>
-        <section>
-          <h3>{ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`}</h3>
-          <MuhuratList
-            rows={month.bratabandha}
-            lang={lang}
-            basePath={basePath}
-            emptyNe={`यस महिना व्रतबन्ध लगन छैन · ${month.bratabandhaEmptyNe}`}
-            emptyEn={`No bratabandha lagan this month · ${month.bratabandhaEmptyEn}`}
-          />
-        </section>
-        <section>
-          <h3>{ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`}</h3>
-          <MuhuratList
-            rows={month.bibaha}
-            lang={lang}
-            basePath={basePath}
-            emptyNe={`यस महिना विवाह लगन छैन · ${month.bibahaEmptyNe}`}
-            emptyEn={`No marriage lagan this month · ${month.bibahaEmptyEn}`}
-          />
-        </section>
+        {showShuddhi ? (
+          <section>
+            <h3>{ne ? `समय शुद्धि — ${monthName} ${digits(month.bsYear, lang)}` : `Samaya Shuddhi — ${monthName} ${month.bsYear}`}</h3>
+            {shuddhi.map((item) => (
+              <p key={item.en}>
+                {ne ? item.ne : item.en}: {eventLine(item.event, lang)}
+              </p>
+            ))}
+            {month.adhika ? <p>{ne ? "अधिक मास यस महिना छ" : "Adhika Masa is present this month"}</p> : null}
+            <p className="patro-muhurat-note">
+              {ne
+                ? "मुहूर्त-भास्कर। विस्तारित नियम: गुरु/शुक्र अस्त, वृद्ध, बाल। व्रतबन्धमा कृष्ण द्वितीया र तृतीया मात्र, प्रयोगकर्ताको सेटिङ।"
+                : "Muhurta-Bhaskar. Extended settings: Guru/Shukra asta, vriddha, and bala. Bratabandha keeps Krishna Dwitiya and Tritiya only, the earlier user setting."}
+            </p>
+          </section>
+        ) : null}
+        {month.bratabandha.length ? (
+          <section>
+            <h3>{ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`}</h3>
+            <MuhuratList rows={month.bratabandha} lang={lang} basePath={basePath} />
+          </section>
+        ) : null}
+        {month.bibaha.length ? (
+          <section>
+            <h3>{ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`}</h3>
+            <MuhuratList rows={month.bibaha} lang={lang} basePath={basePath} />
+          </section>
+        ) : null}
       </div>
+      ) : null}
     </div>
   );
 }
