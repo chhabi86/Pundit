@@ -17,8 +17,8 @@ export type LaganDay = {
 const BRATABANDHA_MONTHS = new Set([10, 11, 12, 1, 2, 3]);
 const CHAUMASA = new Set([4, 5, 6, 7]);
 const BIBAHA_NAK = new Set([3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26]);
-const BRATA_NAK = new Set([0, 3, 4, 6, 7, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26]);
-const BIBAHA_TITHI = new Set([2, 3, 5, 7, 8, 10, 11, 12, 13, 15]);
+const BRATA_NAK = new Set([0, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26]);
+const BIBAHA_TITHI = new Set([1, 2, 3, 5, 7, 8, 10, 11, 12, 13, 15]);
 const BRATA_TITHI = new Set([2, 3, 5, 7, 10, 11, 12, 13]);
 const BAD_YOGA = new Set([0, 5, 8, 9, 12, 14, 16, 18, 26]);
 const adhikaCache = new Map<string, boolean>();
@@ -150,15 +150,9 @@ function scanDay(day: string, place: Place, kind: LaganKind) {
   const start = sunriseCached(place, day);
   const end = sunriseCached(place, addDaysSafe(day));
   let best: { lagna: number; tithi: number; nak: number; clean: boolean; badYoga: boolean } | null = null;
-  let run = 0;
-  for (let time = start.getTime(); time < end.getTime(); time += 30 * 60 * 1000) {
+  for (let time = start.getTime(); time < end.getTime(); time += 10 * 60 * 1000) {
     const hit = windowOk(place, new Date(time), kind);
-    if (!hit) {
-      run = 0;
-      continue;
-    }
-    run += 1;
-    if (run < 3) continue;
+    if (!hit) continue;
     if (!best || (!hit.badYoga && best.badYoga)) best = hit;
   }
   return best;
@@ -169,7 +163,8 @@ export function laganForDay(day: string, place: Place, kind: LaganKind): LaganDa
   const fail = (reasonEn: string, reasonNe: string): LaganDay => ({ ad: day, bsDay: bs.day, ok: false, reasonEn, reasonNe });
   if (CHAUMASA.has(bs.month)) return fail("Chaumasa", "चौमासा");
   if (kind === "bibaha" && bs.month === 12) return fail("Chaitra", "चैत");
-  if (kind === "bibaha" && ![1, 2, 3, 8, 9, 10, 11].includes(bs.month)) return fail("Not a marriage month", "विवाहको महिना होइन");
+  if (kind === "bibaha" && bs.month === 9) return fail("Poush, Kharmas", "पुस, खरमास");
+  if (kind === "bibaha" && ![1, 2, 3, 8, 10, 11].includes(bs.month)) return fail("Not a marriage month", "विवाहको महिना होइन");
   if (kind === "bratabandha" && !BRATABANDHA_MONTHS.has(bs.month)) return fail("Dakshinayana", "दक्षिणायन");
   if (kind === "bratabandha" && (weekdayIndex(day) === 2 || weekdayIndex(day) === 6)) {
     return fail("Tuesday and Saturday are avoided", "मंगलबार र शनिबार छाडिन्छ");
