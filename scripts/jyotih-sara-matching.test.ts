@@ -19,6 +19,36 @@ function moonAt(longitude: number): MoonProfile {
   return profile;
 }
 
+test("pada is 1 at exact nakshatra boundaries", () => {
+  assert.equal(padaIndex(0) + 1, 1);
+  assert.equal(padaIndex(40) + 1, 1);
+  assert.equal(padaIndex(120) + 1, 1);
+  assert.equal(padaIndex(39.999) + 1, 4);
+  assert.equal(padaIndex(119.999) + 1, 4);
+  assert.equal(nakshatraIndex(40), 3);
+  assert.equal(nakshatraIndex(120), 9);
+});
+
+test("nakshatra-boundary pada decides Nadi cancellation", () => {
+  const samePada = scoreMatch(moonAt(40), moonAt(42));
+  const samePadaNadi = samePada.parts.find((part) => part.key === "Nadi");
+  assert.equal(moonAt(40).pada, 1);
+  assert.equal(moonAt(42).pada, 1);
+  assert.equal(samePadaNadi?.raw, 0);
+  assert.equal(samePadaNadi?.score, 0);
+  assert.equal(samePadaNadi?.pariharEn, null);
+  assert.equal(samePada.verdict, "mismatch");
+
+  const differentPada = scoreMatch(moonAt(120), moonAt(131));
+  const differentPadaNadi = differentPada.parts.find((part) => part.key === "Nadi");
+  assert.equal(moonAt(120).pada, 1);
+  assert.equal(moonAt(131).pada, 4);
+  assert.equal(differentPadaNadi?.raw, 0);
+  assert.equal(differentPadaNadi?.score, 8);
+  assert.equal(differentPadaNadi?.pariharEn, "same nakshatra, different pada");
+  assert.equal(differentPada.verdict, "match_with_parihar");
+});
+
 test("vashya groups follow the printed Jyotih Sara chart", () => {
   assert.equal(vashyaGroup(4, 10), 0, "Simha is chatushpada");
   assert.equal(vashyaGroup(3, 10), 4, "Karka is keeta");

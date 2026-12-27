@@ -287,8 +287,10 @@ export function nakshatraIndex(longitude: number): number {
 }
 
 export function padaIndex(longitude: number): number {
-  const span = 360 / 27 / 4;
-  return Math.floor((norm360(longitude) % (360 / 27)) / span);
+  // Each pada is 10/3 degrees. Multiplying avoids a boundary remainder that
+  // can fall just short and report the previous pada.
+  const pada = Math.floor((norm360(longitude) * 3) / 10 + 1e-9);
+  return pada % 4;
 }
 
 export function namaksharForRashi(rashi: number, script: "en" | "ne" = "en"): string[] {
