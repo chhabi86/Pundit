@@ -141,7 +141,7 @@ function addDaysSafe(day: string) {
   return date.toISOString().slice(0, 10);
 }
 
-function tithiNumber(index: number) {
+export function tithiNumber(index: number) {
   if (index === 14) return 15;
   if (index === 29) return 30;
   return (index % 15) + 1;
@@ -291,7 +291,8 @@ function yogaBlocked(time: Date) {
   return ghatisInto(time, spanAround(time, yogaIndexAt, "yoga")) < skip;
 }
 
-function warnYoga(time: Date, vara: number, tithi: number, nak: number) {
+/** `tithi` is the 0-29 index. The 1-15/30 number is derived here once. */
+export function warnYoga(time: Date, vara: number, tithi: number, nak: number) {
   const number = tithiNumber(tithi);
   if (MRITYU[vara]?.includes(number)) return true;
   if (DAGDHA[vara] === number || VISHA[vara] === number || KRAKACHA[vara] === number) return true;
@@ -392,7 +393,7 @@ function gradeAt(time: Date, day: string): { grade: "shubham" | "madhyam"; warn:
   const lum = sunMoonSidereal(time);
   const tithi = Math.floor(norm360(lum.moon - lum.sun) / 12);
   const nak = nakshatraIndex(lum.moon);
-  const warn = warnYoga(time, weekdayIndex(day), tithiNumber(tithi), nak) && !raviyoga(lum.sun, lum.moon);
+  const warn = warnYoga(time, weekdayIndex(day), tithi, nak) && !raviyoga(lum.sun, lum.moon);
   return { grade: warn ? "madhyam" : "shubham", warn };
 }
 
