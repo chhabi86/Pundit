@@ -22,18 +22,17 @@ test("vashya groups follow the printed Jyotih Sara chart", () => {
 });
 
 test("a clean pair above 18 gunas matches", () => {
-  // Groom Ashwini pada 1 Mesha, bride Rohini pada 2 Vrishabha.
+  // Groom Ashwini pada 1 Mesha, bride Mrigashira pada 2 Mithuna. Distance 3 is auspicious.
   const result = scoreMatch(
     profile({ rashi: 0, nakshatra: 0, pada: 1, degree: 2 }),
-    profile({ rashi: 1, nakshatra: 3, pada: 2, degree: 12 }),
+    profile({ rashi: 2, nakshatra: 4, pada: 2, degree: 12 }),
   );
   assert.equal(result.parts.length, 8);
-  assert.ok(result.parts.every((part) => part.max > 0));
   assert.equal(result.max, 36);
-  assert.ok(result.total >= 0 && result.total <= 36);
-  assert.ok(result.verdict === "match" || result.verdict === "match_with_parihar" || result.verdict === "mismatch");
-  assert.ok(result.explanationEn.length > 20);
-  assert.ok(result.explanationNe.length > 10);
+  assert.equal(result.total, 28.5);
+  assert.equal(result.verdict, "match");
+  assert.match(result.explanationEn, /The kundalis match/);
+  assert.ok(result.remedyEn, "remaining tara defect still names the traditional remedy");
 });
 
 test("same nadi is a dosha unless Jyotih Sara cancels it", () => {
@@ -44,11 +43,11 @@ test("same nadi is a dosha unless Jyotih Sara cancels it", () => {
   );
   const nadi = blocked.parts.find((part) => part.key === "Nadi");
   assert.equal(nadi?.raw, 0);
-  if (!nadi?.pariharEn) {
-    assert.equal(blocked.verdict, "mismatch");
-    assert.match(blocked.explanationEn, /Nadi dosha/);
-    assert.ok(blocked.remedyEn);
-  }
+  assert.equal(nadi?.score, 0);
+  assert.equal(nadi?.pariharEn, null);
+  assert.equal(blocked.verdict, "mismatch");
+  assert.match(blocked.explanationEn, /Nadi dosha/);
+  assert.ok(blocked.remedyEn);
 });
 
 test("same nakshatra and different pada cancels nadi dosha", () => {
@@ -66,18 +65,20 @@ test("same nakshatra and different pada cancels nadi dosha", () => {
 });
 
 test("same rashi and different nakshatra cancels nadi and gana dosha", () => {
-  // Both in Mesha: Ashwini Deva/Adi and Bharani Manushya/Madhya. Nadi differs, so only check the rule path with a same-nadi pair.
-  // Krittika pada 1 is Mesha, pada 2 is Vrishabha. Use Pushya and Ashlesha? Stay inside Karka: Pushya and Ashlesha.
+  // Vrishabha: Krittika pada 2 is Rakshasa and Antya; Rohini pada 1 is Manushya and Antya.
   const result = scoreMatch(
-    profile({ rashi: 3, nakshatra: 7, pada: 2, degree: 8 }),
-    profile({ rashi: 3, nakshatra: 8, pada: 1, degree: 18 }),
+    profile({ rashi: 1, nakshatra: 2, pada: 2, degree: 12 }),
+    profile({ rashi: 1, nakshatra: 3, pada: 1, degree: 16 }),
   );
   const nadi = result.parts.find((part) => part.key === "Nadi");
-  if (nadi?.raw === 0) {
-    assert.equal(nadi.score, 8);
-    assert.ok(nadi.pariharEn);
-  }
-  assert.ok(result.explanationNe.includes("गुण"));
+  const gana = result.parts.find((part) => part.key === "Gana");
+  assert.equal(nadi?.raw, 0);
+  assert.equal(nadi?.score, 8);
+  assert.ok(nadi?.pariharEn);
+  assert.equal(gana?.raw, 0);
+  assert.equal(gana?.score, 6);
+  assert.ok(gana?.pariharEn);
+  assert.equal(result.verdict, "match_with_parihar");
 });
 
 test("mrityu shadashtaka is named and can be canceled by the same lord", () => {
@@ -123,6 +124,39 @@ test("varna uses the rashi lord when the lord varna is higher", () => {
   assert.equal(varna?.raw, 0);
   assert.equal(varna?.score, 1);
   assert.match(varna?.pariharEn ?? "", /verse 360/);
+  assert.equal(result.verdict, "match");
+});
+
+test("lord varna does not remove an earned varna point", () => {
+  const result = scoreMatch(
+    profile({ rashi: 0, nakshatra: 0, pada: 1, degree: 5 }),
+    profile({ rashi: 1, nakshatra: 3, pada: 2, degree: 10 }),
+  );
+  const varna = result.parts.find((part) => part.key === "Varna");
+  assert.equal(varna?.raw, 1);
+  assert.equal(varna?.score, 1);
+  assert.equal(varna?.pariharEn, null);
+});
+
+test("same nakshatra and different pada scores bhakoota before a dushta distance", () => {
+  const result = scoreMatch(
+    profile({ rashi: 0, nakshatra: 2, pada: 1, degree: 28 }),
+    profile({ rashi: 1, nakshatra: 2, pada: 2, degree: 2 }),
+  );
+  const bhakoot = result.parts.find((part) => part.key === "Bhakoota");
+  assert.equal(bhakoot?.raw, 1);
+  assert.match(bhakoot?.reasonEn ?? "", /different pada/);
+});
+
+test("navamsha-lord friendship cancels bhakoota on its own", () => {
+  const result = scoreMatch(
+    profile({ rashi: 0, nakshatra: 1, pada: 2, degree: 15.5 }),
+    profile({ rashi: 5, nakshatra: 12, pada: 1, degree: 11 }),
+  );
+  const bhakoot = result.parts.find((part) => part.key === "Bhakoota");
+  assert.equal(bhakoot?.raw, 0);
+  assert.equal(bhakoot?.score, 7);
+  assert.match(bhakoot?.pariharEn ?? "", /navamsha/);
 });
 
 test("moon profile returns rashi, nakshatra, and pada for a zoned birth", () => {
@@ -144,13 +178,58 @@ test("moon profile returns rashi, nakshatra, and pada for a zoned birth", () => 
   assert.ok(["match", "match_with_parihar", "mismatch"].includes(matched.verdict));
 });
 
-test("yoni mahavaira and maitri chart stay inside the printed maxima", () => {
+test("vashya and gana charts keep the printed directional scores", () => {
+  const forward = scoreMatch(
+    profile({ rashi: 0, nakshatra: 0, pada: 1, degree: 5 }),
+    profile({ rashi: 3, nakshatra: 7, pada: 2, degree: 8 }),
+  );
+  const reverse = scoreMatch(
+    profile({ rashi: 3, nakshatra: 7, pada: 2, degree: 8 }),
+    profile({ rashi: 0, nakshatra: 0, pada: 1, degree: 5 }),
+  );
+  assert.equal(forward.parts.find((part) => part.key === "Vashya")?.raw, 1);
+  assert.equal(reverse.parts.find((part) => part.key === "Vashya")?.raw, 1);
+
+  const devaManushya = scoreMatch(
+    profile({ rashi: 0, nakshatra: 0, pada: 1, degree: 4 }),
+    profile({ rashi: 1, nakshatra: 1, pada: 2, degree: 10 }),
+  );
+  const manushyaDeva = scoreMatch(
+    profile({ rashi: 1, nakshatra: 1, pada: 2, degree: 10 }),
+    profile({ rashi: 0, nakshatra: 0, pada: 1, degree: 4 }),
+  );
+  assert.equal(devaManushya.parts.find((part) => part.key === "Gana")?.raw, 6);
+  assert.equal(manushyaDeva.parts.find((part) => part.key === "Gana")?.raw, 5);
+});
+
+test("yoni mahavaira stays at zero unless friendship cancels it", () => {
+  const open = scoreMatch(
+    profile({ rashi: 9, nakshatra: 22, pada: 2, degree: 10 }),
+    profile({ rashi: 0, nakshatra: 1, pada: 2, degree: 10 }),
+  );
+  const openYoni = open.parts.find((part) => part.key === "Yoni");
+  assert.equal(openYoni?.raw, 0);
+  assert.equal(openYoni?.score, 0);
+  assert.equal(openYoni?.pariharEn, null);
+  assert.ok(open.remedyEn);
+
+  const canceled = scoreMatch(
+    profile({ rashi: 5, nakshatra: 11, pada: 2, degree: 10 }),
+    profile({ rashi: 6, nakshatra: 13, pada: 1, degree: 10 }),
+  );
+  const canceledYoni = canceled.parts.find((part) => part.key === "Yoni");
+  assert.equal(canceledYoni?.raw, 0);
+  assert.equal(canceledYoni?.score, 4);
+  assert.ok(canceledYoni?.pariharEn);
+});
+
+test("yoni score 1 is canceled by rashi-lord friendship", () => {
   const result = scoreMatch(
-    profile({ rashi: 0, nakshatra: 0, pada: 1 }),
-    profile({ rashi: 4, nakshatra: 12, pada: 2 }),
+    profile({ rashi: 4, nakshatra: 9, pada: 1, degree: 10 }),
+    profile({ rashi: 8, nakshatra: 18, pada: 1, degree: 10 }),
   );
   const yoni = result.parts.find((part) => part.key === "Yoni");
-  const maitri = result.parts.find((part) => part.key === "Graha Maitri");
-  assert.ok((yoni?.raw ?? -1) >= 0 && (yoni?.raw ?? 9) <= 4);
-  assert.ok([0, 1, 3, 4, 5].includes(maitri?.score ?? -1));
+  assert.equal(yoni?.raw, 1);
+  assert.equal(yoni?.score, 4);
+  assert.ok(yoni?.pariharEn);
 });

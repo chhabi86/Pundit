@@ -300,8 +300,8 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
   const varnaG = effectiveVarna(groom.rashi);
   const varnaB = effectiveVarna(bride.rashi);
   const varnaRaw = VARNA[groom.rashi] >= VARNA[bride.rashi] ? 1 : 0;
-  const varnaScore = varnaG.rank >= varnaB.rank ? 1 : 0;
-  const varnaParihar = varnaRaw === 0 && varnaScore === 1;
+  const varnaParihar = varnaRaw === 0 && varnaG.rank >= varnaB.rank;
+  const varnaScore = varnaRaw === 1 || varnaParihar ? 1 : 0;
 
   const vashya = VASHYA_SCORE[vashyaGroup(groom.rashi, groom.degree)][vashyaGroup(bride.rashi, bride.degree)];
 
@@ -320,7 +320,6 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
   const key = pairKey(groom.rashi, bride.rashi);
   const mrityu = dushta && (distance === 6 || distance === 8) && MRITYU_SHADASHTAKA.has(key);
   const priti = dushta && (distance === 6 || distance === 8) && PRITI_SHADASHTAKA.has(key);
-  const shadashtaka = distance === 6 || distance === 8;
   const navapanchaka = distance === 5 || distance === 9;
   const dirdwadasha = distance === 2 || distance === 12;
   const nadiRaw = NADI[groom.nakshatra] === NADI[bride.nakshatra] ? 0 : 8;
@@ -332,10 +331,10 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
     (sameRashi && !sameNak) || (sameNak && !sameRashi) || (sameNak && padaDiff);
 
   let bhakootRaw = 7;
-  if (dushta) {
-    bhakootRaw = yoniMaitri && distance >= 7 ? 4 : 0;
-  } else if (sameNak && padaDiff) {
+  if (sameNak && padaDiff) {
     bhakootRaw = 1;
+  } else if (dushta) {
+    bhakootRaw = yoniMaitri && distance >= 7 ? 4 : 0;
   } else if (sameRashi && !sameNak) {
     bhakootRaw = 5;
   }
@@ -344,11 +343,11 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
   if (dushta) {
     if (sameLord) bhakootReasons.push({ en: "same rashi lord (ekadhipatya)", ne: "एकाधिपत्य" });
     if (lordMaitri) bhakootReasons.push({ en: "mutual friendship of the rashi lords", ne: "राशीशको परस्पर मित्रता" });
-    if (navamshaMaitri && (lordMaitri || sameLord)) {
+    if (navamshaMaitri) {
       bhakootReasons.push({ en: "friendship of the navamsha lords", ne: "नवांशेश मैत्री" });
     }
-    if (shadashtaka && vashya === 2) bhakootReasons.push({ en: "rashi vashya", ne: "राशिवश्यता" });
-    if (shadashtaka && taraShuddhi) bhakootReasons.push({ en: "both taras are auspicious", ne: "ताराशुद्धि" });
+    if (vashya === 2) bhakootReasons.push({ en: "rashi vashya", ne: "राशिवश्यता" });
+    if (taraShuddhi) bhakootReasons.push({ en: "both taras are auspicious", ne: "ताराशुद्धि" });
     if (grahaMaitriFull) bhakootReasons.push({ en: "full graha maitri", ne: "पूर्ण ग्रहमैत्री" });
     if (navapanchaka && bride.rashi === (groom.rashi + 4) % 12) {
       bhakootReasons.push({
@@ -391,10 +390,10 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
   const nadiScore = nadiParihar ? 8 : nadiRaw;
 
   const yoniReasons: { en: string; ne: string }[] = [];
-  if (yoni === 0 && (lordMaitri || sameLord || grahaMaitriFull)) {
+  if (yoni <= 1 && (lordMaitri || sameLord || grahaMaitriFull)) {
     yoniReasons.push({ en: "rashi-lord or graha friendship", ne: "राशीश वा ग्रह मैत्री" });
   }
-  const yoniParihar = yoni === 0 && yoniReasons.length > 0;
+  const yoniParihar = yoni <= 1 && yoniReasons.length > 0;
   const yoniScore = yoniParihar ? 4 : yoni;
 
   const varnaReasons: { en: string; ne: string }[] = [];
@@ -418,8 +417,12 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
       score: varnaFinal,
       raw: varnaRaw,
       max: 1,
-      reasonEn: `Groom ${VARNA_NAMES[varnaG.rank]}, bride ${VARNA_NAMES[varnaB.rank]}.`,
-      reasonNe: `वर ${VARNA_NAMES_NE[varnaG.rank]}, कन्या ${VARNA_NAMES_NE[varnaB.rank]}।`,
+      reasonEn: varnaParihar
+        ? `Groom ${VARNA_NAMES[varnaG.rank]}, bride ${VARNA_NAMES[varnaB.rank]}, using rashi-lord varna.`
+        : `Groom ${VARNA_NAMES[VARNA[groom.rashi]]}, bride ${VARNA_NAMES[VARNA[bride.rashi]]}.`,
+      reasonNe: varnaParihar
+        ? `वर ${VARNA_NAMES_NE[varnaG.rank]}, कन्या ${VARNA_NAMES_NE[varnaB.rank]}, राशीश वर्णअनुसार।`
+        : `वर ${VARNA_NAMES_NE[VARNA[groom.rashi]]}, कन्या ${VARNA_NAMES_NE[VARNA[bride.rashi]]}।`,
       dosha: varnaRaw === 0,
       pariharEn: varnaReasons[0]?.en ?? null,
       pariharNe: varnaReasons[0]?.ne ?? null,
@@ -526,19 +529,19 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
   if (ganaRaw === 0 && !ganaParihar) active.push("gana");
 
   const canceledMajor =
-    (nadiRaw === 0 && nadiParihar) ||
-    (dushta && bhakootParihar) ||
-    (ganaRaw === 0 && ganaParihar) ||
-    varnaParihar ||
-    varnaCanceled ||
-    yoniParihar;
+    (nadiRaw === 0 && nadiParihar) || (dushta && bhakootParihar) || (ganaRaw === 0 && ganaParihar);
+
+  const remainingDefects: DoshaKind[] = [...active];
+  if (yoni <= 1 && !yoniParihar) remainingDefects.push("yoni");
+  if (varnaFinal === 0) remainingDefects.push("varna");
+  if (taraScore < 3) remainingDefects.push("tara");
 
   let verdict: MatchVerdict = "match";
   if (total < 18 || active.length > 0) verdict = "mismatch";
   else if (canceledMajor) verdict = "match_with_parihar";
 
   const explanation = explain(verdict, total, rawTotal, active, parts, canceledMajor);
-  const remedy = remedyFor(active);
+  const remedy = remedyFor(remainingDefects);
 
   return {
     total,
@@ -569,12 +572,12 @@ function bhakootReasonEn(
   sameNak: boolean,
   padaDiff: boolean,
 ): string {
+  if (sameNak && padaDiff) return "Same nakshatra and different pada.";
   if (mrityu) return "Mrityu shadashtaka, the 6/8 death pair.";
   if (priti) return "Priti shadashtaka, the friendly 6/8 pair.";
   if (distance === 6 || distance === 8) return "Shadashtaka, a 6/8 rashi distance.";
   if (navapanchaka) return "Navapanchaka, a 5/9 rashi distance.";
   if (dirdwadasha) return "Dirdwadasha, a 2/12 rashi distance.";
-  if (sameNak && padaDiff) return "Same nakshatra and different pada.";
   if (sameRashi && !sameNak) return "Same rashi and different nakshatra.";
   return "The rashi distance is auspicious for bhakoota.";
 }
@@ -589,12 +592,12 @@ function bhakootReasonNe(
   sameNak: boolean,
   padaDiff: boolean,
 ): string {
+  if (sameNak && padaDiff) return "नक्षत्र एउटै, चरण फरक।";
   if (mrityu) return "मृत्युषडाष्टक, ६/८ को मृत्यु जोडी।";
   if (priti) return "प्रीतिषडाष्टक, ६/८ को मित्र जोडी।";
   if (distance === 6 || distance === 8) return "षडाष्टक, राशि दूरी ६/८।";
   if (navapanchaka) return "नवपञ्चक, राशि दूरी ५/९।";
   if (dirdwadasha) return "द्विर्द्वादश, राशि दूरी २/१२।";
-  if (sameNak && padaDiff) return "नक्षत्र एउटै, चरण फरक।";
   if (sameRashi && !sameNak) return "राशि एउटै, नक्षत्र फरक।";
   return "भकूटका लागि राशि दूरी शुभ छ।";
 }

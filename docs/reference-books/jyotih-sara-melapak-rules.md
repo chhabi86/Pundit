@@ -42,7 +42,7 @@ Score 1 when the groom’s varna is equal to or higher than the bride’s. Other
 
 ### Varna parihar, verse ३६०, p. १७२
 
-If the rashi varna is lower and the rashi lord’s varna is higher, take the lord’s varna.
+If the raw rashi comparison fails, and the rashi varna is lower while the rashi lord’s varna is higher, take the lord’s varna. A passing raw comparison keeps its point.
 
 | Rashis | Lord | Lord varna |
 |---|---|---|
@@ -190,7 +190,7 @@ The राशि कूट चक्रम् awards 7 or 0. Distance is counted
 The tika on p. १७१ adds:
 
 - Dushta bhakoota, bride’s rashi far from the groom’s, and yoni friendship: 4. Otherwise dushta bhakoota: 0.
-- Same nakshatra and different pada: 1
+- Same nakshatra and different pada: 1, including when that nakshatra spans two rashis
 - Same rashi and different nakshatra: 5
 
 “Far” is implemented as a groom-to-bride count of 7 or more.
