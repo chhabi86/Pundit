@@ -155,6 +155,7 @@ Verse: दक्षिणायन आषाढ ... त्यागी. Tika: le
 
 - Forbidden: Dakshinayana (Sun in Karka to Dhanu: Shrawan, Bhadra, Ashwin, Kartik, Marga, Poush) plus Ashadh. That is exactly 7 solar months, which confirms the solar reading.
 - **Allowed: Magh, Falgun, Chaitra, Baisakh, Jestha.**
+- App setting: Ashadh stays forbidden by this verse and by Jyotih Sara (Magh through Jyeshtha). The owner community setting `bratabandhaAllowAshadh` still opens Ashadh; every other Bratabandha rule stays on. Neither book gives a Shukla-before-Harishayani exception.
 - Chaitra: "व्रतबन्ध चूडा गरनू हुन्छ चैत्रमा"; Chuda may be done with Bratabandha even in Chaitra (p. 63).
 - An eldest son should not have Chuda etc. in Jestha (p. 63 v54). PERSONAL; INFERRED for Bratabandha from "चूडादि".
 
@@ -291,7 +292,7 @@ BS month = sidereal rashi of the Sun.
 |---|---|---|---|---|
 | 1 | Baisakh | Mesha | **Allowed** (p. 79) | **Allowed** (p. 66) |
 | 2 | Jestha | Vrisha | **Allowed**; three-Jyeshtha rule | **Allowed**; not for an eldest son (p. 63) |
-| 3 | Ashadh | Mithuna | **Allowed** | Forbidden: Ashadh named (p. 66) |
+| 3 | Ashadh | Mithuna | **Allowed** | Book forbids Ashadh (p. 66); app opens it as a community setting |
 | 4 | Shrawan | Karka | Forbidden: Chaturmasa | Forbidden: Dakshinayana |
 | 5 | Bhadra | Simha | Forbidden: Chaturmasa | Forbidden: Dakshinayana |
 | 6 | Ashwin | Kanya | Forbidden: Chaturmasa | Forbidden: Dakshinayana |
