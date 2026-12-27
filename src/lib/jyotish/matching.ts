@@ -293,7 +293,7 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
   const navB = navamshaLord(bride.rashi, bride.degree);
   const sameLord = lordG === lordB;
   const lordMaitri = mutualFriends(lordG, lordB);
-  const navamshaMaitri = mutualFriends(navG, navB);
+  const navamshaMaitri = navG === navB || mutualFriends(navG, navB);
   const grahaMaitri = maitriScore(lordG, lordB);
   const grahaMaitriFull = grahaMaitri === 5;
 
@@ -532,6 +532,7 @@ export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
     (nadiRaw === 0 && nadiParihar) || (dushta && bhakootParihar) || (ganaRaw === 0 && ganaParihar);
 
   const remainingDefects: DoshaKind[] = [...active];
+  if (ganaRaw < 6 && !ganaParihar) remainingDefects.push("gana");
   if (yoni <= 1 && !yoniParihar) remainingDefects.push("yoni");
   if (varnaFinal === 0) remainingDefects.push("varna");
   if (taraScore < 3) remainingDefects.push("tara");

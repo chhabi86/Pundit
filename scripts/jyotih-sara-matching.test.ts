@@ -157,6 +157,23 @@ test("navamsha-lord friendship cancels bhakoota on its own", () => {
   assert.match(bhakoot?.pariharEn ?? "", /navamsha/);
 });
 
+test("the same navamsha lord cancels bhakoota", () => {
+  const result = scoreMatch(moonAt(0.5), moonAt(160.6));
+  const bhakoot = result.parts.find((part) => part.key === "Bhakoota");
+  assert.equal(bhakoot?.raw, 0);
+  assert.equal(bhakoot?.score, 7);
+  assert.equal(bhakoot?.pariharEn, "friendship of the navamsha lords");
+});
+
+test("an uncanceled partial gana defect still names the traditional remedy", () => {
+  const result = scoreMatch(moonAt(27.4), moonAt(160.4));
+  const gana = result.parts.find((part) => part.key === "Gana");
+  assert.equal(gana?.raw, 1);
+  assert.equal(gana?.pariharEn, null);
+  assert.ok(result.remedyEn);
+  assert.notEqual(result.verdict, "mismatch");
+});
+
 test("moon profile returns rashi, nakshatra, and pada for a zoned birth", () => {
   const kathmandu = moonProfile({ date: "1990-05-15", time: "06:30", utcOffsetMinutes: 345 });
   const utc = moonProfile({ date: "1990-05-15", time: "00:45", utcOffsetMinutes: 0 });

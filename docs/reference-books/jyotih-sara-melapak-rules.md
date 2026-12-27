@@ -224,7 +224,7 @@ Different nadi: 8. Same nadi: 0. The tika says same nadi is inauspicious, and sa
 Dushta bhakoota is cleared when any one of these is present:
 
 1. एकाधिपत्य — both rashis have the same lord, such as Mesha–Vrishchika or Vrishabha–Tula
-2. सबलांशेशमैत्री — mutual friendship of the rashi lords, or of the navamsha lords
+2. सबलांशेशमैत्री — mutual friendship of the rashi lords, or of the navamsha lords, including the same navamsha lord
 3. राशिवश्यता — vashya score is 2
 4. ताराशुद्धि — both tara counts are auspicious
 5. ग्रहमैत्री of 5 — both lords are friends, or the lord is the same
