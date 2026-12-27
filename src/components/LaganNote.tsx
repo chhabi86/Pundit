@@ -76,6 +76,9 @@ export function LaganNote({
     shukraUdaya ? { ne: "शुक्रोदय", en: "Venus rising", event: shukraUdaya } : null,
   ].filter((item) => item !== null);
   const showShuddhi = shuddhi.length > 0 || month.adhika;
+  const ruleNote = ne
+    ? "मुहूर्त-भास्कर। विस्तारित नियम: गुरु/शुक्र अस्त, वृद्ध, बाल। व्रतबन्धमा कृष्ण द्वितीया, तृतीया र पञ्चमी, प्रयोगकर्ताको सेटिङ। आषाढ व्रतबन्ध समुदायको सेटिङ हो; मुहूर्त-भास्कर पृ. ६६ आषाढ छोड्छ।"
+    : "Muhurta-Bhaskar. Extended settings: Guru/Shukra asta, vriddha, and bala. Bratabandha keeps Krishna Dwitiya, Tritiya, and Panchami, the user setting. Ashadh Bratabandha is a community setting; Muhurta-Bhaskar p. 66 leaves Ashadh.";
   return (
     <div className="patro-lagan-wrap">
       <p className="patro-lagan-status">
@@ -94,16 +97,13 @@ export function LaganNote({
               </p>
             ))}
             {month.adhika ? <p>{ne ? "अधिक मास यस महिना छ" : "Adhika Masa is present this month"}</p> : null}
-            <p className="patro-muhurat-note">
-              {ne
-                ? "मुहूर्त-भास्कर। विस्तारित नियम: गुरु/शुक्र अस्त, वृद्ध, बाल। व्रतबन्धमा कृष्ण द्वितीया, तृतीया र पञ्चमी, प्रयोगकर्ताको सेटिङ। आषाढ व्रतबन्ध समुदायको सेटिङ हो; मुहूर्त-भास्कर पृ. ६६ आषाढ छोड्छ।"
-                : "Muhurta-Bhaskar. Extended settings: Guru/Shukra asta, vriddha, and bala. Bratabandha keeps Krishna Dwitiya, Tritiya, and Panchami, the user setting. Ashadh Bratabandha is a community setting; Muhurta-Bhaskar p. 66 leaves Ashadh."}
-            </p>
+            {month.bratabandha.length ? null : <p className="patro-muhurat-note">{ruleNote}</p>}
           </section>
         ) : null}
         {month.bratabandha.length ? (
           <section>
             <h3>{ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`}</h3>
+            <p className="patro-muhurat-note">{ruleNote}</p>
             <MuhuratList rows={month.bratabandha} lang={lang} basePath={basePath} />
           </section>
         ) : null}
