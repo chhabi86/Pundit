@@ -14,3 +14,7 @@
 ## Daily gochar
 
 - [`jyotih-sara-gochar-rules.md`](./jyotih-sara-gochar-rules.md) — house-by-house gochar, daan, and transit-timing tables from *ज्योतिःसारः* printed pages ३५३–३६०.
+
+## Ashtakoota matching
+
+- [`jyotih-sara-melapak-rules.md`](./jyotih-sara-melapak-rules.md) — eight-koota tables, dosha, and parihar from *ज्योतिःसारः* printed pages १५८–१७२.

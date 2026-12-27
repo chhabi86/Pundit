@@ -4,22 +4,48 @@ import { useState } from "react";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { messages } from "@/lib/i18n";
 import { placeById, placeLabel } from "@/lib/places";
-import { RASHIS } from "@/lib/rashis";
 import type { Lang } from "@/lib/site";
+
+type Person = {
+  rashi: number;
+  rashiEn: string;
+  rashiNe: string;
+  nakshatra: string;
+  nakshatraNe: string;
+  pada: number;
+};
 
 type Match = {
   total: number;
+  rawTotal: number;
   max: number;
-  parts: { key: string; score: number; max: number }[];
-  groom: { rashi: number; nakshatra: string; nakshatraNe: string };
-  bride: { rashi: number; nakshatra: string; nakshatraNe: string };
+  verdict: "match" | "match_with_parihar" | "mismatch";
+  verdictEn: string;
+  verdictNe: string;
+  explanationEn: string;
+  explanationNe: string;
+  remedyEn: string | null;
+  remedyNe: string | null;
+  parts: {
+    key: string;
+    keyNe: string;
+    score: number;
+    raw: number;
+    max: number;
+    reasonEn: string;
+    reasonNe: string;
+    pariharEn: string | null;
+    pariharNe: string | null;
+  }[];
+  groom: Person;
+  bride: Person;
 };
 
 export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
   const m = messages(lang);
   const [result, setResult] = useState<Match | null>(null);
   const [error, setError] = useState("");
-  const [calculatedFor, setCalculatedFor] = useState("");
+  const [calculatedPlaces, setCalculatedPlaces] = useState<{ groom: string; bride: string } | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,16 +68,19 @@ export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
       }),
     });
     const payload = (await response.json().catch(() => null)) as Match | null;
-    if (!response.ok || !payload || !payload.parts) {
+    if (!response.ok || !payload || !payload.parts || !payload.verdict) {
       setResult(null);
       setError(m.errorGeneric);
       return;
     }
-    setCalculatedFor(
-      `${m.groom}: ${placeLabel(placeById(String(data.get("groom_place") ?? "")), lang)} · ${m.bride}: ${placeLabel(placeById(String(data.get("bride_place") ?? "")), lang)}`,
-    );
+    setCalculatedPlaces({
+      groom: String(data.get("groom_place") ?? ""),
+      bride: String(data.get("bride_place") ?? ""),
+    });
     setResult(payload);
   }
+
+  const ne = lang === "ne";
 
   return (
     <div className="grid gap-6">
@@ -90,23 +119,54 @@ export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
       {result ? (
         <section className="card p-6">
           <p className="text-sm text-muted">
-            {m.calculatedFor}: {calculatedFor}
+            {m.calculatedFor}: {m.groom}: {placeLabel(placeById(calculatedPlaces?.groom ?? ""), lang)} · {m.bride}:{" "}
+            {placeLabel(placeById(calculatedPlaces?.bride ?? ""), lang)}
+          </p>
+          <p className={`match-verdict match-verdict-${result.verdict}`}>
+            {ne ? result.verdictNe : result.verdictEn}
           </p>
           <h2 className="mt-2 font-serif text-3xl text-indigo">
             {m.totalScore}: {result.total} / {result.max}
           </h2>
-          <p className="mt-2 text-muted">
-            {m.groom}: {RASHIS[result.groom.rashi]?.roman} · {lang === "ne" ? result.groom.nakshatraNe : result.groom.nakshatra}
+          <p className="mt-3 leading-7">{ne ? result.explanationNe : result.explanationEn}</p>
+          {result.remedyEn ? (
+            <p className="mt-3 leading-7">
+              <strong>{m.remedy}: </strong>
+              {ne ? result.remedyNe : result.remedyEn}
+            </p>
+          ) : null}
+          <p className="mt-3 text-muted">
+            {m.groom}: {ne ? result.groom.rashiNe : result.groom.rashiEn} · {ne ? result.groom.nakshatraNe : result.groom.nakshatra} · {ne ? "चरण" : "Pada"}{" "}
+            {result.groom.pada}
             <br />
-            {m.bride}: {RASHIS[result.bride.rashi]?.roman} · {lang === "ne" ? result.bride.nakshatraNe : result.bride.nakshatra}
+            {m.bride}: {ne ? result.bride.rashiNe : result.bride.rashiEn} · {ne ? result.bride.nakshatraNe : result.bride.nakshatra} · {ne ? "चरण" : "Pada"}{" "}
+            {result.bride.pada}
           </p>
-          <ul className="mt-4 grid gap-2">
-            {result.parts.map((part) => (
-              <li key={part.key}>
-                {part.key}: {part.score} / {part.max}
-              </li>
-            ))}
-          </ul>
+          <div className="match-table-wrap mt-4">
+            <table className="match-table">
+              <thead>
+                <tr>
+                  <th>{m.koota}</th>
+                  <th>{m.points}</th>
+                  <th>{ne ? "कारण" : "Reason"}</th>
+                  <th>{m.cancellation}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.parts.map((part) => (
+                  <tr key={part.key}>
+                    <td>{ne ? part.keyNe : part.key}</td>
+                    <td>
+                      {part.score} / {part.max}
+                      {part.raw !== part.score ? ` (${part.raw})` : ""}
+                    </td>
+                    <td>{ne ? part.reasonNe : part.reasonEn}</td>
+                    <td>{(ne ? part.pariharNe : part.pariharEn) || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       ) : null}
     </div>
