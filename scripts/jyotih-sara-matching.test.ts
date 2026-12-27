@@ -264,6 +264,14 @@ test("vashya and gana charts keep the printed directional scores", () => {
   assert.equal(forward.parts.find((part) => part.key === "Vashya")?.raw, 1);
   assert.equal(reverse.parts.find((part) => part.key === "Vashya")?.raw, 1);
 
+  // Mithuna is manava and Kumbha is jalachara. The printed chart scores 1/2 one way and 1 the other.
+  const manavaJala = scoreMatch(moonAt(70), moonAt(310));
+  const jalaManava = scoreMatch(moonAt(310), moonAt(70));
+  assert.equal(manavaJala.groom.rashi, 2);
+  assert.equal(manavaJala.bride.rashi, 10);
+  assert.equal(manavaJala.parts.find((part) => part.key === "Vashya")?.raw, 0.5);
+  assert.equal(jalaManava.parts.find((part) => part.key === "Vashya")?.raw, 1);
+
   const devaManushya = scoreMatch(moonAt(4), moonAt(20));
   const manushyaDeva = scoreMatch(moonAt(20), moonAt(4));
   assert.equal(moonAt(4).nakshatra, 0);
