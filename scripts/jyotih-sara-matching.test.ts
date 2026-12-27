@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { nakshatraIndex, padaIndex, rashiIndex } from "../src/lib/jyotish/constants";
+import { nakshatraIndex, navamshaIndex, padaIndex, rashiIndex } from "../src/lib/jyotish/constants";
 import { matchCharts, moonProfile, scoreMatch, vashyaGroup, type MoonProfile } from "../src/lib/jyotish/matching";
 
 /** Build a Moon profile the same way matchCharts does: one longitude fixes rashi, nakshatra, and pada. */
@@ -27,6 +27,26 @@ test("pada is 1 at exact nakshatra boundaries", () => {
   assert.equal(padaIndex(119.999) + 1, 4);
   assert.equal(nakshatraIndex(40), 3);
   assert.equal(nakshatraIndex(120), 9);
+  assert.equal(nakshatraIndex(40 / 3), 1);
+  assert.equal(padaIndex(40 / 3) + 1, 1);
+  assert.equal(navamshaIndex(10 / 3), 1);
+});
+
+test("a fractional nakshatra boundary keeps nakshatra and pada together", () => {
+  const boundary = moonAt(40 / 3);
+  assert.equal(boundary.nakshatra, 1);
+  assert.equal(boundary.pada, 1);
+  const result = scoreMatch(boundary, moonAt(1));
+  const nadi = result.parts.find((part) => part.key === "Nadi");
+  assert.equal(nadi?.raw, 8);
+  assert.notEqual(result.verdict, "mismatch");
+});
+
+test("a fractional navamsha boundary does not keep the previous lord", () => {
+  assert.equal(navamshaIndex(10 / 3), 1);
+  const result = scoreMatch(moonAt(10 / 3), moonAt(160.6));
+  const bhakoot = result.parts.find((part) => part.key === "Bhakoota");
+  assert.equal(bhakoot?.pariharEn?.includes("navamsha") ?? false, false);
 });
 
 test("nakshatra-boundary pada decides Nadi cancellation", () => {

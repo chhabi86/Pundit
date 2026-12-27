@@ -282,15 +282,22 @@ export function rashiIndex(longitude: number): number {
   return Math.floor(norm360(longitude) / 30);
 }
 
+/** Index of an equal division of the circle, nudged onto an exact boundary. */
+function circleIndex(longitude: number, parts: number): number {
+  const index = Math.floor((norm360(longitude) * parts) / 360 + 1e-9);
+  return Math.min(parts - 1, index);
+}
+
 export function nakshatraIndex(longitude: number): number {
-  return Math.floor(norm360(longitude) / (360 / 27));
+  return circleIndex(longitude, 27);
 }
 
 export function padaIndex(longitude: number): number {
-  // Each pada is 10/3 degrees. Multiplying avoids a boundary remainder that
-  // can fall just short and report the previous pada.
-  const pada = Math.floor((norm360(longitude) * 3) / 10 + 1e-9);
-  return pada % 4;
+  return circleIndex(longitude, 108) % 4;
+}
+
+export function navamshaIndex(longitude: number): number {
+  return circleIndex(longitude, 108);
 }
 
 export function namaksharForRashi(rashi: number, script: "en" | "ne" = "en"): string[] {

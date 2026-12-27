@@ -1,4 +1,4 @@
-import { NAKSHATRAS, nakshatraIndex, padaIndex, rashiIndex } from "./constants";
+import { NAKSHATRAS, nakshatraIndex, navamshaIndex, padaIndex, rashiIndex } from "./constants";
 import { grahaPositions } from "./ephemeris";
 
 const YONI_NAMES = [
@@ -241,11 +241,8 @@ function taraBad(fromNak: number, toNak: number): boolean {
   return rem === 3 || rem === 5 || rem === 7;
 }
 
-function navamshaLord(rashi: number, degree: number): string {
-  const part = Math.min(8, Math.floor(degree / (30 / 9)));
-  // Fire signs start at Mesha, earth at Makara, air at Tula, water at Karka.
-  const elementStart = [0, 9, 6, 3][rashi % 4];
-  return LORDS[(elementStart + part) % 12];
+function navamshaLord(sidereal: number): string {
+  return LORDS[navamshaIndex(sidereal) % 12];
 }
 
 function effectiveVarna(rashi: number): { rank: number; usedLord: boolean } {
@@ -289,8 +286,8 @@ function describePerson(profile: MoonProfile) {
 export function scoreMatch(groom: MoonProfile, bride: MoonProfile) {
   const lordG = LORDS[groom.rashi];
   const lordB = LORDS[bride.rashi];
-  const navG = navamshaLord(groom.rashi, groom.degree);
-  const navB = navamshaLord(bride.rashi, bride.degree);
+  const navG = navamshaLord(groom.sidereal);
+  const navB = navamshaLord(bride.sidereal);
   const sameLord = lordG === lordB;
   const lordMaitri = mutualFriends(lordG, lordB);
   const navamshaMaitri = navG === navB || mutualFriends(navG, navB);
