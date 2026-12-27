@@ -9,7 +9,7 @@ import { placeById } from "../src/lib/places";
 
 const places = ["np-bagmati", "etna-oh"] as const;
 const forbiddenBibaha = new Set([4, 5, 6, 7, 9, 12]);
-const forbiddenBrata = new Set([3, 4, 5, 6, 7, 8, 9]);
+const forbiddenBrata = new Set([4, 5, 6, 7, 8, 9]);
 
 function house(grahaRashi: number, from: number) {
   return ((grahaRashi - from + 12) % 12) + 1;
@@ -52,7 +52,7 @@ for (const placeId of places) {
         assert.equal(row.bsMonth, month);
         assert.notEqual(weekdayIndex(row.ad), 2);
         assert.notEqual(weekdayIndex(row.ad), 6);
-        if (row.paksha === "krishna") assert.ok(row.tithi === 2 || row.tithi === 3);
+        if (row.paksha === "krishna") assert.ok(row.tithi === 2 || row.tithi === 3 || row.tithi === 5);
         const day = windowsForDay(row.ad, place, "bratabandha", false);
         const window = day.windows.find((item) => item.lagna === row.lagna);
         assert.ok(window);
@@ -65,6 +65,27 @@ for (const placeId of places) {
     }
   });
 }
+
+test("Kathmandu 2027 owner Bratabandha dates follow the updated rules", () => {
+  const place = placeById("np-bagmati");
+  const april8 = monthMuhurat("2027-04-08", place);
+  assert.ok(april8.bratabandha.some((row) => row.ad === "2027-04-08"));
+  assert.equal(april8.selectedBratabandha.ok, true);
+
+  const april30 = monthMuhurat("2027-04-30", place);
+  assert.equal(april30.selectedBratabandha.ok, false);
+  assert.match(april30.selectedBratabandha.reasonEn, /Krishna tithi/);
+
+  const june5 = monthMuhurat("2027-06-05", place);
+  assert.equal(june5.selectedBratabandha.ok, false);
+
+  const asar = monthMuhurat(bsToAd(2084, 3, 1), place);
+  assert.doesNotMatch(asar.bratabandhaEmptyEn, /excludes Ashadh/);
+  assert.ok(asar.bratabandha.length > 0);
+  for (const row of asar.bratabandha) {
+    if (row.paksha === "krishna") assert.ok(row.tithi === 2 || row.tithi === 3 || row.tithi === 5);
+  }
+});
 
 test("Kathmandu and Ohio lagna clocks differ for the same BS month", () => {
   const kathmandu = monthMuhurat(bsToAd(2083, 1, 1), placeById("np-bagmati"));

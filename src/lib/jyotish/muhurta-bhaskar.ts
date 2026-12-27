@@ -26,7 +26,9 @@ export type DayLagan = {
 export const LAGAN_SETTINGS = {
   bibahaGuruShukra: true,
   adhikaMasa: true,
-  bratabandhaKrishnaTithis: [2, 3] as number[],
+  bratabandhaKrishnaTithis: [2, 3, 5] as number[],
+  /** Muhurta-Bhaskar p. 66 and Jyotih Sara leave Ashadh out. Owner community setting keeps it open. */
+  bratabandhaAllowAshadh: true,
   aparahnaStart: 0.6,
   vriddhaDays: 3,
   balaDays: 3,
@@ -355,7 +357,9 @@ function hardFail(place: Place, day: string, time: Date, kind: LaganKind, adhika
   const lum = sunMoonSidereal(time);
   const month = solarMonth(lum.sun);
   if (kind === "bibaha" && !BIBAHA_MONTHS.has(month)) return "Solar month is not a Bibaha month";
-  if (kind === "bratabandha" && !BRATA_MONTHS.has(month)) return "Solar month is not a Bratabandha month";
+  if (kind === "bratabandha" && !BRATA_MONTHS.has(month) && !(LAGAN_SETTINGS.bratabandhaAllowAshadh && month === 3)) {
+    return "Solar month is not a Bratabandha month";
+  }
   if (LAGAN_SETTINGS.adhikaMasa && adhika) return "Adhika masa, extended rule";
   const guruShukra = kind === "bratabandha" || LAGAN_SETTINGS.bibahaGuruShukra ? guruShukraBlocked(time) : null;
   if (guruShukra) return guruShukra;
@@ -445,7 +449,7 @@ export function monthBlockReason(month: number, kind: LaganKind) {
   if (kind === "bibaha" && month === 12) {
     return { en: "Muhurta-Bhaskar p. 79 excludes Chaitra for Bibaha.", ne: "मुहूर्त-भास्कर पृ. ७९: विवाहमा चैत छोडिन्छ।" };
   }
-  if (kind === "bratabandha" && month === 3) {
+  if (kind === "bratabandha" && month === 3 && !LAGAN_SETTINGS.bratabandhaAllowAshadh) {
     return { en: "Muhurta-Bhaskar p. 66 excludes Ashadh for Bratabandha.", ne: "मुहूर्त-भास्कर पृ. ६६: व्रतबन्धमा आषाढ छोडिन्छ।" };
   }
   if (kind === "bratabandha" && month >= 4 && month <= 9) {

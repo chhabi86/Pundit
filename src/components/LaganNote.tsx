@@ -96,8 +96,8 @@ export function LaganNote({
             {month.adhika ? <p>{ne ? "अधिक मास यस महिना छ" : "Adhika Masa is present this month"}</p> : null}
             <p className="patro-muhurat-note">
               {ne
-                ? "मुहूर्त-भास्कर। विस्तारित नियम: गुरु/शुक्र अस्त, वृद्ध, बाल। व्रतबन्धमा कृष्ण द्वितीया र तृतीया मात्र, प्रयोगकर्ताको सेटिङ।"
-                : "Muhurta-Bhaskar. Extended settings: Guru/Shukra asta, vriddha, and bala. Bratabandha keeps Krishna Dwitiya and Tritiya only, the earlier user setting."}
+                ? "मुहूर्त-भास्कर। विस्तारित नियम: गुरु/शुक्र अस्त, वृद्ध, बाल। व्रतबन्धमा कृष्ण द्वितीया, तृतीया र पञ्चमी, प्रयोगकर्ताको सेटिङ। आषाढ व्रतबन्ध समुदायको सेटिङ हो; मुहूर्त-भास्कर पृ. ६६ आषाढ छोड्छ।"
+                : "Muhurta-Bhaskar. Extended settings: Guru/Shukra asta, vriddha, and bala. Bratabandha keeps Krishna Dwitiya, Tritiya, and Panchami, the user setting. Ashadh Bratabandha is a community setting; Muhurta-Bhaskar p. 66 leaves Ashadh."}
             </p>
           </section>
         ) : null}
