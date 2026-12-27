@@ -289,7 +289,9 @@ function circleIndex(longitude: number, parts: number): number {
 }
 
 export function nakshatraIndex(longitude: number): number {
-  return circleIndex(longitude, 27);
+  // Four padas make one nakshatra. Deriving the star from the 108-part
+  // division keeps nakshatra, pada, and navamsha on the same boundary.
+  return Math.floor(circleIndex(longitude, 108) / 4);
 }
 
 export function padaIndex(longitude: number): number {

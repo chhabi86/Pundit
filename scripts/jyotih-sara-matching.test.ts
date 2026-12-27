@@ -31,6 +31,10 @@ test("pada is 1 at exact nakshatra boundaries", () => {
   assert.equal(nakshatraIndex(40 / 3), 1);
   assert.equal(padaIndex(40 / 3) + 1, 1);
   assert.equal(navamshaIndex(10 / 3), 1);
+  const justBefore = 40 / 3 - 5e-9;
+  assert.equal(nakshatraIndex(justBefore), 0);
+  assert.equal(padaIndex(justBefore) + 1, 4);
+  assert.equal(navamshaIndex(justBefore), 3);
 });
 
 test("dasha balance uses the snapped nakshatra at a fractional boundary", () => {
