@@ -32,3 +32,18 @@ test("monthly lagan notices omit events that do not occur", () => {
   assert.match(presentEn, /Bibaha Muhurat/);
   assert.doesNotMatch(presentEn, /none this month|Jupiter setting|Venus setting/);
 });
+
+test("Bratabandha dates show the Krishna and Ashadh setting even without shuddhi events", () => {
+  const html = renderToStaticMarkup(
+    createElement(LaganNote, {
+      lang: "en",
+      place: placeById("np-bagmati"),
+      day: "2027-04-08",
+      basePath: "/patro",
+    }),
+  );
+  assert.match(html, /Bratabandha Muhurat/);
+  assert.doesNotMatch(html, /Samaya Shuddhi/);
+  assert.match(html, /Krishna Dwitiya, Tritiya, and Panchami/);
+  assert.match(html, /Ashadh Bratabandha is a community setting/);
+});
