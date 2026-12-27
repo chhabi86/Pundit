@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { nakshatraIndex, navamshaIndex, padaIndex, rashiIndex } from "../src/lib/jyotish/constants";
+import { vimshottari } from "../src/lib/jyotish/dasha";
 import { matchCharts, moonProfile, scoreMatch, vashyaGroup, type MoonProfile } from "../src/lib/jyotish/matching";
 
 /** Build a Moon profile the same way matchCharts does: one longitude fixes rashi, nakshatra, and pada. */
@@ -30,6 +31,14 @@ test("pada is 1 at exact nakshatra boundaries", () => {
   assert.equal(nakshatraIndex(40 / 3), 1);
   assert.equal(padaIndex(40 / 3) + 1, 1);
   assert.equal(navamshaIndex(10 / 3), 1);
+});
+
+test("dasha balance uses the snapped nakshatra at a fractional boundary", () => {
+  const lon = ((40 / 3) % 360 + 360) % 360;
+  const dasha = vimshottari(lon, new Date("2000-01-01T00:00:00Z"));
+  assert.equal(dasha.nakshatra, "Bharani");
+  assert.equal(dasha.birthLord, "shukra");
+  assert.ok(dasha.balanceYears > 19.9, `balance ${dasha.balanceYears}`);
 });
 
 test("a fractional nakshatra boundary keeps nakshatra and pada together", () => {

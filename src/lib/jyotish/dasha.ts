@@ -1,4 +1,4 @@
-import { NAKSHATRAS, nakshatraIndex } from "./constants";
+import { NAKSHATRAS, nakshatraIndex, nakshatraProgress } from "./constants";
 
 const ORDER = ["ketu", "shukra", "surya", "chandra", "mangal", "rahu", "guru", "shani", "budha"] as const;
 const YEARS: Record<(typeof ORDER)[number], number> = {
@@ -27,8 +27,7 @@ function addYears(start: Date, years: number): Date {
 
 export function vimshottari(moonSidereal: number, birth: Date, on = new Date()) {
   const nak = nakshatraIndex(moonSidereal);
-  const span = 360 / 27;
-  const progressed = (moonSidereal % span) / span;
+  const progressed = nakshatraProgress(moonSidereal);
   const startLord = NAKSHATRAS[nak].lord as (typeof ORDER)[number];
   const startIndex = ORDER.indexOf(startLord);
   const balanceYears = YEARS[startLord] * (1 - progressed);
