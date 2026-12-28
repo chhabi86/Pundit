@@ -250,11 +250,24 @@ const nsYearCache = new Map<string, string>();
  * sankranti inside the month. Naming from the full-moon Sun sign put
  * Phalguna Purnima 2026 in Magha and moved Holi into April.
  */
+function newMoonAfter(date: Date) {
+  return findCrossing(new Date(date.getTime() + 36 * 60 * 60 * 1000), 0, 1);
+}
+
+/** An intercalary month has no sankranti, so it takes the name of the month that follows. */
+function amantaIndexEndingAt(closingNewMoon: Date): number {
+  const previousNewMoon = findCrossing(new Date(closingNewMoon.getTime() - 36 * 60 * 60 * 1000), 0, -1);
+  const startRashi = rashiIndex(sunMoon(previousNewMoon).sun);
+  const endRashi = rashiIndex(sunMoon(closingNewMoon).sun);
+  if (startRashi === endRashi) return amantaIndexEndingAt(newMoonAfter(closingNewMoon));
+  return endRashi;
+}
+
 function amantaMonthAt(place: Place, day: string) {
   const sunrise = sunriseAt(place, day);
   const previousNewMoon = findCrossing(sunrise, 0, -1);
-  const closingNewMoon = findCrossing(new Date(previousNewMoon.getTime() + 36 * 60 * 60 * 1000), 0, 1);
-  const index = rashiIndex(sunMoon(closingNewMoon).sun);
+  const closingNewMoon = newMoonAfter(previousNewMoon);
+  const index = amantaIndexEndingAt(closingNewMoon);
   return {
     index,
     lunarEn: LUNAR_EN[index],
@@ -269,9 +282,9 @@ export function purnimantaMonthAt(place: Place, day: string) {
   const sunrise = sunriseAt(place, day);
   const tithi = tithiAt(sunrise);
   const purnima = tithi < 15 ? findCrossing(sunrise, 180, 1) : findCrossing(sunrise, 180, -1);
-  const closingNewMoon = findCrossing(new Date(purnima.getTime() + 36 * 60 * 60 * 1000), 0, 1);
-  const base = rashiIndex(sunMoon(closingNewMoon).sun);
-  const named = tithi < 15 ? base : (base + 1) % 12;
+  const closingNewMoon = newMoonAfter(purnima);
+  const namedMoon = tithi < 15 ? closingNewMoon : newMoonAfter(closingNewMoon);
+  const named = amantaIndexEndingAt(namedMoon);
   return { lunarEn: LUNAR_EN[named], lunarNe: LUNAR_NE[named] };
 }
 

@@ -1,4 +1,4 @@
-import { addDays, localDate, localToUtc, weekdayIndex } from "../localtime";
+import { addDays, localDate, weekdayIndex } from "../localtime";
 import type { Place } from "../places";
 import { NAKSHATRAS, TITHI_EN, TITHI_NE, VARA_NE, nakshatraIndex, norm360 } from "./constants";
 import { sunriseAt, sunsetAt, sunMoonSidereal } from "./ephemeris";
@@ -210,25 +210,40 @@ function udayaDays(place: Place, days: DaySnap[], rule: LunarRule, start: string
     if (day.tithi === rule.tithi && monthOf(day) === rule.month) found.push(day.day);
     else if (skippedMonth(place, day, rule)) found.push(day.day);
   }
-  return found;
+  return onePerOccurrence(found);
+}
+
+function nightMidpoint(place: Place, day: string) {
+  const sunset = sunsetAt(place, day);
+  const nextSunrise = sunriseAt(place, addDays(day, 1));
+  return new Date((sunset.getTime() + nextSunrise.getTime()) / 2);
+}
+
+function onePerOccurrence(days: string[]) {
+  const kept: string[] = [];
+  for (const day of days) {
+    if (kept.length && addDays(kept[kept.length - 1], 1) === day) continue;
+    kept.push(day);
+  }
+  return kept;
 }
 
 function nishitaDays(place: Place, days: DaySnap[], rule: LunarRule, needRohini: boolean, start: string, end: string) {
-  return days.filter((day) => {
+  return onePerOccurrence(days.filter((day) => {
     if (day.day < start || day.day > end) return false;
-    const midnight = localToUtc(addDays(day.day, 1), "00:00", place.timeZone);
+    const midnight = nightMidpoint(place, day.day);
     if (tithiAt(midnight) !== rule.tithi || monthOf(day) !== rule.month || day.adhika) return false;
     if (!needRohini) return true;
     return NAKSHATRAS[nakshatraAt(midnight)].en === "Rohini";
-  }).map((day) => day.day);
+  }).map((day) => day.day));
 }
 
 function pradoshDays(place: Place, days: DaySnap[], rule: LunarRule, start: string, end: string) {
-  return days.filter((day) => {
+  return onePerOccurrence(days.filter((day) => {
     if (day.day < start || day.day > end || day.adhika || monthOf(day) !== rule.month) return false;
     const pradosh = new Date(sunsetAt(place, day.day).getTime() + 60 * 60 * 1000);
     return tithiAt(pradosh) === rule.tithi;
-  }).map((day) => day.day);
+  }).map((day) => day.day));
 }
 
 function sankrantiDay(place: Place, start: string, end: string, rashi: number) {
@@ -270,17 +285,27 @@ function gyalpoDay(place: Place, start: string, end: string) {
   return udayaDays(place, days, { id: "gyalpo", nameEn: "", nameNe: "", month: "Phalguna", tithi: 0 }, start, end)[0];
 }
 
+function clampTableDay(day: string) {
+  if (day < AD_TABLE_START) return AD_TABLE_START;
+  if (day > AD_TABLE_END) return AD_TABLE_END;
+  return day;
+}
+
 export function festivalYearBounds(lang: "en" | "ne", params: { bsYear?: string; adYear?: string }, today: string) {
   if (lang === "ne") {
-    const fallback = adToBs(today).year;
+    const fallback = adToBs(clampTableDay(today)).year;
     const requested = Number(params.bsYear);
     const fromAd = Number(params.adYear);
-    const converted = Number.isInteger(fromAd) ? adToBs(`${fromAd}-07-01`).year : fallback;
+    const minAd = Number(AD_TABLE_START.slice(0, 4));
+    const maxAd = Number(AD_TABLE_END.slice(0, 4));
+    const converted = Number.isInteger(fromAd) && fromAd >= minAd && fromAd <= maxAd ? adToBs(clampTableDay(`${fromAd}-07-01`)).year : fallback;
     const year = Number.isInteger(requested) && requested >= BS_START_YEAR && requested <= BS_END_YEAR ? requested : converted;
     return { year, start: bsToAd(year, 1, 1), end: bsToAd(year, 12, bsMonthLength(year, 12)), label: String(year) };
   }
   const fallback = Number(today.slice(0, 4));
-  const requested = Number(params.adYear) || (Number(params.bsYear) ? Number(bsToAd(Number(params.bsYear), 1, 1).slice(0, 4)) : NaN);
+  const bsYear = Number(params.bsYear);
+  const fromBs = Number.isInteger(bsYear) && bsYear >= BS_START_YEAR && bsYear <= BS_END_YEAR ? Number(bsToAd(bsYear, 1, 1).slice(0, 4)) : NaN;
+  const requested = Number(params.adYear) || fromBs;
   const min = Number(AD_TABLE_START.slice(0, 4));
   const max = Number(AD_TABLE_END.slice(0, 4));
   const year = Number.isInteger(requested) && requested >= min && requested <= max ? requested : fallback;
@@ -442,4 +467,45 @@ export function majorFestivals(rows: FestivalOccurrence[]) {
 
 export function featuredFestivals<T extends FestivalOccurrence>(rows: T[]) {
   return rows.filter((row) => row.major).sort((a, b) => a.day.localeCompare(b.day) || a.nameEn.localeCompare(b.nameEn));
+}
+
+const PATRO_FESTIVALS: Record<string, [string, string]> = {
+  "ram-navami": ["Ram Navami", "राम नवमी"],
+  akshaya: ["Akshaya Tritiya", "अक्षय तृतीया"],
+  buddha: ["Buddha Jayanti", "बुद्ध जयन्ती"],
+  "mata-tirtha": ["Mata Tirtha Aunsi", "मातातीर्थ औंसी"],
+  "guru-purnima": ["Guru Purnima", "गुरु पूर्णिमा"],
+  "nag-panchami": ["Nag Panchami", "नाग पञ्चमी"],
+  janai: ["Janai Purnima", "जनै पूर्णिमा"],
+  "janmashtami-smarta": ["Krishna Janmashtami", "कृष्ण जन्माष्टमी"],
+  teej: ["Haritalika Teej", "हरितालिका तीज"],
+  rishi: ["Rishi Panchami", "ऋषि पञ्चमी"],
+  kushe: ["Kushe Aunsi", "कुशे औंसी"],
+  ghatasthapana: ["Ghatasthapana", "घटस्थापना"],
+  fulpati: ["Fulpati", "फूलपाती"],
+  "maha-ashtami": ["Maha Ashtami", "महाअष्टमी"],
+  "maha-navami": ["Maha Navami", "महानवमी"],
+  dashami: ["Vijaya Dashami", "विजया दशमी"],
+  kojagrat: ["Kojagrat Purnima", "कोजाग्रत पूर्णिमा"],
+  kag: ["Kaag Tihar", "काग तिहार"],
+  kukur: ["Kukur Tihar", "कुकुर तिहार"],
+  laxmi: ["Laxmi Puja", "लक्ष्मी पूजा"],
+  govardhan: ["Govardhan Puja", "गोवर्धन पूजा"],
+  bhai: ["Bhai Tika", "भाइटीका"],
+  chhath: ["Chhath", "छठ"],
+  vivaha: ["Vivaha Panchami", "विवाह पञ्चमी"],
+  basanta: ["Basanta Panchami", "वसन्त पञ्चमी"],
+  shivaratri: ["Maha Shivaratri", "महाशिवरात्रि"],
+  holi: ["Holi", "होली"],
+};
+
+export function observancesOnDay(place: Place, day: string) {
+  const year = day.slice(0, 4);
+  return festivalsForYear(place, `${year}-01-01`, `${year}-12-31`)
+    .filter((row) => row.day === day && PATRO_FESTIVALS[row.id])
+    .map((row) => PATRO_FESTIVALS[row.id]);
+}
+
+export function patroFestivalNames() {
+  return Object.values(PATRO_FESTIVALS);
 }

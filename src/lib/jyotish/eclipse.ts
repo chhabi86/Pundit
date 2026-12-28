@@ -152,7 +152,10 @@ export function eclipsesForMonth(firstAd: string, lastAd: string, place: Place) 
     const end = new Date(lunar.peak.date.getTime() + semi * 60_000);
     const penumStart = new Date(lunar.peak.date.getTime() - lunar.sd_penum * 60_000);
     const penumEnd = new Date(lunar.peak.date.getTime() + lunar.sd_penum * 60_000);
-    const window = toWindow("lunar", lunarKind(lunar.kind), moonVisibleDuring(penumStart, penumEnd, observer), start, end, lunar.peak.date, place, "local", penumStart, penumEnd);
+    const umbralVisible = lunar.kind === Astronomy.EclipseKind.Penumbral
+      ? moonVisibleDuring(penumStart, penumEnd, observer)
+      : moonVisibleDuring(start, end, observer);
+    const window = toWindow("lunar", lunarKind(lunar.kind), umbralVisible, start, end, lunar.peak.date, place, "local", penumStart, penumEnd);
     if (overlapsMonth(window, firstAd, lastAd)) windows.push(window);
     lunar = Astronomy.NextLunarEclipse(lunar.peak);
   }

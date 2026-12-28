@@ -64,4 +64,11 @@ test("year bounds use BS years in Nepali and Gregorian years in English", () => 
   assert.ok(nepali.start < "2026-05-01" && nepali.end > "2027-03-01");
   assert.equal(festivalYearBounds("ne", { adYear: "2000" }, "2026-12-28").year, 2057);
   assert.equal(festivalYearBounds("en", { bsYear: "2083" }, "2026-12-28").year, 2026);
+  assert.equal(festivalYearBounds("ne", { adYear: "2034" }, "2026-12-28").year, 2090);
+  assert.equal(festivalYearBounds("en", { bsYear: "9999" }, "2026-12-28").year, 2026);
+});
+
+test("a tithi at two sunrises keeps one Maha Ashtami date", () => {
+  const rows = festivalsForYear(placeById("np-bagmati"), "2027-04-14", "2028-04-12");
+  assert.deepEqual(rows.filter((row) => row.id === "maha-ashtami").map((row) => row.day), ["2027-10-07"]);
 });
