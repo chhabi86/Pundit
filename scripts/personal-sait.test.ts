@@ -7,7 +7,7 @@ import { monthSait } from "../src/lib/jyotish/jyotih-sara-sait";
 import { monthMuhurat } from "../src/lib/jyotish/lagan";
 import { localDate } from "../src/lib/localtime";
 import { LaganPersonalForm } from "../src/components/LaganPersonalForm";
-import { birthChart, personalChudaFail, personalPasniFail, readBirth } from "../src/lib/jyotish/personal-sait";
+import { birthChart, birthDetailsSubmitted, personalChudaFail, personalPasniFail, readBirth } from "../src/lib/jyotish/personal-sait";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { placeById } from "../src/lib/places";
 
@@ -83,6 +83,12 @@ test("out-of-range coordinates are rejected and a date before birth is not a Chu
     pasniLon: "-82.7",
     pasniTz: "America/New_York",
   }, "pasni"), null);
+  assert.equal(birthDetailsSubmitted({
+    pasniDate: "2026-06-15",
+    pasniTime: "10:00",
+    pasniPlace: "etna-oh",
+    pasniLat: "100",
+  }, "pasni"), true);
   const chart = birthChart(child);
   assert.ok(chart);
   assert.equal(personalChudaFail({ ...child, pregnant: false, pregnancyMonth: 0, eldest: false }, chart, "2026-01-15", new Date("2026-01-15T18:00:00Z"), 1, 3), "Before birth");

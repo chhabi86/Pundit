@@ -203,6 +203,10 @@ export function personalBibahaFail(bride: BirthChart | null, groom: BirthChart |
   return null;
 }
 
+export function birthDetailsSubmitted(params: Record<string, string | undefined>, prefix: string) {
+  return Boolean((params[`${prefix}Date`] ?? "").trim() || (params[`${prefix}Time`] ?? "").trim() || (params[`${prefix}Lat`] ?? "").trim() || (params[`${prefix}Lon`] ?? "").trim());
+}
+
 export function readBirth(params: Record<string, string | undefined>, prefix: string): BirthInput | null {
   const date = params[`${prefix}Date`] ?? "";
   const time = params[`${prefix}Time`] ?? "";

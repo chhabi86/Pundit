@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LaganMonth } from "@/components/LaganMonth";
 import { LaganPersonalForm } from "@/components/LaganPersonalForm";
-import { birthChart, readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
+import { birthChart, birthDetailsSubmitted, readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
 import { PageBanner } from "@/components/PageBanner";
 import { PatroJump } from "@/components/PatroJump";
 import { getLang } from "@/lib/lang";
@@ -38,12 +38,12 @@ export default async function LaganPage({
   const brideChart = brideBirth ? birthChart(brideBirth) : null;
   const groomChart = groomBirth ? birthChart(groomBirth) : null;
   const invalidPersonal = Boolean(
-    (pasniBirth && !pasniChart) ||
-    (chudaBirth && !chudaChart) ||
-    (ownerBirth && !ownerChart) ||
-    (brataBirth && !brataChart) ||
-    (brideBirth && !brideChart) ||
-    (groomBirth && !groomChart),
+    (birthDetailsSubmitted(params, "pasni") && (!pasniBirth || !pasniChart)) ||
+    (birthDetailsSubmitted(params, "chuda") && (!chudaBirth || !chudaChart)) ||
+    (birthDetailsSubmitted(params, "owner") && (!ownerBirth || !ownerChart)) ||
+    (birthDetailsSubmitted(params, "brata") && (!brataBirth || !brataChart)) ||
+    (birthDetailsSubmitted(params, "bride") && (!brideBirth || !brideChart)) ||
+    (birthDetailsSubmitted(params, "groom") && (!groomBirth || !groomChart)),
   );
   const personal: PersonalInput = invalidPersonal ? {} : {
     pasni: pasniBirth ? { ...pasniBirth, sex: params.pasniSex === "girl" ? "girl" : "boy" } : undefined,
