@@ -8,6 +8,7 @@ import { panchangForDay } from "../src/lib/jyotish/panchang";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { readFileSync } from "node:fs";
 import { monthSait } from "../src/lib/jyotish/jyotih-sara-sait";
+import { bestMuhuratPerDay, monthMuhurat, type MuhuratRow } from "../src/lib/jyotish/lagan";
 import { patroDayFromParams, selectedPatroDate } from "../src/lib/patro-day";
 import { placeById } from "../src/lib/places";
 
@@ -108,4 +109,59 @@ test("the lagan notice names Muhurta-Bhaskar and Jyotih Sara", () => {
   const page = readFileSync(new URL("../src/app/(public)/lagan/page.tsx", import.meta.url), "utf8");
   assert.match(page, /purely based on Muhurta-Bhaskar and Jyotih Sara/);
   assert.match(page, /मुहूर्त-भास्कर र ज्योतिःसारः मा आधारित छन्/);
+});
+
+function sampleRow(partial: Partial<MuhuratRow> & Pick<MuhuratRow, "ad" | "start" | "grade">): MuhuratRow {
+  return {
+    bsMonth: 10,
+    bsDay: 9,
+    gregorian: "Jan 23",
+    vara: 6,
+    lagna: 8,
+    end: "07:17",
+    startAt: `${partial.ad}T${partial.start}:00.000Z`,
+    endAt: `${partial.ad}T07:17:00.000Z`,
+    tithi: 1,
+    paksha: "shukla",
+    nak: 1,
+    ...partial,
+  };
+}
+
+test("one day keeps the better sait window", () => {
+  const kept = bestMuhuratPerDay([
+    sampleRow({ ad: "2027-01-23", start: "02:51", end: "05:16", grade: "shubham", lagna: 8 }),
+    sampleRow({ ad: "2027-01-23", start: "05:16", end: "07:17", grade: "shubham", lagna: 9 }),
+    sampleRow({ ad: "2027-01-24", start: "10:00", end: "11:00", grade: "madhyam", lagna: 3 }),
+    sampleRow({ ad: "2027-01-24", start: "02:00", end: "03:00", grade: "shubham", lagna: 4 }),
+  ]);
+  assert.equal(kept.length, 2);
+  assert.equal(kept[0].start, "05:16");
+  assert.equal(kept[1].grade, "shubham");
+});
+
+test("Magh 2083 ceremony lists show each date once", () => {
+  const place = placeById("etna-oh");
+  const day = bsToAd(2083, 10, 1);
+  const month = monthMuhurat(day, place);
+  assert.ok(month.bibaha.filter((row) => row.ad === "2027-01-23").length >= 2);
+  for (const lang of ["ne", "en"] as const) {
+    const html = renderToStaticMarkup(createElement(LaganMonth, { lang, place, day }));
+    const sections = html.split("<section").slice(1);
+    for (const section of sections) {
+      const dates = [...section.matchAll(/href="\/patro\?day=([^"]+)"/g)].map((match) => match[1]);
+      assert.equal(new Set(dates).size, dates.length, `${lang} duplicate dates`);
+    }
+    assert.match(html, /2027-01-23/);
+    assert.equal((html.match(/href="\/patro\?day=2027-01-23"/g) ?? []).length >= 1, true);
+  }
+  const personalized = renderToStaticMarkup(createElement(LaganMonth, {
+    lang: "en",
+    place,
+    day,
+    personal: { bibaha: { brideFirst: false, groomFirst: false } },
+  }));
+  const bibaha = personalized.split("Bibaha Muhurat")[1]?.split("<section")[0] ?? "";
+  const dates = [...bibaha.matchAll(/href="\/patro\?day=([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(dates).size, dates.length);
 });

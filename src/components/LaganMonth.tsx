@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { NAKSHATRAS } from "@/lib/jyotish/constants";
-import { monthMuhurat, type MuhuratRow } from "@/lib/jyotish/lagan";
+import { bestMuhuratPerDay, monthMuhurat, type MuhuratRow } from "@/lib/jyotish/lagan";
 import { monthSait, type SaitKind } from "@/lib/jyotish/jyotih-sara-sait";
 import {
   birthChart,
@@ -131,11 +131,11 @@ export function LaganMonth({ lang, place, day, personal = {}, invalidPersonal = 
   const personalized = ne ? "यी मिति दिइएको विवरणअनुसार व्यक्तिगत रूपमा निकालिएका हुन्।" : "Personalized for the details entered.";
   const noneLeft = ne ? "दिइएको विवरणअनुसार यस महिना कुनै मिति बाँकी छैन।" : "No dates remain this month for the details entered.";
   const invalidNote = ne ? "जन्म विवरण अधुरो वा अमान्य छ, त्यसैले व्यक्तिगत साइत निकालिएन। सामान्य मिति देखाइएका छन्।" : "The birth details are incomplete or invalid, so personalized sait was not calculated. The general dates are shown.";
-  const bratabandha = keepLagan(month.bratabandha, place, "bratabandha", personal);
-  const bibaha = keepLagan(month.bibaha, place, "bibaha", personal);
-  const griha = keepSait(sait.griha, place, "griha", personal);
-  const pasni = keepSait(sait.pasni, place, "pasni", personal);
-  const chuda = keepSait(sait.chuda, place, "chuda", personal);
+  const bratabandha = bestMuhuratPerDay(keepLagan(month.bratabandha, place, "bratabandha", personal));
+  const bibaha = bestMuhuratPerDay(keepLagan(month.bibaha, place, "bibaha", personal));
+  const griha = bestMuhuratPerDay(keepSait(sait.griha, place, "griha", personal));
+  const pasni = bestMuhuratPerDay(keepSait(sait.pasni, place, "pasni", personal));
+  const chuda = bestMuhuratPerDay(keepSait(sait.chuda, place, "chuda", personal));
   const shuddhi = [
     ...month.guru.map((event) => ({ key: `guru-${event.kind}-${event.ad}`, ne: event.kind === "asta" ? "बृहस्पति अस्त" : "बृहस्पति उदय", en: event.kind === "asta" ? "Jupiter setting" : "Jupiter rising", event })),
     ...month.shukra.map((event) => ({ key: `shukra-${event.kind}-${event.ad}`, ne: event.kind === "asta" ? "शुक्रास्त" : "शुक्रोदय", en: event.kind === "asta" ? "Venus setting" : "Venus rising", event })),

@@ -127,6 +127,48 @@ export function laganForMonth(day: string, place: Place, kind: LaganKind) {
 
 export type MuhuratGrade = "shubham" | "madhyam" | "kanishtham";
 
+const GRADE_RANK: Record<MuhuratGrade, number> = { shubham: 3, madhyam: 2, kanishtham: 1 };
+
+function clockMinutes(clock: string) {
+  const [hour, minute] = clock.split(":").map(Number);
+  return hour * 60 + minute;
+}
+
+function practicalHour(row: MuhuratRow) {
+  const start = clockMinutes(row.start);
+  if (start >= 6 * 60 && start < 18 * 60) return 2;
+  if (start >= 5 * 60 && start < 6 * 60) return 1;
+  return 0;
+}
+
+function windowMinutes(row: MuhuratRow) {
+  const start = Date.parse(row.startAt);
+  const end = Date.parse(row.endAt);
+  if (Number.isFinite(start) && Number.isFinite(end) && end > start) return (end - start) / 60000;
+  const startClock = clockMinutes(row.start);
+  const endClock = clockMinutes(row.end);
+  return endClock >= startClock ? endClock - startClock : endClock + 24 * 60 - startClock;
+}
+
+function betterWindow(candidate: MuhuratRow, current: MuhuratRow) {
+  const grade = GRADE_RANK[candidate.grade] - GRADE_RANK[current.grade];
+  if (grade !== 0) return grade > 0;
+  const hour = practicalHour(candidate) - practicalHour(current);
+  if (hour !== 0) return hour > 0;
+  const length = windowMinutes(candidate) - windowMinutes(current);
+  if (length !== 0) return length > 0;
+  return candidate.start < current.start;
+}
+
+export function bestMuhuratPerDay(rows: MuhuratRow[]) {
+  const best = new Map<string, MuhuratRow>();
+  for (const row of rows) {
+    const current = best.get(row.ad);
+    if (!current || betterWindow(row, current)) best.set(row.ad, row);
+  }
+  return rows.filter((row) => best.get(row.ad) === row);
+}
+
 export type MuhuratRow = {
   ad: string;
   bsMonth: number;
