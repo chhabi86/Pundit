@@ -48,6 +48,11 @@ test("lagan page hides a muhurta section when that month has no dates", () => {
   );
   assert.match(falgun, /गृहप्रवेश/);
   assert.match(falgun, /चूडाकर्म/);
+  assert.doesNotMatch(falgun, /कृष्ण द्वितीया|मुहूर्त-भास्कर/);
+  const falgunEn = renderToStaticMarkup(
+    createElement(LaganMonth, { lang: "en", place: placeById("etna-oh"), day: bsToAd(2083, 11, 1) }),
+  );
+  assert.doesNotMatch(falgunEn, /Bratabandha keeps Krishna|community setting|Muhurta-Bhaskar/);
 });
 
 test("English lagan and patro labels stay on the Gregorian calendar", () => {
