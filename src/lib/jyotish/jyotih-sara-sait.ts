@@ -73,8 +73,8 @@ function kumbhaBad(sunNak: number, moonNak: number) {
 }
 
 function riteFail(place: Place, day: string, time: Date, kind: SaitKind) {
-  const bsMonth = adToBs(day).month;
   const lum = sunMoonSidereal(time);
+  const solarMonth = rashiIndex(lum.sun) + 1;
   const tithi = Math.floor(norm360(lum.moon - lum.sun) / 12);
   const number = tithiNumber(tithi);
   const nak = nakshatraIndex(lum.moon);
@@ -95,7 +95,7 @@ function riteFail(place: Place, day: string, time: Date, kind: SaitKind) {
   if (bhadraBlocked(time, place, tithi, moon.rashi)) return "Bhadra";
 
   if (kind === "griha") {
-    if (!GRIHA_MONTHS.has(bsMonth)) return "Month is not a Griha Pravesh month";
+    if (!GRIHA_MONTHS.has(solarMonth)) return "Month is not a Griha Pravesh month";
     if (vara === 0 || vara === 2) return "Sunday and Tuesday are avoided";
     if (![1, 3, 4, 5, 6].includes(vara)) return "Weekday is excluded for Griha Pravesh";
     if (!GRIHA_NAK.has(nak)) return "Nakshatra is excluded for Griha Pravesh";
@@ -117,7 +117,7 @@ function riteFail(place: Place, day: string, time: Date, kind: SaitKind) {
   }
 
   if (!UTTARAYANA.has(sunRashi)) return "Chudakarma needs Uttarayana";
-  if (bsMonth === 12) return "Chaitra is excluded for Chudakarma";
+  if (solarMonth === 12) return "Chaitra is excluded for Chudakarma";
   if (![1, 3, 4, 5].includes(vara)) return "Weekday is excluded for Chudakarma";
   if (!CHUDA_NAK.has(nak) || nak === 16) return "Nakshatra is excluded for Chudakarma";
   if ([1, 4, 6, 8, 9, 12, 14, 15].includes(number) || tithi === 29) return "Tithi is excluded for Chudakarma";

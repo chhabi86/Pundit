@@ -17,7 +17,7 @@ test("lagan page hides a muhurta section when that month has no dates", () => {
   const poush = renderToStaticMarkup(
     createElement(LaganMonth, { lang: "en", place: placeById("etna-oh"), day: bsToAd(2083, 9, 1) }),
   );
-  assert.doesNotMatch(poush, /Bratabandha Muhurat|Bibaha Muhurat|Griha Pravesh/);
+  assert.doesNotMatch(poush, /Bratabandha Muhurat|Bibaha Muhurat/);
   assert.match(poush, /Pasni \/ Annaprashan|Chudakarma \/ Chhewar/);
 
   const magh = renderToStaticMarkup(
