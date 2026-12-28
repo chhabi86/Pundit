@@ -8,7 +8,7 @@ import { panchangForDay } from "../src/lib/jyotish/panchang";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { readFileSync } from "node:fs";
 import { monthSait } from "../src/lib/jyotish/jyotih-sara-sait";
-import { patroDayFromParams } from "../src/lib/patro-day";
+import { patroDayFromParams, selectedPatroDate } from "../src/lib/patro-day";
 import { placeById } from "../src/lib/places";
 
 test("Patro panchang does not link to the lagan page", () => {
@@ -66,6 +66,11 @@ test("English lagan and patro labels stay on the Gregorian calendar", () => {
   const nepali = renderToStaticMarkup(createElement(PanchangCard, { panchang: panchangForDay(day, placeById("etna-oh")), lang: "ne", placeName: "ओहायो", collapsible: true, defaultOpen: true }));
   assert.match(nepali, /मंसिर/);
   assert.match(nepali, /2083/);
+});
+
+test("selected patro date uses the full Nepali or Gregorian day", () => {
+  assert.equal(selectedPatroDate("2026-12-28", "ne", "2083 पुस 13 गते", "सोमबार", 1), "2083 पुस 13 गते, सोमबार");
+  assert.equal(selectedPatroDate("2026-12-28", "en", "2083 पुस 13 गते", "सोमबार", 1), "Monday, December 28, 2026");
 });
 
 test("English months stop at the last date in the Bikram Sambat table", () => {

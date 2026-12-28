@@ -40,7 +40,7 @@ function MuhuratList({ rows, lang }: { rows: MuhuratRow[]; lang: Lang }) {
       {rows.map((row) => {
         return (
           <li key={`${row.ad}-${row.start}-${row.lagna}-${row.grade}`}>
-            <Link href={`/patro?day=${row.ad}&open=1`}>
+            <Link href={`/patro?day=${row.ad}`}>
               {ne ? `${BS_MONTHS_NE[row.bsMonth - 1]} ${digits(row.bsDay, lang)} (${row.gregorian})` : formatGregorian(row.ad)}
             </Link>
             <span>{ne ? VARA_NE[row.vara] : VARA_EN[row.vara]}</span>

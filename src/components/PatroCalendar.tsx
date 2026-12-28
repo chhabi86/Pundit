@@ -9,7 +9,7 @@ import { panchakEndLine, panchakForMonth, panchakNoticeLines, panchakStartLine }
 import { rohiniEntryLine, rohiniNoticeLines, suryaNakshatraBadge, suryaNakshatraForMonth } from "@/lib/jyotish/rohini-surya";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
 import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
-import { AD_TABLE_END, AD_TABLE_START, adMonthDays, gregorianMonthName } from "@/lib/patro-day";
+import { AD_TABLE_END, AD_TABLE_START, adMonthDays, gregorianMonthName, selectedPatroDate } from "@/lib/patro-day";
 import { weekdayIndex } from "@/lib/localtime";
 import { placeLabel, type Place } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -91,8 +91,12 @@ export function PatroCalendar({
     return day === window.endDay && !suryaWindows.some((other) => other.startDay === day);
   });
 
+  const showPanchang = basePath !== "/patro";
+  const selectedDate = selectedPatroDate(day, lang, selected.bsNe, selected.varaNe, weekdayIndex(day));
   const dayHref = (ad: string, open = false) =>
-    `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`;
+    showPanchang
+      ? `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`
+      : `${basePath}?day=${ad}`;
 
   return (
     <section className={sidebar ? "patro-sidebar" : "shell py-8"}>
@@ -116,13 +120,16 @@ export function PatroCalendar({
           </Link> : null}
         </div>
       </div>
-      <div className="patro-month-banner mt-4 flex items-end justify-between gap-3">
+      <div className="patro-month-banner mt-4">
+        <p className="patro-selected-date font-serif text-xl leading-7">{selectedDate}</p>
+        <div className="mt-1 flex items-end justify-between gap-3">
         <h3 className={`font-serif ${sidebar ? "text-2xl" : "text-3xl"}`}>
           {english ? monthName : `${monthName} ${digits(bs.year, lang)}`}
         </h3>
         <p className="text-sm text-muted">
           {english ? `${firstAd} – ${lastAd}` : `${digits(firstAd, lang)} – ${digits(lastAd, lang)}`}
         </p>
+        </div>
       </div>
       {suryaWindows.map((window) => {
         const notice = rohiniNoticeLines(window, lang);
@@ -207,16 +214,18 @@ export function PatroCalendar({
           );
         })}
       </div>
-      <PanchangCard
-        panchang={selected}
-        lang={lang}
-        placeName={placeLabel(place, lang)}
-        collapsible={collapsible}
-        compact={sidebar}
-        defaultOpen={detailsOpen}
-        surya={selectedSurya}
-        panchak={selectedPanchak}
-      />
+      {showPanchang ? (
+        <PanchangCard
+          panchang={selected}
+          lang={lang}
+          placeName={placeLabel(place, lang)}
+          collapsible={collapsible}
+          compact={sidebar}
+          defaultOpen={detailsOpen}
+          surya={selectedSurya}
+          panchak={selectedPanchak}
+        />
+      ) : null}
       </div>
     </section>
   );
