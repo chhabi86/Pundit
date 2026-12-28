@@ -79,7 +79,7 @@ function sunriseCached(place: Place, day: string) {
 
 const lunarSpanCache = new Map<string, { start: number; end: number; adhika: boolean }>();
 
-function isAdhikaMasa(place: Place, day: string) {
+export function isAdhikaMasa(place: Place, day: string) {
   const sunrise = sunriseCached(place, day);
   const span = lunarSpanCache.get(place.id);
   if (span && sunrise.getTime() >= span.start && sunrise.getTime() < span.end) return span.adhika;

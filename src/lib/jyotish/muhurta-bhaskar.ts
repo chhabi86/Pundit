@@ -230,7 +230,7 @@ function combustAt(time: number, planet: "guru" | "shukra") {
   return value;
 }
 
-function guruShukraBlocked(time: Date) {
+export function guruShukraBlocked(time: Date) {
   const now = time.getTime();
   const day = 24 * 60 * 60 * 1000;
   for (const planet of ["guru", "shukra"] as const) {
@@ -263,7 +263,7 @@ function inRange(ghati: number, range: [number, number] | undefined) {
   return Boolean(range && ghati >= range[0] && ghati < range[1]);
 }
 
-function bhadraBlocked(time: Date, place: Place, tithi: number, moonRashi: number) {
+export function bhadraBlocked(time: Date, place: Place, tithi: number, moonRashi: number) {
   const karana = Math.floor(norm360(sunMoonSidereal(time).moon - sunMoonSidereal(time).sun) / 6);
   const vishti = karana !== 0 && karana < 57 && (karana - 1) % 7 === 6;
   if (!vishti) return false;
@@ -283,7 +283,11 @@ function localDay(time: Date, place: Place) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: place.timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(time);
 }
 
-function yogaBlocked(time: Date) {
+export function sarvakaryaBlocked(vara: number, nak: number, tithi: number) {
+  return SARVAKARYA.some((item) => item.vara === vara && item.nak === nak && item.tithi === tithi);
+}
+
+export function yogaBlocked(time: Date) {
   const yoga = yogaIndexAt(time);
   const skip = YOGA_SKIP[yoga];
   if (skip === "all") return true;
@@ -389,7 +393,7 @@ function hardFail(place: Place, day: string, time: Date, kind: LaganKind, adhika
   return null;
 }
 
-function gradeAt(time: Date, day: string): { grade: "shubham" | "madhyam"; warn: boolean } {
+export function gradeAt(time: Date, day: string): { grade: "shubham" | "madhyam"; warn: boolean } {
   const lum = sunMoonSidereal(time);
   const tithi = Math.floor(norm360(lum.moon - lum.sun) / 12);
   const nak = nakshatraIndex(lum.moon);
