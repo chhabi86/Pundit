@@ -2,7 +2,19 @@ import React from "react";
 import Link from "next/link";
 import { NAKSHATRAS } from "@/lib/jyotish/constants";
 import { monthMuhurat, type MuhuratRow } from "@/lib/jyotish/lagan";
-import { monthSait } from "@/lib/jyotish/jyotih-sara-sait";
+import { monthSait, saitWindowsForDay, type SaitKind } from "@/lib/jyotish/jyotih-sara-sait";
+import {
+  birthChart,
+  guruBala,
+  personalBibahaFail,
+  personalBratabandhaFail,
+  personalChudaFail,
+  personalGrihaFail,
+  personalPasniFail,
+  suryaBala,
+  windowInstant,
+  type PersonalInput,
+} from "@/lib/jyotish/personal-sait";
 import { BS_MONTHS_EN, BS_MONTHS_NE } from "@/lib/jyotish/sambat";
 import type { Place } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -44,28 +56,88 @@ function MuhuratList({ rows, lang }: { rows: MuhuratRow[]; lang: Lang }) {
   );
 }
 
-function Section({ title, rows, lang }: { title: string; rows: MuhuratRow[]; lang: Lang }) {
+function Section({ title, rows, lang, note }: { title: string; rows: MuhuratRow[]; lang: Lang; note?: string }) {
   if (!rows.length) return null;
   return (
     <section>
       <h3>{title}</h3>
+      {note ? <p className="patro-muhurat-note">{note}</p> : null}
       <MuhuratList rows={rows} lang={lang} />
     </section>
   );
 }
 
-export function LaganMonth({ lang, place, day }: { lang: Lang; place: Place; day: string }) {
+function midpoint(row: MuhuratRow, place: Place) {
+  const start = windowInstant(row.ad, row.start, place.timeZone);
+  let endDay = row.ad;
+  if (row.end < row.start) {
+    const next = new Date(`${row.ad}T12:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    endDay = next.toISOString().slice(0, 10);
+  }
+  const end = windowInstant(endDay, row.end, place.timeZone);
+  return new Date((start.getTime() + end.getTime()) / 2);
+}
+
+function keepSait(rows: MuhuratRow[], place: Place, kind: SaitKind, personal: PersonalInput) {
+  return rows.filter((row) => {
+    const time = midpoint(row, place);
+    const window = saitWindowsForDay(row.ad, place, kind).find((item) => item.lagna === row.lagna);
+    const lagna = (window?.lagna ?? row.lagna) - 1;
+    if (kind === "pasni" && personal.pasni) {
+      const chart = birthChart(personal.pasni);
+      return chart ? !personalPasniFail(chart, personal.pasni.date, personal.pasni.sex, row.ad, time, lagna, row.nak) : true;
+    }
+    if (kind === "chuda" && personal.chuda) {
+      const chart = birthChart(personal.chuda);
+      return chart ? !personalChudaFail(personal.chuda, chart, row.ad, time, lagna, row.nak) : true;
+    }
+    if (kind === "griha" && personal.griha) {
+      const chart = personal.griha.owner ? birthChart(personal.griha.owner) : null;
+      return !personalGrihaFail(personal.griha.door, chart, time, lagna, row.nak, row.tithi);
+    }
+    return true;
+  });
+}
+
+function keepLagan(rows: MuhuratRow[], place: Place, kind: "bratabandha" | "bibaha", personal: PersonalInput) {
+  return rows.flatMap((row) => {
+    const time = midpoint(row, place);
+    if (kind === "bratabandha" && personal.bratabandha) {
+      const chart = birthChart(personal.bratabandha);
+      if (!chart || personalBratabandhaFail(chart, time, row.nak)) return [];
+      const puja = guruBala(chart.moonRashi, time) === "puja" || suryaBala(chart.moonRashi, time) === "puja";
+      return [{ ...row, grade: puja ? "madhyam" : row.grade }];
+    }
+    if (kind === "bibaha" && personal.bibaha) {
+      const bride = personal.bibaha.bride ? birthChart(personal.bibaha.bride) : null;
+      const groom = personal.bibaha.groom ? birthChart(personal.bibaha.groom) : null;
+      if (personalBibahaFail(bride, groom, personal.bibaha.brideFirst, personal.bibaha.groomFirst, row.ad, time, row.nak, row.tithi)) return [];
+      const puja = (bride && guruBala(bride.moonRashi, time) === "puja") || (groom && suryaBala(groom.moonRashi, time) === "puja");
+      return [{ ...row, grade: puja ? "madhyam" : row.grade }];
+    }
+    return [row];
+  });
+}
+
+export function LaganMonth({ lang, place, day, personal = {} }: { lang: Lang; place: Place; day: string; personal?: PersonalInput }) {
   const ne = lang === "ne";
   const month = monthMuhurat(day, place);
   const sait = monthSait(day, place);
   const monthName = ne ? BS_MONTHS_NE[month.bsMonth - 1] : BS_MONTHS_EN[month.bsMonth - 1];
+  const personalized = ne ? "यी मिति दिइएको विवरणअनुसार व्यक्तिगत रूपमा निकालिएका हुन्।" : "Personalized for the details entered.";
+  const bratabandha = keepLagan(month.bratabandha, place, "bratabandha", personal);
+  const bibaha = keepLagan(month.bibaha, place, "bibaha", personal);
+  const griha = keepSait(sait.griha, place, "griha", personal);
+  const pasni = keepSait(sait.pasni, place, "pasni", personal);
+  const chuda = keepSait(sait.chuda, place, "chuda", personal);
   return (
     <div className="patro-muhurat-grid">
-      <Section title={ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={month.bratabandha} lang={lang} />
-      <Section title={ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={month.bibaha} lang={lang} />
-      <Section title={ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={sait.griha} lang={lang} />
-      <Section title={ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={sait.pasni} lang={lang} />
-      <Section title={ne ? `चूडाकर्म / छेवर — ${monthName}` : `Chudakarma / Chhewar — ${monthName}`} rows={sait.chuda} lang={lang} />
+      <Section title={ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} note={personal.bratabandha ? `${personalized}. ${ne ? "गुरु, सूर्य, चन्द्र र तारा बल।" : "Guru, Surya, Chandra, and Tara bala."}` : undefined} />
+      <Section title={ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={bibaha} lang={lang} note={personal.bibaha ? `${personalized}. ${ne ? "दुलहीको गुरु बल, दुलहाको सूर्य बल, चन्द्र र तारा बल, जेठाको जन्ममास।" : "Bride Guru bala, groom Surya bala, Chandra and Tara bala, and first-born janma masa."}` : undefined} />
+      <Section title={ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={griha} lang={lang} note={personal.griha ? `${personalized}. ${ne ? "वामार्क, ढोकाको तिथि, चन्द्र र तारा बल। ज्योतिःसारले नयाँ र पुरानो घर छुट्याउँदैन।" : "Vamarka, door tithi, Chandra and Tara bala. Jyotih Sara does not distinguish a new house from an old one."}` : undefined} />
+      <Section title={ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={pasni} lang={lang} note={personal.pasni ? `${personalized}. ${ne ? "महिना, जन्म लग्न, जन्म नक्षत्र, चन्द्र र तारा बल।" : "Month window, janma lagna, janma nakshatra, Chandra and Tara bala."}` : undefined} />
+      <Section title={ne ? `चूडाकर्म / छेवर — ${monthName}` : `Chudakarma / Chhewar — ${monthName}`} rows={chuda} lang={lang} note={personal.chuda ? `${personalized}. ${ne ? "विषम वर्ष, गर्भ, जेठो छोरा, जन्म लग्न, चन्द्र र तारा बल।" : "Odd year, pregnancy, eldest son, janma lagna, Chandra and Tara bala."}` : undefined} />
     </div>
   );
 }

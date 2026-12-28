@@ -20,6 +20,7 @@ export function PatroJump({
   basePath,
   startYear,
   endYear,
+  extraQuery = "",
 }: {
   lang: Lang;
   year: number;
@@ -27,11 +28,12 @@ export function PatroJump({
   basePath: string;
   startYear: number;
   endYear: number;
+  extraQuery?: string;
 }) {
   const router = useRouter();
   const months = lang === "ne" ? MONTHS_NE : MONTHS_EN;
   const go = (nextYear: number, nextMonth: number) => {
-    router.push(`${basePath}?bsYear=${nextYear}&bsMonth=${nextMonth}`);
+    router.push(`${basePath}?bsYear=${nextYear}&bsMonth=${nextMonth}${extraQuery ? `&${extraQuery}` : ""}`);
   };
   return (
     <div className="patro-jump">

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { LaganMonth } from "@/components/LaganMonth";
+import { LaganPersonalForm } from "@/components/LaganPersonalForm";
+import { readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
 import { PatroJump } from "@/components/PatroJump";
 import { getLang } from "@/lib/lang";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
@@ -14,7 +16,7 @@ export const metadata: Metadata = { title: "Lagan & Sait" };
 export default async function LaganPage({
   searchParams,
 }: {
-  searchParams: Promise<{ day?: string; bsYear?: string; bsMonth?: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const lang = await getLang();
   const place = await getPlace();
@@ -22,6 +24,19 @@ export default async function LaganPage({
   const day = patroDayFromParams(params, vedicDay(place));
   const bs = adToBs(day);
   const ne = lang === "ne";
+  const pasniBirth = readBirth(params, "pasni");
+  const chudaBirth = readBirth(params, "chuda");
+  const ownerBirth = readBirth(params, "owner");
+  const brataBirth = readBirth(params, "brata");
+  const brideBirth = readBirth(params, "bride");
+  const groomBirth = readBirth(params, "groom");
+  const personal: PersonalInput = {
+    pasni: pasniBirth ? { ...pasniBirth, sex: params.pasniSex === "girl" ? "girl" : "boy" } : undefined,
+    chuda: chudaBirth ? { ...chudaBirth, pregnant: params.chudaPregnant === "1", pregnancyMonth: Number(params.chudaPregMonth) || 0, eldest: params.chudaEldest === "1" } : undefined,
+    griha: params.grihaDoor || params.grihaHouse || ownerBirth ? { door: (params.grihaDoor as "east" | "south" | "west" | "north" | "") || "", house: (params.grihaHouse as "new" | "old" | "") || "", owner: ownerBirth ?? undefined } : undefined,
+    bratabandha: brataBirth ?? undefined,
+    bibaha: brideBirth || groomBirth ? { bride: brideBirth ?? undefined, groom: groomBirth ?? undefined, brideFirst: params.brideFirst === "1", groomFirst: params.groomFirst === "1" } : undefined,
+  };
 
   return (
     <div className="shell py-8">
@@ -33,10 +48,13 @@ export default async function LaganPage({
           : "These are the main, verified lagan and sait for this month. If you want to explore more lagan and sait with some exceptions, or need other dates, please consult your local jyotish or priest."}
       </p>
       <div className="mt-4">
-        <PatroJump lang={lang} year={bs.year} month={bs.month} basePath="/lagan" startYear={BS_START_YEAR} endYear={BS_END_YEAR} />
+        <PatroJump lang={lang} year={bs.year} month={bs.month} basePath="/lagan" startYear={BS_START_YEAR} endYear={BS_END_YEAR} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "day") as [string, string][]).toString()} />
+      </div>
+      <div className="mt-4">
+        <LaganPersonalForm lang={lang} year={bs.year} month={bs.month} />
       </div>
       <div className="mt-6">
-        <LaganMonth lang={lang} place={place} day={day} />
+        <LaganMonth lang={lang} place={place} day={day} personal={personal} />
       </div>
     </div>
   );
