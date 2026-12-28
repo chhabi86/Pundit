@@ -82,6 +82,10 @@ function isRetrograde(id: GrahaId, date: Date): boolean {
   return delta < 0;
 }
 
+export function sunSidereal(date: Date) {
+  return norm360(Astronomy.SunPosition(date).elon - lahiriAyanamsa(date));
+}
+
 export function sunMoonSidereal(date: Date) {
   const ayanamsa = lahiriAyanamsa(date);
   return {

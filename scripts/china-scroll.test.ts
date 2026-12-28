@@ -49,7 +49,7 @@ test("traditional Cheena uses Mars short मौ and fills three dasha tables wit
   assert.match(china.vimshottariBhukta[0].endIso, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(china.yoginiSamanya.some((row) => row.nameEn === "Mangala" || row.nameEn === "Pingala" || row.nameEn === "Sankata"));
   const pada = Number(china.padaEn) - 1;
-  const nak = HODA_NE.findIndex((row) => row.includes(china.syllable as (typeof row)[number]));
+  const nak = HODA_NE.findIndex((row) => (row as readonly string[]).includes(china.syllable));
   assert.ok(nak >= 0);
   assert.equal(china.syllable, HODA_NE[nak][pada]);
   assert.equal(china.syllableEn, HODA_EN[nak][pada]);

@@ -2,7 +2,7 @@ import { addDays, formatLocal, localDate } from "../localtime";
 import type { Place } from "../places";
 import { adDaySupported, formatGregorian } from "../patro-day";
 import { nakshatraIndex, NAKSHATRAS } from "./constants";
-import { sunMoonSidereal } from "./ephemeris";
+import { sunSidereal as sunLongitude } from "./ephemeris";
 import { adToBs, formatBs } from "./sambat";
 
 /** Each nakshatra spans 13°20′ of sidereal longitude. */
@@ -100,7 +100,7 @@ export type SuryaNakshatraWindow = {
 export type RohiniSuryaWindow = SuryaNakshatraWindow;
 
 function sunSidereal(date: Date) {
-  return sunMoonSidereal(date).sun;
+  return sunLongitude(date);
 }
 
 function boundaryLongitude(index: number) {
@@ -140,7 +140,7 @@ function scanCrossing(target: number, start: Date, direction: 1 | -1, limitDays:
     const next = new Date(cursor.getTime() + direction * 12 * 60 * 60 * 1000);
     const from = direction === 1 ? cursor : next;
     const to = direction === 1 ? next : cursor;
-    if (crossedBoundary(sunSidereal(from), sunSidereal(to), target) || (!beforeBoundary(sunSidereal(to), target) && beforeBoundary(sunSidereal(from), target))) {
+    if (crossedBoundary(sunSidereal(from), sunSidereal(to), target)) {
       return findSunCrossing(target, from, to);
     }
     cursor = next;

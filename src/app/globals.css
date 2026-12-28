@@ -651,6 +651,7 @@ a { color: inherit; }
 
 .patro-month-banner h3, .patro-month-banner p { color: #fff8f1; }
 .patro-selected-date { margin: 0; color: #fff8f1; }
+.patro-selected-detail { margin: 0.1rem 0 0; color: #fff8f1; font-size: 0.82rem; line-height: 1.3; }
 
 .rohini-surya-notice {
   padding: 0.7rem 0.85rem;

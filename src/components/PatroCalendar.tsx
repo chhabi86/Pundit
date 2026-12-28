@@ -122,6 +122,12 @@ export function PatroCalendar({
       </div>
       <div className="patro-month-banner mt-4">
         <p className="patro-selected-date font-serif text-xl leading-7">{selectedDate}</p>
+        <p className="patro-selected-detail">
+          {lang === "ne" ? selected.tithiNe : selected.tithiEn}
+          {(lang === "ne" ? selected.festivalsNe : selected.festivalsEn).length
+            ? ` · ${(lang === "ne" ? selected.festivalsNe : selected.festivalsEn).join(", ")}`
+            : ""}
+        </p>
         <div className="mt-1 flex items-end justify-between gap-3">
         <h3 className={`font-serif ${sidebar ? "text-2xl" : "text-3xl"}`}>
           {english ? monthName : `${monthName} ${digits(bs.year, lang)}`}
