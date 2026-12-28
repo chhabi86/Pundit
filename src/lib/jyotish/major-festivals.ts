@@ -440,15 +440,6 @@ export function majorFestivals(rows: FestivalOccurrence[]) {
   return rows.filter((row) => row.major);
 }
 
-export function featuredFestivals(rows: FestivalOccurrence[], today: string) {
-  const major = majorFestivals(rows);
-  const upcoming = major.filter((row) => row.day >= today);
-  const recent = major.filter((row) => row.day < today).slice(-6).reverse();
-  const picked: FestivalOccurrence[] = [];
-  for (const row of [...upcoming, ...recent, ...major]) {
-    if (picked.some((item) => item.id === row.id && item.day === row.day)) continue;
-    picked.push(row);
-    if (picked.length === 6) break;
-  }
-  return picked;
+export function featuredFestivals<T extends FestivalOccurrence>(rows: T[]) {
+  return rows.filter((row) => row.major).sort((a, b) => a.day.localeCompare(b.day) || a.nameEn.localeCompare(b.nameEn));
 }

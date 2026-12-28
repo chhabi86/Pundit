@@ -4,8 +4,8 @@ import { FestivalYearSelect } from "@/components/FestivalYearSelect";
 import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { getPlace } from "@/lib/place";
-import { placeLabel } from "@/lib/places";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
+import { placeLabel } from "@/lib/places";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
 import { AD_TABLE_END, AD_TABLE_START } from "@/lib/patro-day";
 import {
@@ -28,8 +28,7 @@ export default async function FestivalsPage({
   const lang = await getLang();
   const place = await getPlace();
   const params = await searchParams;
-  const today = vedicDay(place);
-  const bounds = festivalYearBounds(lang, params, today);
+  const bounds = festivalYearBounds(lang, params, vedicDay(place));
   const rows = festivalsForYear(place, bounds.start, bounds.end).map((row) => ({
     ...row,
     dateLabel: festivalDateLabel(row.day, lang),
@@ -37,7 +36,7 @@ export default async function FestivalsPage({
     monthId: lang === "ne" ? `${adToBs(row.day).year}-${adToBs(row.day).month}` : row.day.slice(0, 7),
     timing: festivalTiming(place, row, lang),
   }));
-  const featured = featuredFestivals(rows, today).map((row) => rows.find((item) => item.id === row.id && item.day === row.day)!);
+  const featured = featuredFestivals(rows);
   const ne = lang === "ne";
   const years = ne
     ? Array.from({ length: BS_END_YEAR - BS_START_YEAR + 1 }, (_, index) => BS_START_YEAR + index)

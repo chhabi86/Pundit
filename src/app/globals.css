@@ -783,7 +783,13 @@ a { color: inherit; }
 .festival-years label, .festival-controls label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
 .festival-hero { margin: 1rem 0 1.2rem; }
 .festival-hero h2 { margin: 0 0 0.6rem; color: var(--crimson); font-size: 1.4rem; }
-.festival-hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.7rem; }
+.festival-hero-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; }
+@media (min-width: 640px) {
+  .festival-hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .festival-hero-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .festival-hero-card { border: 1px solid #e4b15a; border-top: 4px solid #c2410c; border-radius: 0.9rem; background: linear-gradient(180deg, #fff4d8, #fffaf3); padding: 0.8rem; }
 .festival-hero-card h3 { margin: 0.35rem 0; color: var(--indigo); font-size: 1.05rem; }
 .festival-hero-card p { margin: 0.15rem 0; }

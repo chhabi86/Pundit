@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { festivalDateLabel, festivalYearBounds, festivalsForYear, majorFestivals } from "../src/lib/jyotish/major-festivals";
+import { featuredFestivals, festivalDateLabel, festivalYearBounds, festivalsForYear, majorFestivals } from "../src/lib/jyotish/major-festivals";
 import { placeById } from "../src/lib/places";
 
 const BS_MARK = /वैशाख|जेठ|असार|साउन|भदौ|असोज|कात्तिक|मंसिर|पुस|माघ|फागुन|चैत|२०८|Baisakh|Bikram|BS /;
@@ -35,7 +35,13 @@ test("English festival dates stay Gregorian and major festivals are marked", () 
   const kabir = rows.find((row) => row.id === "kabir");
   assert.ok(dashami?.major);
   assert.equal(kabir?.major, false);
-  assert.ok(majorFestivals(rows).length >= 20);
+  const featured = featuredFestivals(rows);
+  assert.equal(featured.length, majorFestivals(rows).length);
+  assert.ok(featured.length > 6);
+  assert.deepEqual(featured.map((row) => row.day), [...featured.map((row) => row.day)].sort());
+  for (const id of ["dashami", "laxmi", "shivaratri", "teej", "janmashtami-smarta", "holi", "chhath", "maghe"]) {
+    assert.ok(featured.some((row) => row.id === id), id);
+  }
   assert.ok(rows.some((row) => row.id === "janmashtami-smarta" && /Nishita/.test(row.ruleEn)));
   assert.ok(rows.some((row) => row.id === "janmashtami-vaishnava" && /Rohini|Ashtami/.test(row.ruleEn)));
   assert.ok(rows.some((row) => row.id === "laxmi" && /Pradosh/.test(row.ruleEn)));
