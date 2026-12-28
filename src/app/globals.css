@@ -775,3 +775,29 @@ a { color: inherit; }
 }
 
 .lagan-card { border-top: 4px solid #c2410c; }
+.festival-place { margin: 0.8rem 0; color: var(--muted); }
+.festival-years, .festival-controls, .festival-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; }
+.festival-years { margin: 1rem 0; }
+.festival-years button { border: 1px solid var(--line); border-radius: 999px; background: #fffdf8; padding: 0.35rem 0.8rem; color: var(--indigo); }
+.festival-years label, .festival-controls label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.festival-hero { margin: 1rem 0 1.2rem; }
+.festival-hero h2 { margin: 0 0 0.6rem; color: var(--crimson); font-size: 1.4rem; }
+.festival-hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.7rem; }
+.festival-hero-card { border: 1px solid #e4b15a; border-top: 4px solid #c2410c; border-radius: 0.9rem; background: linear-gradient(180deg, #fff4d8, #fffaf3); padding: 0.8rem; }
+.festival-hero-card h3 { margin: 0.35rem 0; color: var(--indigo); font-size: 1.05rem; }
+.festival-hero-card p { margin: 0.15rem 0; }
+.festival-badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: #9b1c31; color: #fff8ee; font-size: 0.75rem; font-weight: 700; }
+.festival-hero-card .festival-badge { margin-left: 0; }
+.festival-controls { margin: 0.8rem 0 1rem; }
+.festival-controls input, .festival-controls select, .festival-years select { min-height: 2.4rem; border: 1px solid var(--line); border-radius: 0.6rem; background: #fffdf8; padding: 0.3rem 0.55rem; }
+.festival-filters button[aria-pressed="true"] { background: #9b1c31; color: #fff8ee; border-color: #9b1c31; }
+.festival-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
+.festival-row { display: flex; justify-content: space-between; gap: 0.8rem; border: 1px solid var(--line); border-radius: 0.8rem; background: #fffdf8; padding: 0.7rem 0.85rem; }
+.festival-row.is-major { border-color: #e0a23a; background: #fff6e4; box-shadow: inset 4px 0 0 #c2410c; }
+.festival-name { margin: 0; font-weight: 700; color: var(--indigo); }
+.festival-rule, .festival-date { margin: 0.15rem 0 0; }
+.festival-date { text-align: right; font-weight: 600; }
+@media (max-width: 640px) {
+  .festival-row { flex-direction: column; }
+  .festival-date { text-align: left; }
+}
