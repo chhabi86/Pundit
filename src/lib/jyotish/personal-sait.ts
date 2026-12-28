@@ -213,7 +213,8 @@ export function readBirth(params: Record<string, string | undefined>, prefix: st
   const lat = Number(latText);
   const lon = Number(lonText);
   const tz = (params[`${prefix}Tz`] ?? "").trim();
-  if (latText && lonText && Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 && tz) {
+  if (latText || lonText) {
+    if (!(latText && lonText && Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 && tz)) return null;
     return { date, time, placeId: placeId || "custom", latitude: lat, longitude: lon, timeZone: tz };
   }
   if (!isKnownPlace(placeId)) return null;
