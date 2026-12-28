@@ -311,8 +311,12 @@ a { color: inherit; }
 .patro-muhurat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
 .lagan-personal { display: grid; gap: 0.9rem; margin-top: 0.4rem; }
 .lagan-personal-lead { margin: 0; color: var(--muted); line-height: 1.5; }
-.lagan-card { border: 1px solid var(--line); border-radius: 0.9rem; background: #fffaf3; padding: 0.9rem 1rem 1rem; display: grid; gap: 0.75rem; }
-.lagan-card h2 { margin: 0; color: var(--indigo); font-size: 1.15rem; }
+.lagan-card { border: 1px solid var(--line); border-radius: 0.9rem; background: #fffaf3; padding: 0; }
+.lagan-card summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1rem; color: var(--indigo); font-size: 1.15rem; font-weight: 700; }
+.lagan-card summary::-webkit-details-marker { display: none; }
+.lagan-card-chevron::before { content: "▶"; font-size: 0.85rem; }
+.lagan-card[open] .lagan-card-chevron::before { content: "▼"; }
+.lagan-card-body { display: grid; gap: 0.75rem; padding: 0 1rem 1rem; }
 .lagan-birth { border: 0; margin: 0; padding: 0; display: grid; gap: 0.55rem; }
 .lagan-birth legend { font-weight: 700; color: var(--indigo); padding: 0; }
 .lagan-birth-grid { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }

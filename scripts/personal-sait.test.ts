@@ -94,6 +94,15 @@ test("personal form restores submitted birth details", () => {
   assert.match(html, />Clear</);
   assert.match(html, /aria-labelledby="pasni-place-label"/);
   assert.match(html, /id="pasni-place-label"/);
+  assert.match(html, /<details class="lagan-card" open/);
+});
+
+test("family detail cards stay collapsed until they have entered values", () => {
+  const html = renderToStaticMarkup(createElement(LaganPersonalForm, { lang: "en", year: 2083, month: 10 }));
+  assert.match(html, /Family details are optional/);
+  assert.match(html, /Pasni details/);
+  assert.doesNotMatch(html, /<details class="lagan-card" open/);
+  assert.match(html, /lagan-card-chevron/);
 });
 
 test("a personalized month with no remaining dates still explains the empty list", () => {
