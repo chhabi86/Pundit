@@ -6,7 +6,6 @@ import {
   KARANA_MOVABLE,
   KARANA_MOVABLE_NE,
   NAKSHATRAS,
-  PADA_SYLLABLES,
   TITHI_EN,
   TITHI_NE,
   VARA_EN,
@@ -18,7 +17,7 @@ import {
 } from "./constants";
 import { grahaPositions, sunriseAt, sunsetAt } from "./ephemeris";
 import { adToBs, BS_MONTHS_EN, BS_MONTHS_NE, purnimantaMonthAt } from "./sambat";
-import type { buildSaralReport } from "./saral-kundli";
+import { HODA_EN, buildSaralReport } from "./saral-kundli";
 
 type Saral = ReturnType<typeof buildSaralReport>;
 
@@ -402,7 +401,7 @@ export function buildChina(input: {
     pada: neNum(input.saral.pada),
     padaEn: String(input.saral.pada),
     syllable: input.saral.syllable,
-    syllableEn: PADA_SYLLABLES[nak][padaIndex0],
+    syllableEn: HODA_EN[nak][padaIndex0],
     birthDate: input.date,
     birthDateEn: gregorian(input.date),
     vedicDayEn: gregorian(vedicDay),

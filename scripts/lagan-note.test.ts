@@ -78,6 +78,16 @@ test("English months stop at the last date in the Bikram Sambat table", () => {
   assert.ok(april.griha.every((row) => row.ad <= "2034-04-13"));
 });
 
+test("ceremony sections keep their own top-border colours", () => {
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /\.patro-muhurat-grid section\.muhurta-brata \{ border-top-color: #9b1c31; \}/);
+  assert.match(css, /\.patro-muhurat-grid section\.muhurta-bibaha \{ border-top-color: #c9972c; \}/);
+  assert.match(css, /\.patro-muhurat-grid section\.muhurta-griha \{ border-top-color: #1e2952; \}/);
+  assert.match(css, /\.patro-muhurat-grid section\.muhurta-pasni \{ border-top-color: #c2410c; \}/);
+  assert.match(css, /\.patro-muhurat-grid section\.muhurta-chuda \{ border-top-color: #0f766e; \}/);
+  assert.match(css, /\.patro-muhurat-grid section\.muhurta-shuddhi \{ border-top-color: #6d28d9; \}/);
+});
+
 test("dark surfaces keep a light keyboard focus outline", () => {
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
   assert.match(css, /:focus-visible \{\s*outline: 2px solid #7a4b08;/);

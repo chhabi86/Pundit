@@ -37,6 +37,36 @@ export const HODA_NE = [
   ["दे", "दो", "चा", "ची"],
 ] as const;
 
+export const HODA_EN = [
+  ["Chu", "Che", "Cho", "La"],
+  ["Li", "Lu", "Le", "Lo"],
+  ["A", "I", "U", "E"],
+  ["O", "Va", "Vi", "Vu"],
+  ["Ve", "Vo", "Ka", "Ki"],
+  ["Ku", "Gha", "Ng", "Chha"],
+  ["Ke", "Ko", "Ha", "Hi"],
+  ["Hu", "He", "Ho", "Da"],
+  ["Di", "Du", "Da", "Do"],
+  ["Ma", "Mi", "Mu", "Me"],
+  ["Mo", "Ta", "Ti", "Tu"],
+  ["Te", "To", "Pa", "Pi"],
+  ["Pu", "Sha", "Na", "Tha"],
+  ["Pe", "Po", "Ra", "Ri"],
+  ["Ru", "Re", "Ro", "Ta"],
+  ["Ti", "Tu", "Te", "To"],
+  ["Na", "Ni", "Nu", "Ne"],
+  ["No", "Ya", "Yi", "Yu"],
+  ["Ya", "Yo", "Bha", "Bhi"],
+  ["Bhu", "Dha", "Pha", "Dha"],
+  ["Bhe", "Bho", "Ja", "Ja"],
+  ["Khi", "Khu", "Khe", "Kha"],
+  ["Ga", "Gi", "Gu", "Ge"],
+  ["Go", "Sa", "Si", "Su"],
+  ["Se", "So", "Da", "Di"],
+  ["Du", "Tha", "Jha", "Nya"],
+  ["De", "Do", "Cha", "Chi"],
+] as const;
+
 const MONTH_RASHI = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
 const EXALT: Record<string, number[]> = {

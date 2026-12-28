@@ -697,12 +697,12 @@ a { color: inherit; }
 }
 
 .patro-muhurat-grid section { border-top: 4px solid #d96b16; background: #fffdf8; }
-.muhurta-brata { border-top-color: #9b1c31; }
-.muhurta-bibaha { border-top-color: #c9972c; }
-.muhurta-griha { border-top-color: #1e2952; }
-.muhurta-pasni { border-top-color: #c2410c; }
-.muhurta-chuda { border-top-color: #0f766e; }
-.muhurta-shuddhi { border-top-color: #6d28d9; }
+.patro-muhurat-grid section.muhurta-brata { border-top-color: #9b1c31; }
+.patro-muhurat-grid section.muhurta-bibaha { border-top-color: #c9972c; }
+.patro-muhurat-grid section.muhurta-griha { border-top-color: #1e2952; }
+.patro-muhurat-grid section.muhurta-pasni { border-top-color: #c2410c; }
+.patro-muhurat-grid section.muhurta-chuda { border-top-color: #0f766e; }
+.patro-muhurat-grid section.muhurta-shuddhi { border-top-color: #6d28d9; }
 
 .grade-pill {
   display: inline-flex;

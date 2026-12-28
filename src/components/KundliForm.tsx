@@ -140,7 +140,7 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
       {chart?.china ? (
         <div className="china-live grid min-w-0 max-w-full gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="china-tabs" role="tablist" aria-label={ne ? "कुण्डली दृश्य" : "Kundli view"}>
+            <div className="china-tabs" role="group" aria-label={ne ? "कुण्डली दृश्य" : "Kundli view"}>
               <button className="btn" type="button" aria-pressed={view === "cheena"} onClick={() => setView("cheena")}>
                 {ne ? "परम्परागत चिना" : "Traditional Cheena"}
               </button>
@@ -152,7 +152,7 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
               {ne ? "छाप्नुहोस् / PDF" : "Print / Save PDF"}
             </button>
           </div>
-          <div className={view === "cheena" ? "min-w-0 max-w-full" : "china-live-hidden"}>
+          <div className={view === "cheena" ? "min-w-0 max-w-full" : "china-live-hidden"} aria-hidden={view !== "cheena"} inert={view !== "cheena" ? true : undefined}>
             <ChinaScroll
               china={chart.china}
               childName={names.child}
