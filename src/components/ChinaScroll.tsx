@@ -244,15 +244,45 @@ export function ChinaScroll({
       <h3>{ne ? "ग्रह स्पष्ट" : "Graha Spashta"}</h3>
       <div className="china-rule" />
       <div className="china-graha">
-        {china.grahas.map((graha) => (
-          <div key={graha.short}>
-            <strong>{ne ? graha.short : graha.shortEn}</strong>
-            <span>{ne ? graha.rashi : graha.rashiEn.slice(0, 3)}</span>
-            <span>{ne ? `${graha.degree}°` : `${graha.degreeEn}°`}</span>
-            <span>{ne ? `${graha.minute}′` : `${graha.minuteEn}′`}</span>
-            {graha.retro ? <span>{ne ? "व" : "R"}</span> : null}
-          </div>
-        ))}
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{ne ? "ग्रह" : "Graha"}</th>
+              {china.grahas.map((graha) => (
+                <th key={graha.id} scope="col">
+                  {ne ? graha.short : graha.shortEn}
+                  {graha.retro ? <span>{ne ? " व" : " R"}</span> : null}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{ne ? "गत राशि" : "Gata Rashi"}</th>
+              {china.grahas.map((graha) => (
+                <td key={`${graha.id}-rashi`}>{ne ? graha.rashi : graha.rashiEn}</td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">{ne ? "अंश" : "Amsha"}</th>
+              {china.grahas.map((graha) => (
+                <td key={`${graha.id}-amsha`}>{ne ? graha.degree : graha.degreeEn}</td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">{ne ? "कला" : "Kala"}</th>
+              {china.grahas.map((graha) => (
+                <td key={`${graha.id}-kala`}>{ne ? graha.minute : graha.minuteEn}</td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">{ne ? "विकला" : "Vikala"}</th>
+              {china.grahas.map((graha) => (
+                <td key={`${graha.id}-vikala`}>{ne ? graha.second : graha.secondEn}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
       </div>
       <div className="china-rule" />
       <div className="china-charts">

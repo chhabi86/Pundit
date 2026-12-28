@@ -4,7 +4,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ChinaScroll } from "../src/components/ChinaScroll";
 import { birthPlaceFromId } from "../src/lib/birth-place";
-import { computeKundli } from "../src/lib/jyotish/chart";
+import { computeKundli, localToUtc } from "../src/lib/jyotish/chart";
+import { spashtaFromSidereal } from "../src/lib/jyotish/china";
+import { grahaPositions } from "../src/lib/jyotish/ephemeris";
 import { HODA_EN, HODA_NE } from "../src/lib/jyotish/saral-kundli";
 
 function sampleChina() {
@@ -86,4 +88,80 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(english, /Yogini with dates[\s\S]*Ends/);
   assert.doesNotMatch(english, /Tribhagi with dates[\s\S]*Ends[\s\S]*Yogini Dasha/);
   assert.doesNotMatch(english, /Vimshottari with dates[\s\S]*Ends/);
+});
+
+test("spashta rounding keeps rashi 0–11 and never prints 30°, 60′, or 60″", () => {
+  assert.deepEqual(spashtaFromSidereal(0), { rashi: 0, amsha: 0, kala: 0, vikala: 0 });
+  assert.deepEqual(spashtaFromSidereal(29), { rashi: 0, amsha: 29, kala: 0, vikala: 0 });
+  assert.deepEqual(spashtaFromSidereal(30), { rashi: 1, amsha: 0, kala: 0, vikala: 0 });
+  assert.deepEqual(spashtaFromSidereal(359.5), { rashi: 11, amsha: 29, kala: 30, vikala: 0 });
+  assert.deepEqual(spashtaFromSidereal(12 + 5 / 60 + 18 / 3600), { rashi: 0, amsha: 12, kala: 5, vikala: 18 });
+
+  const carrySecond = spashtaFromSidereal(12 + 5 / 60 + 59.6 / 3600);
+  assert.deepEqual(carrySecond, { rashi: 0, amsha: 12, kala: 6, vikala: 0 });
+
+  const carryMinute = spashtaFromSidereal(12 + 59 / 60 + 59.6 / 3600);
+  assert.deepEqual(carryMinute, { rashi: 0, amsha: 13, kala: 0, vikala: 0 });
+
+  const carrySign = spashtaFromSidereal(29 + 59 / 60 + 59.6 / 3600);
+  assert.deepEqual(carrySign, { rashi: 1, amsha: 0, kala: 0, vikala: 0 });
+
+  const wrapCircle = spashtaFromSidereal(359 + 59 / 60 + 59.6 / 3600);
+  assert.deepEqual(wrapCircle, { rashi: 0, amsha: 0, kala: 0, vikala: 0 });
+
+  for (const sample of [0, 29.9999, 30, 180.25, 359.9999, -0.0002, 720.5]) {
+    const spashta = spashtaFromSidereal(sample);
+    assert.ok(spashta.rashi >= 0 && spashta.rashi <= 11);
+    assert.ok(spashta.amsha >= 0 && spashta.amsha <= 29);
+    assert.ok(spashta.kala >= 0 && spashta.kala <= 59);
+    assert.ok(spashta.vikala >= 0 && spashta.vikala <= 59);
+  }
+});
+
+test("Cheena graha spashta uses 0–11 gata rashi and four rows while charts stay 1–12", () => {
+  const china = sampleChina();
+  const birth = birthPlaceFromId("np-bagmati", "1994-04-14", "06:30");
+  assert.ok(birth);
+  const when = localToUtc("1994-04-14", "06:30", birth.utcOffsetMinutes);
+  const positions = grahaPositions(when);
+
+  for (const graha of china.grahas) {
+    const position = positions.find((item) => item.id === graha.id);
+    assert.ok(position);
+    const spashta = spashtaFromSidereal(position.sidereal);
+    assert.equal(Number(graha.rashiEn), spashta.rashi);
+    assert.ok(spashta.rashi >= 0 && spashta.rashi <= 11);
+    assert.equal(graha.degreeEn, String(spashta.amsha).padStart(2, "0"));
+    assert.equal(graha.minuteEn, String(spashta.kala).padStart(2, "0"));
+    assert.equal(graha.secondEn, String(spashta.vikala).padStart(2, "0"));
+    assert.ok(Number(graha.degreeEn) <= 29);
+    assert.ok(Number(graha.minuteEn) <= 59);
+    assert.ok(Number(graha.secondEn) <= 59);
+  }
+
+  for (const house of [...china.lagnaChart, ...china.moonChart]) {
+    const sign = Number(house.rashiNumber);
+    assert.ok(sign >= 1 && sign <= 12);
+  }
+
+  const nepali = renderToStaticMarkup(
+    createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang: "ne", sample: true }),
+  );
+  const english = renderToStaticMarkup(
+    createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang: "en", sample: true }),
+  );
+  assert.match(nepali, /गत राशि/);
+  assert.match(nepali, /अंश/);
+  assert.match(nepali, /कला/);
+  assert.match(nepali, /विकला/);
+  assert.match(english, /Gata Rashi/);
+  assert.match(english, /Amsha/);
+  assert.match(english, /Kala/);
+  assert.match(english, /Vikala/);
+  assert.match(nepali, new RegExp(`>${china.grahas[0].rashi}<`));
+  assert.match(english, new RegExp(`>${china.grahas[0].rashiEn}<`));
+  assert.match(nepali, new RegExp(`>${china.grahas[0].second}<`));
+  assert.match(english, new RegExp(`>${china.grahas[0].secondEn}<`));
+  assert.match(nepali, new RegExp(`>${china.lagnaChart[0].rashi}<`));
+  assert.match(english, new RegExp(`>${china.lagnaChart[0].rashiNumber}<`));
 });

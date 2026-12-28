@@ -78,9 +78,30 @@ const YOGINI_EN: Record<string, string> = {
 };
 const GREGORIAN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const ORDER = ["surya", "chandra", "mangal", "budha", "guru", "shukra", "shani", "rahu", "ketu"];
+const SIGN_SECONDS = 30 * 3600;
+const CIRCLE_SECONDS = 12 * SIGN_SECONDS;
 
 export function neNum(value: number | string): string {
   return String(value).replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]);
+}
+
+/** Completed-sign spashta: rashi 0–11, amsha 0–29, kala 0–59, vikala 0–59. */
+export function spashtaFromSidereal(sidereal: number) {
+  const wrapped = norm360(sidereal);
+  let total = Math.round(wrapped * 3600);
+  if (total >= CIRCLE_SECONDS) total = 0;
+  const rashi = Math.floor(total / SIGN_SECONDS);
+  const within = total % SIGN_SECONDS;
+  return {
+    rashi,
+    amsha: Math.floor(within / 3600),
+    kala: Math.floor((within % 3600) / 60),
+    vikala: within % 60,
+  };
+}
+
+function pad2(value: number) {
+  return String(value).padStart(2, "0");
 }
 
 function sunMoon(date: Date) {
@@ -249,7 +270,7 @@ export function buildChina(input: {
   lagnaDegree: number;
   moonRashi: number;
   moonSidereal: number;
-  positions: { id: string; rashi: number; degree: number; retrograde: boolean }[];
+  positions: { id: string; rashi: number; degree: number; retrograde: boolean; sidereal?: number }[];
   saral: Saral;
 }) {
   const sunriseToday = sunriseAt(input.place, input.date);
@@ -408,20 +429,21 @@ export function buildChina(input: {
     vedicDayEn: gregorian(vedicDay),
     grahas: ORDER.map((id) => {
       const graha = input.positions.find((item) => item.id === id);
-      const degree = graha?.degree ?? 0;
-      const minutes = Math.round((degree % 1) * 60);
-      const minuteSafe = minutes === 60 ? 59 : minutes;
+      const sidereal = graha?.sidereal ?? (graha ? graha.rashi * 30 + graha.degree : 0);
+      const spashta = spashtaFromSidereal(sidereal);
       return {
         id,
         short: GRAHA_SHORT[id],
         shortEn: GRAHA_SHORT_EN[id],
         nameEn: GRAHA_EN[id],
-        rashi: neNum((graha?.rashi ?? 0) + 1),
-        rashiEn: RASHIS[graha?.rashi ?? 0].en,
-        degree: neNum(Math.floor(degree)),
-        degreeEn: String(Math.floor(degree)),
-        minute: neNum(String(minuteSafe).padStart(2, "0")),
-        minuteEn: String(minuteSafe).padStart(2, "0"),
+        rashi: neNum(spashta.rashi),
+        rashiEn: String(spashta.rashi),
+        degree: neNum(pad2(spashta.amsha)),
+        degreeEn: pad2(spashta.amsha),
+        minute: neNum(pad2(spashta.kala)),
+        minuteEn: pad2(spashta.kala),
+        second: neNum(pad2(spashta.vikala)),
+        secondEn: pad2(spashta.vikala),
         retro: Boolean(graha && (graha.retrograde || id === "rahu" || id === "ketu")),
       };
     }),
