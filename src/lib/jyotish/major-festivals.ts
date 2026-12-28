@@ -326,21 +326,26 @@ export function festivalsForYear(place: Place, start: string, end: string) {
     let ruleNe = `उदय तिथि · ${lunarLabel(rule, "ne")}`;
     if (observance === "nishita" || observance === "janmashtami-smarta") {
       matches = nishitaDays(place, days, rule, false, start, end);
-      if (!matches.length) matches = udayaDays(place, days, rule, start, end);
-      ruleKind = "nishita";
-      ruleEn = `Nishita / midnight · ${lunarLabel(rule, "en")}`;
-      ruleNe = `निशीथ / मध्यरात · ${lunarLabel(rule, "ne")}`;
+      const nishitaMatch = matches.length > 0;
+      if (!nishitaMatch) matches = udayaDays(place, days, rule, start, end);
+      ruleKind = nishitaMatch ? "nishita" : "udaya";
+      ruleEn = nishitaMatch ? `Nishita / midnight · ${lunarLabel(rule, "en")}` : `Udaya tithi · ${lunarLabel(rule, "en")}`;
+      ruleNe = nishitaMatch ? `निशीथ / मध्यरात · ${lunarLabel(rule, "ne")}` : `उदय तिथि · ${lunarLabel(rule, "ne")}`;
     } else if (observance === "janmashtami-vaishnava") {
       const rohini = nishitaDays(place, days, rule, true, start, end);
-      matches = rohini.length ? rohini : nishitaDays(place, days, rule, false, start, end);
-      if (!matches.length) matches = udayaDays(place, days, rule, start, end);
-      ruleKind = "nishita";
+      const midnight = rohini.length ? rohini : nishitaDays(place, days, rule, false, start, end);
+      matches = midnight.length ? midnight : udayaDays(place, days, rule, start, end);
+      ruleKind = midnight.length ? "nishita" : "udaya";
       ruleEn = rohini.length
         ? `Nishita · Ashtami with Rohini · ${lunarLabel(rule, "en")}`
-        : `Nishita · Ashtami; Rohini not at midnight · ${lunarLabel(rule, "en")}`;
+        : midnight.length
+          ? `Nishita · Ashtami; Rohini not at midnight · ${lunarLabel(rule, "en")}`
+          : `Udaya tithi · ${lunarLabel(rule, "en")}`;
       ruleNe = rohini.length
         ? `निशीथ · रोहिणीयुक्त अष्टमी · ${lunarLabel(rule, "ne")}`
-        : `निशीथ · अष्टमी; मध्यरातमा रोहिणी छैन · ${lunarLabel(rule, "ne")}`;
+        : midnight.length
+          ? `निशीथ · अष्टमी; मध्यरातमा रोहिणी छैन · ${lunarLabel(rule, "ne")}`
+          : `उदय तिथि · ${lunarLabel(rule, "ne")}`;
     } else if (observance === "pradosh") {
       matches = pradoshDays(place, days, rule, start, end);
       ruleKind = matches.length ? "pradosh" : "udaya";

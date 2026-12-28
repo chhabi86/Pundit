@@ -265,10 +265,17 @@ export function festivalTiming(place: Place, festival: FestivalOccurrence, lang:
   } else if (festival.id === "ghatasthapana") {
     const yoga = Math.floor(norm360(lum.sun + lum.moon) / (360 / 27));
     const blocked = NAKSHATRAS[nak].en === "Chitra" || YOGA_EN[yoga] === "Vaidhriti";
-    addWindow(blocked ? "Abhijit Muhurta" : "Kalash Sthapana", blocked ? "अभिजित् मुहूर्त" : "कलश स्थापना", blocked ? abhijit : morningThird);
-    timing.note = lang === "ne"
-      ? blocked ? "बिहान चित्रा वा वैधृति छ, त्यसैले अभिजित् देखाइएको छ।" : "दिनको पहिलो तिहाइ, कलश स्थापना।"
-      : blocked ? "Morning has Chitra or Vaidhriti, so Abhijit is shown." : "First third of the day for Kalash Sthapana.";
+    const pratipada = tithiSpan(sunrise, 0);
+    addWindow(blocked ? "Abhijit Muhurta" : "Kalash Sthapana", blocked ? "अभिजित् मुहूर्त" : "कलश स्थापना", clip(blocked ? abhijit : morningThird, pratipada));
+    if (!timing.windows.length) {
+      timing.note = lang === "ne"
+        ? "प्रतिपदा कलश स्थापनाको समयमा छैन, त्यसैले साइत देखाइएको छैन।"
+        : "Pratipada does not cover the Kalash Sthapana window, so no window is shown.";
+    } else {
+      timing.note = lang === "ne"
+        ? blocked ? "बिहान चित्रा वा वैधृति छ, त्यसैले अभिजित् देखाइएको छ।" : "दिनको पहिलो तिहाइ, कलश स्थापना।"
+        : blocked ? "Morning has Chitra or Vaidhriti, so Abhijit is shown." : "First third of the day for Kalash Sthapana.";
+    }
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "bhai") {
     const dwitiya = tithiSpan(sunrise, 1);
@@ -276,20 +283,37 @@ export function festivalTiming(place: Place, festival: FestivalOccurrence, lang:
     addWindow("Aparahna", "अपराह्ण", clip(aparahna, dwitiya));
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "laxmi") {
-    addWindow("Pradosh Kaal", "प्रदोष काल", pradosh);
-    for (const window of vrishabhaWindows(place, sunset, nextSunrise)) addWindow("Vrishabha Lagna", "वृषभ लग्न", window);
+    const amavasya = tithiSpan(sunrise, 29);
+    addWindow("Pradosh Kaal", "प्रदोष काल", clip(pradosh, amavasya));
+    for (const window of vrishabhaWindows(place, sunset, nextSunrise)) addWindow("Vrishabha Lagna", "वृषभ लग्न", clip(window, amavasya));
+    if (!timing.windows.length) {
+      timing.note = lang === "ne"
+        ? "औंसी साँझको पूजा समयमा छैन, त्यसैले साइत देखाइएको छैन।"
+        : "Amavasya does not cover the evening puja window, so no window is shown.";
+    }
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "shivaratri") {
-    addWindow("Nishita Kaal", "निशीथ काल", nishita);
+    const chaturdashi = tithiSpan(sunrise, 28);
+    addWindow("Nishita Kaal", "निशीथ काल", clip(nishita, chaturdashi));
     for (let prahar = 0; prahar < 4; prahar += 1) {
-      addWindow(`Prahara ${prahar + 1}`, `प्रहर ${prahar + 1}`, {
+      addWindow(`Prahara ${prahar + 1}`, `प्रहर ${prahar + 1}`, clip({
         start: new Date(sunset.getTime() + (nightLength * prahar) / 4),
         end: new Date(sunset.getTime() + (nightLength * (prahar + 1)) / 4),
-      });
+      }, chaturdashi));
+    }
+    if (!timing.windows.some((window) => window.startsWith("Nishita") || window.startsWith("निशीथ"))) {
+      timing.note = lang === "ne"
+        ? "चतुर्दशी निशीथमा छैन, त्यसैले निशीथ साइत देखाइएको छैन।"
+        : "Chaturdashi does not cover Nishita, so no midnight window is shown.";
     }
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "janmashtami-smarta" || festival.id === "janmashtami-vaishnava") {
-    addWindow("Nishita Kaal", "निशीथ काल", nishita);
+    addWindow("Nishita Kaal", "निशीथ काल", clip(nishita, tithiSpan(sunrise, 22)));
+    if (!timing.windows.length) {
+      timing.note = lang === "ne"
+        ? "अष्टमी निशीथमा छैन, त्यसैले निशीथ साइत देखाइएको छैन।"
+        : "Ashtami does not cover Nishita, so no midnight window is shown.";
+    }
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "chhath") {
     timing.windows.push(lang === "ne" ? `सन्ध्या अर्घ्य: ${clock(sunset, place.timeZone, lang)}` : `Sandhya Arghya: ${clock(sunset, place.timeZone, lang)}`);
@@ -310,18 +334,42 @@ export function festivalTiming(place: Place, festival: FestivalOccurrence, lang:
     addWindow("Madhyahna", "मध्याह्न", clip(madhyahna, panchami));
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "janai") {
-    for (const window of bhadraFree(place, sunrise, sunset).slice(0, 3)) addWindow("Bhadra-free", "भद्रा मुक्त", window);
+    const purnima = tithiSpan(sunrise, 14);
+    const daylight = clip({ start: sunrise, end: sunset }, purnima);
+    if (daylight) {
+      for (const window of bhadraFree(place, daylight.start, daylight.end).slice(0, 3)) addWindow("Bhadra-free", "भद्रा मुक्त", clip(window, purnima));
+    }
+    if (!timing.windows.length) {
+      timing.note = lang === "ne"
+        ? "पूर्णिमा दिनको भद्रा-मुक्त समयमा छैन, त्यसैले साइत देखाइएको छैन।"
+        : "Purnima does not cover a Bhadra-free daylight window, so no window is shown.";
+    }
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "holi") {
-    addWindow("Pradosh", "प्रदोष", pradosh);
-    for (const window of bhadraFree(place, sunset, nextSunrise).slice(0, 2)) addWindow("Bhadra-free", "भद्रा मुक्त", window);
+    const purnima = tithiSpan(sunrise, 14);
+    addWindow("Pradosh", "प्रदोष", clip(pradosh, purnima));
+    const night = clip({ start: sunset, end: nextSunrise }, purnima);
+    if (night) {
+      for (const window of bhadraFree(place, night.start, night.end).slice(0, 2)) addWindow("Bhadra-free", "भद्रा मुक्त", clip(window, purnima));
+    }
+    if (!timing.windows.length) {
+      timing.note = lang === "ne"
+        ? "पूर्णिमा साँझको पूजा समयमा छैन, त्यसैले साइत देखाइएको छैन।"
+        : "Purnima does not cover the evening puja window, so no window is shown.";
+    }
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "akshaya") {
     addWindow("Puja and Daan", "पूजा र दान", clip({ start: sunrise, end: madhyahna.end }, tithiSpan(sunrise, 2)));
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "teej") {
-    addWindow("Pratahkaal", "प्रातःकाल", pratah);
-    addWindow("Pradosh Puja", "प्रदोष पूजा", pradosh);
+    const tritiya = tithiSpan(sunrise, 2);
+    addWindow("Pratahkaal", "प्रातःकाल", clip(pratah, tritiya));
+    addWindow("Pradosh Puja", "प्रदोष पूजा", clip(pradosh, tritiya));
+    if (!timing.windows.length) {
+      timing.note = lang === "ne"
+        ? "तृतीया पूजा समयमा छैन, त्यसैले साइत देखाइएको छैन।"
+        : "Tritiya does not cover the puja window, so no window is shown.";
+    }
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "kag") {
     addWindow("Pradosh Kaal", "प्रदोष काल", pradosh);
