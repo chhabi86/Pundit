@@ -2,7 +2,7 @@ import { addDays, weekdayIndex } from "../localtime";
 import type { Place } from "../places";
 import { BS_END_YEAR, BS_EPOCH_AD, BS_MONTH_DAYS, BS_START_YEAR } from "./bs-calendar";
 import { rashiIndex } from "./constants";
-import { grahaPositions, sunriseAt } from "./ephemeris";
+import { sunriseAt, sunMoonSidereal } from "./ephemeris";
 
 export const BS_MONTHS_EN = [
   "Baisakh",
@@ -182,11 +182,7 @@ export function shakaDate(day: string) {
 }
 
 function sunMoon(date: Date) {
-  const positions = grahaPositions(date);
-  const sun = positions.find((item) => item.id === "surya");
-  const moon = positions.find((item) => item.id === "chandra");
-  if (!sun || !moon) throw new Error("Missing luminaries");
-  return { sun: sun.sidereal, moon: moon.sidereal };
+  return sunMoonSidereal(date);
 }
 
 function tithiAt(date: Date): number {
@@ -263,7 +259,24 @@ function amantaIndexEndingAt(closingNewMoon: Date): number {
   return endRashi;
 }
 
+const amantaCache = new Map<string, ReturnType<typeof amantaMonthUncached>>();
+const purnimantaCache = new Map<string, { lunarEn: string; lunarNe: string }>();
+
+function placeDayKey(place: Place, day: string) {
+  return `${place.id}:${place.latitude}:${place.longitude}:${place.timeZone}:${day}`;
+}
+
 function amantaMonthAt(place: Place, day: string) {
+  const key = placeDayKey(place, day);
+  const cached = amantaCache.get(key);
+  if (cached) return cached;
+  const value = amantaMonthUncached(place, day);
+  if (amantaCache.size > 4000) amantaCache.clear();
+  amantaCache.set(key, value);
+  return value;
+}
+
+function amantaMonthUncached(place: Place, day: string) {
   const sunrise = sunriseAt(place, day);
   const previousNewMoon = findCrossing(sunrise, 0, -1);
   const closingNewMoon = newMoonAfter(previousNewMoon);
@@ -279,6 +292,16 @@ function amantaMonthAt(place: Place, day: string) {
 
 /** Purnimanta month changes at the end of Purnima, so Krishna paksha belongs to the next name. The month is named from the Sun at the new moon that follows that Purnima. */
 export function purnimantaMonthAt(place: Place, day: string) {
+  const key = placeDayKey(place, day);
+  const cached = purnimantaCache.get(key);
+  if (cached) return cached;
+  const value = purnimantaMonthUncached(place, day);
+  if (purnimantaCache.size > 4000) purnimantaCache.clear();
+  purnimantaCache.set(key, value);
+  return value;
+}
+
+function purnimantaMonthUncached(place: Place, day: string) {
   const sunrise = sunriseAt(place, day);
   const tithi = tithiAt(sunrise);
   const purnima = tithi < 15 ? findCrossing(sunrise, 180, 1) : findCrossing(sunrise, 180, -1);

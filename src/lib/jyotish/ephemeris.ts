@@ -86,12 +86,20 @@ export function sunSidereal(date: Date) {
   return norm360(Astronomy.SunPosition(date).elon - lahiriAyanamsa(date));
 }
 
+const sunMoonCache = new Map<number, { sun: number; moon: number }>();
+
 export function sunMoonSidereal(date: Date) {
+  const key = date.getTime();
+  const cached = sunMoonCache.get(key);
+  if (cached) return cached;
   const ayanamsa = lahiriAyanamsa(date);
-  return {
+  const value = {
     sun: norm360(Astronomy.SunPosition(date).elon - ayanamsa),
     moon: norm360(Astronomy.EclipticGeoMoon(date).lon - ayanamsa),
   };
+  if (sunMoonCache.size > 20000) sunMoonCache.clear();
+  sunMoonCache.set(key, value);
+  return value;
 }
 
 export function grahaPositions(date: Date, motion = true): GrahaPosition[] {
@@ -140,14 +148,27 @@ function riseOrSet(place: Place, day: string, body: Astronomy.Body, direction: 1
   return found?.date ?? null;
 }
 
+const riseSetCache = new Map<string, Date>();
+
+function cachedRiseSet(place: Place, day: string, direction: 1 | -1) {
+  const key = `${place.id}:${place.latitude}:${place.longitude}:${place.timeZone}:${day}:${direction}`;
+  const cached = riseSetCache.get(key);
+  if (cached) return cached;
+  const found = riseOrSet(place, day, Astronomy.Body.Sun, direction);
+  if (!found) return null;
+  if (riseSetCache.size > 8000) riseSetCache.clear();
+  riseSetCache.set(key, found);
+  return found;
+}
+
 export function sunriseAt(place: Place, day: string): Date {
-  const rise = riseOrSet(place, day, Astronomy.Body.Sun, 1);
+  const rise = cachedRiseSet(place, day, 1);
   if (!rise) throw new Error(`Sunrise not found for ${day} at ${place.id}`);
   return rise;
 }
 
 export function sunsetAt(place: Place, day: string): Date {
-  const set = riseOrSet(place, day, Astronomy.Body.Sun, -1);
+  const set = cachedRiseSet(place, day, -1);
   if (!set) throw new Error(`Sunset not found for ${day} at ${place.id}`);
   return set;
 }

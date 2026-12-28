@@ -230,9 +230,9 @@ function onePerOccurrence(days: string[]) {
 
 function nishitaDays(place: Place, days: DaySnap[], rule: LunarRule, needRohini: boolean, start: string, end: string) {
   return onePerOccurrence(days.filter((day) => {
-    if (day.day < start || day.day > end) return false;
+    if (day.day < start || day.day > end || day.adhika || monthOf(day) !== rule.month) return false;
     const midnight = nightMidpoint(place, day.day);
-    if (tithiAt(midnight) !== rule.tithi || monthOf(day) !== rule.month || day.adhika) return false;
+    if (tithiAt(midnight) !== rule.tithi) return false;
     if (!needRohini) return true;
     return NAKSHATRAS[nakshatraAt(midnight)].en === "Rohini";
   }).map((day) => day.day));
@@ -277,12 +277,6 @@ function push(
 ) {
   if (!item.day || !inRange(item.day, start, end)) return;
   rows.push({ ...item, day: item.day, monthKey: item.day.slice(0, 7) });
-}
-
-function gyalpoDay(place: Place, start: string, end: string) {
-  const days = eachDay(addDays(start, -3), addDays(end, 3)).map((day) => snap(place, day));
-  fillMonths(days);
-  return udayaDays(place, days, { id: "gyalpo", nameEn: "", nameNe: "", month: "Phalguna", tithi: 0 }, start, end)[0];
 }
 
 function clampTableDay(day: string) {
@@ -430,7 +424,7 @@ export function festivalsForYear(place: Place, start: string, end: string) {
     }
   }
 
-  const gyalpo = gyalpoDay(place, start, end);
+  const gyalpo = udayaDays(place, days, { id: "gyalpo", nameEn: "", nameNe: "", month: "Phalguna", tithi: 0 }, start, end)[0];
   push(rows, start, end, {
     id: "gyalpo",
     nameEn: "Gyalpo Lhosar",

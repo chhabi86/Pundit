@@ -7,7 +7,7 @@
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "npx --yes tsx --test scripts/rashifal-rollover.test.ts scripts/muhurta-bhaskar.test.ts scripts/jyotih-sara-gochar.test.ts scripts/jyotih-sara-matching.test.ts scripts/lagan-note.test.ts scripts/jyotih-sara-sait.test.ts scripts/personal-sait.test.ts scripts/temples.test.ts scripts/china-scroll.test.ts scripts/rohini-surya.test.ts scripts/panchak.test.ts scripts/eclipse.test.ts scripts/festivals.test.ts scripts/festival-timings.test.ts"
+    "test": "npx --yes tsx --test scripts/rashifal-rollover.test.ts scripts/muhurta-bhaskar.test.ts scripts/jyotih-sara-gochar.test.ts scripts/jyotih-sara-matching.test.ts scripts/lagan-note.test.ts scripts/jyotih-sara-sait.test.ts scripts/personal-sait.test.ts scripts/temples.test.ts scripts/china-scroll.test.ts scripts/rohini-surya.test.ts scripts/panchak.test.ts scripts/eclipse.test.ts scripts/festivals.test.ts scripts/festival-timings.test.ts scripts/festival-speed.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
