@@ -9,6 +9,8 @@ import { placeById, placeLabel } from "@/lib/places";
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
 import type { Lang } from "@/lib/site";
 
+type China = NonNullable<Parameters<typeof ChinaScroll>[0]["china"]>;
+
 type Chart = {
   ayanamsa: number;
   lagnaDegree: number;
@@ -33,19 +35,21 @@ type Chart = {
     currentAntardasha: { lord: string; start: string; end: string };
   };
   saral: Parameters<typeof KundliReport>[0]["report"] | null;
-  china: Parameters<typeof ChinaScroll>[0]["china"] | null;
+  china: China | null;
 };
 
 function grahaName(id: string, lang: Lang): string {
   return (lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id]) ?? id;
 }
 
-export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
+export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId: string; sampleChina: China | null }) {
   const m = messages(lang);
+  const ne = lang === "ne";
   const [chart, setChart] = useState<(Chart & { calculatedFor?: string | null }) | null>(null);
   const [error, setError] = useState("");
   const [calculatedFor, setCalculatedFor] = useState("");
   const [names, setNames] = useState({ child: "", father: "", mother: "" });
+  const [view, setView] = useState<"cheena" | "report">("cheena");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,11 +77,17 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
       setError(m.errorGeneric);
       return;
     }
+    setView("cheena");
     setChart(payload);
   }
 
+  function printCheena() {
+    setView("cheena");
+    window.setTimeout(() => window.print(), 40);
+  }
+
   return (
-    <div className="grid gap-6">
+    <div className="kundli-stack grid min-w-0 max-w-full gap-6">
       <form className="card grid gap-4 p-6" onSubmit={onSubmit}>
         <p className="hint">{m.placeHint}</p>
         <div className="grid gap-4 md:grid-cols-2">
@@ -93,15 +103,15 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
         <BirthPlaceFields lang={lang} placeId={placeId} prefix="birth" />
         <div className="grid gap-4 md:grid-cols-3">
           <div className="field">
-            <label htmlFor="child_name">{lang === "ne" ? "नाम (वैकल्पिक)" : "Name (optional) / नाम"}</label>
+            <label htmlFor="child_name">{ne ? "नाम (वैकल्पिक)" : "Name (optional)"}</label>
             <input id="child_name" name="child_name" type="text" autoComplete="name" />
           </div>
           <div className="field">
-            <label htmlFor="father_name">{lang === "ne" ? "पिताको नाम (वैकल्पिक)" : "Father's name (optional) / पिताको नाम"}</label>
+            <label htmlFor="father_name">{ne ? "पिताको नाम (वैकल्पिक)" : "Father's name (optional)"}</label>
             <input id="father_name" name="father_name" type="text" />
           </div>
           <div className="field">
-            <label htmlFor="mother_name">{lang === "ne" ? "माताको नाम (वैकल्पिक)" : "Mother's name (optional) / माताको नाम"}</label>
+            <label htmlFor="mother_name">{ne ? "माताको नाम (वैकल्पिक)" : "Mother's name (optional)"}</label>
             <input id="mother_name" name="mother_name" type="text" />
           </div>
         </div>
@@ -111,20 +121,51 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
         {error ? <p role="alert">{error}</p> : null}
       </form>
 
-      {chart?.china && lang === "ne" ? (
-        <div className="grid gap-3">
+      {!chart && sampleChina ? (
+        <details className="card p-4" open>
+          <summary className="cursor-pointer font-serif text-2xl text-indigo">
+            {ne ? "परम्परागत नेपाली चिनाको नमुना" : "Sample Traditional Nepali Cheena Layout"}
+          </summary>
+          <p className="mt-2 text-sm text-muted">
+            {ne
+              ? "यो नमुना हो। गणनापछि तपाईंको कुण्डली यही परम्परागत चिना ढाँचामा हेर्न र छाप्न सकिन्छ।"
+              : "This is a sample layout. After calculation, the generated kundli can be viewed and printed in this traditional Cheena format."}
+          </p>
+          <div className="mt-4">
+            <ChinaScroll china={sampleChina} childName="" fatherName="" motherName="" lang={lang} sample />
+          </div>
+        </details>
+      ) : null}
+
+      {chart?.china ? (
+        <div className="china-live grid min-w-0 max-w-full gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted">
-              {lang === "ne" ? "परम्परागत चिना" : "Traditional China / चिना"}
-            </p>
-            <button className="btn btn-primary" type="button" onClick={() => window.print()}>
-              {lang === "ne" ? "चिना छाप्नुहोस् / PDF" : "Print / Save China as PDF"}
+            <div className="china-tabs" role="tablist" aria-label={ne ? "कुण्डली दृश्य" : "Kundli view"}>
+              <button className="btn" type="button" aria-pressed={view === "cheena"} onClick={() => setView("cheena")}>
+                {ne ? "परम्परागत चिना" : "Traditional Cheena"}
+              </button>
+              <button className="btn" type="button" aria-pressed={view === "report"} onClick={() => setView("report")}>
+                {ne ? "कुण्डली विवरण" : "Kundli report"}
+              </button>
+            </div>
+            <button className="btn btn-primary" type="button" onClick={printCheena}>
+              {ne ? "छाप्नुहोस् / PDF" : "Print / Save PDF"}
             </button>
           </div>
-          <ChinaScroll china={chart.china} childName={names.child} fatherName={names.father} motherName={names.mother} />
+          <div className={view === "cheena" ? "min-w-0 max-w-full" : "china-live-hidden"}>
+            <ChinaScroll
+              china={chart.china}
+              childName={names.child}
+              fatherName={names.father}
+              motherName={names.mother}
+              lang={lang}
+              printId="china-scroll"
+            />
+          </div>
         </div>
       ) : null}
-      {chart ? (
+
+      {chart && view === "report" ? (
         <section className="card p-6">
           <p className="text-sm text-muted">
             {m.calculatedFor}: {calculatedFor || chart.calculatedFor}
@@ -177,7 +218,7 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
           </p>
         </section>
       ) : null}
-      {chart?.saral ? <KundliReport report={chart.saral} lang={lang} /> : null}
+      {chart?.saral && view === "report" ? <KundliReport report={chart.saral} lang={lang} /> : null}
     </div>
   );
 }

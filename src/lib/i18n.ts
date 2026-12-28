@@ -143,7 +143,7 @@ const en = {
   readDay: "Read this day",
   kundliTitle: "Calculate a kundli",
   kundliLead:
-    "Enter birth date, time, country, and place of birth. The chart uses Lahiri sidereal positions, whole-sign houses, and Vimshottari dasha. The time-zone offset is taken from that place on the birth date.",
+    "Enter birth date, time, country, and place of birth. The chart uses Lahiri sidereal positions, whole-sign houses, and Vimshottari dasha. After calculation you can open the Traditional Nepali Cheena scroll and print it. The time-zone offset is taken from that place on the birth date.",
   matchTitle: "Ashtakoota matching",
   matchLead:
     "Ashtakoota matching from Jyotih Sara. Each person’s sidereal Moon rashi, nakshatra, and pada are calculated from the birth date, time, and place. The first person is the groom and the second is the bride.",
@@ -430,7 +430,7 @@ const ne: Record<keyof typeof en, string> = {
   readDay: "यो दिन पढ्नुहोस्",
   kundliTitle: "कुण्डली गणना",
   kundliLead:
-    "जन्म मिति, समय, देश र जन्म स्थान छान्नुहोस्। कुण्डली लाहिरी निरयण स्थिति, पूर्ण राशि भाव र विंशोत्तरी दशा प्रयोग गर्छ। समय क्षेत्र जन्म मितिको त्यस स्थानअनुसार लिइन्छ।",
+    "जन्म मिति, समय, देश र जन्म स्थान छान्नुहोस्। कुण्डली लाहिरी निरयण स्थिति, पूर्ण राशि भाव र विंशोत्तरी दशा प्रयोग गर्छ। गणनापछि परम्परागत नेपाली चिना हेर्न र छाप्न सकिन्छ। समय क्षेत्र जन्म मितिको त्यस स्थानअनुसार लिइन्छ।",
   matchTitle: "अष्टकूट मिलान",
   matchLead:
     "ज्योतिःसारःअनुसार अष्टकूट मिलान। जन्म मिति, समय र स्थानबाट प्रत्येक व्यक्तिको निरयण चन्द्र राशि, नक्षत्र र चरण निकालिन्छ। पहिलो व्यक्ति वर र दोस्रो वधू मानिन्छ।",
