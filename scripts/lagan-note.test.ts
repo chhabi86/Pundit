@@ -28,14 +28,21 @@ test("lagan page hides a muhurta section when that month has no dates", () => {
     createElement(LaganMonth, { lang: "en", place: placeById("etna-oh"), day: bsToAd(2083, 9, 1) }),
   );
   assert.doesNotMatch(poush, /Bratabandha Muhurat|Bibaha Muhurat/);
-  assert.match(poush, /Pasni \/ Annaprashan|Chudakarma \/ Chhewar/);
+  assert.match(poush, /Pasni \/ Annaprashan/);
+  assert.doesNotMatch(poush, /Chudakarma \/ Chhewar/);
 
   const magh = renderToStaticMarkup(
     createElement(LaganMonth, { lang: "ne", place: placeById("etna-oh"), day: bsToAd(2083, 10, 1) }),
   );
   assert.match(magh, /व्रतबन्धमुहूर्त/);
   assert.match(magh, /विवाहमुहूर्त/);
-  assert.match(magh, /गृहप्रवेश/);
+  assert.doesNotMatch(magh, /गृहप्रवेश/);
   assert.doesNotMatch(magh, /पास्नी/);
-  assert.match(magh, /चूडाकर्म/);
+  assert.doesNotMatch(magh, /चूडाकर्म/);
+
+  const falgun = renderToStaticMarkup(
+    createElement(LaganMonth, { lang: "ne", place: placeById("etna-oh"), day: bsToAd(2083, 11, 1) }),
+  );
+  assert.match(falgun, /गृहप्रवेश/);
+  assert.match(falgun, /चूडाकर्म/);
 });

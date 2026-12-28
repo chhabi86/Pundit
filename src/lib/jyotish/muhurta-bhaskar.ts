@@ -230,10 +230,11 @@ function combustAt(time: number, planet: "guru" | "shukra") {
   return value;
 }
 
-export function guruShukraBlocked(time: Date) {
+export function guruShukraBlocked(time: Date, skipShukra = false) {
   const now = time.getTime();
   const day = 24 * 60 * 60 * 1000;
   for (const planet of ["guru", "shukra"] as const) {
+    if (skipShukra && planet === "shukra") continue;
     if (combustAt(now, planet)) return planet === "guru" ? "Jupiter is asta" : "Venus is asta";
     if (combustAt(now + LAGAN_SETTINGS.vriddhaDays * day, planet)) {
       return planet === "guru" ? "Jupiter is vriddha, within 3 days of asta" : "Venus is vriddha, within 3 days of asta";

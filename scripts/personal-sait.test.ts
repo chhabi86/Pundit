@@ -123,7 +123,7 @@ test("a personalized month with no remaining dates still explains the empty list
     createElement(LaganMonth, {
       lang: "en",
       place: placeById("etna-oh"),
-      day: bsToAd(2083, 11, 1),
+      day: bsToAd(2083, 9, 1),
       personal: { pasni: { ...child, sex: "girl" } },
     }),
   );
