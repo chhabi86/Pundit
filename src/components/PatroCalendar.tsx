@@ -142,7 +142,7 @@ export function PatroCalendar({
         </div>
       </div>
       {suryaWindows.length || panchakWindows.length || eclipseWindows.length ? (
-        <div className="patro-notice-table-wrap mt-2 overflow-x-auto">
+        <div className="patro-notice-table-wrap mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={lang === "ne" ? "सूर्य गोचर, पञ्चक र ग्रहण" : "Transit, Panchak, and eclipse"}>
           <table className="patro-notice-table">
             <thead>
               <tr>
