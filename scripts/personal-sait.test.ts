@@ -4,7 +4,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LaganMonth } from "../src/components/LaganMonth";
 import { monthSait } from "../src/lib/jyotish/jyotih-sara-sait";
-import { birthChart, personalPasniFail } from "../src/lib/jyotish/personal-sait";
+import { monthMuhurat } from "../src/lib/jyotish/lagan";
+import { localDate } from "../src/lib/localtime";
+import { LaganPersonalForm } from "../src/components/LaganPersonalForm";
+import { birthChart, personalPasniFail, readBirth } from "../src/lib/jyotish/personal-sait";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { placeById } from "../src/lib/places";
 
@@ -42,4 +45,76 @@ test("personalized Pasni and Chhewar lists are labeled and can differ from the g
   }
   const before = monthSait(bsToAd(2083, 10, 1), place);
   assert.ok(before.chuda.length >= 0);
+});
+
+test("blank custom coordinates keep the selected birth place", () => {
+  const birth = readBirth({
+    pasniDate: "2026-06-15",
+    pasniTime: "10:00",
+    pasniPlace: "etna-oh",
+    pasniLat: "",
+    pasniLon: "",
+    pasniTz: "America/New_York",
+  }, "pasni");
+  assert.ok(birth);
+  assert.equal(birth.placeId, "etna-oh");
+  assert.equal(birth.latitude, 39.966687);
+  assert.equal(birth.longitude, -82.734094);
+});
+
+test("an invalid time zone or a birthday outside the BS table does not throw", () => {
+  assert.equal(birthChart({ ...child, timeZone: "Not/AZone" }), null);
+  assert.equal(birthChart({ ...child, date: "1940-01-01" }), null);
+});
+
+test("personal form restores submitted birth details", () => {
+  const html = renderToStaticMarkup(createElement(LaganPersonalForm, {
+    lang: "en",
+    year: 2083,
+    month: 10,
+    values: {
+      pasniDate: "2026-06-15",
+      pasniTime: "10:00",
+      pasniPlace: "etna-oh",
+      pasniSex: "girl",
+      chudaPregnant: "1",
+      grihaDoor: "east",
+    },
+  }));
+  assert.match(html, /value="2026-06-15"/);
+  assert.match(html, /value="10:00"/);
+  assert.match(html, /value="etna-oh"/);
+  assert.match(html, /Ohio, United States/);
+  assert.match(html, /value="girl"/);
+  assert.match(html, /name="chudaPregnant"/);
+  assert.match(html, /checked/);
+  assert.match(html, /Pregnancy month/);
+  assert.match(html, /value="east"/);
+  assert.match(html, /Generate personalized sait/);
+  assert.match(html, />Clear</);
+});
+
+test("a personalized month with no remaining dates still explains the empty list", () => {
+  const html = renderToStaticMarkup(
+    createElement(LaganMonth, {
+      lang: "en",
+      place: placeById("etna-oh"),
+      day: bsToAd(2083, 11, 1),
+      personal: { pasni: { ...child, sex: "girl" } },
+    }),
+  );
+  assert.match(html, /Pasni \/ Annaprashan/);
+  assert.match(html, /No dates remain this month for the details entered|Personalized for the details entered/);
+});
+
+test("overnight Bibaha rows keep the real window timestamps", () => {
+  const place = placeById("etna-oh");
+  const month = monthMuhurat(bsToAd(2083, 10, 1), place);
+  const overnight = month.bibaha.find((row) => row.start < "05:00");
+  assert.ok(overnight, "expected a Bibaha window after midnight");
+  assert.equal(localDate(new Date(overnight.startAt), place.timeZone) > overnight.ad, true);
+  const start = Date.parse(overnight.startAt);
+  const end = Date.parse(overnight.endAt);
+  assert.ok(end > start);
+  assert.ok(start > Date.parse(`${overnight.ad}T12:00:00Z`));
 });

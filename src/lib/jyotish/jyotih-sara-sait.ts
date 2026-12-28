@@ -73,54 +73,55 @@ function kumbhaBad(sunNak: number, moonNak: number) {
 }
 
 function riteFail(place: Place, day: string, time: Date, kind: SaitKind) {
+  const vara = weekdayIndex(day);
+  if (kind === "griha" && ![1, 3, 4, 5, 6].includes(vara)) return "Weekday is excluded for Griha Pravesh";
+  if (kind === "pasni" && (vara === 0 || vara === 2 || vara === 6)) return "Sunday, Tuesday, and Saturday are avoided";
+  if (kind === "chuda" && ![1, 3, 4, 5].includes(vara)) return "Weekday is excluded for Chudakarma";
+
   const lum = sunMoonSidereal(time);
   const solarMonth = rashiIndex(lum.sun) + 1;
   const tithi = Math.floor(norm360(lum.moon - lum.sun) / 12);
   const number = tithiNumber(tithi);
   const nak = nakshatraIndex(lum.moon);
-  const vara = weekdayIndex(day);
   const sunRashi = rashiIndex(lum.sun);
-  const lagna = Math.floor(lagnaSidereal(time, place.latitude, place.longitude) / 30);
-  const positions = grahaPositions(time, false);
 
+  if (kind === "griha") {
+    if (!GRIHA_MONTHS.has(solarMonth)) return "Month is not a Griha Pravesh month";
+    if (!GRIHA_NAK.has(nak)) return "Nakshatra is excluded for Griha Pravesh";
+    if ([4, 9, 14].includes(number) || tithi === 29) return "Tithi is excluded for Griha Pravesh";
+    if (kumbhaBad(nakshatraIndex(lum.sun), nak)) return "Kumbha chakra excludes this nakshatra";
+  } else if (kind === "pasni") {
+    if (!PASNI_NAK.has(nak)) return "Nakshatra is excluded for Pasni";
+    if ([1, 4, 6, 8, 9, 11, 12, 14, 15].includes(number) || tithi === 29) return "Tithi is excluded for Pasni";
+    if (tithi >= 15 && (number === 10 || number === 13)) return "Weak Moon tithi is excluded for Pasni";
+  } else {
+    if (!UTTARAYANA.has(sunRashi)) return "Chudakarma needs Uttarayana";
+    if (solarMonth === 12) return "Chaitra is excluded for Chudakarma";
+    if (!CHUDA_NAK.has(nak) || nak === 16) return "Nakshatra is excluded for Chudakarma";
+    if ([1, 4, 6, 8, 9, 12, 14, 15].includes(number) || tithi === 29) return "Tithi is excluded for Chudakarma";
+  }
+
+  if (DAGDHA_BY_SUN[sunRashi] === number) return "Dagdha tithi";
+  if (sarvakaryaBlocked(vara, nak, number)) return "Sarvakarya tyajya yoga";
   // Jyotih Sara p. 26 v88 and p. 30 v109: Guru/Shukra asta. Site also keeps vriddha and bala.
   if (LAGAN_SETTINGS.adhikaMasa && isAdhikaMasa(place, day)) return "Adhika masa";
   const asta = guruShukraBlocked(time);
   if (asta) return asta;
-  if (DAGDHA_BY_SUN[sunRashi] === number) return "Dagdha tithi";
-  if (sarvakaryaBlocked(vara, nak, number)) return "Sarvakarya tyajya yoga";
   if (yogaBlocked(time)) return "Yoga opening ghatis";
-  const moon = positions.find((item) => item.id === "chandra");
-  if (!moon) return "Missing Moon";
-  if (bhadraBlocked(time, place, tithi, moon.rashi)) return "Bhadra";
+  if (bhadraBlocked(time, place, tithi, rashiIndex(lum.moon))) return "Bhadra";
 
+  const lagna = Math.floor(lagnaSidereal(time, place.latitude, place.longitude) / 30);
+  const positions = grahaPositions(time, false);
   if (kind === "griha") {
-    if (!GRIHA_MONTHS.has(solarMonth)) return "Month is not a Griha Pravesh month";
-    if (vara === 0 || vara === 2) return "Sunday and Tuesday are avoided";
-    if (![1, 3, 4, 5, 6].includes(vara)) return "Weekday is excluded for Griha Pravesh";
-    if (!GRIHA_NAK.has(nak)) return "Nakshatra is excluded for Griha Pravesh";
-    if ([4, 9, 14].includes(number) || tithi === 29) return "Tithi is excluded for Griha Pravesh";
     if (CHARA_LAGNA.has(lagna)) return "Chara lagna is excluded for Griha Pravesh";
-    if (kumbhaBad(nakshatraIndex(lum.sun), nak)) return "Kumbha chakra excludes this nakshatra";
     if (!grihaLagnaOk(lagna, positions)) return "Lagna is not shuddha";
     return null;
   }
-
   if (kind === "pasni") {
-    if (vara === 0 || vara === 2 || vara === 6) return "Sunday, Tuesday, and Saturday are avoided";
-    if (!PASNI_NAK.has(nak)) return "Nakshatra is excluded for Pasni";
-    if ([1, 4, 6, 8, 9, 11, 12, 14, 15].includes(number) || tithi === 29) return "Tithi is excluded for Pasni";
-    if (tithi >= 15 && (number === 10 || number === 13)) return "Weak Moon tithi is excluded for Pasni";
     if (PASNI_BAD_LAGNA.has(lagna)) return "Lagna is excluded for Pasni";
     if (!pasniLagnaOk(lagna, positions)) return "Lagna is not shuddha";
     return null;
   }
-
-  if (!UTTARAYANA.has(sunRashi)) return "Chudakarma needs Uttarayana";
-  if (solarMonth === 12) return "Chaitra is excluded for Chudakarma";
-  if (![1, 3, 4, 5].includes(vara)) return "Weekday is excluded for Chudakarma";
-  if (!CHUDA_NAK.has(nak) || nak === 16) return "Nakshatra is excluded for Chudakarma";
-  if ([1, 4, 6, 8, 9, 12, 14, 15].includes(number) || tithi === 29) return "Tithi is excluded for Chudakarma";
   if (!chudaLagnaOk(lagna, positions)) return "Lagna is not shuddha";
   return null;
 }
@@ -158,6 +159,75 @@ function chudaLagnaOk(lagna: number, positions: ReturnType<typeof grahaPositions
   return true;
 }
 
+function findSaitEdge(place: Place, day: string, kind: SaitKind, passTime: number, failTime: number) {
+  let pass = passTime;
+  let fail = failTime;
+  for (let i = 0; i < 12; i += 1) {
+    const mid = (pass + fail) / 2;
+    if (riteFail(place, day, new Date(mid), kind) === null) pass = mid;
+    else fail = mid;
+  }
+  return pass;
+}
+
+function saitSplitPoints(place: Place, day: string, start: number, end: number) {
+  const points = [start, end];
+  const checks: ((date: Date) => number | string)[] = [
+    (date) => Math.floor(norm360(sunMoonSidereal(date).moon - sunMoonSidereal(date).sun) / 12),
+    (date) => nakshatraIndex(sunMoonSidereal(date).moon),
+    (date) => Math.floor(lagnaSidereal(date, place.latitude, place.longitude) / 30),
+    (date) => gradeAt(date, day).grade,
+  ];
+  for (const indexAt of checks) {
+    let cursor = start + 1000;
+    while (cursor < end - 1000) {
+      const initial = indexAt(new Date(cursor));
+      if (indexAt(new Date(end - 1000)) === initial) break;
+      let lo = cursor;
+      let hi = end;
+      for (let i = 0; i < 16; i += 1) {
+        const mid = (lo + hi) / 2;
+        if (indexAt(new Date(mid)) === initial) lo = mid;
+        else hi = mid;
+      }
+      points.push(hi);
+      cursor = hi + 1000;
+    }
+  }
+  return [...new Set(points.map((point) => Math.round(point)))].sort((a, b) => a - b);
+}
+
+function emitSaitWindow(place: Place, day: string, kind: SaitKind, from: number, to: number, windows: LaganWindow[]) {
+  if (to - from < LAGAN_SETTINGS.minWindowMinutes * 60 * 1000) return;
+  const points = saitSplitPoints(place, day, from, to);
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const start = points[index];
+    const end = points[index + 1];
+    if (end - start < LAGAN_SETTINGS.minWindowMinutes * 60 * 1000) continue;
+    const mid = new Date((start + end) / 2);
+    if (riteFail(place, day, mid, kind)) continue;
+    const lum = sunMoonSidereal(mid);
+    const tithi = Math.floor(norm360(lum.moon - lum.sun) / 12);
+    const graded = gradeAt(mid, day);
+    const lagna = Math.floor(lagnaSidereal(mid, place.latitude, place.longitude) / 30) + 1;
+    const previous = windows[windows.length - 1];
+    if (previous && previous.lagna === lagna && previous.grade === graded.grade && Math.abs(previous.end.getTime() - start) < 2000) {
+      previous.end = new Date(end);
+      continue;
+    }
+    windows.push({
+      start: new Date(start),
+      end: new Date(end),
+      lagna,
+      tithi: tithiNumber(tithi),
+      paksha: tithi < 15 ? "shukla" : "krishna",
+      nak: nakshatraIndex(lum.moon),
+      grade: graded.grade,
+      warn: graded.warn,
+    });
+  }
+}
+
 export function saitWindowsForDay(day: string, place: Place, kind: SaitKind): LaganWindow[] {
   const key = `${place.id}:${day}:${kind}`;
   const cached = cache.get(key);
@@ -167,51 +237,25 @@ export function saitWindowsForDay(day: string, place: Place, kind: SaitKind): La
   const windows: LaganWindow[] = [];
   const step = 10 * 60 * 1000;
   let runStart: number | null = null;
-  const close = (end: number) => {
-    if (runStart === null || end - runStart < LAGAN_SETTINGS.minWindowMinutes * 60 * 1000) {
-      runStart = null;
-      return;
-    }
-    const mid = new Date((runStart + end) / 2);
-    const lum = sunMoonSidereal(mid);
-    const tithi = Math.floor(norm360(lum.moon - lum.sun) / 12);
-    const graded = gradeAt(mid, day);
-    windows.push({
-      start: new Date(runStart),
-      end: new Date(end),
-      lagna: Math.floor(lagnaSidereal(mid, place.latitude, place.longitude) / 30) + 1,
-      tithi: tithiNumber(tithi),
-      paksha: tithi < 15 ? "shukla" : "krishna",
-      nak: nakshatraIndex(lum.moon),
-      grade: graded.grade,
-      warn: graded.warn,
-    });
-    runStart = null;
-  };
+  let lastPass: number | null = null;
   for (let time = rise; time < set; time += step) {
     const fail = riteFail(place, day, new Date(time), kind);
     if (fail) {
-      close(time);
+      if (runStart !== null) {
+        emitSaitWindow(place, day, kind, runStart, findSaitEdge(place, day, kind, time - step, time), windows);
+        runStart = null;
+      }
       continue;
     }
-    if (runStart === null) runStart = time;
-    else {
-      const previous = new Date(time - step);
-      const current = new Date(time);
-      const prevLum = sunMoonSidereal(previous);
-      const lum = sunMoonSidereal(current);
-      const changed =
-        Math.floor(lagnaSidereal(previous, place.latitude, place.longitude) / 30) !== Math.floor(lagnaSidereal(current, place.latitude, place.longitude) / 30) ||
-        gradeAt(previous, day).grade !== gradeAt(current, day).grade ||
-        Math.floor(norm360(prevLum.moon - prevLum.sun) / 12) !== Math.floor(norm360(lum.moon - lum.sun) / 12) ||
-        nakshatraIndex(prevLum.moon) !== nakshatraIndex(lum.moon);
-      if (changed) {
-        close(time);
-        runStart = time;
-      }
+    lastPass = time;
+    if (runStart === null) {
+      runStart = time === rise ? time : findSaitEdge(place, day, kind, time, time - step);
     }
   }
-  close(set);
+  if (runStart !== null) {
+    const end = lastPass !== null && riteFail(place, day, new Date(set), kind) ? findSaitEdge(place, day, kind, lastPass, set) : set;
+    emitSaitWindow(place, day, kind, runStart, end, windows);
+  }
   cache.set(key, windows);
   return windows;
 }
@@ -229,6 +273,8 @@ function rowsForSait(day: string, place: Place, kind: SaitKind): MuhuratRow[] {
     grade: window.grade,
     start: localClock(window.start, place.timeZone),
     end: localClock(window.end, place.timeZone),
+    startAt: window.start.toISOString(),
+    endAt: window.end.toISOString(),
     tithi: window.tithi,
     paksha: window.paksha,
     nak: window.nak,

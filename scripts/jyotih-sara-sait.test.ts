@@ -15,7 +15,8 @@ test("Griha Pravesh keeps only Jyotih Sara months, weekdays, nakshatras, and tit
   for (const row of magh.griha) {
     assert.ok([1, 3, 4, 5, 6].includes(row.vara), row.ad);
     assert.ok([26, 4, 3, 13, 16, 11, 20, 25].includes(row.nak), `${row.ad} nak ${row.nak}`);
-    assert.ok(![4, 9, 14, 15, 30].includes(row.tithi), `${row.ad} tithi ${row.tithi}`);
+    // Jyotih Sara p. 195 v433 forbids Rikta and Amavasya. Purnima stays open.
+    assert.ok(![4, 9, 14, 30].includes(row.tithi), `${row.ad} tithi ${row.tithi}`);
     assert.ok(![1, 4, 7, 10].includes(row.lagna), `${row.ad} lagna ${row.lagna}`);
   }
 });
