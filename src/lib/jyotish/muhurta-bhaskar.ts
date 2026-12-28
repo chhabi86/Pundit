@@ -496,7 +496,7 @@ function windowsForDayUncached(day: string, place: Place, kind: LaganKind, adhik
       const graded = gradeAt(mid, day);
       const lagna = lagnaIndexAt(mid, place) + 1;
       const previous = windows[windows.length - 1];
-      if (previous && previous.lagna === lagna && previous.grade === graded.grade && Math.abs(previous.end.getTime() - point[0]) < 2000) {
+      if (previous && previous.lagna === lagna && previous.grade === graded.grade && previous.tithi === tithiNumber(tithi) && previous.paksha === (tithi < 15 ? "shukla" : "krishna") && previous.nak === nakshatraIndex(lum.moon) && Math.abs(previous.end.getTime() - point[0]) < 2000) {
         previous.end = new Date(point[1]);
         continue;
       }

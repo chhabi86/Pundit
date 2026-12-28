@@ -177,6 +177,7 @@ function saitSplitPoints(place: Place, day: string, start: number, end: number) 
     (date) => nakshatraIndex(sunMoonSidereal(date).moon),
     (date) => Math.floor(lagnaSidereal(date, place.latitude, place.longitude) / 30),
     (date) => gradeAt(date, day).grade,
+    (date) => rashiIndex(sunMoonSidereal(date).moon),
   ];
   const sample = 30 * 1000;
   for (const indexAt of checks) {
@@ -217,7 +218,7 @@ function emitSaitWindow(place: Place, day: string, kind: SaitKind, from: number,
     const graded = gradeAt(mid, day);
     const lagna = Math.floor(lagnaSidereal(mid, place.latitude, place.longitude) / 30) + 1;
     const previous = windows[windows.length - 1];
-    if (previous && previous.lagna === lagna && previous.grade === graded.grade && Math.abs(previous.end.getTime() - start) < 2000) {
+    if (previous && previous.lagna === lagna && previous.grade === graded.grade && previous.tithi === tithiNumber(tithi) && previous.paksha === (tithi < 15 ? "shukla" : "krishna") && previous.nak === nakshatraIndex(lum.moon) && Math.abs(previous.end.getTime() - start) < 2000) {
       previous.end = new Date(end);
       continue;
     }

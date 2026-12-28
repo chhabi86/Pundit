@@ -67,7 +67,12 @@ function BirthFields({ prefix, lang, title, values, places }: { prefix: string; 
         <Field label={ne ? "जन्म समय" : "Birth time"}>
           <input type="time" name={`${prefix}Time`} defaultValue={values[`${prefix}Time`] ?? ""} />
         </Field>
-        <div className="lagan-field lagan-place-field">
+        <div
+          className="lagan-field lagan-place-field"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+          }}
+        >
           <span id={`${prefix}-place-label`}>{ne ? "जन्म स्थान" : "Birth place"}</span>
           <input type="hidden" name={`${prefix}Place`} value={placeId} />
           <input
@@ -81,11 +86,15 @@ function BirthFields({ prefix, lang, title, values, places }: { prefix: string; 
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
+              if (placeId) {
+                setLat("");
+                setLon("");
+                setTz("");
+              }
               setPlaceId("");
               setOpen(true);
             }}
             onFocus={() => setOpen(true)}
-            onBlur={() => window.setTimeout(() => setOpen(false), 120)}
           />
           {open ? (
             <ul id={`${prefix}-place-list`} className="lagan-place-list" role="listbox">
