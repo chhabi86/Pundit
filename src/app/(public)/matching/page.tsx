@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MatchForm } from "@/components/MatchForm";
+import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
@@ -11,8 +12,7 @@ export default async function MatchingPage() {
   const place = await getPlace();
   return (
     <section className="shell py-12">
-      <h1 className="font-serif text-5xl text-indigo">{t(lang, "matchTitle")}</h1>
-      <p className="mt-4 max-w-3xl text-lg leading-8 text-muted">{t(lang, "matchLead")}</p>
+      <PageBanner title={t(lang, "matchTitle")} lead={t(lang, "matchLead")} />
       <div className="mt-8">
         <MatchForm lang={lang} placeId={place.id} />
       </div>

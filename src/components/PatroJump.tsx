@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/site";
 
-const MONTHS_EN = ["Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTHS_NE = ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"];
 
 const NE_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
@@ -33,7 +33,8 @@ export function PatroJump({
   const router = useRouter();
   const months = lang === "ne" ? MONTHS_NE : MONTHS_EN;
   const go = (nextYear: number, nextMonth: number) => {
-    router.push(`${basePath}?bsYear=${nextYear}&bsMonth=${nextMonth}${extraQuery ? `&${extraQuery}` : ""}`);
+    const query = lang === "ne" ? `bsYear=${nextYear}&bsMonth=${nextMonth}` : `adYear=${nextYear}&adMonth=${nextMonth}`;
+    router.push(`${basePath}?${query}${extraQuery ? `&${extraQuery}` : ""}`);
   };
   return (
     <div className="patro-jump">

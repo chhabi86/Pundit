@@ -170,7 +170,7 @@ const en = {
   sunriseGrahaLead: "Sidereal positions at local sunrise for the selected day and place.",
   panchangShow: "Show panchang",
   panchangHide: "Hide panchang",
-  patroLead: "Bikram Sambat calendar for the chosen city. Today is marked. Open a day to see its date, tithi, and festivals. Before local sunrise, the patro still shows the previous Vedic day.",
+  patroLead: "Gregorian calendar for the chosen city. Today is marked. Open a day to see its tithi and festivals. Before local sunrise, the patro still shows the previous Vedic day.",
   adDate: "Gregorian date",
   todayMark: "Today",
   prevMonth: "Previous month",

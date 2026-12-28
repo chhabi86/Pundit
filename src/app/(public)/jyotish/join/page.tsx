@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JoinForm } from "@/components/JoinForm";
+import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 
@@ -10,8 +11,7 @@ export default async function JoinPage() {
   return (
     <section className="shell grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr]">
       <div>
-        <h1 className="font-serif text-5xl text-indigo">{t(lang, "joinTitle")}</h1>
-        <p className="mt-4 leading-8 text-muted">{t(lang, "joinLead")}</p>
+        <PageBanner title={t(lang, "joinTitle")} lead={t(lang, "joinLead")} />
       </div>
       <JoinForm lang={lang} />
     </section>

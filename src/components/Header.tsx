@@ -43,7 +43,8 @@ export function Header({
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line/80 bg-[#f6f0e6]/95 backdrop-blur">
+    <header className="site-header sticky top-0 z-30">
+      <div className="site-ornament" aria-hidden="true" />
       <div className="shell flex items-center gap-2 py-2 lg:py-3">
         <Link href="/" className="mr-auto min-w-0 no-underline" aria-label="BajgainJotish (बजगाईँ ज्योतिष)">
           <Logo />
@@ -65,7 +66,7 @@ export function Header({
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`nav-bilingual-link no-underline hover:text-gold ${active ? "text-gold" : "text-indigo"}`}
+              className={`nav-bilingual-link no-underline ${active ? "is-active" : ""}`}
             >
               <NavLabel ne={item.ne} en={item.en} />
             </Link>

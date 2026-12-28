@@ -169,7 +169,7 @@ export function LaganPersonalForm({
   const [eldest, setEldest] = useState(values.chudaEldest === "1");
   const [brideFirst, setBrideFirst] = useState(values.brideFirst === "1");
   const [groomFirst, setGroomFirst] = useState(values.groomFirst === "1");
-  const clearHref = `/lagan?bsYear=${year}&bsMonth=${month}${day ? `&day=${day}` : ""}`;
+  const clearHref = ne ? `/lagan?bsYear=${year}&bsMonth=${month}${day ? `&day=${day}` : ""}` : `/lagan?adYear=${year}&adMonth=${month}${day ? `&day=${day}` : ""}`;
   const actions = (
     <div className="lagan-personal-actions">
       <button className="btn btn-primary" type="submit">{ne ? "व्यक्तिगत साइत बनाउनुहोस्" : "Generate personalized sait"}</button>
@@ -180,8 +180,8 @@ export function LaganPersonalForm({
 
   return (
     <form className="lagan-personal" method="get" action="/lagan">
-      <input type="hidden" name="bsYear" value={year} />
-      <input type="hidden" name="bsMonth" value={month} />
+      <input type="hidden" name={ne ? "bsYear" : "adYear"} value={year} />
+      <input type="hidden" name={ne ? "bsMonth" : "adMonth"} value={month} />
       {day ? <input type="hidden" name="day" value={day} /> : null}
       <p className="lagan-personal-lead">{ne ? "पारिवारिक विवरण ऐच्छिक हो। दिएपछि सोही साइतका मिति व्यक्तिगत नियमले फेरि बन्छन्।" : "Family details are optional. When given, that muhurta's dates are rebuilt with the personal rules."}</p>
 

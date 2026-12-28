@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBanner } from "@/components/PageBanner";
 import { QuestionForm } from "@/components/QuestionForm";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -10,8 +11,7 @@ export default async function AskPage() {
   return (
     <section className="shell grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr]">
       <div>
-        <h1 className="font-serif text-5xl text-indigo">{t(lang, "askTitle")}</h1>
-        <p className="mt-4 leading-8 text-muted">{t(lang, "askLead")}</p>
+        <PageBanner title={t(lang, "askTitle")} lead={t(lang, "askLead")} />
       </div>
       <QuestionForm lang={lang} />
     </section>

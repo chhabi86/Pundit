@@ -2,6 +2,7 @@ import React from "react";
 import type { Lang } from "@/lib/site";
 import { t } from "@/lib/i18n";
 import type { Panchang } from "@/lib/jyotish/panchang";
+import { formatGregorian } from "@/lib/patro-day";
 
 export function PanchangCard({
   panchang,
@@ -23,8 +24,8 @@ export function PanchangCard({
   const dinaman = ne ? panchang.dinaman.replace(" h ", " घण्टा ").replace(" min", " मिनेट") : panchang.dinaman;
   const festivals = ne ? panchang.festivalsNe : panchang.festivalsEn;
   const rows: [string, string][] = [
-    [t(lang, "bsDate"), ne ? panchang.bsNe : panchang.bsEn],
-    [t(lang, "adDate"), panchang.day],
+    ...(ne ? [[t(lang, "bsDate"), panchang.bsNe] as [string, string]] : []),
+    [t(lang, "adDate"), ne ? panchang.day : formatGregorian(panchang.day)],
     [t(lang, "vara"), ne ? panchang.varaNe : panchang.varaEn],
     [t(lang, "nepalSambat"), ne ? panchang.nepalSambatNe : panchang.nepalSambatEn],
     [t(lang, "shaka"), ne ? panchang.shakaNe : panchang.shakaEn],
@@ -59,7 +60,7 @@ export function PanchangCard({
   ];
 
   const title = `${t(lang, "panchangTitle")} · ${placeName}`;
-  const heading = ne ? `${panchang.bsNe}, ${panchang.varaNe}` : `${panchang.bsEn}, ${panchang.varaEn}`;
+  const heading = ne ? `${panchang.bsNe}, ${panchang.varaNe}` : `${formatGregorian(panchang.day)}, ${panchang.varaEn}`;
   const clock = (value: string) => {
     const time = value.includes(",") ? value.split(",").pop()?.trim() ?? value : value;
     return ne ? time.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)] ?? digit) : time;
@@ -71,7 +72,7 @@ export function PanchangCard({
     <>
       <p className="mt-3 font-serif text-xl leading-7 text-indigo">{heading}</p>
       <p className="text-sm text-muted">
-        {panchang.day} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
+        {ne ? panchang.day : formatGregorian(panchang.day)} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
       </p>
       <p className="patro-sun-line mt-2 text-sm font-semibold leading-6 text-indigo">{sunLine}</p>
       {festivals.length ? (

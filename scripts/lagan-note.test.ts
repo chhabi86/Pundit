@@ -6,6 +6,7 @@ import { LaganMonth } from "../src/components/LaganMonth";
 import { PanchangCard } from "../src/components/PanchangCard";
 import { panchangForDay } from "../src/lib/jyotish/panchang";
 import { bsToAd } from "../src/lib/jyotish/sambat";
+import { readFileSync } from "node:fs";
 import { placeById } from "../src/lib/places";
 
 test("Patro panchang does not link to the lagan page", () => {
@@ -25,11 +26,11 @@ test("Patro panchang does not link to the lagan page", () => {
 
 test("lagan page hides a muhurta section when that month has no dates", () => {
   const poush = renderToStaticMarkup(
-    createElement(LaganMonth, { lang: "en", place: placeById("etna-oh"), day: bsToAd(2083, 9, 1) }),
+    createElement(LaganMonth, { lang: "ne", place: placeById("etna-oh"), day: bsToAd(2083, 9, 1) }),
   );
-  assert.doesNotMatch(poush, /Bratabandha Muhurat|Bibaha Muhurat/);
-  assert.match(poush, /Pasni \/ Annaprashan/);
-  assert.doesNotMatch(poush, /Chudakarma \/ Chhewar/);
+  assert.doesNotMatch(poush, /व्रतबन्धमुहूर्त|विवाहमुहूर्त/);
+  assert.match(poush, /पास्नी/);
+  assert.doesNotMatch(poush, /चूडाकर्म/);
 
   const magh = renderToStaticMarkup(
     createElement(LaganMonth, { lang: "ne", place: placeById("etna-oh"), day: bsToAd(2083, 10, 1) }),
@@ -45,4 +46,23 @@ test("lagan page hides a muhurta section when that month has no dates", () => {
   );
   assert.match(falgun, /गृहप्रवेश/);
   assert.match(falgun, /चूडाकर्म/);
+});
+
+test("English lagan and patro labels stay on the Gregorian calendar", () => {
+  const day = "2026-12-15";
+  const lagan = renderToStaticMarkup(createElement(LaganMonth, { lang: "en", place: placeById("etna-oh"), day }));
+  assert.match(lagan, /December 2026/);
+  assert.doesNotMatch(lagan, /\b(Baisakh|Jestha|Ashadh|Shrawan|Ashwin|Kartik|Mangsir|Poush|Magh|Falgun|Chaitra|2083)\b/);
+  const patro = renderToStaticMarkup(createElement(PanchangCard, { panchang: panchangForDay(day, placeById("etna-oh")), lang: "en", placeName: "Ohio", collapsible: true, defaultOpen: true }));
+  assert.match(patro, /December 15, 2026/);
+  assert.doesNotMatch(patro, /\b(Baisakh|Jestha|Poush|Magh|Falgun|2083)\b|Bikram Sambat/);
+  const nepali = renderToStaticMarkup(createElement(PanchangCard, { panchang: panchangForDay(day, placeById("etna-oh")), lang: "ne", placeName: "ओहायो", collapsible: true, defaultOpen: true }));
+  assert.match(nepali, /मंसिर/);
+  assert.match(nepali, /2083/);
+});
+
+test("the lagan notice names Muhurta-Bhaskar and Jyotih Sara", () => {
+  const page = readFileSync(new URL("../src/app/(public)/lagan/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /purely based on Muhurta-Bhaskar and Jyotih Sara/);
+  assert.match(page, /मुहूर्त-भास्कर र ज्योतिःसारः मा आधारित छन्/);
 });

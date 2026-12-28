@@ -8,7 +8,21 @@ import { computeDayRashifal } from "@/lib/jyotish/rashifal";
 import { getPlace } from "@/lib/place";
 import { DEFAULT_PLACE_ID } from "@/lib/places";
 import { ensureDay, getDayWithEntries } from "@/lib/rashifal";
+import { RASHI_COLOR } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
+
+const ELEMENT: Record<string, string> = {
+  mesh: "fire", singh: "fire", dhanu: "fire",
+  vrishabh: "earth", kanya: "earth", makar: "earth",
+  mithun: "air", tula: "air", kumbh: "air",
+  kark: "water", vrishchik: "water", meen: "water",
+};
+const SWATCH: Record<string, string> = {
+  red: "#b91c1c", white: "#f8fafc", green: "#15803d", silver: "#94a3b8", saffron: "#d96b16",
+  cream: "#f3e0b5", pink: "#db2777", maroon: "#9b1c31", yellow: "#eab308", blue: "#1d4ed8",
+  grey: "#6b7280", gold: "#c9972c",
+};
+import { formatGregorian } from "@/lib/patro-day";
 import { isDate } from "@/lib/validate";
 
 export const metadata: Metadata = { title: "Rashifal archive" };
@@ -33,7 +47,7 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
   if (!record || record.day.status !== "published") {
     return (
       <section className="shell py-12">
-        <h1 className="font-serif text-4xl text-indigo">{date}</h1>
+        <h1 className="font-serif text-4xl text-indigo">{lang === "ne" ? date : formatGregorian(date)}</h1>
         <p className="card mt-6 p-5">{t(lang, "rashifalMissing")}</p>
         <Link className="btn btn-ghost mt-6" href="/rashifal">
           {t(lang, "rashifalToday")}
@@ -45,18 +59,24 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
   return (
     <section className="shell py-12">
       <p className="text-sm font-semibold text-gold">{t(lang, "rashifalArchive")}</p>
-      <h1 className="mt-2 font-serif text-5xl text-indigo">{date}</h1>
+      <h1 className="mt-2 font-serif text-5xl text-indigo">{lang === "ne" ? date : formatGregorian(date)}</h1>
       <p className="mt-3 text-sm text-muted">
         {record.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")}
       </p>
       <div className="mt-8 grid gap-4">
         {record.entries.map((entry) => {
           const rashi = RASHIS.find((item) => item.id === entry.rashi);
+          const color = RASHI_COLOR[RASHIS.findIndex((item) => item.id === entry.rashi)] ?? RASHI_COLOR[0];
           return (
-            <article key={entry.rashi} className="card p-5">
+            <article key={entry.rashi} className={`card rashi-card rashi-${ELEMENT[entry.rashi] ?? "fire"} p-5`}>
               <h2 className="font-serif text-3xl text-indigo">
+                <span className="rashi-symbol" aria-hidden="true">{rashi?.symbol}</span>
                 {rashi?.roman} · {rashi?.ne} · {rashi?.en}
               </h2>
+              <p className="lucky-pill">
+                <span className="lucky-swatch" style={{ background: SWATCH[color.en] ?? "#c9972c" }} />
+                {lang === "ne" ? `शुभ रङ ${color.ne}` : `Lucky colour ${color.en}`}
+              </p>
               {entry.namakshar ? (
                 <p className="mt-2 text-sm text-muted">
                   {t(lang, "namakshar")}: {lang === "ne" ? namaksharInNepali(entry.namakshar) : entry.namakshar}

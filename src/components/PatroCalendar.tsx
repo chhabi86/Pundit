@@ -1,3 +1,4 @@
+import React from "react";
 import Link from "next/link";
 import { PanchangCard } from "@/components/PanchangCard";
 import { PatroJump } from "@/components/PatroJump";
@@ -5,7 +6,8 @@ import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
-import { BS_MONTHS_EN, BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
+import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
+import { gregorianMonthName } from "@/lib/patro-day";
 import { weekdayIndex } from "@/lib/localtime";
 import { placeLabel, type Place } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -51,14 +53,21 @@ export function PatroCalendar({
   collapsible?: boolean;
 }) {
   const bs = adToBs(day);
-  const length = bsMonthLength(bs.year, bs.month);
-  const firstAd = bsToAd(bs.year, bs.month, 1);
-  const lastAd = bsToAd(bs.year, bs.month, length);
+  const english = lang === "en";
+  const adYear = Number(day.slice(0, 4));
+  const adMonth = Number(day.slice(5, 7));
+  const length = english ? new Date(Date.UTC(adYear, adMonth, 0)).getUTCDate() : bsMonthLength(bs.year, bs.month);
+  const firstAd = english ? `${day.slice(0, 7)}-01` : bsToAd(bs.year, bs.month, 1);
+  const lastAd = english ? `${day.slice(0, 7)}-${String(length).padStart(2, "0")}` : bsToAd(bs.year, bs.month, length);
   const pad = weekdayIndex(firstAd);
   const selected = panchangForDay(day, place);
-  const prev = bs.month === 1 ? { year: bs.year - 1, month: 12 } : { year: bs.year, month: bs.month - 1 };
-  const next = bs.month === 12 ? { year: bs.year + 1, month: 1 } : { year: bs.year, month: bs.month + 1 };
-  const monthName = lang === "ne" ? BS_MONTHS_NE[bs.month - 1] : BS_MONTHS_EN[bs.month - 1];
+  const prev = english
+    ? (adMonth === 1 ? { ad: `${adYear - 1}-12-01` } : { ad: `${adYear}-${String(adMonth - 1).padStart(2, "0")}-01` })
+    : { ad: bsToAd(bs.month === 1 ? bs.year - 1 : bs.year, bs.month === 1 ? 12 : bs.month - 1, 1) };
+  const next = english
+    ? (adMonth === 12 ? { ad: `${adYear + 1}-01-01` } : { ad: `${adYear}-${String(adMonth + 1).padStart(2, "0")}-01` })
+    : { ad: bsToAd(bs.month === 12 ? bs.year + 1 : bs.year, bs.month === 12 ? 1 : bs.month + 1, 1) };
+  const monthName = english ? gregorianMonthName(day) : BS_MONTHS_NE[bs.month - 1];
   const todayKey = today ?? day;
 
   const dayHref = (ad: string, open = false) =>
@@ -77,18 +86,18 @@ export function PatroCalendar({
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <PatroJump lang={lang} year={bs.year} month={bs.month} basePath={basePath} startYear={BS_START_YEAR} endYear={BS_END_YEAR} />
-          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(bsToAd(prev.year, prev.month, 1))}>
+          <PatroJump lang={lang} year={english ? adYear : bs.year} month={english ? adMonth : bs.month} basePath={basePath} startYear={english ? 1944 : BS_START_YEAR} endYear={english ? 2034 : BS_END_YEAR} />
+          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
             {t(lang, "prevMonth")}
           </Link>
-          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(bsToAd(next.year, next.month, 1))}>
+          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(next.ad)}>
             {t(lang, "nextMonth")}
           </Link>
         </div>
       </div>
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <h3 className={`font-serif text-indigo ${sidebar ? "text-2xl" : "text-3xl"}`}>
-          {monthName} {digits(bs.year, lang)}
+      <div className="patro-month-banner mt-4 flex items-end justify-between gap-3">
+        <h3 className={`font-serif ${sidebar ? "text-2xl" : "text-3xl"}`}>
+          {english ? monthName : `${monthName} ${digits(bs.year, lang)}`}
         </h3>
         <p className="text-sm text-muted">
           {firstAd} – {lastAd}
@@ -107,7 +116,7 @@ export function PatroCalendar({
         ))}
         {Array.from({ length }).map((_, index) => {
           const gate = index + 1;
-          const ad = bsToAd(bs.year, bs.month, gate);
+          const ad = english ? `${day.slice(0, 7)}-${String(gate).padStart(2, "0")}` : bsToAd(bs.year, bs.month, gate);
           const info = panchangForDay(ad, place);
           const selectedDay = ad === day;
           const isToday = ad === todayKey;
@@ -116,16 +125,26 @@ export function PatroCalendar({
           const badge = lang === "ne" ? badgeFull : (SHORT_BADGE[badgeFull] ?? badgeFull);
           const festivals = lang === "ne" ? info.festivalsNe : info.festivalsEn;
           const tithiFull = lang === "ne" ? info.tithiNe : info.tithiEn;
+          const badgeEn = info.festivalBadgeEn;
+          const mark = badgeEn === "Ekadashi" || badgeEn === "Ekad."
+            ? "patro-mark-ekadashi"
+            : badgeEn === "Purnima"
+              ? "patro-mark-purnima"
+              : badgeEn === "Amavasya" || badgeEn === "Aunsi"
+                ? "patro-mark-amavasya"
+                : festivals.length
+                  ? "patro-mark-festival"
+                  : "";
           return (
             <Link
               key={ad}
               href={dayHref(ad, true)}
               title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}`}
               aria-current={selectedDay ? "date" : undefined}
-              className={`patro-cell rounded-lg border px-0.5 py-1 no-underline ${selectedDay ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"} ${isToday ? "patro-day-today" : ""} ${saturday && !selectedDay ? "patro-day-sat" : ""}`}
+              className={`patro-cell rounded-lg border px-0.5 py-1 no-underline ${selectedDay ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"} ${isToday ? "patro-day-today" : ""} ${saturday && !selectedDay ? "patro-day-sat" : ""} ${!selectedDay ? mark : ""}`}
             >
-              <span className="block font-serif text-lg leading-none">{digits(gate, lang)}</span>
-              <span className="mt-0.5 block text-[0.62rem] leading-3 opacity-75">{digits(ad.slice(8), lang)}</span>
+              <span className="block font-serif text-lg leading-none">{digits(english ? Number(ad.slice(8)) : gate, lang)}</span>
+              {english ? null : <span className="mt-0.5 block text-[0.62rem] leading-3 opacity-75">{digits(ad.slice(8), lang)}</span>}
               <span className="patro-badge mt-1 block text-[0.58rem] leading-3">{badge}</span>
               {isToday ? <span className="sr-only">{t(lang, "todayMark")}</span> : null}
             </Link>

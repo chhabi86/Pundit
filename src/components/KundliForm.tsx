@@ -111,7 +111,7 @@ export function KundliForm({ lang, placeId }: { lang: Lang; placeId: string }) {
         {error ? <p role="alert">{error}</p> : null}
       </form>
 
-      {chart?.china ? (
+      {chart?.china && lang === "ne" ? (
         <div className="grid gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">

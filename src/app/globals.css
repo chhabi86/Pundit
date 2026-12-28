@@ -1,17 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #1c1712;
-  --muted: #5e564c;
-  --paper: #f6f0e6;
-  --card: #fffaf3;
-  --line: #e2d5c3;
-  --indigo: #1b2744;
-  --indigo-2: #24345a;
-  --gold: #a67c3d;
-  --gold-2: #c4a15a;
-  --saffron: #b4532a;
-  --ok: #1f6b4a;
+  --ink: #24160f;
+  --muted: #5c4336;
+  --paper: #fff6ea;
+  --card: #fffdf8;
+  --line: #e4c48a;
+  --indigo: #1e2952;
+  --indigo-2: #1d3557;
+  --gold: #c9972c;
+  --gold-2: #fde68a;
+  --saffron: #9a3412;
+  --saffron-deep: #9a3412;
+  --crimson: #9b1c31;
+  --teal: #0f766e;
+  --ok: #0f766e;
 }
 
 @theme inline {
@@ -22,6 +25,9 @@
   --color-line: var(--line);
   --color-indigo: var(--indigo);
   --color-gold: var(--gold);
+  --color-saffron: var(--saffron);
+  --color-crimson: var(--crimson);
+  --color-teal: var(--teal);
   --font-sans: var(--font-sans);
   --font-serif: var(--font-serif);
   --font-ne: var(--font-ne);
@@ -34,8 +40,9 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   background:
-    radial-gradient(1200px 500px at 10% -10%, rgba(196, 161, 90, 0.16), transparent 50%),
-    radial-gradient(900px 400px at 100% 0%, rgba(27, 39, 68, 0.08), transparent 46%),
+    radial-gradient(900px 420px at 8% -8%, rgba(232, 122, 30, 0.22), transparent 52%),
+    radial-gradient(760px 380px at 100% 0%, rgba(155, 28, 49, 0.12), transparent 48%),
+    radial-gradient(640px 320px at 70% 100%, rgba(15, 118, 110, 0.08), transparent 50%),
     var(--paper);
   color: var(--ink);
   font-family: var(--font-sans), "Segoe UI", sans-serif;
@@ -127,8 +134,9 @@ a { color: inherit; }
 .card {
   background: var(--card);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--saffron);
   border-radius: 1.1rem;
-  box-shadow: 0 10px 30px rgba(28, 23, 18, 0.04);
+  box-shadow: 0 12px 28px rgba(90, 42, 16, 0.08);
 }
 
 .btn {
@@ -259,22 +267,33 @@ a { color: inherit; }
 }
 
 .btn-primary {
-  background: var(--indigo);
-  color: #f8f1e4;
+  background: var(--crimson);
+  color: #fff8f4;
 }
 
-.btn-primary:hover { background: var(--indigo-2); }
+.btn-primary:hover { background: #7f1528; }
 
 .btn-gold {
-  background: var(--gold);
-  color: #1c1712;
+  background: #f0b429;
+  color: #3b2208;
 }
 
+.btn-gold:hover { background: #e0a21c; }
+
+.btn-saffron {
+  background: var(--saffron-deep);
+  color: #fff8f1;
+}
+
+.btn-saffron:hover { background: #7c2d12; }
+
 .btn-ghost {
-  background: transparent;
-  border-color: var(--line);
+  background: #fffaf2;
+  border-color: #d7b06a;
   color: var(--indigo);
 }
+
+.btn-ghost:hover { border-color: var(--saffron); color: var(--crimson); }
 
 .field {
   display: flex;
@@ -458,7 +477,196 @@ a { color: inherit; }
 
 .mandala {
   background-image:
-    radial-gradient(circle at 92% 8%, transparent 0 28px, rgba(166, 124, 61, 0.16) 29px 30px, transparent 31px),
-    radial-gradient(circle at 92% 8%, transparent 0 48px, rgba(27, 39, 68, 0.08) 49px 50px, transparent 51px);
+    radial-gradient(circle at 92% 8%, transparent 0 28px, rgba(201, 151, 44, 0.28) 29px 30px, transparent 31px),
+    radial-gradient(circle at 92% 8%, transparent 0 48px, rgba(155, 28, 49, 0.12) 49px 50px, transparent 51px);
   background-repeat: no-repeat;
 }
+
+.site-ornament {
+  height: 6px;
+  background: linear-gradient(90deg, #9b1c31, #c2410c 35%, #f0b429 55%, #0f766e 78%, #1e2952);
+}
+
+.site-header {
+  border-bottom: 1px solid #e4c48a;
+  background: rgba(255, 248, 238, 0.96);
+  backdrop-filter: blur(10px);
+}
+
+.nav-bilingual-link {
+  color: var(--indigo);
+  border-radius: 999px;
+  padding: 0.28rem 0.55rem;
+}
+
+.nav-bilingual-link:hover { background: #fff1d6; color: var(--crimson); }
+
+.nav-bilingual-link.is-active {
+  background: var(--crimson);
+  color: #fff8f4;
+}
+
+.nav-bilingual-link.is-active .nav-bilingual-en { color: #fde68a; }
+
+.lang-switch button.is-on {
+  background: var(--crimson);
+  color: #fff;
+}
+
+.site-footer {
+  background: linear-gradient(160deg, #1e2952, #9b1c31);
+  color: #fff6ea;
+  border-top: 4px solid #c9972c;
+}
+
+.site-footer a { color: #fde68a; }
+.site-footer .brand-title { color: #fff8ee; }
+.site-footer-base { border-top: 1px solid rgba(253, 230, 138, 0.35); color: #fde68a; }
+
+.home-hero {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(253, 230, 138, 0.28), transparent 28%),
+    linear-gradient(135deg, #1e2952 0%, #9b1c31 62%, #d96b16 100%);
+  color: #fff8f1;
+}
+
+.home-hero h1 {
+  margin-top: 0.7rem;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  line-height: 1.05;
+  color: #fff8f1;
+}
+
+.hero-kicker {
+  margin: 0;
+  color: #fde68a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hero-lead { margin-top: 1.1rem; max-width: 36rem; font-size: 1.12rem; line-height: 1.7; color: #fff4e4; }
+
+.btn-hero {
+  background: transparent;
+  border-color: #fde68a;
+  color: #fff8f1;
+}
+
+.hero-card { position: relative; color: var(--ink); }
+.hero-card .text-gold { color: #7a4b08; }
+.hero-mandala {
+  position: absolute;
+  right: -1.5rem;
+  top: -1.5rem;
+  width: 9rem;
+  height: 9rem;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.page-banner {
+  margin-bottom: 1rem;
+  padding: 1.2rem 1.3rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(120deg, #1e2952, #9b1c31 70%, #d96b16);
+  color: #fff8f1;
+  box-shadow: 0 12px 28px rgba(30, 41, 82, 0.16);
+}
+
+.page-banner h1 {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: #fff8f1;
+}
+
+.page-banner p { margin: 0.6rem 0 0; max-width: 46rem; line-height: 1.6; color: #fff4e4; }
+
+.patro-month-banner {
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(90deg, #1e2952, #9b1c31);
+  color: #fff8f1;
+}
+
+.patro-month-banner h3, .patro-month-banner p { color: #fff8f1; }
+
+.patro-mark-ekadashi { background: #e7f6f4; border-color: #0f766e; }
+.patro-mark-purnima { background: #fff4cc; border-color: #c9972c; }
+.patro-mark-amavasya { background: #ece8f8; border-color: #1e2952; }
+.patro-mark-festival { background: #fff1e4; border-color: #9a3412; }
+.patro-day-sat:not(.patro-day-active) { background: #fff1f2; }
+
+.rashi-card { border-top-width: 5px; }
+.rashi-fire { border-top-color: #c2410c; }
+.rashi-earth { border-top-color: #0f766e; }
+.rashi-air { border-top-color: #1d4ed8; }
+.rashi-water { border-top-color: #6d28d9; }
+.rashi-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.4rem;
+  border-radius: 999px;
+  background: #fff1d6;
+  color: #9a3412;
+  font-size: 1.1rem;
+}
+.lucky-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #fff6ea;
+  border: 1px solid #e4c48a;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #3b2208;
+}
+.lucky-swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #8a6a32;
+}
+
+.patro-muhurat-grid section { border-top: 4px solid #d96b16; background: #fffdf8; }
+.muhurta-brata { border-top-color: #9b1c31; }
+.muhurta-bibaha { border-top-color: #c9972c; }
+.muhurta-griha { border-top-color: #1e2952; }
+.muhurta-pasni { border-top-color: #c2410c; }
+.muhurta-chuda { border-top-color: #0f766e; }
+.muhurta-shuddhi { border-top-color: #6d28d9; }
+
+.grade-pill {
+  display: inline-flex;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  font-weight: 700;
+}
+.grade-shubham { background: #d9f3ef; color: #0f5f59; }
+.grade-madhyam { background: #fff1cc; color: #7a4b08; }
+.grade-kanishtham { background: #fde8d4; color: #9a3412; }
+
+.match-score {
+  margin-top: 0.7rem;
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f3e0b5;
+}
+.match-score span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #c2410c, #0f766e);
+}
+
+.lagan-card { border-top: 4px solid #c2410c; }

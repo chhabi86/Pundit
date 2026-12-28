@@ -128,6 +128,9 @@ export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
           <h2 className="mt-2 font-serif text-3xl text-indigo">
             {m.totalScore}: {result.total} / {result.max}
           </h2>
+          <div className="match-score" aria-hidden="true">
+            <span style={{ width: `${Math.max(0, Math.min(100, (result.total / result.max) * 100))}%` }} />
+          </div>
           <p className="mt-3 leading-7">{ne ? result.explanationNe : result.explanationEn}</p>
           {result.remedyEn ? (
             <p className="mt-3 leading-7">

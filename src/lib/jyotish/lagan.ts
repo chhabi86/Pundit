@@ -264,24 +264,33 @@ function emptyMonthReason(days: LaganDay[], kind: LaganKind, day: string) {
   };
 }
 
-export function monthMuhurat(day: string, place: Place): MonthMuhurat {
+function adMonthDays(day: string) {
+  const year = Number(day.slice(0, 4));
+  const month = Number(day.slice(5, 7));
+  const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const prefix = day.slice(0, 7);
+  return Array.from({ length }, (_, index) => `${prefix}-${String(index + 1).padStart(2, "0")}`);
+}
+
+export function monthMuhurat(day: string, place: Place, calendar: "bs" | "ad" = "bs"): MonthMuhurat {
   const bs = adToBs(day);
-  const key = `${place.id}:${bs.year}:${bs.month}`;
+  const key = `${place.id}:${calendar}:${calendar === "ad" ? day.slice(0, 7) : `${bs.year}:${bs.month}`}`;
   const cached = monthMuhuratCache.get(key);
   const selectedBibaha = laganForDay(day, place, "bibaha");
   const selectedBratabandha = laganForDay(day, place, "bratabandha");
   if (cached) return { ...cached, selectedBibaha, selectedBratabandha };
 
-  const length = bsMonthLength(bs.year, bs.month);
-  const first = bsToAd(bs.year, bs.month, 1);
-  const last = bsToAd(bs.year, bs.month, length);
+  const adDays = calendar === "ad" ? adMonthDays(day) : null;
+  const length = adDays ? adDays.length : bsMonthLength(bs.year, bs.month);
+  const first = adDays ? adDays[0] : bsToAd(bs.year, bs.month, 1);
+  const last = adDays ? adDays[adDays.length - 1] : bsToAd(bs.year, bs.month, length);
   const bibahaDays: LaganDay[] = [];
   const bratabandhaDays: LaganDay[] = [];
   const bibaha: MuhuratRow[] = [];
   const bratabandha: MuhuratRow[] = [];
   let adhika = false;
   for (let index = 0; index < length; index += 1) {
-    const cursor = bsToAd(bs.year, bs.month, index + 1);
+    const cursor = adDays ? adDays[index] : bsToAd(bs.year, bs.month, index + 1);
     if (isAdhikaMasa(place, cursor)) adhika = true;
     const bibahaDay = laganForDay(cursor, place, "bibaha");
     const brataDay = laganForDay(cursor, place, "bratabandha");

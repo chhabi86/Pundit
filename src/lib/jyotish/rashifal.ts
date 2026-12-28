@@ -27,7 +27,7 @@ export type ComputedRashifal = {
 
 const ORDER = ["surya", "chandra", "mangal", "budha", "guru", "shukra", "shani", "rahu", "ketu"] as const;
 
-const RASHI_COLOR = [
+export const RASHI_COLOR = [
   { en: "red", ne: "रातो" },
   { en: "white", ne: "सेतो" },
   { en: "green", ne: "हरियो" },

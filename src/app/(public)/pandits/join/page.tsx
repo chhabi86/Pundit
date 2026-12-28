@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JoinPanditForm } from "@/components/JoinPanditForm";
+import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 
@@ -10,8 +11,7 @@ export default async function JoinPanditPage() {
   return (
     <section className="shell grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr]">
       <div>
-        <h1 className="font-serif text-5xl text-indigo">{t(lang, "joinPandit")}</h1>
-        <p className="mt-4 leading-8 text-muted">{t(lang, "joinPanditLead")}</p>
+        <PageBanner title={t(lang, "joinPandit")} lead={t(lang, "joinPanditLead")} />
       </div>
       <JoinPanditForm lang={lang} />
     </section>

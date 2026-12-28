@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 
@@ -15,8 +16,7 @@ export default async function ServicesPage() {
   ] as const;
   return (
     <section className="shell py-12">
-      <h1 className="font-serif text-5xl text-indigo">{t(lang, "servicesTitle")}</h1>
-      <p className="mt-4 max-w-3xl text-lg leading-8 text-muted">{t(lang, "servicesLead")}</p>
+      <PageBanner title={t(lang, "servicesTitle")} lead={t(lang, "servicesLead")} />
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {items.map(([title, text]) => (
           <article key={title} className="card p-6">

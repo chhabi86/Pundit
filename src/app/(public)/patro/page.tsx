@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Nepali Patro" };
 export default async function PatroPage({
   searchParams,
 }: {
-  searchParams: Promise<{ day?: string; open?: string; bsYear?: string; bsMonth?: string }>;
+  searchParams: Promise<{ day?: string; open?: string; bsYear?: string; bsMonth?: string; adYear?: string; adMonth?: string }>;
 }) {
   const lang = await getLang();
   const place = await getPlace();

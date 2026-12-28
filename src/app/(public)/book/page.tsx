@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BookingForm } from "@/components/BookingForm";
+import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
@@ -16,8 +17,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   return (
     <section className="shell grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr]">
       <div>
-        <h1 className="font-serif text-5xl text-indigo">{t(lang, "bookTitle")}</h1>
-        <p className="mt-4 leading-8 text-muted">{t(lang, "bookLead")}</p>
+        <PageBanner title={t(lang, "bookTitle")} lead={t(lang, "bookLead")} />
       </div>
       <BookingForm lang={lang} placeId={params.place || place.id} initialJyotishId={params.match === "1" ? "match" : params.jyotish} />
     </section>

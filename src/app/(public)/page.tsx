@@ -54,30 +54,37 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           }),
         }}
       />
-      <section className="shell grid items-center gap-10 py-12 md:grid-cols-[1.15fr_0.85fr] md:py-16">
+      <section className="home-hero">
+        <div className="shell grid items-center gap-10 py-12 md:grid-cols-[1.15fr_0.85fr] md:py-16">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gold">{t(lang, "heroKicker")}</p>
-          <h1 className="mt-3 font-serif text-5xl leading-[1.05] text-indigo md:text-6xl">{t(lang, "heroTitle")}</h1>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-muted">{t(lang, "heroLead")}</p>
+          <p className="hero-kicker">{t(lang, "heroKicker")}</p>
+          <h1>{t(lang, "heroTitle")}</h1>
+          <p className="hero-lead">{t(lang, "heroLead")}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link className="btn btn-primary" href="/ask">
+            <Link className="btn btn-saffron" href="/ask">
               {t(lang, "ctaAsk")}
             </Link>
             <Link className="btn btn-gold" href="/book">
               {t(lang, "ctaBook")}
             </Link>
-            <Link className="btn btn-ghost" href="/rashifal">
+            <Link className="btn btn-hero" href="/rashifal">
               {t(lang, "ctaRashifal")}
             </Link>
-            <Link className="btn btn-ghost" href="/pandits">
+            <Link className="btn btn-hero" href="/pandits">
               {t(lang, "navPandits")}
             </Link>
-            <Link className="btn btn-ghost" href="/temples">
+            <Link className="btn btn-hero" href="/temples">
               {t(lang, "navTemples")}
             </Link>
           </div>
         </div>
-        <div className="card mandala relative overflow-hidden p-7">
+        <div className="card hero-card mandala relative overflow-hidden p-7">
+          <svg className="hero-mandala" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="78" fill="none" stroke="#fde68a" strokeWidth="1.2" />
+            <circle cx="100" cy="100" r="58" fill="none" stroke="#f59e0b" strokeWidth="1" />
+            <circle cx="100" cy="100" r="28" fill="none" stroke="#fde68a" strokeWidth="1.2" />
+            <path d="M100 12v28M100 160v28M12 100h28M160 100h28M38 38l20 20M142 142l20 20M162 38l-20 20M58 142l-20 20" stroke="#fde68a" strokeWidth="1.2" />
+          </svg>
           <p className="text-sm font-semibold text-gold">{SITE_NAME}</p>
           <h2 className="mt-2 font-serif text-3xl text-indigo">{profile.astrologer_name}</h2>
           <p className="mt-3 leading-7 text-muted">{lang === "ne" ? profile.tagline_ne : profile.tagline_en}</p>
@@ -92,6 +99,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
           </dl>
           {profile.is_sample ? <p className="mt-4 text-sm text-muted">{t(lang, "sampleNotice")}</p> : null}
+        </div>
         </div>
       </section>
 

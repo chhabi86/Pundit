@@ -19,7 +19,7 @@ import type { MuhuratRow } from "./lagan";
 
 export type SaitKind = "griha" | "pasni" | "chuda";
 export type GrihaHouse = "new" | "old" | "";
-export type SaitOptions = { grihaHouse?: GrihaHouse };
+export type SaitOptions = { grihaHouse?: GrihaHouse; calendar?: "bs" | "ad" };
 
 const SHUBHA = ["guru", "shukra", "budha"] as const;
 /** Same malefic set as Bratabandha and Bibaha in muhurta-bhaskar.ts. */
@@ -311,12 +311,15 @@ function rowsForSait(day: string, place: Place, kind: SaitKind, options: SaitOpt
 
 export function monthSait(day: string, place: Place, options: SaitOptions = {}) {
   const bs = adToBs(day);
-  const length = bsMonthLength(bs.year, bs.month);
+  const adLength = new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)), 0)).getUTCDate();
+  const length = options.calendar === "ad" ? adLength : bsMonthLength(bs.year, bs.month);
   const griha: MuhuratRow[] = [];
   const pasni: MuhuratRow[] = [];
   const chuda: MuhuratRow[] = [];
   for (let index = 0; index < length; index += 1) {
-    const cursor = bsToAd(bs.year, bs.month, index + 1);
+    const cursor = options.calendar === "ad"
+      ? `${day.slice(0, 7)}-${String(index + 1).padStart(2, "0")}`
+      : bsToAd(bs.year, bs.month, index + 1);
     griha.push(...rowsForSait(cursor, place, "griha", options));
     pasni.push(...rowsForSait(cursor, place, "pasni"));
     chuda.push(...rowsForSait(cursor, place, "chuda"));

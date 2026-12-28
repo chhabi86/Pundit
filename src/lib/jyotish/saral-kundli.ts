@@ -353,6 +353,7 @@ export function buildSaralReport(input: {
   };
 
   return {
+    ad: input.date,
     bs: formatBs(bs, "en"),
     bsNe: formatBs(bs, "ne"),
     shaka,

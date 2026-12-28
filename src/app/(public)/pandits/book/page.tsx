@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageBanner } from "@/components/PageBanner";
 import { PanditBookingForm } from "@/components/PanditBookingForm";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -13,8 +14,7 @@ export default async function PanditBookPage({ searchParams }: { searchParams: P
   return (
     <section className="shell grid gap-8 py-12 lg:grid-cols-[0.8fr_1.2fr]">
       <div>
-        <h1 className="font-serif text-5xl text-indigo">{t(lang, "panditBookTitle")}</h1>
-        <p className="mt-4 leading-8 text-muted">{t(lang, "panditBookLead")}</p>
+        <PageBanner title={t(lang, "panditBookTitle")} lead={t(lang, "panditBookLead")} />
       </div>
       <PanditBookingForm lang={lang} placeId={params.place || place.id} initialPanditId={params.match === "1" ? "match" : params.pandit} />
     </section>

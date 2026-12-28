@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getProfile } from "@/lib/profile";
@@ -11,8 +12,7 @@ export default async function ContactPage() {
   const profile = await getProfile();
   return (
     <section className="shell py-12">
-      <h1 className="font-serif text-5xl text-indigo">{t(lang, "contactTitle")}</h1>
-      <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">{t(lang, "contactLead")}</p>
+      <PageBanner title={t(lang, "contactTitle")} lead={t(lang, "contactLead")} />
       <div className="card mt-8 max-w-xl p-6 leading-8">
         <p className="font-serif text-3xl text-indigo">{profile.astrologer_name}</p>
         <p>

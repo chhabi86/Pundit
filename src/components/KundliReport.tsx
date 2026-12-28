@@ -3,6 +3,7 @@
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
 import { DASHA_PHALA } from "@/lib/jyotish/dasha-phala";
 import { RASHIS } from "@/lib/rashis";
+import { formatGregorian } from "@/lib/patro-day";
 import type { Lang } from "@/lib/site";
 
 type Report = NonNullable<ReturnType<typeof import("@/lib/jyotish/chart").computeKundli>["saral"]>;
@@ -26,7 +27,7 @@ export function KundliReport({ report, lang }: { report: Report; lang: Lang }) {
   return (
     <div className="grid gap-4">
       <Section title={ne ? "जन्म विवरण / इष्टघटी" : "Birth details / Ishta Ghati"}>
-        <p>{ne ? report.bsNe : report.bs} · {ne ? "शक" : "Shaka"} {report.shaka} · {ne ? "कलियुग" : "Kaliyuga"} {report.kaliyuga}</p>
+        <p>{ne ? report.bsNe : formatGregorian(report.ad)} · {ne ? "शक" : "Shaka"} {report.shaka} · {ne ? "कलियुग" : "Kaliyuga"} {report.kaliyuga}</p>
         <p>{ne ? "अयन" : "Ayana"}: {ne ? report.ayana.ne : report.ayana.en}</p>
         <p>{ne ? "महिना राशि" : "Month rashi"}: {ne ? report.monthRashi.ne : report.monthRashi.en}</p>
         <p>{ne ? "दिनमान" : "Dinaman"}: {ne ? report.dinaman.textNe : report.dinaman.text}</p>
