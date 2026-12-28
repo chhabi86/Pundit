@@ -63,13 +63,7 @@ export function adminKeyMatches(candidate: string): boolean {
 
 function signedInOwner(identity: Awaited<ReturnType<typeof getIdentity>>): boolean {
   if (!identity.verified || identity.kind !== "person") return false;
-  // A published app grants this path only when the host marks the app private or team.
-  // A public publish uses the admin key. Local development has no CURSOR_APP_ID.
-  const published = Boolean(process.env.CURSOR_APP_ID?.trim());
-  if (published) {
-    const visibility = (process.env.CURSOR_APP_VISIBILITY ?? process.env.APP_VISIBILITY ?? "").trim();
-    if (visibility !== "private" && visibility !== "team") return false;
-  }
+  // Person identity is issued only for private and team apps. Public apps get no person header.
   if (identity.appVisibility === "private") return true;
   if (identity.appVisibility === "team") {
     return !(requireTeamRole(identity, ["admin"]) instanceof Response);

@@ -68,10 +68,11 @@ function BirthFields({ prefix, lang, title, values, places }: { prefix: string; 
           <input type="time" name={`${prefix}Time`} defaultValue={values[`${prefix}Time`] ?? ""} />
         </Field>
         <div className="lagan-field lagan-place-field">
-          <span>{ne ? "जन्म स्थान" : "Birth place"}</span>
+          <span id={`${prefix}-place-label`}>{ne ? "जन्म स्थान" : "Birth place"}</span>
           <input type="hidden" name={`${prefix}Place`} value={placeId} />
           <input
             role="combobox"
+            aria-labelledby={`${prefix}-place-label`}
             aria-expanded={open}
             aria-autocomplete="list"
             aria-controls={`${prefix}-place-list`}
