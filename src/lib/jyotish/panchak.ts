@@ -1,6 +1,6 @@
 import { addDays, formatLocal, localDate } from "../localtime";
 import type { Place } from "../places";
-import { formatGregorian } from "../patro-day";
+import { adDaySupported, formatGregorian } from "../patro-day";
 import { sunMoonSidereal } from "./ephemeris";
 import { adToBs, formatBs } from "./sambat";
 
@@ -9,6 +9,7 @@ export const PANCHAK_START = 300;
 export const PANCHAK_END = 360;
 
 const NE_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+const utcCache = new Map<string, { start: Date; end: Date }[]>();
 
 export type PanchakWindow = {
   startUtc: Date;
@@ -59,11 +60,16 @@ function crossedEnd(prev: number, next: number) {
   return prev > 180 && next < 180;
 }
 
-function nextCrossing(kind: "start" | "end", from: Date, limitHours: number) {
+function nextCrossing(kind: "start" | "end", from: Date, limitHours: number, until?: Date) {
   let cursor = from;
   let prev = moonSidereal(cursor);
-  for (let step = 0; step < limitHours * 2; step += 1) {
-    const next = new Date(cursor.getTime() + 30 * 60 * 1000);
+  const maxSteps = limitHours * 2;
+  for (let step = 0; step < maxSteps; step += 1) {
+    if (until && cursor >= until) return null;
+    const stepMs = 30 * 60 * 1000;
+    const nextMs = until ? Math.min(cursor.getTime() + stepMs, until.getTime()) : cursor.getTime() + stepMs;
+    if (nextMs <= cursor.getTime()) return null;
+    const next = new Date(nextMs);
     const lon = moonSidereal(next);
     if (kind === "start" ? crossedStart(prev, lon) : crossedEnd(prev, lon)) {
       return findForwardCrossing(kind === "start" ? PANCHAK_START : 360, cursor, next);
@@ -96,17 +102,21 @@ function toPlaceWindow(startUtc: Date, endUtc: Date, place: Place): PanchakWindo
 }
 
 export function panchakWindowsUtc(from: Date, to: Date) {
+  const key = `${from.getTime()}:${to.getTime()}`;
+  const cached = utcCache.get(key);
+  if (cached) return cached.map((window) => ({ start: window.start, end: window.end }));
   const windows: { start: Date; end: Date }[] = [];
   let cursor = from;
   while (cursor < to) {
-    const start = nextCrossing("start", cursor, 24 * 40);
+    const start = nextCrossing("start", cursor, 24 * 40, to);
     if (!start || start > to) break;
     const end = nextCrossing("end", start, 24 * 8);
     if (!end) break;
     windows.push({ start, end });
     cursor = new Date(end.getTime() + 60 * 60 * 1000);
   }
-  return windows;
+  utcCache.set(key, windows);
+  return windows.map((window) => ({ start: window.start, end: window.end }));
 }
 
 export function panchakForMonth(firstAd: string, lastAd: string, place: Place) {
@@ -125,7 +135,10 @@ export function panchakDurationLabel(window: PanchakWindow, lang: "en" | "ne") {
 }
 
 export function panchakDateLabel(day: string, lang: "en" | "ne") {
-  if (lang === "en") return formatGregorian(day);
+  if (lang === "en" || !adDaySupported(day)) {
+    const gregorian = formatGregorian(day);
+    return lang === "ne" ? `${gregorian} ईस्वी` : gregorian;
+  }
   return formatBs(adToBs(day), "ne").replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]);
 }
 

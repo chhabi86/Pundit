@@ -1,6 +1,6 @@
 import { formatLocal, localDate } from "../localtime";
 import type { Place } from "../places";
-import { formatGregorian } from "../patro-day";
+import { adDaySupported, formatGregorian } from "../patro-day";
 import { nakshatraIndex } from "./constants";
 import { sunMoonSidereal } from "./ephemeris";
 import { adToBs, formatBs } from "./sambat";
@@ -118,7 +118,10 @@ export function rohiniDurationLabel(window: RohiniSuryaWindow, lang: "en" | "ne"
 }
 
 export function rohiniDateLabel(day: string, lang: "en" | "ne") {
-  if (lang === "en") return formatGregorian(day);
+  if (lang === "en" || !adDaySupported(day)) {
+    const gregorian = formatGregorian(day);
+    return lang === "ne" ? `${gregorian} ईस्वी` : gregorian;
+  }
   return formatBs(adToBs(day), "ne").replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]);
 }
 

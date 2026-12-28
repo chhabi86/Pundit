@@ -72,10 +72,14 @@ export function PatroCalendar({
     : [];
   const prev = english
     ? { ad: prevMonthDays[0] ?? "" }
-    : { ad: bsToAd(bs.month === 1 ? bs.year - 1 : bs.year, bs.month === 1 ? 12 : bs.month - 1, 1) };
+    : bs.year === BS_START_YEAR && bs.month === 1
+      ? { ad: "" }
+      : { ad: bsToAd(bs.month === 1 ? bs.year - 1 : bs.year, bs.month === 1 ? 12 : bs.month - 1, 1) };
   const next = english
     ? { ad: nextMonthDays[0] ?? "" }
-    : { ad: bsToAd(bs.month === 12 ? bs.year + 1 : bs.year, bs.month === 12 ? 1 : bs.month + 1, 1) };
+    : bs.year === BS_END_YEAR && bs.month === 12
+      ? { ad: "" }
+      : { ad: bsToAd(bs.month === 12 ? bs.year + 1 : bs.year, bs.month === 12 ? 1 : bs.month + 1, 1) };
   const monthName = english ? gregorianMonthName(day) : BS_MONTHS_NE[bs.month - 1];
   const todayKey = today ?? day;
   const rohini = rohiniSuryaForMonth(firstAd, lastAd, place);
@@ -100,10 +104,10 @@ export function PatroCalendar({
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <PatroJump lang={lang} year={english ? adYear : bs.year} month={english ? adMonth : bs.month} basePath={basePath} startYear={english ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={english ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} />
-          {(!english || prev.ad) ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
+          {prev.ad ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
             {t(lang, "prevMonth")}
           </Link> : null}
-          {(!english || next.ad) ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(next.ad)}>
+          {next.ad ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(next.ad)}>
             {t(lang, "nextMonth")}
           </Link> : null}
         </div>

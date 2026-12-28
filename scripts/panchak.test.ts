@@ -8,6 +8,7 @@ import {
   PANCHAK_START,
   moonLongitude,
   panchakEndLine,
+  panchakDateLabel,
   panchakForMonth,
   panchakNoticeLines,
   panchakStartLine,
@@ -85,4 +86,33 @@ test("Panchak notices use Gregorian dates in English and Devanagari labels in Ne
   assert.match(startCard, /Panchak Arambha/);
   assert.match(nepaliCard, /पञ्चक समाप्त/);
   assert.match(nepaliCard, /बजे/);
+});
+
+test("Nepali Panchak labels stay readable when an endpoint is outside the Bikram Sambat table", () => {
+  const place = placeById("np-bagmati");
+  assert.equal(panchakDateLabel("1943-04-10", "ne"), "April 10, 1943 ईस्वी");
+  assert.equal(panchakDateLabel("2034-04-20", "ne"), "April 20, 2034 ईस्वी");
+  assert.match(panchakDateLabel("1943-04-14", "ne"), /[०-९]/);
+  const firstMonth = panchakForMonth("1943-04-14", "1943-04-30", place);
+  assert.ok(firstMonth.length >= 1, "1943-04-14 has no Panchak");
+  for (const [first, last] of [
+    ["1943-04-14", "1943-04-30"],
+    ["2034-04-01", "2034-04-13"],
+  ] as const) {
+    for (const window of panchakForMonth(first, last, place)) {
+      const notice = panchakNoticeLines(window, "ne");
+      assert.match(notice.start, /पञ्चकारम्भ/);
+      assert.match(notice.end, /पञ्चक समाप्त/);
+    }
+  }
+});
+
+test("repeating a month scan reuses the same Panchak windows", () => {
+  const place = placeById("np-bagmati");
+  const first = panchakForMonth("2026-05-01", "2026-05-31", place);
+  const second = panchakForMonth("2026-05-01", "2026-05-31", place);
+  assert.deepEqual(
+    first.map((window) => [window.startUtc.toISOString(), window.endUtc.toISOString()]),
+    second.map((window) => [window.startUtc.toISOString(), window.endUtc.toISOString()]),
+  );
 });
