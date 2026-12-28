@@ -51,7 +51,7 @@ export default async function LaganPage({
         <PatroJump lang={lang} year={bs.year} month={bs.month} basePath="/lagan" startYear={BS_START_YEAR} endYear={BS_END_YEAR} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "day") as [string, string][]).toString()} />
       </div>
       <div className="mt-4">
-        <LaganPersonalForm lang={lang} year={bs.year} month={bs.month} />
+        <LaganPersonalForm lang={lang} year={bs.year} month={bs.month} day={day} values={params} />
       </div>
       <div className="mt-6">
         <LaganMonth lang={lang} place={place} day={day} personal={personal} />

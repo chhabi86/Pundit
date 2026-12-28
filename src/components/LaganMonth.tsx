@@ -56,18 +56,21 @@ function MuhuratList({ rows, lang }: { rows: MuhuratRow[]; lang: Lang }) {
   );
 }
 
-function Section({ title, rows, lang, note }: { title: string; rows: MuhuratRow[]; lang: Lang; note?: string }) {
-  if (!rows.length) return null;
+function Section({ title, rows, lang, note, empty }: { title: string; rows: MuhuratRow[]; lang: Lang; note?: string; empty?: string }) {
+  if (!rows.length && !empty) return null;
   return (
     <section>
       <h3>{title}</h3>
       {note ? <p className="patro-muhurat-note">{note}</p> : null}
-      <MuhuratList rows={rows} lang={lang} />
+      {rows.length ? <MuhuratList rows={rows} lang={lang} /> : <p className="patro-muhurat-note">{empty}</p>}
     </section>
   );
 }
 
 function midpoint(row: MuhuratRow, place: Place) {
+  const startAt = Date.parse(row.startAt);
+  const endAt = Date.parse(row.endAt);
+  if (Number.isFinite(startAt) && Number.isFinite(endAt)) return new Date((startAt + endAt) / 2);
   const start = windowInstant(row.ad, row.start, place.timeZone);
   let endDay = row.ad;
   if (row.end < row.start) {
@@ -126,6 +129,7 @@ export function LaganMonth({ lang, place, day, personal = {} }: { lang: Lang; pl
   const sait = monthSait(day, place);
   const monthName = ne ? BS_MONTHS_NE[month.bsMonth - 1] : BS_MONTHS_EN[month.bsMonth - 1];
   const personalized = ne ? "यी मिति दिइएको विवरणअनुसार व्यक्तिगत रूपमा निकालिएका हुन्।" : "Personalized for the details entered.";
+  const noneLeft = ne ? "दिइएको विवरणअनुसार यस महिना कुनै मिति बाँकी छैन।" : "No dates remain this month for the details entered.";
   const bratabandha = keepLagan(month.bratabandha, place, "bratabandha", personal);
   const bibaha = keepLagan(month.bibaha, place, "bibaha", personal);
   const griha = keepSait(sait.griha, place, "griha", personal);
@@ -146,14 +150,14 @@ export function LaganMonth({ lang, place, day, personal = {} }: { lang: Lang; pl
           {month.adhika ? <p>{ne ? "अधिक मास यस महिना छ" : "Adhika Masa is present this month"}</p> : null}
         </section>
       ) : null}
-      <Section title={ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} note={[
+      <Section title={ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} empty={personal.bratabandha && month.bratabandha.length ? noneLeft : undefined} note={[
         bratabandha.length ? (ne ? "व्रतबन्धमा कृष्ण द्वितीया, तृतीया र पञ्चमी, प्रयोगकर्ताको सेटिङ। आषाढ व्रतबन्ध समुदायको सेटिङ हो; मुहूर्त-भास्कर पृ. ६६ आषाढ छोड्छ।" : "Bratabandha keeps Krishna Dwitiya, Tritiya, and Panchami, the user setting. Ashadh Bratabandha is a community setting; Muhurta-Bhaskar p. 66 leaves Ashadh.") : "",
         personal.bratabandha ? `${personalized} ${ne ? "गुरु, सूर्य, चन्द्र र तारा बल।" : "Guru, Surya, Chandra, and Tara bala."}` : "",
       ].filter(Boolean).join(" ") || undefined} />
-      <Section title={ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={bibaha} lang={lang} note={personal.bibaha ? `${personalized}. ${ne ? "दुलहीको गुरु बल, दुलहाको सूर्य बल, चन्द्र र तारा बल, जेठाको जन्ममास।" : "Bride Guru bala, groom Surya bala, Chandra and Tara bala, and first-born janma masa."}` : undefined} />
-      <Section title={ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={griha} lang={lang} note={personal.griha ? `${personalized}. ${ne ? "वामार्क, ढोकाको तिथि, चन्द्र र तारा बल। ज्योतिःसारले नयाँ र पुरानो घर छुट्याउँदैन।" : "Vamarka, door tithi, Chandra and Tara bala. Jyotih Sara does not distinguish a new house from an old one."}` : undefined} />
-      <Section title={ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={pasni} lang={lang} note={personal.pasni ? `${personalized}. ${ne ? "महिना, जन्म लग्न, जन्म नक्षत्र, चन्द्र र तारा बल।" : "Month window, janma lagna, janma nakshatra, Chandra and Tara bala."}` : undefined} />
-      <Section title={ne ? `चूडाकर्म / छेवर — ${monthName}` : `Chudakarma / Chhewar — ${monthName}`} rows={chuda} lang={lang} note={personal.chuda ? `${personalized}. ${ne ? "विषम वर्ष, गर्भ, जेठो छोरा, जन्म लग्न, चन्द्र र तारा बल।" : "Odd year, pregnancy, eldest son, janma lagna, Chandra and Tara bala."}` : undefined} />
+      <Section title={ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={bibaha} lang={lang} empty={personal.bibaha && month.bibaha.length ? noneLeft : undefined} note={personal.bibaha ? `${personalized}. ${ne ? "दुलहीको गुरु बल, दुलहाको सूर्य बल, चन्द्र र तारा बल, जेठाको जन्ममास।" : "Bride Guru bala, groom Surya bala, Chandra and Tara bala, and first-born janma masa."}` : undefined} />
+      <Section title={ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={griha} lang={lang} empty={personal.griha && sait.griha.length ? noneLeft : undefined} note={personal.griha ? `${personalized}. ${ne ? "वामार्क, ढोकाको तिथि, चन्द्र र तारा बल। ज्योतिःसारले नयाँ र पुरानो घर छुट्याउँदैन।" : "Vamarka, door tithi, Chandra and Tara bala. Jyotih Sara does not distinguish a new house from an old one."}` : undefined} />
+      <Section title={ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={pasni} lang={lang} empty={personal.pasni && sait.pasni.length ? noneLeft : undefined} note={personal.pasni ? `${personalized}. ${ne ? "महिना, जन्म लग्न, जन्म नक्षत्र, चन्द्र र तारा बल।" : "Month window, janma lagna, janma nakshatra, Chandra and Tara bala."}` : undefined} />
+      <Section title={ne ? `चूडाकर्म / छेवर — ${monthName}` : `Chudakarma / Chhewar — ${monthName}`} rows={chuda} lang={lang} empty={personal.chuda && sait.chuda.length ? noneLeft : undefined} note={personal.chuda ? `${personalized}. ${ne ? "विषम वर्ष, गर्भ, जेठो छोरा, जन्म लग्न, चन्द्र र तारा बल।" : "Odd year, pregnancy, eldest son, janma lagna, Chandra and Tara bala."}` : undefined} />
     </div>
   );
 }

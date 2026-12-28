@@ -38,18 +38,22 @@ function houseFrom(from: number, rashi: number) {
 
 export function birthChart(input: BirthInput): BirthChart | null {
   if (!isDate(input.date) || !isTime(input.time) || !input.timeZone) return null;
-  const instant = localToUtc(input.date, input.time, input.timeZone);
-  const moon = sunMoonSidereal(instant);
-  const lagna = Math.floor(lagnaSidereal(instant, input.latitude, input.longitude) / 30);
-  const tithiIndex = Math.floor(((moon.moon - moon.sun + 360) % 360) / 12);
-  const tithi = tithiIndex === 14 ? 15 : tithiIndex === 29 ? 30 : (tithiIndex % 15) + 1;
-  return {
-    lagna,
-    moonRashi: rashiIndex(moon.moon),
-    moonNak: nakshatraIndex(moon.moon),
-    tithi,
-    bsMonth: adToBs(input.date).month,
-  };
+  try {
+    const instant = localToUtc(input.date, input.time, input.timeZone);
+    const moon = sunMoonSidereal(instant);
+    const lagna = Math.floor(lagnaSidereal(instant, input.latitude, input.longitude) / 30);
+    const tithiIndex = Math.floor(((moon.moon - moon.sun + 360) % 360) / 12);
+    const tithi = tithiIndex === 14 ? 15 : tithiIndex === 29 ? 30 : (tithiIndex % 15) + 1;
+    return {
+      lagna,
+      moonRashi: rashiIndex(moon.moon),
+      moonNak: nakshatraIndex(moon.moon),
+      tithi,
+      bsMonth: adToBs(input.date).month,
+    };
+  } catch {
+    return null;
+  }
 }
 
 function monthsBetween(birth: string, day: string) {
@@ -201,10 +205,12 @@ export function readBirth(params: Record<string, string | undefined>, prefix: st
   const time = params[`${prefix}Time`] ?? "";
   if (!date || !time) return null;
   const placeId = params[`${prefix}Place`] ?? "";
-  const lat = Number(params[`${prefix}Lat`]);
-  const lon = Number(params[`${prefix}Lon`]);
-  const tz = params[`${prefix}Tz`] ?? "";
-  if (Number.isFinite(lat) && Number.isFinite(lon) && tz) {
+  const latText = (params[`${prefix}Lat`] ?? "").trim();
+  const lonText = (params[`${prefix}Lon`] ?? "").trim();
+  const lat = Number(latText);
+  const lon = Number(lonText);
+  const tz = (params[`${prefix}Tz`] ?? "").trim();
+  if (latText && lonText && Number.isFinite(lat) && Number.isFinite(lon) && tz) {
     return { date, time, placeId: placeId || "custom", latitude: lat, longitude: lon, timeZone: tz };
   }
   if (!isKnownPlace(placeId)) return null;

@@ -137,6 +137,8 @@ export type MuhuratRow = {
   grade: MuhuratGrade;
   start: string;
   end: string;
+  startAt: string;
+  endAt: string;
   tithi: number;
   paksha: "shukla" | "krishna";
   nak: number;
@@ -237,6 +239,8 @@ function rowsFor(day: string, place: Place, kind: LaganKind): MuhuratRow[] {
     grade: window.grade,
     start: localClock(window.start, place.timeZone),
     end: localClock(window.end, place.timeZone),
+    startAt: window.start.toISOString(),
+    endAt: window.end.toISOString(),
     tithi: window.tithi,
     paksha: window.paksha,
     nak: window.nak,

@@ -8,8 +8,8 @@ import { bsToAd } from "../src/lib/jyotish/sambat";
 import { placeById } from "../src/lib/places";
 
 test("Patro lagan note links to the lagan page and does not list muhurat", () => {
-  const html = renderToStaticMarkup(createElement(LaganNote, { lang: "en" }));
-  assert.match(html, /href="\/lagan"/);
+  const html = renderToStaticMarkup(createElement(LaganNote, { lang: "en", day: "2027-01-20" }));
+  assert.match(html, /href="\/lagan\?day=2027-01-20"/);
   assert.doesNotMatch(html, /Bibaha Muhurat|Bratabandha Muhurat|patro-muhurat-list/);
 });
 
