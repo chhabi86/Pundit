@@ -85,6 +85,22 @@ a { color: inherit; }
   outline-offset: 3px;
 }
 
+.home-hero :focus-visible,
+.site-footer :focus-visible,
+.page-banner :focus-visible,
+.patro-month-banner :focus-visible,
+.btn-primary:focus-visible,
+.nav-bilingual-link.is-active:focus-visible,
+.mobile-nav-link.is-active:focus-visible,
+.lang-switch button.is-on:focus-visible,
+.skip-link:focus-visible {
+  outline-color: #fff8ee;
+}
+
+.home-hero .hero-card :focus-visible {
+  outline-color: #7a4b08;
+}
+
 .skip-link {
   position: absolute;
   left: 1rem;

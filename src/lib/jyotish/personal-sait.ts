@@ -204,7 +204,14 @@ export function personalBibahaFail(bride: BirthChart | null, groom: BirthChart |
 }
 
 export function birthDetailsSubmitted(params: Record<string, string | undefined>, prefix: string) {
-  return Boolean((params[`${prefix}Date`] ?? "").trim() || (params[`${prefix}Time`] ?? "").trim() || (params[`${prefix}Lat`] ?? "").trim() || (params[`${prefix}Lon`] ?? "").trim());
+  return Boolean(
+    (params[`${prefix}Date`] ?? "").trim() ||
+    (params[`${prefix}Time`] ?? "").trim() ||
+    (params[`${prefix}Place`] ?? "").trim() ||
+    (params[`${prefix}Lat`] ?? "").trim() ||
+    (params[`${prefix}Lon`] ?? "").trim() ||
+    (params[`${prefix}Tz`] ?? "").trim(),
+  );
 }
 
 export function readBirth(params: Record<string, string | undefined>, prefix: string): BirthInput | null {

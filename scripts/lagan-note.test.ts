@@ -78,6 +78,14 @@ test("English months stop at the last date in the Bikram Sambat table", () => {
   assert.ok(april.griha.every((row) => row.ad <= "2034-04-13"));
 });
 
+test("dark surfaces keep a light keyboard focus outline", () => {
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /:focus-visible \{\s*outline: 2px solid #7a4b08;/);
+  assert.match(css, /\.home-hero :focus-visible,[\s\S]*outline-color: #fff8ee;/);
+  assert.match(css, /\.site-footer :focus-visible/);
+  assert.match(css, /\.home-hero \.hero-card :focus-visible \{\s*outline-color: #7a4b08;/);
+});
+
 test("the lagan notice names Muhurta-Bhaskar and Jyotih Sara", () => {
   const page = readFileSync(new URL("../src/app/(public)/lagan/page.tsx", import.meta.url), "utf8");
   assert.match(page, /purely based on Muhurta-Bhaskar and Jyotih Sara/);
