@@ -13,6 +13,8 @@ test("March 2026 has a total lunar eclipse", () => {
   assert.match(eclipseTitle(rows[0], "ne"), /चन्द्रग्रहण · खग्रास · दृश्य/);
   assert.equal(eclipseBadge(rows[0], "en"), "Lunar Eclipse");
   assert.ok(rows[0].endUtc.getTime() > rows[0].startUtc.getTime());
+  assert.ok(rows[0].markStartDay <= rows[0].startDay);
+  assert.ok(rows[0].markEndDay >= rows[0].endDay);
 });
 
 test("August 2026 has a solar eclipse and a lunar eclipse", () => {
@@ -24,6 +26,8 @@ test("August 2026 has a solar eclipse and a lunar eclipse", () => {
   assert.ok(lunar);
   assert.equal(solar?.kind, "total");
   assert.equal(solar?.visibleLocally, false);
+  assert.equal(solar?.bounds, "global");
+  assert.ok((solar?.endUtc.getTime() ?? 0) - (solar?.startUtc.getTime() ?? 0) > 30 * 60_000);
   assert.match(eclipseTitle(solar!, "ne"), /सूर्यग्रहण · खग्रास · अदृश्य/);
   assert.match(eclipseTitle(solar!, "en"), /Solar Eclipse · Total · Not visible locally/);
   assert.equal(lunar?.kind, "partial");

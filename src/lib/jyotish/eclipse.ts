@@ -15,7 +15,10 @@ export type EclipseWindow = {
   peakUtc: Date;
   startDay: string;
   endDay: string;
+  markStartDay: string;
+  markEndDay: string;
   peakDay: string;
+  bounds: "local" | "global";
   startClock: string;
   endClock: string;
   days: number;
@@ -71,24 +74,21 @@ function solarVisible(local: Astronomy.LocalSolarEclipseInfo) {
   return local.peak.altitude > 0 || local.partial_begin.altitude > 0 || local.partial_end.altitude > 0;
 }
 
-function globalSolarWindow(peak: Date, global: Astronomy.GlobalSolarEclipseInfo) {
-  const observers: Astronomy.Observer[] = [];
-  if (global.latitude != null && global.longitude != null) {
-    observers.push(new Astronomy.Observer(global.latitude, global.longitude, 0));
-  } else {
-    for (let latitude = -60; latitude <= 60; latitude += 30) {
-      for (let longitude = -180; longitude < 180; longitude += 30) {
-        observers.push(new Astronomy.Observer(latitude, longitude, 0));
-      }
+function globalSolarWindow(peak: Date) {
+  let start: Date | null = null;
+  let end: Date | null = null;
+  for (let latitude = -75; latitude <= 75; latitude += 15) {
+    for (let longitude = -180; longitude < 180; longitude += 15) {
+      const local = localSolarNear(peak, new Astronomy.Observer(latitude, longitude, 0));
+      if (!local || !solarVisible(local)) continue;
+      const begin = local.partial_begin.time.date;
+      const finish = local.partial_end.time.date;
+      if (!start || begin < start) start = begin;
+      if (!end || finish > end) end = finish;
     }
   }
-  for (const observer of observers) {
-    const local = localSolarNear(peak, observer);
-    if (local && solarVisible(local)) {
-      return { start: local.partial_begin.time.date, end: local.partial_end.time.date };
-    }
-  }
-  return { start: peak, end: peak };
+  if (!start || !end || end <= start) return { start: peak, end: new Date(peak.getTime() + 60_000) };
+  return { start, end };
 }
 
 function toWindow(
@@ -99,6 +99,9 @@ function toWindow(
   endUtc: Date,
   peakUtc: Date,
   place: Place,
+  bounds: "local" | "global" = "local",
+  markStartUtc = startUtc,
+  markEndUtc = endUtc,
 ): EclipseWindow {
   const totalMinutes = Math.max(0, Math.round((endUtc.getTime() - startUtc.getTime()) / 60000));
   return {
@@ -108,8 +111,11 @@ function toWindow(
     startUtc,
     endUtc,
     peakUtc,
+    bounds,
     startDay: localDate(startUtc, place.timeZone),
     endDay: localDate(endUtc, place.timeZone),
+    markStartDay: localDate(markStartUtc, place.timeZone),
+    markEndDay: localDate(markEndUtc, place.timeZone),
     peakDay: localDate(peakUtc, place.timeZone),
     startClock: clockOf(formatLocal(startUtc, place.timeZone)),
     endClock: clockOf(formatLocal(endUtc, place.timeZone)),
@@ -120,7 +126,7 @@ function toWindow(
 }
 
 function overlapsMonth(window: EclipseWindow, firstAd: string, lastAd: string) {
-  return window.startDay <= lastAd && window.endDay >= firstAd;
+  return window.markStartDay <= lastAd && window.markEndDay >= firstAd;
 }
 
 export function eclipsesForMonth(firstAd: string, lastAd: string, place: Place) {
@@ -139,7 +145,9 @@ export function eclipsesForMonth(firstAd: string, lastAd: string, place: Place) 
     const semi = lunar.kind === Astronomy.EclipseKind.Penumbral ? lunar.sd_penum : lunar.sd_partial;
     const start = new Date(lunar.peak.date.getTime() - semi * 60_000);
     const end = new Date(lunar.peak.date.getTime() + semi * 60_000);
-    const window = toWindow("lunar", lunarKind(lunar.kind), moonVisibleDuring(start, end, observer), start, end, lunar.peak.date, place);
+    const penumStart = new Date(lunar.peak.date.getTime() - lunar.sd_penum * 60_000);
+    const penumEnd = new Date(lunar.peak.date.getTime() + lunar.sd_penum * 60_000);
+    const window = toWindow("lunar", lunarKind(lunar.kind), moonVisibleDuring(penumStart, penumEnd, observer), start, end, lunar.peak.date, place, "local", penumStart, penumEnd);
     if (overlapsMonth(window, firstAd, lastAd)) windows.push(window);
     lunar = Astronomy.NextLunarEclipse(lunar.peak);
   }
@@ -150,9 +158,9 @@ export function eclipsesForMonth(firstAd: string, lastAd: string, place: Place) 
     const visible = Boolean(local && solarVisible(local));
     const span = visible && local
       ? { start: local.partial_begin.time.date, end: local.partial_end.time.date }
-      : globalSolarWindow(solar.peak.date, solar);
+      : globalSolarWindow(solar.peak.date);
     const kind = visible && local ? solarKind(local.kind) : solarKind(solar.kind);
-    const window = toWindow("solar", kind, visible, span.start, span.end, solar.peak.date, place);
+    const window = toWindow("solar", kind, visible, span.start, span.end, solar.peak.date, place, visible ? "local" : "global");
     if (overlapsMonth(window, firstAd, lastAd)) windows.push(window);
     solar = Astronomy.NextGlobalSolarEclipse(solar.peak);
   }
@@ -163,7 +171,7 @@ export function eclipsesForMonth(firstAd: string, lastAd: string, place: Place) 
 }
 
 export function eclipseOnDay(windows: EclipseWindow[], day: string) {
-  return windows.filter((window) => day >= window.startDay && day <= window.endDay);
+  return windows.filter((window) => day >= window.markStartDay && day <= window.markEndDay);
 }
 
 const KIND_NE: Record<EclipseKindName, string> = {
