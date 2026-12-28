@@ -156,14 +156,15 @@ export function PatroCalendar({
           const rohiniEntry = rohini?.startDay === ad;
           const panchakStart = panchakWindows.find((window) => window.startDay === ad);
           const panchakEnd = panchakWindows.find((window) => window.endDay === ad);
-          const badgeFull = panchakStart
+          const badgeFull = lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn;
+          const badge = lang === "ne" ? badgeFull : (SHORT_BADGE[badgeFull] ?? badgeFull);
+          const eventBadge = panchakStart
             ? (lang === "ne" ? "पञ्चकारम्भ" : "Panchak")
             : panchakEnd
               ? (lang === "ne" ? "पञ्चक समाप्त" : "Panchak end")
               : rohiniEntry
                 ? (lang === "ne" ? "रोहिणी सूर्य" : "Rohini Sun")
-                : (lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn);
-          const badge = lang === "ne" ? badgeFull : (SHORT_BADGE[badgeFull] ?? badgeFull);
+                : "";
           const festivals = lang === "ne" ? info.festivalsNe : info.festivalsEn;
           const rohiniTitle = rohiniEntry && rohini ? ` · ${rohiniEntryLine(rohini, lang)}` : "";
           const panchakTitle = `${panchakStart ? ` · ${panchakStartLine(panchakStart, lang)}` : ""}${panchakEnd ? ` · ${panchakEndLine(panchakEnd, lang)}` : ""}`;
@@ -189,6 +190,7 @@ export function PatroCalendar({
               <span className="block font-serif text-lg leading-none">{digits(english ? Number(ad.slice(8)) : gate, lang)}</span>
               {english ? null : <span className="mt-0.5 block text-[0.62rem] leading-3 opacity-75">{digits(ad.slice(8), lang)}</span>}
               <span className="patro-badge mt-1 block text-[0.58rem] leading-3">{badge}</span>
+              {eventBadge ? <span className="patro-badge mt-0.5 block text-[0.58rem] leading-3">{eventBadge}</span> : null}
               {isToday ? <span className="sr-only">{t(lang, "todayMark")}</span> : null}
             </Link>
           );

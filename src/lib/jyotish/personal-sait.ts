@@ -210,7 +210,8 @@ export function birthDetailsSubmitted(params: Record<string, string | undefined>
     (params[`${prefix}Place`] ?? "").trim() ||
     (params[`${prefix}Lat`] ?? "").trim() ||
     (params[`${prefix}Lon`] ?? "").trim() ||
-    (params[`${prefix}Tz`] ?? "").trim(),
+    (params[`${prefix}Tz`] ?? "").trim() ||
+    (params[`${prefix}PlaceQuery`] ?? "").trim(),
   );
 }
 

@@ -2,7 +2,7 @@ import { formatLocal, localDate } from "../localtime";
 import type { Place } from "../places";
 import { formatGregorian } from "../patro-day";
 import { nakshatraIndex } from "./constants";
-import { grahaPositions } from "./ephemeris";
+import { sunMoonSidereal } from "./ephemeris";
 import { adToBs, formatBs } from "./sambat";
 
 /** Rohini is the fourth nakshatra: 40°00′ to 53°20′ sidereal. */
@@ -28,9 +28,7 @@ export type RohiniSuryaWindow = {
 };
 
 function sunSidereal(date: Date) {
-  const sun = grahaPositions(date).find((item) => item.id === "surya");
-  if (!sun) throw new Error("Sun missing");
-  return sun.sidereal;
+  return sunMoonSidereal(date).sun;
 }
 
 function findSunCrossing(target: number, from: Date, to: Date) {
@@ -99,6 +97,10 @@ export function rohiniSuryaForPlace(year: number, place: Place): RohiniSuryaWind
 }
 
 export function rohiniSuryaForMonth(firstAd: string, lastAd: string, place: Place) {
+  const startMonth = Number(firstAd.slice(5, 7));
+  const endMonth = Number(lastAd.slice(5, 7));
+  const nearRohini = [startMonth, endMonth].some((month) => month >= 4 && month <= 7);
+  if (!nearRohini) return null;
   const years = new Set([Number(firstAd.slice(0, 4)), Number(lastAd.slice(0, 4))]);
   if (Number(firstAd.slice(5, 7)) <= 2) years.add(Number(firstAd.slice(0, 4)) - 1);
   for (const year of years) {

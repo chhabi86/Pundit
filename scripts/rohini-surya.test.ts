@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { PanchangCard } from "../src/components/PanchangCard";
 import { nakshatraIndex } from "../src/lib/jyotish/constants";
 import { panchangForDay } from "../src/lib/jyotish/panchang";
-import { grahaPositions } from "../src/lib/jyotish/ephemeris";
+import { sunMoonSidereal } from "../src/lib/jyotish/ephemeris";
 import {
   ROHINI_END,
   ROHINI_START,
@@ -19,7 +19,7 @@ import { localDate } from "../src/lib/localtime";
 import { placeById } from "../src/lib/places";
 
 function sunAt(date: Date) {
-  return grahaPositions(date).find((item) => item.id === "surya")?.sidereal ?? 0;
+  return sunMoonSidereal(date).sun;
 }
 
 for (const year of [2021, 2026, 2027]) {

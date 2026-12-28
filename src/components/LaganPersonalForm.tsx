@@ -75,6 +75,7 @@ function BirthFields({ prefix, lang, title, values, places }: { prefix: string; 
         >
           <span id={`${prefix}-place-label`}>{ne ? "जन्म स्थान" : "Birth place"}</span>
           <input type="hidden" name={`${prefix}Place`} value={placeId} />
+          <input type="hidden" name={`${prefix}PlaceQuery`} value={placeId ? "" : query.trim()} />
           <input
             role="combobox"
             aria-labelledby={`${prefix}-place-label`}

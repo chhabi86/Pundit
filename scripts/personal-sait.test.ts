@@ -94,6 +94,8 @@ test("out-of-range coordinates are rejected and a date before birth is not a Chu
   assert.equal(readBirth({ pasniTz: "America/New_York" }, "pasni"), null);
   assert.equal(readBirth({ pasniPlace: "etna-oh" }, "pasni"), null);
   assert.equal(birthDetailsSubmitted({ pasniDate: "", pasniTime: "", pasniPlace: "", pasniLat: "", pasniLon: "", pasniTz: "" }, "pasni"), false);
+  assert.equal(birthDetailsSubmitted({ pasniPlaceQuery: "Kathmandu" }, "pasni"), true);
+  assert.equal(readBirth({ pasniDate: "2026-06-15", pasniTime: "10:00", pasniPlaceQuery: "Kathmandu" }, "pasni"), null);
   const chart = birthChart(child);
   assert.ok(chart);
   assert.equal(personalChudaFail({ ...child, pregnant: false, pregnancyMonth: 0, eldest: false }, chart, "2026-01-15", new Date("2026-01-15T18:00:00Z"), 1, 3), "Before birth");
