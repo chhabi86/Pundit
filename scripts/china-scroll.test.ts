@@ -80,4 +80,10 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(english, new RegExp(`>${china.lagnaChart[0].rashiNumber}<`));
   assert.match(nepali, new RegExp(`>${china.moonChart[0].rashi}<`));
   assert.match(english, new RegExp(`>${china.moonChart[0].rashiNumber}<`));
+  assert.match(nepali, /योगिनी भुक्त[\s\S]*संवत्/);
+  assert.doesNotMatch(nepali, /त्रिभागी भुक्त[\s\S]*संवत्[\s\S]*योगिनी दशा/);
+  assert.doesNotMatch(nepali, /विंशोत्तरी भुक्त[\s\S]*संवत्/);
+  assert.match(english, /Yogini with dates[\s\S]*Ends/);
+  assert.doesNotMatch(english, /Tribhagi with dates[\s\S]*Ends[\s\S]*Yogini Dasha/);
+  assert.doesNotMatch(english, /Vimshottari with dates[\s\S]*Ends/);
 });

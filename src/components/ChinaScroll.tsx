@@ -277,11 +277,11 @@ export function ChinaScroll({
         <DashaTable
           title={ne ? "त्रिभागी भुक्त" : "Tribhagi with dates"}
           note={ne ? china.tribhagiBalance : china.tribhagiBalanceEn}
-          labels={ne ? ["", "वर्ष", "महिना", "जम्मा वर्ष", "जम्मा महिना", "संवत्"] : ["", "Years", "Months", "Age years", "Age months", "Ends"]}
+          labels={ne ? ["", "वर्ष", "महिना", "जम्मा वर्ष", "जम्मा महिना"] : ["", "Years", "Months", "Age years", "Age months"]}
           columns={china.tribhagiBhukta.map((row) =>
             ne
-              ? [row.short, row.years, row.months, row.totalYears, row.totalMonths, row.samvat]
-              : [enGraha(row.shortEn), row.yearsEn, row.monthsEn, row.totalYearsEn, row.totalMonthsEn, row.endIso],
+              ? [row.short, row.years, row.months, row.totalYears, row.totalMonths]
+              : [enGraha(row.shortEn), row.yearsEn, row.monthsEn, row.totalYearsEn, row.totalMonthsEn],
           )}
         />
       </DashaSection>
@@ -315,9 +315,9 @@ export function ChinaScroll({
         <DashaTable
           title={ne ? "विंशोत्तरी भुक्त" : "Vimshottari with dates"}
           note={ne ? china.vimshottariBalance : china.vimshottariBalanceEn}
-          labels={ne ? ["", "वर्ष", "महिना", "संवत्"] : ["", "Years", "Months", "Ends"]}
+          labels={ne ? ["", "वर्ष", "महिना"] : ["", "Years", "Months"]}
           columns={china.vimshottariBhukta.map((row) =>
-            ne ? [row.short, row.years, row.months, row.samvat] : [enGraha(row.shortEn), row.yearsEn, row.monthsEn, row.endIso],
+            ne ? [row.short, row.years, row.months] : [enGraha(row.shortEn), row.yearsEn, row.monthsEn],
           )}
         />
       </DashaSection>
