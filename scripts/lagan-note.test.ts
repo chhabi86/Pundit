@@ -72,6 +72,8 @@ test("English months stop at the last date in the Bikram Sambat table", () => {
   assert.equal(patroDayFromParams({ adYear: "2034", adMonth: "5" }, "2026-12-15"), "2026-12-15");
   assert.equal(patroDayFromParams({ day: "2034-04-14" }, "2026-12-15"), "2026-12-15");
   assert.equal(patroDayFromParams({ adYear: "2034", adMonth: "4" }, "2026-12-15"), "2034-04-01");
+  assert.equal(patroDayFromParams({ adYear: "1943", adMonth: "4" }, "2026-12-15"), "1943-04-14");
+  assert.equal(patroDayFromParams({ adYear: "1943", adMonth: "3" }, "2026-12-15"), "2026-12-15");
   const april = monthSait("2034-04-01", placeById("etna-oh"), { calendar: "ad" });
   assert.ok(april.griha.every((row) => row.ad <= "2034-04-13"));
 });

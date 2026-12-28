@@ -62,11 +62,17 @@ export function PatroCalendar({
   const lastAd = english ? englishDays[englishDays.length - 1] : bsToAd(bs.year, bs.month, length);
   const pad = weekdayIndex(firstAd);
   const selected = panchangForDay(day, place);
+  const prevMonthDays = english
+    ? adMonthDays(adMonth === 1 ? adYear - 1 : adYear, adMonth === 1 ? 12 : adMonth - 1)
+    : [];
+  const nextMonthDays = english
+    ? adMonthDays(adMonth === 12 ? adYear + 1 : adYear, adMonth === 12 ? 1 : adMonth + 1)
+    : [];
   const prev = english
-    ? (adMonth === 1 ? { ad: `${adYear - 1}-12-01` } : { ad: `${adYear}-${String(adMonth - 1).padStart(2, "0")}-01` })
+    ? { ad: prevMonthDays[0] ?? "" }
     : { ad: bsToAd(bs.month === 1 ? bs.year - 1 : bs.year, bs.month === 1 ? 12 : bs.month - 1, 1) };
   const next = english
-    ? (adMonth === 12 ? { ad: `${adYear + 1}-01-01` } : { ad: `${adYear}-${String(adMonth + 1).padStart(2, "0")}-01` })
+    ? { ad: nextMonthDays[0] ?? "" }
     : { ad: bsToAd(bs.month === 12 ? bs.year + 1 : bs.year, bs.month === 12 ? 1 : bs.month + 1, 1) };
   const monthName = english ? gregorianMonthName(day) : BS_MONTHS_NE[bs.month - 1];
   const todayKey = today ?? day;
@@ -87,11 +93,11 @@ export function PatroCalendar({
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <PatroJump lang={lang} year={english ? adYear : bs.year} month={english ? adMonth : bs.month} basePath={basePath} startYear={english ? 1944 : BS_START_YEAR} endYear={english ? 2034 : BS_END_YEAR} />
-          {(!english || prev.ad >= AD_TABLE_START) ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
+          <PatroJump lang={lang} year={english ? adYear : bs.year} month={english ? adMonth : bs.month} basePath={basePath} startYear={english ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={english ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} />
+          {(!english || prev.ad) ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
             {t(lang, "prevMonth")}
           </Link> : null}
-          {(!english || next.ad <= AD_TABLE_END) ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(next.ad)}>
+          {(!english || next.ad) ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(next.ad)}>
             {t(lang, "nextMonth")}
           </Link> : null}
         </div>

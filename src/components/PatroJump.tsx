@@ -32,10 +32,12 @@ export function PatroJump({
 }) {
   const router = useRouter();
   const months = lang === "ne" ? MONTHS_NE : MONTHS_EN;
+  const firstMonth = lang === "en" && year === 1943 ? 4 : 1;
   const lastMonth = lang === "en" && year === 2034 ? 4 : 12;
   const go = (nextYear: number, nextMonth: number) => {
+    const monthStart = lang === "en" && nextYear === 1943 ? 4 : 1;
     const monthLimit = lang === "en" && nextYear === 2034 ? 4 : 12;
-    const safeMonth = Math.min(nextMonth, monthLimit);
+    const safeMonth = Math.min(Math.max(nextMonth, monthStart), monthLimit);
     const query = lang === "ne" ? `bsYear=${nextYear}&bsMonth=${safeMonth}` : `adYear=${nextYear}&adMonth=${safeMonth}`;
     router.push(`${basePath}?${query}${extraQuery ? `&${extraQuery}` : ""}`);
   };
@@ -54,8 +56,8 @@ export function PatroJump({
       <label>
         {lang === "ne" ? "महिना" : "Month"}
         <select value={month} onChange={(event) => go(year, Number(event.target.value))}>
-          {months.slice(0, lastMonth).map((name, index) => (
-            <option key={name} value={index + 1}>
+          {months.slice(firstMonth - 1, lastMonth).map((name, index) => (
+            <option key={name} value={firstMonth + index}>
               {name}
             </option>
           ))}
