@@ -1,10 +1,14 @@
 import React from "react";
 import Link from "next/link";
 import { PanchangCard } from "@/components/PanchangCard";
+import { PatroDayScroll } from "@/components/PatroDayScroll";
 import { PatroJump } from "@/components/PatroJump";
 import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
+import { patroDayExtras } from "@/lib/jyotish/patro-day-details";
+import { localClock, windowsForDay } from "@/lib/jyotish/muhurta-bhaskar";
+import { isAdhikaMasa } from "@/lib/jyotish/lagan";
 import { eclipseBadge, eclipseContactLabel, eclipseDurationLabel, eclipseOnDay, eclipseTitle, eclipsesForMonth } from "@/lib/jyotish/eclipse";
 import { panchakDateLabel, panchakDurationLabel, panchakEndLine, panchakForMonth, panchakStartLine } from "@/lib/jyotish/panchak";
 import { rohiniDateLabel, rohiniDurationLabel, rohiniEntryLine, suryaNakshatraBadge, suryaNakshatraForMonth, suryaNakshatraTitle } from "@/lib/jyotish/rohini-surya";
@@ -88,6 +92,18 @@ export function PatroCalendar({
   const eclipseWindows = eclipsesForMonth(firstAd, lastAd, place);
   const selectedEclipses = eclipseOnDay(eclipseWindows, day);
   const selectedPanchak = panchakWindows.filter((window) => day === window.startDay || day === window.endDay);
+  const extras = basePath === "/patro" ? patroDayExtras(day, place, selected) : undefined;
+  const adhika = basePath === "/patro" ? isAdhikaMasa(place, day) : false;
+  const sait = basePath === "/patro"
+    ? (["bibaha", "bratabandha"] as const).flatMap((kind) =>
+        windowsForDay(day, place, kind, adhika).windows.map((window) => {
+          const start = localClock(window.start, place.timeZone);
+          const end = localClock(window.end, place.timeZone);
+          const name = kind === "bibaha" ? (lang === "ne" ? "विवाह" : "Bibaha") : lang === "ne" ? "व्रतबन्ध" : "Bratabandha";
+          return `${name} ${start}–${end}`;
+        }),
+      )
+    : [];
   const selectedSurya = suryaWindows.filter((window) => {
     if (window.startDay === day) return true;
     if (day > window.startDay && day < window.endDay) return true;
@@ -97,9 +113,11 @@ export function PatroCalendar({
   const showPanchang = basePath !== "/patro";
   const selectedDate = selectedPatroDate(day, lang, selected.bsNe, selected.varaNe, weekdayIndex(day));
   const dayHref = (ad: string, open = false) =>
-    showPanchang
-      ? `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`
-      : `${basePath}?day=${ad}`;
+    basePath === "/patro"
+      ? `${basePath}?day=${ad}#patro-day-details`
+      : showPanchang
+        ? `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`
+        : `${basePath}?day=${ad}`;
 
   return (
     <section className={sidebar ? "patro-sidebar" : basePath === "/patro" ? "patro-page shell py-3" : "shell py-8"}>
@@ -246,6 +264,27 @@ export function PatroCalendar({
           );
         })}
       </div>
+      {basePath === "/patro" ? (
+        <div id="patro-day-details" className="patro-day-details">
+          <PatroDayScroll day={day} />
+          <PanchangCard
+            panchang={selected}
+            lang={lang}
+            placeName={placeLabel(place, lang)}
+            surya={selectedSurya}
+            panchak={selectedPanchak}
+            extras={extras}
+            sait={sait}
+          />
+          {selectedEclipses.length ? (
+            <ul className="mt-3 grid gap-1 text-sm">
+              {selectedEclipses.map((window) => (
+                <li key={`${window.body}-${window.peakUtc.toISOString()}`}>{eclipseTitle(window, lang)}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
       {basePath === "/patro" ? <SunriseGrahas panchang={selected} lang={lang} compact /> : null}
       {showPanchang ? (
         <PanchangCard

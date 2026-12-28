@@ -113,6 +113,7 @@ a { color: inherit; }
   margin-inline: auto;
 }
 
+.patro-day-details { scroll-margin-top: 28rem; }
 .panchang-fold > summary {
   list-style: none;
 }

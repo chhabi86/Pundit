@@ -5,6 +5,7 @@ import type { Panchang } from "@/lib/jyotish/panchang";
 import { formatGregorian } from "@/lib/patro-day";
 import { panchakEndLine, panchakNoticeLines, panchakStartLine, type PanchakWindow } from "@/lib/jyotish/panchak";
 import { rohiniEntryLine, rohiniNoticeLines, type SuryaNakshatraWindow } from "@/lib/jyotish/rohini-surya";
+import type { PatroDayExtras } from "@/lib/jyotish/patro-day-details";
 
 export function PanchangCard({
   panchang,
@@ -15,6 +16,8 @@ export function PanchangCard({
   defaultOpen = false,
   surya = [],
   panchak = [],
+  extras,
+  sait = [],
 }: {
   panchang: Panchang;
   lang: Lang;
@@ -24,29 +27,36 @@ export function PanchangCard({
   defaultOpen?: boolean;
   surya?: SuryaNakshatraWindow[];
   panchak?: PanchakWindow[];
+  extras?: PatroDayExtras;
+  sait?: string[];
 }) {
   const ne = lang === "ne";
   const ghadi = (value: string) => (ne ? value.replace("ghadi", "घडी").replace("pala", "पला") : value);
   const dinaman = ne ? panchang.dinaman.replace(" h ", " घण्टा ").replace(" min", " मिनेट") : panchang.dinaman;
   const festivals = ne ? panchang.festivalsNe : panchang.festivalsEn;
   const rows: [string, string][] = [
-    ...(ne ? [[t(lang, "bsDate"), panchang.bsNe] as [string, string]] : []),
+    [t(lang, "bsDate"), ne ? panchang.bsNe : panchang.bsEn],
     [t(lang, "adDate"), ne ? panchang.day : formatGregorian(panchang.day)],
     [t(lang, "vara"), ne ? panchang.varaNe : panchang.varaEn],
     [t(lang, "nepalSambat"), ne ? panchang.nepalSambatNe : panchang.nepalSambatEn],
     [t(lang, "shaka"), ne ? panchang.shakaNe : panchang.shakaEn],
-    [t(lang, "lunarMonth"), ne ? panchang.lunarMonthNe : panchang.lunarMonthEn],
+    [ne ? "विक्रम संवत्" : "Vikram Samvat", String(panchang.bsYear)],
+    [t(lang, "lunarMonth"), `${ne ? panchang.lunarMonthNe : panchang.lunarMonthEn} · ${ne ? "पूर्णिमान्त" : "Purnimanta"}`],
+    ...(extras ? [
+      [ne ? "ऋतु" : "Ritu", ne ? extras.rituNe : extras.rituEn],
+      [ne ? "अयन" : "Ayana", ne ? extras.ayanaNe : extras.ayanaEn],
+    ] as [string, string][] : []),
     [t(lang, "paksha"), ne ? panchang.pakshaNe : panchang.pakshaEn],
     [
       t(lang, "tithi"),
-      `${ne ? panchang.tithiNe : panchang.tithiEn} · ${t(lang, "ends")} ${panchang.tithiEndsNpt} · ${ghadi(panchang.tithiEndsGhadi)}`,
+      `${ne ? panchang.tithiNe : panchang.tithiEn} · ${t(lang, "ends")} ${panchang.tithiEndsNpt} · ${ghadi(panchang.tithiEndsGhadi)}${extras && (ne ? extras.nextTithiNe : extras.nextTithiEn) ? ` · ${ne ? "त्यसपछि" : "then"} ${ne ? extras.nextTithiNe : extras.nextTithiEn}` : ""}`,
     ],
     [
       t(lang, "nakshatra"),
-      `${ne ? panchang.nakshatraNe : panchang.nakshatraEn}, ${t(lang, "pada")} ${panchang.nakshatraPada} · ${t(lang, "ends")} ${panchang.nakshatraEndsNpt} · ${ghadi(panchang.nakshatraEndsGhadi)}`,
+      `${ne ? panchang.nakshatraNe : panchang.nakshatraEn}, ${t(lang, "pada")} ${panchang.nakshatraPada} · ${t(lang, "ends")} ${panchang.nakshatraEndsNpt} · ${ghadi(panchang.nakshatraEndsGhadi)}${extras && (ne ? extras.nextNakshatraNe : extras.nextNakshatraEn) ? ` · ${ne ? "त्यसपछि" : "then"} ${ne ? extras.nextNakshatraNe : extras.nextNakshatraEn}` : ""}`,
     ],
-    [t(lang, "yoga"), `${ne ? panchang.yogaNe : panchang.yogaEn} · ${t(lang, "ends")} ${panchang.yogaEndsNpt} · ${ghadi(panchang.yogaEndsGhadi)}`],
-    [t(lang, "karana"), `${ne ? panchang.karanaNe : panchang.karanaEn} · ${t(lang, "ends")} ${panchang.karanaEndsNpt} · ${ghadi(panchang.karanaEndsGhadi)}`],
+    [t(lang, "yoga"), `${ne ? panchang.yogaNe : panchang.yogaEn} · ${t(lang, "ends")} ${panchang.yogaEndsNpt} · ${ghadi(panchang.yogaEndsGhadi)}${extras && (ne ? extras.nextYogaNe : extras.nextYogaEn) ? ` · ${ne ? "त्यसपछि" : "then"} ${ne ? extras.nextYogaNe : extras.nextYogaEn}` : ""}`],
+    [t(lang, "karana"), `${ne ? panchang.karanaNe : panchang.karanaEn} · ${t(lang, "ends")} ${panchang.karanaEndsNpt} · ${ghadi(panchang.karanaEndsGhadi)}${extras && (ne ? extras.nextKaranaNe : extras.nextKaranaEn) ? ` · ${ne ? "त्यसपछि" : "then"} ${ne ? extras.nextKaranaNe : extras.nextKaranaEn}` : ""}`],
     [
       t(lang, "moonRashi"),
       `${ne ? panchang.moonRashiNe : `${panchang.moonRashiRoman} · ${panchang.moonRashiEn}`} · ${t(lang, "ends")} ${panchang.moonRashiEndsNpt} · ${ghadi(panchang.moonRashiEndsGhadi)}`,
@@ -55,7 +65,8 @@ export function PanchangCard({
     [t(lang, "namakshar"), ne ? panchang.moonNamaksharNe || panchang.moonNamakshar : panchang.moonNamakshar],
     [t(lang, "sunrise"), panchang.sunriseNpt],
     [t(lang, "sunset"), panchang.sunsetLocal],
-    [t(lang, "dinaman"), dinaman],
+    [t(lang, "dinaman"), extras ? `${dinaman} · ${ghadi(extras.dinamanGhadi)}` : dinaman],
+    ...(extras ? [[ne ? "रात्रिमान" : "Ratriman", ghadi(extras.ratrimanGhadi)] as [string, string]] : []),
     [t(lang, "moonrise"), panchang.moonriseLocal],
     [t(lang, "moonset"), panchang.moonsetLocal],
     [t(lang, "ayanamsa"), `${panchang.ayanamsa.toFixed(4)}°`],
@@ -63,6 +74,14 @@ export function PanchangCard({
     [t(lang, "yamaganda"), panchang.yamagandaEn],
     [t(lang, "gulika"), panchang.gulikaEn],
     [t(lang, "abhijit"), panchang.abhijitEn],
+    ...(extras ? [
+      [ne ? "ब्रह्म मुहूर्त" : "Brahma Muhurta", extras.brahmaEn],
+      [ne ? "दिशाशूल" : "Dishashool", ne ? extras.dishashoolNe : extras.dishashoolEn],
+      [ne ? "चन्द्रवास" : "Chandra vaas", ne ? extras.chandraVaasNe : extras.chandraVaasEn],
+    ] as [string, string][] : []),
+    ...(extras?.bhadraEn.length ? [[ne ? "भद्रा / विष्टि" : "Bhadra / Vishti", extras.bhadraEn.join("; ")] as [string, string]] : []),
+    ...(extras?.sankrantiEn ? [[ne ? "संक्रान्ति" : "Sankranti", ne ? extras.sankrantiNe : extras.sankrantiEn] as [string, string]] : []),
+    ...(sait.length ? [[ne ? "साइत" : "Sait", sait.join("; ")] as [string, string]] : []),
   ];
 
   const title = `${t(lang, "panchangTitle")} · ${placeName}`;

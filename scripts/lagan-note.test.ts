@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { LaganMonth } from "../src/components/LaganMonth";
 import { PanchangCard } from "../src/components/PanchangCard";
 import { panchangForDay } from "../src/lib/jyotish/panchang";
+import { patroDayExtras } from "../src/lib/jyotish/patro-day-details";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { readFileSync } from "node:fs";
 import { monthSait } from "../src/lib/jyotish/jyotih-sara-sait";
@@ -25,6 +26,67 @@ test("Patro panchang does not link to the lagan page", () => {
     }));
     assert.doesNotMatch(html, /\/lagan|See Lagan|View Lagan|लगन र साइत हेर्नुहोस्|patro-lagan-status/);
   }
+});
+
+test("Patro day details open under the calendar without the old fold", () => {
+  const source = readFileSync(new URL("../src/components/PatroCalendar.tsx", import.meta.url), "utf8");
+  assert.match(source, /id="patro-day-details"/);
+  assert.match(source, /basePath === "\/patro" \? <SunriseGrahas/);
+  assert.ok(source.indexOf("patro-day-details") < source.indexOf("SunriseGrahas panchang={selected} lang={lang} compact"));
+  const place = placeById("etna-oh");
+  const panchang = panchangForDay("2026-12-28", place);
+  const english = renderToStaticMarkup(createElement(PanchangCard, {
+    panchang,
+    lang: "en",
+    placeName: "Ohio",
+    extras: patroDayExtras("2026-12-28", place, panchang),
+  }));
+  assert.doesNotMatch(english, /panchang-fold/);
+  assert.match(english, /December 28, 2026/);
+  assert.match(english, /2083|Vikram Samvat/);
+  assert.match(english, /Brahma Muhurta/);
+  assert.match(english, /Dishashool/);
+  assert.match(english, /Ratriman/);
+  assert.match(english, /Sunrise/);
+  assert.match(english, /Sunset/);
+  assert.match(english, /Tithi/);
+  assert.match(english, /ghadi/);
+  assert.match(english, /Nakshatra/);
+  assert.match(english, /Yoga/);
+  assert.match(english, /Karana/);
+  assert.match(english, /Abhijit/);
+  const nepali = renderToStaticMarkup(createElement(PanchangCard, {
+    panchang,
+    lang: "ne",
+    placeName: "ओहायो",
+    extras: patroDayExtras("2026-12-28", place, panchang),
+  }));
+  assert.match(nepali, /2083|२०८३/);
+  assert.match(nepali, /पुस|पौष|गते/);
+});
+
+test("patro day details follow the selected place timezone", () => {
+  const day = "2026-12-28";
+  const ohio = panchangForDay(day, placeById("etna-oh"));
+  const bagmati = panchangForDay(day, placeById("np-bagmati"));
+  assert.equal(ohio.timeZone, "America/New_York");
+  assert.equal(bagmati.timeZone, "Asia/Kathmandu");
+  assert.notEqual(ohio.sunriseNpt, bagmati.sunriseNpt);
+  assert.notEqual(ohio.sunsetLocal, bagmati.sunsetLocal);
+  assert.notEqual(ohio.tithiEndsNpt, bagmati.tithiEndsNpt);
+  assert.notEqual(ohio.nakshatraEndsNpt, bagmati.nakshatraEndsNpt);
+  assert.notEqual(ohio.abhijitEn, bagmati.abhijitEn);
+  const ohioExtras = patroDayExtras(day, placeById("etna-oh"), ohio);
+  const homeExtras = patroDayExtras(day, placeById("np-bagmati"), bagmati);
+  assert.notEqual(ohioExtras.brahmaEn, homeExtras.brahmaEn);
+  assert.notEqual(ohio.moonriseLocal, bagmati.moonriseLocal);
+  assert.match(ohio.sunriseNpt, /2026/);
+  assert.doesNotMatch(ohio.sunriseNpt, /Kathmandu/);
+  const ohioCard = renderToStaticMarkup(createElement(PanchangCard, { panchang: ohio, lang: "en", placeName: "Ohio" }));
+  const homeCard = renderToStaticMarkup(createElement(PanchangCard, { panchang: bagmati, lang: "en", placeName: "Bagmati" }));
+  assert.match(ohioCard, new RegExp(ohio.sunriseNpt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(homeCard, new RegExp(bagmati.sunriseNpt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.notEqual(ohioCard, homeCard);
 });
 
 test("lagan page hides a muhurta section when that month has no dates", () => {
@@ -63,7 +125,7 @@ test("English lagan and patro labels stay on the Gregorian calendar", () => {
   assert.doesNotMatch(lagan, /\b(Baisakh|Jestha|Ashadh|Shrawan|Ashwin|Kartik|Mangsir|Poush|Magh|Falgun|Chaitra|2083)\b/);
   const patro = renderToStaticMarkup(createElement(PanchangCard, { panchang: panchangForDay(day, placeById("etna-oh")), lang: "en", placeName: "Ohio", collapsible: true, defaultOpen: true }));
   assert.match(patro, /December 15, 2026/);
-  assert.doesNotMatch(patro, /\b(Baisakh|Jestha|Poush|Magh|Falgun|2083)\b|Bikram Sambat/);
+  assert.match(patro, /2083/);
   const nepali = renderToStaticMarkup(createElement(PanchangCard, { panchang: panchangForDay(day, placeById("etna-oh")), lang: "ne", placeName: "ओहायो", collapsible: true, defaultOpen: true }));
   assert.match(nepali, /मंसिर/);
   assert.match(nepali, /2083/);
