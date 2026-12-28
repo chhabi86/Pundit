@@ -131,9 +131,25 @@ export function LaganMonth({ lang, place, day, personal = {} }: { lang: Lang; pl
   const griha = keepSait(sait.griha, place, "griha", personal);
   const pasni = keepSait(sait.pasni, place, "pasni", personal);
   const chuda = keepSait(sait.chuda, place, "chuda", personal);
+  const shuddhi = [
+    ...month.guru.map((event) => ({ key: `guru-${event.kind}-${event.ad}`, ne: event.kind === "asta" ? "बृहस्पति अस्त" : "बृहस्पति उदय", en: event.kind === "asta" ? "Jupiter setting" : "Jupiter rising", event })),
+    ...month.shukra.map((event) => ({ key: `shukra-${event.kind}-${event.ad}`, ne: event.kind === "asta" ? "शुक्रास्त" : "शुक्रोदय", en: event.kind === "asta" ? "Venus setting" : "Venus rising", event })),
+  ];
   return (
     <div className="patro-muhurat-grid">
-      <Section title={ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} note={personal.bratabandha ? `${personalized}. ${ne ? "गुरु, सूर्य, चन्द्र र तारा बल।" : "Guru, Surya, Chandra, and Tara bala."}` : undefined} />
+      {shuddhi.length || month.adhika ? (
+        <section>
+          <h3>{ne ? `समय शुद्धि — ${monthName}` : `Samaya Shuddhi — ${monthName}`}</h3>
+          {shuddhi.map((item) => (
+            <p key={item.key}>{ne ? item.ne : item.en}: {ne ? BS_MONTHS_NE[item.event.bsMonth - 1] : BS_MONTHS_EN[item.event.bsMonth - 1]} {digits(item.event.bsDay, lang)} · {digits(item.event.time, lang)}</p>
+          ))}
+          {month.adhika ? <p>{ne ? "अधिक मास यस महिना छ" : "Adhika Masa is present this month"}</p> : null}
+        </section>
+      ) : null}
+      <Section title={ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} note={[
+        bratabandha.length ? (ne ? "व्रतबन्धमा कृष्ण द्वितीया, तृतीया र पञ्चमी, प्रयोगकर्ताको सेटिङ। आषाढ व्रतबन्ध समुदायको सेटिङ हो; मुहूर्त-भास्कर पृ. ६६ आषाढ छोड्छ।" : "Bratabandha keeps Krishna Dwitiya, Tritiya, and Panchami, the user setting. Ashadh Bratabandha is a community setting; Muhurta-Bhaskar p. 66 leaves Ashadh.") : "",
+        personal.bratabandha ? `${personalized} ${ne ? "गुरु, सूर्य, चन्द्र र तारा बल।" : "Guru, Surya, Chandra, and Tara bala."}` : "",
+      ].filter(Boolean).join(" ") || undefined} />
       <Section title={ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={bibaha} lang={lang} note={personal.bibaha ? `${personalized}. ${ne ? "दुलहीको गुरु बल, दुलहाको सूर्य बल, चन्द्र र तारा बल, जेठाको जन्ममास।" : "Bride Guru bala, groom Surya bala, Chandra and Tara bala, and first-born janma masa."}` : undefined} />
       <Section title={ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={griha} lang={lang} note={personal.griha ? `${personalized}. ${ne ? "वामार्क, ढोकाको तिथि, चन्द्र र तारा बल। ज्योतिःसारले नयाँ र पुरानो घर छुट्याउँदैन।" : "Vamarka, door tithi, Chandra and Tara bala. Jyotih Sara does not distinguish a new house from an old one."}` : undefined} />
       <Section title={ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={pasni} lang={lang} note={personal.pasni ? `${personalized}. ${ne ? "महिना, जन्म लग्न, जन्म नक्षत्र, चन्द्र र तारा बल।" : "Month window, janma lagna, janma nakshatra, Chandra and Tara bala."}` : undefined} />

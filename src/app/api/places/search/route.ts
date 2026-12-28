@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { searchLiveTemples } from "@/lib/osm-temples";
 import { isKnownPlace } from "@/lib/places";
-import { clientIp, hashIp, rateLimited } from "@/lib/spam";
+import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -14,6 +14,7 @@ export async function GET(request: Request) {
   if (await rateLimited(ipHash, "place-search", 80)) {
     return NextResponse.json({ error: "Too many searches" }, { status: 429 });
   }
+  await recordSubmission(ipHash, "place-search");
   const result = await searchLiveTemples(placeId, query);
   return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
 }
