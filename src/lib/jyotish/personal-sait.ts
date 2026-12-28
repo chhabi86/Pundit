@@ -153,6 +153,7 @@ export function personalChudaFail(input: NonNullable<PersonalInput["chuda"]>, ch
 }
 
 export function personalGrihaFail(door: string, chart: BirthChart | null, time: Date, lagna: number, nak: number, tithi: number) {
+  // New-house and old-house month, nakshatra, and Shukra rules are applied in monthSait.
   if (door) {
     const sunHouse = houseFrom(lagna, rashiIndex(sunMoonSidereal(time).sun));
     // p. 196 v435: Vamarka by door.
