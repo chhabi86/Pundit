@@ -262,18 +262,19 @@ function fallbackFor(origin: { latitude: number; longitude: number }, place: Pla
     if (temple.country !== place.country) return false;
     if (provinceWide && sameProvince(temple.state, place)) return true;
     return distanceKm(origin, temple) <= radiusKm;
-  }).map((temple) => toLive({ ...temple, hours: null, source: "verified" }, origin, place.country));
+  }).map((temple) => toLive({ ...temple, hours: null, source: temple.source ?? "verified" }, origin, place.country));
 }
 
 function dedupe(temples: LiveTemple[]) {
-  const seen = new Set<string>();
   const rows: LiveTemple[] = [];
   for (const temple of temples) {
-    const key = temple.name.toLowerCase().replace(/iskon/g, "iskcon");
-    if (seen.has(key) || seen.has(temple.id)) continue;
-    seen.add(key);
-    seen.add(temple.id);
-    rows.push(temple);
+    const name = temple.name.toLowerCase().replace(/iskon/g, "iskcon");
+    const duplicate = rows.some((existing) => {
+      if (existing.id === temple.id || existing.osmUrl === temple.osmUrl) return true;
+      const existingName = existing.name.toLowerCase().replace(/iskon/g, "iskcon");
+      return existingName === name && distanceKm(existing, temple) < 0.04;
+    });
+    if (!duplicate) rows.push(temple);
   }
   return rows;
 }
