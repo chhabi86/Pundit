@@ -141,7 +141,6 @@ export function PatroCalendar({
         defaultOpen={detailsOpen}
         place={place}
         day={day}
-        basePath={basePath}
       />
       </div>
     </section>
