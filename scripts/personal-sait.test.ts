@@ -92,6 +92,8 @@ test("personal form restores submitted birth details", () => {
   assert.match(html, /value="east"/);
   assert.match(html, /Generate personalized sait/);
   assert.match(html, />Clear</);
+  assert.match(html, /aria-labelledby="pasni-place-label"/);
+  assert.match(html, /id="pasni-place-label"/);
 });
 
 test("a personalized month with no remaining dates still explains the empty list", () => {

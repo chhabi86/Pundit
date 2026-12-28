@@ -178,19 +178,25 @@ function saitSplitPoints(place: Place, day: string, start: number, end: number) 
     (date) => Math.floor(lagnaSidereal(date, place.latitude, place.longitude) / 30),
     (date) => gradeAt(date, day).grade,
   ];
+  const sample = 30 * 1000;
   for (const indexAt of checks) {
     let cursor = start + 1000;
+    let previous = indexAt(new Date(cursor));
     while (cursor < end - 1000) {
-      const initial = indexAt(new Date(cursor));
-      if (indexAt(new Date(end - 1000)) === initial) break;
+      const next = Math.min(cursor + sample, end - 1000);
+      if (indexAt(new Date(next)) === previous) {
+        cursor = next;
+        continue;
+      }
       let lo = cursor;
-      let hi = end;
+      let hi = next;
       for (let i = 0; i < 16; i += 1) {
         const mid = (lo + hi) / 2;
-        if (indexAt(new Date(mid)) === initial) lo = mid;
+        if (indexAt(new Date(mid)) === previous) lo = mid;
         else hi = mid;
       }
       points.push(hi);
+      previous = indexAt(new Date(Math.min(hi + 1000, end - 1000)));
       cursor = hi + 1000;
     }
   }
