@@ -5,8 +5,8 @@ import { PatroJump } from "@/components/PatroJump";
 import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
-import { panchakEndLine, panchakForMonth, panchakNoticeLines, panchakStartLine } from "@/lib/jyotish/panchak";
-import { rohiniEntryLine, rohiniNoticeLines, suryaNakshatraBadge, suryaNakshatraForMonth } from "@/lib/jyotish/rohini-surya";
+import { panchakDateLabel, panchakDurationLabel, panchakEndLine, panchakForMonth, panchakStartLine } from "@/lib/jyotish/panchak";
+import { rohiniDateLabel, rohiniDurationLabel, rohiniEntryLine, suryaNakshatraBadge, suryaNakshatraForMonth, suryaNakshatraTitle } from "@/lib/jyotish/rohini-surya";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
 import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
 import { AD_TABLE_END, AD_TABLE_START, adMonthDays, gregorianMonthName, selectedPatroDate } from "@/lib/patro-day";
@@ -99,13 +99,13 @@ export function PatroCalendar({
       : `${basePath}?day=${ad}`;
 
   return (
-    <section className={sidebar ? "patro-sidebar" : "shell py-8"}>
-      <SunriseGrahas panchang={selected} lang={lang} compact={sidebar} />
+    <section className={sidebar ? "patro-sidebar" : basePath === "/patro" ? "patro-page shell py-3" : "shell py-8"}>
+      {basePath === "/patro" ? null : <SunriseGrahas panchang={selected} lang={lang} compact={sidebar} />}
       <div className={sidebar ? "card p-3" : undefined}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className={`font-serif text-indigo ${sidebar ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "patroLead")}</p>
+          <h2 className={`font-serif text-indigo ${sidebar || basePath === "/patro" ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
+          <p className="mt-1 text-sm leading-5 text-muted">{t(lang, "patroLead")}</p>
           <p className="mt-1 text-sm text-muted">
             {placeLabel(place, lang)} · {place.timeZone}
           </p>
@@ -131,28 +131,38 @@ export function PatroCalendar({
         </p>
         </div>
       </div>
-      {suryaWindows.map((window) => {
-        const notice = rohiniNoticeLines(window, lang);
-        return (
-          <aside key={`surya-${window.startUtc.toISOString()}`} className="rohini-surya-notice mt-3">
-            <p className="font-semibold">{notice.title}</p>
-            <p>{notice.start}</p>
-            <p>{notice.end}</p>
-            <p>{notice.duration}</p>
-          </aside>
-        );
-      })}
-      {panchakWindows.map((window) => {
-        const notice = panchakNoticeLines(window, lang);
-        return (
-          <aside key={window.startUtc.toISOString()} className="rohini-surya-notice mt-3">
-            <p className="font-semibold">{notice.title}</p>
-            <p>{notice.start}</p>
-            <p>{notice.end}</p>
-            <p>{notice.duration}</p>
-          </aside>
-        );
-      })}
+      {suryaWindows.length || panchakWindows.length ? (
+        <div className="patro-notice-table-wrap mt-2 overflow-x-auto">
+          <table className="patro-notice-table">
+            <thead>
+              <tr>
+                <th>{lang === "ne" ? "सूर्य गोचर / पञ्चक" : "Transit / Event"}</th>
+                <th>{lang === "ne" ? "प्रवेश / आरम्भ" : "Start"}</th>
+                <th>{lang === "ne" ? "निर्गमन / समाप्त" : "End"}</th>
+                <th>{lang === "ne" ? "अवधि" : "Duration"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {suryaWindows.map((window) => (
+                <tr key={`surya-${window.startUtc.toISOString()}`}>
+                  <td>{suryaNakshatraTitle(window.index, lang)}</td>
+                  <td>{rohiniDateLabel(window.startDay, lang)} · {digits(window.startClock, lang)}</td>
+                  <td>{rohiniDateLabel(window.endDay, lang)} · {digits(window.endClock, lang)}</td>
+                  <td>{rohiniDurationLabel(window, lang)}</td>
+                </tr>
+              ))}
+              {panchakWindows.map((window) => (
+                <tr key={`panchak-${window.startUtc.toISOString()}`}>
+                  <td>{lang === "ne" ? "पञ्चक" : "Panchak"}</td>
+                  <td>{panchakDateLabel(window.startDay, lang)} · {digits(window.startClock, lang)}</td>
+                  <td>{panchakDateLabel(window.endDay, lang)} · {digits(window.endClock, lang)}</td>
+                  <td>{panchakDurationLabel(window, lang)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
       <div className="patro-grid mt-3 grid grid-cols-7 gap-1 text-center">
         {(lang === "ne" ? ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map(
           (name, index) => (
@@ -214,6 +224,7 @@ export function PatroCalendar({
           );
         })}
       </div>
+      {basePath === "/patro" ? <SunriseGrahas panchang={selected} lang={lang} compact /> : null}
       {showPanchang ? (
         <PanchangCard
           panchang={selected}

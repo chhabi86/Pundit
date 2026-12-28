@@ -645,6 +645,9 @@ a { color: inherit; }
   background: linear-gradient(90deg, #1e2952, #9b1c31);
   color: #fff8f1;
 }
+.patro-page .patro-month-banner { margin-top: 0.55rem; padding: 0.45rem 0.7rem; }
+.patro-page .sunrise-grahas { margin-top: 0.7rem; margin-bottom: 0; }
+.patro-page .patro-notice-table-wrap { margin-top: 0.4rem; }
 
 .patro-month-banner h3, .patro-month-banner p { color: #fff8f1; }
 .patro-selected-date { margin: 0; color: #fff8f1; }
@@ -660,6 +663,35 @@ a { color: inherit; }
   line-height: 1.5;
 }
 .rohini-surya-notice p { margin: 0.1rem 0; }
+
+.patro-notice-table-wrap {
+  border: 1px solid #e4c48a;
+  border-left: 4px solid #c2410c;
+  border-radius: 0.7rem;
+  background: #fff8ee;
+}
+.patro-notice-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #3b2208;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.patro-notice-table th,
+.patro-notice-table td {
+  padding: 0.22rem 0.45rem;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.patro-notice-table th {
+  color: #1e2952;
+  font-weight: 700;
+  background: #fff1d6;
+  border-bottom: 1px solid #e4c48a;
+}
+.patro-notice-table td { border-top: 1px solid #f0dfc0; }
+.patro-notice-table tbody tr:first-child td { border-top: 0; }
 
 .patro-mark-ekadashi { background: #e7f6f4; border-color: #0f766e; }
 .patro-mark-purnima { background: #fff4cc; border-color: #c9972c; }
