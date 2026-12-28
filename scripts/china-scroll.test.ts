@@ -28,6 +28,16 @@ test("traditional Cheena uses Mars short मौ and fills three dasha tables wit
   assert.equal(china.grahas.length, 9);
   assert.equal(china.lagnaChart.length, 12);
   assert.equal(china.moonChart.length, 12);
+  const lagnaStart = Number(china.lagnaChart[0].rashiNumber);
+  const moonStart = Number(china.moonChart[0].rashiNumber);
+  for (let index = 0; index < 12; index += 1) {
+    const lagnaSign = ((lagnaStart - 1 + index) % 12) + 1;
+    const moonSign = ((moonStart - 1 + index) % 12) + 1;
+    assert.equal(china.lagnaChart[index].rashiNumber, String(lagnaSign));
+    assert.equal(china.moonChart[index].rashiNumber, String(moonSign));
+    assert.doesNotMatch(china.lagnaChart[index].rashi, /·/);
+    assert.doesNotMatch(china.moonChart[index].rashi, /·/);
+  }
   assert.equal(china.tribhagiBhukta.length, 9);
   assert.equal(china.yoginiBhukta.length, 8);
   assert.equal(china.vimshottariBhukta.length, 9);
@@ -64,4 +74,10 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(english, /Traditional|Graha Spashta|Tribhagi Dasha|Yogini Dasha|Vimshottari Dasha/);
   assert.match(english, /Asha/);
   assert.doesNotMatch(english, /परम्परागत नेपाली चिनाको नमुना/);
+  assert.doesNotMatch(nepali, /[०-९]·[०-९]/);
+  assert.doesNotMatch(english, /\d·/);
+  assert.match(nepali, new RegExp(`>${china.lagnaChart[0].rashi}<`));
+  assert.match(english, new RegExp(`>${china.lagnaChart[0].rashiNumber}<`));
+  assert.match(nepali, new RegExp(`>${china.moonChart[0].rashi}<`));
+  assert.match(english, new RegExp(`>${china.moonChart[0].rashiNumber}<`));
 });

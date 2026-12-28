@@ -286,6 +286,7 @@ export function buildChina(input: {
         house: neNum(house + 1),
         houseEn: String(house + 1),
         rashi: neNum(rashi + 1),
+        rashiNumber: String(rashi + 1),
         rashiEn: RASHIS[rashi].en,
         planets: occupants.map((graha) => mark(graha, GRAHA_SHORT, "व")),
         planetsEn: occupants.map((graha) => mark(graha, GRAHA_SHORT_EN, "R")),

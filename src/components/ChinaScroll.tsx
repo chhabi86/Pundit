@@ -95,7 +95,7 @@ function LotusChart({ title, houses, lang }: { title: string; houses: China["lag
           return (
             <g key={`${title}-${index}`}>
               <text x={x} y={y - 10} textAnchor="middle" fontSize="8" fill="#9e2a2b">
-                {ne ? `${house.house}·${house.rashi}` : `${house.houseEn}·${house.rashiEn.slice(0, 3)}`}
+                {ne ? house.rashi : house.rashiNumber}
               </text>
               <text x={x} y={y + 6} textAnchor="middle" fontSize="8" fill="#1c1712">
                 {(ne ? house.planets : house.planetsEn).join(" ")}
