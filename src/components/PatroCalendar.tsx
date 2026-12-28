@@ -5,6 +5,7 @@ import { PatroJump } from "@/components/PatroJump";
 import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
+import { panchakEndLine, panchakForMonth, panchakNoticeLines, panchakStartLine } from "@/lib/jyotish/panchak";
 import { rohiniEntryLine, rohiniNoticeLines, rohiniSuryaForMonth } from "@/lib/jyotish/rohini-surya";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
 import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
@@ -79,6 +80,8 @@ export function PatroCalendar({
   const todayKey = today ?? day;
   const rohini = rohiniSuryaForMonth(firstAd, lastAd, place);
   const rohiniNotice = rohini ? rohiniNoticeLines(rohini, lang) : null;
+  const panchakWindows = panchakForMonth(firstAd, lastAd, place);
+  const selectedPanchak = panchakWindows.filter((window) => day === window.startDay || day === window.endDay);
 
   const dayHref = (ad: string, open = false) =>
     `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`;
@@ -121,6 +124,17 @@ export function PatroCalendar({
           <p>{rohiniNotice.duration}</p>
         </aside>
       ) : null}
+      {panchakWindows.map((window) => {
+        const notice = panchakNoticeLines(window, lang);
+        return (
+          <aside key={window.startUtc.toISOString()} className="rohini-surya-notice mt-3">
+            <p className="font-semibold">{notice.title}</p>
+            <p>{notice.start}</p>
+            <p>{notice.end}</p>
+            <p>{notice.duration}</p>
+          </aside>
+        );
+      })}
       <div className="patro-grid mt-3 grid grid-cols-7 gap-1 text-center">
         {(lang === "ne" ? ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map(
           (name, index) => (
@@ -140,12 +154,19 @@ export function PatroCalendar({
           const isToday = ad === todayKey;
           const saturday = weekdayIndex(ad) === 6;
           const rohiniEntry = rohini?.startDay === ad;
-          const badgeFull = rohiniEntry
-            ? (lang === "ne" ? "रोहिणी सूर्य" : "Rohini Sun")
-            : (lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn);
+          const panchakStart = panchakWindows.find((window) => window.startDay === ad);
+          const panchakEnd = panchakWindows.find((window) => window.endDay === ad);
+          const badgeFull = panchakStart
+            ? (lang === "ne" ? "पञ्चकारम्भ" : "Panchak")
+            : panchakEnd
+              ? (lang === "ne" ? "पञ्चक समाप्त" : "Panchak end")
+              : rohiniEntry
+                ? (lang === "ne" ? "रोहिणी सूर्य" : "Rohini Sun")
+                : (lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn);
           const badge = lang === "ne" ? badgeFull : (SHORT_BADGE[badgeFull] ?? badgeFull);
           const festivals = lang === "ne" ? info.festivalsNe : info.festivalsEn;
           const rohiniTitle = rohiniEntry && rohini ? ` · ${rohiniEntryLine(rohini, lang)}` : "";
+          const panchakTitle = `${panchakStart ? ` · ${panchakStartLine(panchakStart, lang)}` : ""}${panchakEnd ? ` · ${panchakEndLine(panchakEnd, lang)}` : ""}`;
           const tithiFull = lang === "ne" ? info.tithiNe : info.tithiEn;
           const badgeEn = info.festivalBadgeEn;
           const mark = badgeEn === "Ekadashi" || badgeEn === "Ekad."
@@ -154,14 +175,14 @@ export function PatroCalendar({
               ? "patro-mark-purnima"
               : badgeEn === "Amavasya" || badgeEn === "Aunsi"
                 ? "patro-mark-amavasya"
-                : festivals.length || rohiniEntry
+                : festivals.length || rohiniEntry || panchakStart || panchakEnd
                   ? "patro-mark-festival"
                   : "";
           return (
             <Link
               key={ad}
               href={dayHref(ad, true)}
-              title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}${rohiniTitle}`}
+              title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}${rohiniTitle}${panchakTitle}`}
               aria-current={selectedDay ? "date" : undefined}
               className={`patro-cell rounded-lg border px-0.5 py-1 no-underline ${selectedDay ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"} ${isToday ? "patro-day-today" : ""} ${saturday && !selectedDay ? "patro-day-sat" : ""} ${!selectedDay ? mark : ""}`}
             >
@@ -181,6 +202,7 @@ export function PatroCalendar({
         compact={sidebar}
         defaultOpen={detailsOpen}
         rohini={rohini && (day === rohini.startDay || (day >= rohini.startDay && day <= rohini.endDay)) ? rohini : null}
+        panchak={selectedPanchak}
       />
       </div>
     </section>
