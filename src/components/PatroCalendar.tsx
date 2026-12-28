@@ -5,7 +5,7 @@ import { PatroJump } from "@/components/PatroJump";
 import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
-import { eclipseBadge, eclipseDateLabel, eclipseDurationLabel, eclipseOnDay, eclipseTitle, eclipsesForMonth } from "@/lib/jyotish/eclipse";
+import { eclipseBadge, eclipseContactLabel, eclipseDurationLabel, eclipseOnDay, eclipseTitle, eclipsesForMonth } from "@/lib/jyotish/eclipse";
 import { panchakDateLabel, panchakDurationLabel, panchakEndLine, panchakForMonth, panchakStartLine } from "@/lib/jyotish/panchak";
 import { rohiniDateLabel, rohiniDurationLabel, rohiniEntryLine, suryaNakshatraBadge, suryaNakshatraForMonth, suryaNakshatraTitle } from "@/lib/jyotish/rohini-surya";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
@@ -172,9 +172,9 @@ export function PatroCalendar({
               {eclipseWindows.map((window) => (
                 <tr key={`eclipse-${window.body}-${window.peakUtc.toISOString()}`}>
                   <td>{eclipseTitle(window, lang)}</td>
-                  <td>{window.bounds === "global" ? `${lang === "ne" ? "विश्वव्यापी" : "Global"} · ` : ""}{eclipseDateLabel(window.startDay, lang)} · {digits(window.startClock, lang)}</td>
-                  <td>{window.bounds === "global" ? `${lang === "ne" ? "विश्वव्यापी" : "Global"} · ` : ""}{eclipseDateLabel(window.endDay, lang)} · {digits(window.endClock, lang)}</td>
-                  <td>{window.bounds === "global" ? `${lang === "ne" ? "विश्वव्यापी" : "Global"} · ` : ""}{eclipseDurationLabel(window, lang)}</td>
+                  <td>{eclipseContactLabel(window, false, lang)}</td>
+                  <td>{eclipseContactLabel(window, true, lang)}</td>
+                  <td>{eclipseDurationLabel(window, lang)}</td>
                 </tr>
               ))}
             </tbody>

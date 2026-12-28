@@ -18,7 +18,7 @@ export type EclipseWindow = {
   markStartDay: string;
   markEndDay: string;
   peakDay: string;
-  bounds: "local" | "global";
+  bounds: "local" | "global" | "unavailable";
   startClock: string;
   endClock: string;
   days: number;
@@ -27,6 +27,7 @@ export type EclipseWindow = {
 };
 
 const cache = new Map<string, EclipseWindow[]>();
+const globalBoundCache = new Map<string, { start: Date; end: Date } | null>();
 
 function observerOf(place: Place) {
   return new Astronomy.Observer(place.latitude, place.longitude, place.elevationMeters);
@@ -75,6 +76,9 @@ function solarVisible(local: Astronomy.LocalSolarEclipseInfo) {
 }
 
 function globalSolarWindow(peak: Date) {
+  const key = peak.toISOString();
+  const cached = globalBoundCache.get(key);
+  if (cached !== undefined) return cached;
   let start: Date | null = null;
   let end: Date | null = null;
   for (let latitude = -75; latitude <= 75; latitude += 15) {
@@ -87,8 +91,9 @@ function globalSolarWindow(peak: Date) {
       if (!end || finish > end) end = finish;
     }
   }
-  if (!start || !end || end <= start) return { start: peak, end: new Date(peak.getTime() + 60_000) };
-  return { start, end };
+  const bounds = !start || !end || end <= start ? null : { start, end };
+  globalBoundCache.set(key, bounds);
+  return bounds;
 }
 
 function toWindow(
@@ -99,7 +104,7 @@ function toWindow(
   endUtc: Date,
   peakUtc: Date,
   place: Place,
-  bounds: "local" | "global" = "local",
+  bounds: "local" | "global" | "unavailable" = "local",
   markStartUtc = startUtc,
   markEndUtc = endUtc,
 ): EclipseWindow {
@@ -160,7 +165,9 @@ export function eclipsesForMonth(firstAd: string, lastAd: string, place: Place) 
       ? { start: local.partial_begin.time.date, end: local.partial_end.time.date }
       : globalSolarWindow(solar.peak.date);
     const kind = visible && local ? solarKind(local.kind) : solarKind(solar.kind);
-    const window = toWindow("solar", kind, visible, span.start, span.end, solar.peak.date, place, visible ? "local" : "global");
+    const window = span
+      ? toWindow("solar", kind, visible, span.start, span.end, solar.peak.date, place, visible ? "local" : "global")
+      : toWindow("solar", kind, visible, solar.peak.date, solar.peak.date, solar.peak.date, place, "unavailable");
     if (overlapsMonth(window, firstAd, lastAd)) windows.push(window);
     solar = Astronomy.NextGlobalSolarEclipse(solar.peak);
   }
@@ -208,8 +215,27 @@ export function eclipseDateLabel(day: string, lang: "en" | "ne") {
   return rohiniDateLabel(day, lang);
 }
 
+export function eclipseBoundNote(window: EclipseWindow, lang: "en" | "ne") {
+  if (window.bounds === "global") return lang === "ne" ? "अनुमानित विश्वव्यापी" : "Estimated global";
+  if (window.bounds === "unavailable") return lang === "ne" ? "समय उपलब्ध छैन" : "Timings unavailable";
+  return "";
+}
+
+export function eclipseContactLabel(window: EclipseWindow, end: boolean, lang: "en" | "ne") {
+  if (window.bounds === "unavailable") return eclipseBoundNote(window, lang);
+  const note = eclipseBoundNote(window, lang);
+  const day = eclipseDateLabel(end ? window.endDay : window.startDay, lang);
+  const clock = end ? window.endClock : window.startClock;
+  const digits = lang === "ne" ? clock.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : clock;
+  return note ? `${note} · ${day} · ${digits}` : `${day} · ${digits}`;
+}
+
 export function eclipseDurationLabel(window: EclipseWindow, lang: "en" | "ne") {
+  if (window.bounds === "unavailable") return eclipseBoundNote(window, lang);
   const digits = (value: number) => (lang === "ne" ? String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : String(value));
-  if (lang === "ne") return `${digits(window.days)} दिन ${digits(window.hours)} घण्टा ${digits(window.minutes)} मिनेट`;
-  return `${window.days} days ${window.hours} hours ${window.minutes} minutes`;
+  const span = lang === "ne"
+    ? `${digits(window.days)} दिन ${digits(window.hours)} घण्टा ${digits(window.minutes)} मिनेट`
+    : `${window.days} days ${window.hours} hours ${window.minutes} minutes`;
+  const note = eclipseBoundNote(window, lang);
+  return note ? `${note} · ${span}` : span;
 }

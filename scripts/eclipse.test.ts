@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { eclipseBadge, eclipseTitle, eclipsesForMonth } from "../src/lib/jyotish/eclipse";
+import { eclipseBadge, eclipseContactLabel, eclipseDurationLabel, eclipseTitle, eclipsesForMonth } from "../src/lib/jyotish/eclipse";
 import { placeById } from "../src/lib/places";
 
 test("March 2026 has a total lunar eclipse", () => {
@@ -28,13 +28,29 @@ test("August 2026 has a solar eclipse and a lunar eclipse", () => {
   assert.equal(solar?.visibleLocally, false);
   assert.equal(solar?.bounds, "global");
   assert.ok((solar?.endUtc.getTime() ?? 0) - (solar?.startUtc.getTime() ?? 0) > 30 * 60_000);
+  assert.match(eclipseContactLabel(solar!, false, "en"), /^Estimated global · /);
+  assert.match(eclipseContactLabel(solar!, true, "ne"), /^अनुमानित विश्वव्यापी · /);
+  assert.match(eclipseDurationLabel(solar!, "en"), /^Estimated global · /);
   assert.match(eclipseTitle(solar!, "ne"), /सूर्यग्रहण · खग्रास · अदृश्य/);
   assert.match(eclipseTitle(solar!, "en"), /Solar Eclipse · Total · Not visible locally/);
   assert.equal(lunar?.kind, "partial");
   const ohioSolar = ohio.find((row) => row.body === "solar");
   assert.equal(ohioSolar?.visibleLocally, true);
+  assert.equal(ohioSolar?.bounds, "local");
   assert.equal(ohioSolar?.kind, "partial");
   assert.notEqual(solar?.startClock, ohioSolar?.startClock);
+  assert.doesNotMatch(eclipseContactLabel(ohioSolar!, false, "en"), /Estimated global|Timings unavailable/);
+});
+
+test("a later place reuses the same estimated global solar bounds", () => {
+  const first = eclipsesForMonth("2026-08-01", "2026-08-31", placeById("np-bagmati")).find((row) => row.body === "solar");
+  const second = eclipsesForMonth("2026-08-01", "2026-08-15", placeById("np-koshi")).find((row) => row.body === "solar");
+  assert.ok(first);
+  assert.ok(second);
+  assert.equal(first?.visibleLocally, false);
+  assert.equal(second?.visibleLocally, false);
+  assert.equal(first?.startUtc.toISOString(), second?.startUtc.toISOString());
+  assert.equal(first?.endUtc.toISOString(), second?.endUtc.toISOString());
 });
 
 test("December 2026 has no eclipse row", () => {
