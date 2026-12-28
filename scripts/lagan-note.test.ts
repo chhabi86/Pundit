@@ -3,14 +3,24 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LaganMonth } from "../src/components/LaganMonth";
-import { LaganNote } from "../src/components/LaganNote";
+import { PanchangCard } from "../src/components/PanchangCard";
+import { panchangForDay } from "../src/lib/jyotish/panchang";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { placeById } from "../src/lib/places";
 
-test("Patro lagan note links to the lagan page and does not list muhurat", () => {
-  const html = renderToStaticMarkup(createElement(LaganNote, { lang: "en", day: "2027-01-20" }));
-  assert.match(html, /href="\/lagan\?day=2027-01-20"/);
-  assert.doesNotMatch(html, /Bibaha Muhurat|Bratabandha Muhurat|patro-muhurat-list/);
+test("Patro panchang does not link to the lagan page", () => {
+  const place = placeById("etna-oh");
+  const day = "2027-01-20";
+  const panchang = panchangForDay(day, place);
+  for (const lang of ["en", "ne"] as const) {
+    const html = renderToStaticMarkup(createElement(PanchangCard, {
+      panchang,
+      lang,
+      placeName: "Ohio",
+      collapsible: true,
+    }));
+    assert.doesNotMatch(html, /\/lagan|See Lagan|View Lagan|लगन र साइत हेर्नुहोस्|patro-lagan-status/);
+  }
 });
 
 test("lagan page hides a muhurta section when that month has no dates", () => {
