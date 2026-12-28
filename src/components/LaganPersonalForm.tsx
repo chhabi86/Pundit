@@ -37,7 +37,7 @@ function BirthFields({ prefix, lang, title, values, places }: { prefix: string; 
   const ne = lang === "ne";
   const initialPlace = places.find((place) => place.id === (values[`${prefix}Place`] ?? ""));
   const [placeId, setPlaceId] = useState(initialPlace?.id ?? "");
-  const [query, setQuery] = useState(initialPlace?.label ?? "");
+  const [query, setQuery] = useState(initialPlace?.label ?? values[`${prefix}PlaceQuery`] ?? "");
   const [open, setOpen] = useState(false);
   const [lat, setLat] = useState(values[`${prefix}Lat`] || (initialPlace ? String(initialPlace.latitude) : ""));
   const [lon, setLon] = useState(values[`${prefix}Lon`] || (initialPlace ? String(initialPlace.longitude) : ""));
@@ -177,7 +177,7 @@ export function LaganPersonalForm({
       <a className="btn btn-ghost" href={clearHref}>{ne ? "खाली गर्नुहोस्" : "Clear"}</a>
     </div>
   );
-  const birthKeys = (prefix: string) => [`${prefix}Date`, `${prefix}Time`, `${prefix}Place`, `${prefix}Lat`, `${prefix}Lon`, `${prefix}Tz`];
+  const birthKeys = (prefix: string) => [`${prefix}Date`, `${prefix}Time`, `${prefix}Place`, `${prefix}PlaceQuery`, `${prefix}Lat`, `${prefix}Lon`, `${prefix}Tz`];
 
   return (
     <form className="lagan-personal" method="get" action="/lagan">

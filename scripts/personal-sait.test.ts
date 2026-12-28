@@ -119,6 +119,14 @@ test("personal form restores submitted birth details", () => {
   assert.match(html, /value="10:00"/);
   assert.match(html, /value="etna-oh"/);
   assert.match(html, /Ohio, United States/);
+  const rejected = renderToStaticMarkup(createElement(LaganPersonalForm, {
+    lang: "en",
+    year: 2083,
+    month: 10,
+    values: { pasniPlaceQuery: "Kathmandu valley" },
+  }));
+  assert.match(rejected, /value="Kathmandu valley"/);
+  assert.match(rejected, /name="pasniPlaceQuery" value="Kathmandu valley"/);
   assert.match(html, /value="girl"/);
   assert.match(html, /name="chudaPregnant"/);
   assert.match(html, /checked/);
