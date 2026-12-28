@@ -3,6 +3,7 @@ import type { Lang } from "@/lib/site";
 import { t } from "@/lib/i18n";
 import type { Panchang } from "@/lib/jyotish/panchang";
 import { formatGregorian } from "@/lib/patro-day";
+import { rohiniEntryLine, rohiniNoticeLines, type RohiniSuryaWindow } from "@/lib/jyotish/rohini-surya";
 
 export function PanchangCard({
   panchang,
@@ -11,6 +12,7 @@ export function PanchangCard({
   collapsible = false,
   compact = false,
   defaultOpen = false,
+  rohini = null,
 }: {
   panchang: Panchang;
   lang: Lang;
@@ -18,6 +20,7 @@ export function PanchangCard({
   collapsible?: boolean;
   compact?: boolean;
   defaultOpen?: boolean;
+  rohini?: RohiniSuryaWindow | null;
 }) {
   const ne = lang === "ne";
   const ghadi = (value: string) => (ne ? value.replace("ghadi", "घडी").replace("pala", "पला") : value);
@@ -75,6 +78,14 @@ export function PanchangCard({
         {ne ? panchang.day : formatGregorian(panchang.day)} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
       </p>
       <p className="patro-sun-line mt-2 text-sm font-semibold leading-6 text-indigo">{sunLine}</p>
+      {rohini ? (
+        <div className="rohini-surya-notice mt-3">
+          <p className="font-semibold">{panchang.day === rohini.startDay ? rohiniEntryLine(rohini, lang) : rohiniNoticeLines(rohini, lang).title}</p>
+          <p>{rohiniNoticeLines(rohini, lang).start}</p>
+          <p>{rohiniNoticeLines(rohini, lang).end}</p>
+          <p>{rohiniNoticeLines(rohini, lang).duration}</p>
+        </div>
+      ) : null}
       {festivals.length ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {festivals.map((name) => (

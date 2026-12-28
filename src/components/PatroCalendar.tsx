@@ -5,6 +5,7 @@ import { PatroJump } from "@/components/PatroJump";
 import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
+import { rohiniEntryLine, rohiniNoticeLines, rohiniSuryaForMonth } from "@/lib/jyotish/rohini-surya";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
 import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
 import { AD_TABLE_END, AD_TABLE_START, adMonthDays, gregorianMonthName } from "@/lib/patro-day";
@@ -76,6 +77,8 @@ export function PatroCalendar({
     : { ad: bsToAd(bs.month === 12 ? bs.year + 1 : bs.year, bs.month === 12 ? 1 : bs.month + 1, 1) };
   const monthName = english ? gregorianMonthName(day) : BS_MONTHS_NE[bs.month - 1];
   const todayKey = today ?? day;
+  const rohini = rohiniSuryaForMonth(firstAd, lastAd, place);
+  const rohiniNotice = rohini ? rohiniNoticeLines(rohini, lang) : null;
 
   const dayHref = (ad: string, open = false) =>
     `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`;
@@ -107,9 +110,17 @@ export function PatroCalendar({
           {english ? monthName : `${monthName} ${digits(bs.year, lang)}`}
         </h3>
         <p className="text-sm text-muted">
-          {firstAd} – {lastAd}
+          {english ? `${firstAd} – ${lastAd}` : `${digits(firstAd, lang)} – ${digits(lastAd, lang)}`}
         </p>
       </div>
+      {rohiniNotice ? (
+        <aside className="rohini-surya-notice mt-3">
+          <p className="font-semibold">{rohiniNotice.title}</p>
+          <p>{rohiniNotice.start}</p>
+          <p>{rohiniNotice.end}</p>
+          <p>{rohiniNotice.duration}</p>
+        </aside>
+      ) : null}
       <div className="patro-grid mt-3 grid grid-cols-7 gap-1 text-center">
         {(lang === "ne" ? ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map(
           (name, index) => (
@@ -128,9 +139,13 @@ export function PatroCalendar({
           const selectedDay = ad === day;
           const isToday = ad === todayKey;
           const saturday = weekdayIndex(ad) === 6;
-          const badgeFull = lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn;
+          const rohiniEntry = rohini?.startDay === ad;
+          const badgeFull = rohiniEntry
+            ? (lang === "ne" ? "रोहिणी सूर्य" : "Rohini Sun")
+            : (lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn);
           const badge = lang === "ne" ? badgeFull : (SHORT_BADGE[badgeFull] ?? badgeFull);
           const festivals = lang === "ne" ? info.festivalsNe : info.festivalsEn;
+          const rohiniTitle = rohiniEntry && rohini ? ` · ${rohiniEntryLine(rohini, lang)}` : "";
           const tithiFull = lang === "ne" ? info.tithiNe : info.tithiEn;
           const badgeEn = info.festivalBadgeEn;
           const mark = badgeEn === "Ekadashi" || badgeEn === "Ekad."
@@ -139,14 +154,14 @@ export function PatroCalendar({
               ? "patro-mark-purnima"
               : badgeEn === "Amavasya" || badgeEn === "Aunsi"
                 ? "patro-mark-amavasya"
-                : festivals.length
+                : festivals.length || rohiniEntry
                   ? "patro-mark-festival"
                   : "";
           return (
             <Link
               key={ad}
               href={dayHref(ad, true)}
-              title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}`}
+              title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}${rohiniTitle}`}
               aria-current={selectedDay ? "date" : undefined}
               className={`patro-cell rounded-lg border px-0.5 py-1 no-underline ${selectedDay ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"} ${isToday ? "patro-day-today" : ""} ${saturday && !selectedDay ? "patro-day-sat" : ""} ${!selectedDay ? mark : ""}`}
             >
@@ -165,6 +180,7 @@ export function PatroCalendar({
         collapsible={collapsible}
         compact={sidebar}
         defaultOpen={detailsOpen}
+        rohini={rohini && (day === rohini.startDay || (day >= rohini.startDay && day <= rohini.endDay)) ? rohini : null}
       />
       </div>
     </section>

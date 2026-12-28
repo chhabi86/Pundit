@@ -653,6 +653,18 @@ a { color: inherit; }
 
 .patro-month-banner h3, .patro-month-banner p { color: #fff8f1; }
 
+.rohini-surya-notice {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #e4c48a;
+  border-left: 4px solid #c2410c;
+  border-radius: 0.8rem;
+  background: #fff8ee;
+  color: #3b2208;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.rohini-surya-notice p { margin: 0.1rem 0; }
+
 .patro-mark-ekadashi { background: #e7f6f4; border-color: #0f766e; }
 .patro-mark-purnima { background: #fff4cc; border-color: #c9972c; }
 .patro-mark-amavasya { background: #ece8f8; border-color: #1e2952; }
