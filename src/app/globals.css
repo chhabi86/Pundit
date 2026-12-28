@@ -795,7 +795,12 @@ a { color: inherit; }
 .festival-row { display: flex; justify-content: space-between; gap: 0.8rem; border: 1px solid var(--line); border-radius: 0.8rem; background: #fffdf8; padding: 0.7rem 0.85rem; }
 .festival-row.is-major { border-color: #e0a23a; background: #fff6e4; box-shadow: inset 4px 0 0 #c2410c; }
 .festival-name { margin: 0; font-weight: 700; color: var(--indigo); }
-.festival-rule, .festival-date { margin: 0.15rem 0 0; }
+.festival-rule, .festival-date, .festival-sait, .festival-note { margin: 0.15rem 0 0; }
+.festival-sait { color: #9b1c31; font-weight: 700; }
+.festival-note { color: var(--muted); font-size: 0.92rem; }
+.festival-details { margin-top: 0.35rem; }
+.festival-details summary { cursor: pointer; color: var(--indigo); font-weight: 600; }
+.festival-details p { margin: 0.2rem 0 0; }
 .festival-date { text-align: right; font-weight: 600; }
 @media (max-width: 640px) {
   .festival-row { flex-direction: column; }

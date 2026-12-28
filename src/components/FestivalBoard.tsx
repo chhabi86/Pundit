@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { FestivalTiming } from "@/lib/jyotish/festival-timings";
 import type { FestivalOccurrence } from "@/lib/jyotish/major-festivals";
 import type { Lang } from "@/lib/site";
 
@@ -8,7 +9,24 @@ export type FestivalView = FestivalOccurrence & {
   dateLabel: string;
   monthLabel: string;
   monthId: string;
+  timing: FestivalTiming;
 };
+
+function TimingDetails({ timing, lang }: { timing: FestivalTiming; lang: Lang }) {
+  const ne = lang === "ne";
+  return (
+    <details className="festival-details">
+      <summary>{ne ? "पञ्चाङ्ग र साइत" : "Panchang and sait"}</summary>
+      <p>{timing.sunrise}</p>
+      <p>{ne ? "तिथि" : "Tithi"}: {timing.tithi}</p>
+      <p>{ne ? "नक्षत्र" : "Nakshatra"}: {timing.nakshatra}</p>
+      {timing.sankranti ? <p>{timing.sankranti}</p> : null}
+      {timing.punya ? <p>{timing.punya}</p> : null}
+      {timing.windows.map((window) => <p key={window}>{window}</p>)}
+      {timing.note ? <p>{timing.note}</p> : null}
+    </details>
+  );
+}
 
 export function FestivalBoard({
   lang,
@@ -44,6 +62,11 @@ export function FestivalBoard({
       <p className="festival-place">
         {ne ? "गणना गरिएको स्थान" : "Calculated for"} · <b>{placeLabel}</b> · {ne ? `वर्ष ${yearLabel}` : yearLabel}
       </p>
+      <p className="festival-note">
+        {ne
+          ? "शुभ साइत छानिएको स्थानको स्थानीय सूर्योदय, सूर्यास्त, तिथि, नक्षत्र र लग्नबाट निकालिन्छ। नेपालका सरकारी दशैं र भाइटिकाको मिनेट साइत होइन; यहाँ स्थानीय अभिजित् र विजय मुहूर्त देखाइन्छ।"
+          : "Auspicious windows are calculated from local sunrise, sunset, tithi, nakshatra, and lagna for the selected place. They are local Abhijit and Vijay windows, not the official Nepal Panchanga Nirnayak Committee minute for Dashain or Bhai Tika."}
+      </p>
       {featured.length ? (
         <section className="festival-hero" aria-label={ne ? "प्रमुख चाडपर्व" : "Major Festivals"}>
           <h2>{ne ? "प्रमुख चाडपर्व" : "Major Festivals"}</h2>
@@ -54,6 +77,7 @@ export function FestivalBoard({
                 <h3>{ne ? row.nameNe : row.nameEn}</h3>
                 <p>{row.dateLabel}</p>
                 <p className="festival-rule">{ne ? row.ruleNe : row.ruleEn}</p>
+                {row.timing.sait ? <p className="festival-sait">{ne ? "शुभ साइत" : "Sait"} · {row.timing.sait}</p> : null}
               </article>
             ))}
           </div>
@@ -91,6 +115,8 @@ export function FestivalBoard({
                 {row.major ? <span className="festival-badge">{ne ? "प्रमुख" : "Major"}</span> : null}
               </p>
               <p className="festival-rule">{ne ? row.ruleNe : row.ruleEn}</p>
+              {row.timing.sait ? <p className="festival-sait">{ne ? "शुभ साइत" : "Sait"} · {row.timing.sait}</p> : null}
+              <TimingDetails timing={row.timing} lang={lang} />
             </div>
             <p className="festival-date">{row.dateLabel}</p>
           </li>

@@ -16,6 +16,7 @@ import {
   festivalsForYear,
 } from "@/lib/jyotish/major-festivals";
 import { adToBs } from "@/lib/jyotish/sambat";
+import { festivalTiming } from "@/lib/jyotish/festival-timings";
 
 export const metadata: Metadata = { title: "Festivals" };
 
@@ -34,6 +35,7 @@ export default async function FestivalsPage({
     dateLabel: festivalDateLabel(row.day, lang),
     monthLabel: festivalMonthLabel(row.day, lang),
     monthId: lang === "ne" ? `${adToBs(row.day).year}-${adToBs(row.day).month}` : row.day.slice(0, 7),
+    timing: festivalTiming(place, row, lang),
   }));
   const featured = featuredFestivals(rows, today).map((row) => rows.find((item) => item.id === row.id && item.day === row.day)!);
   const ne = lang === "ne";
