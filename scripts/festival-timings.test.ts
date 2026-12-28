@@ -45,6 +45,31 @@ test("major festival sait windows shift between Bagmati and Ohio", () => {
   assert.ok(chhath.windows.some((window) => window.startsWith("Usha Arghya")));
 });
 
+test("Ram Navami does not publish a noon window after Navami ends", () => {
+  const { place, row } = festival("np-bagmati", "ram-navami");
+  assert.equal(row.day, "2026-03-27");
+  const timing = festivalTiming(place, row, "en");
+  assert.match(timing.tithi, /10:22 AM/);
+  assert.equal(timing.windows.some((window) => window.startsWith("Madhyahna")), false);
+  assert.match(timing.note, /Navami ends before Madhyahna/);
+});
+
+test("a skipped festival tithi still has a same-day span", () => {
+  const place = placeById("np-bagmati");
+  const rows = festivalsForYear(place, "2026-01-01", "2026-12-31");
+  const dashami = rows.find((row) => row.id === "dashami");
+  assert.ok(dashami);
+  const timing = festivalTiming(place, dashami!, "en");
+  assert.ok(timing.windows.length > 0);
+});
+
+test("generic observance notes are not labeled as sait", () => {
+  const { place, row } = festival("np-bagmati", "fulpati");
+  const timing = festivalTiming(place, row, "en");
+  assert.equal(timing.sait, "");
+  assert.match(timing.note, /Udaya tithi/);
+});
+
 test("sankranti festivals show ingress time and Punya Kaal", () => {
   const { place, row } = festival("np-bagmati", "baisakh");
   const timing = festivalTiming(place, row, "en");

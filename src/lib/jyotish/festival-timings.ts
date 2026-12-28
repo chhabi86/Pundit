@@ -54,7 +54,7 @@ function clock(date: Date, timeZone: string, lang: "en" | "ne") {
   const period = parts.find((part) => part.type === "dayPeriod")?.value ?? "";
   if (lang === "en") return `${hour}:${minute} ${period}`;
   const hour24 = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(date));
-  const when = hour24 < 12 ? "बिहान" : hour24 < 16 ? "दिउँसो" : hour24 < 19 ? "बेलुका" : "राति";
+  const when = hour24 < 4 || hour24 >= 19 ? "राति" : hour24 < 12 ? "बिहान" : hour24 < 16 ? "दिउँसो" : "बेलुका";
   return `${when} ${neDigits(hour)}:${neDigits(minute)}`;
 }
 
@@ -70,9 +70,15 @@ function tithiIndex(date: Date) {
 }
 
 function findEnd(start: Date, same: (date: Date) => boolean) {
+  const step = 20 * 60 * 1000;
+  const limit = start.getTime() + 3 * 24 * 60 * 60 * 1000;
   let lo = start.getTime();
-  let hi = lo + 36 * 60 * 60 * 1000;
-  while (same(new Date(hi)) && hi - lo < 3 * 24 * 60 * 60 * 1000) hi += 12 * 60 * 60 * 1000;
+  let hi = lo + step;
+  while (hi < limit && same(new Date(hi))) {
+    lo = hi;
+    hi += step;
+  }
+  if (hi > limit) hi = limit;
   for (let i = 0; i < 28; i += 1) {
     const mid = Math.floor((lo + hi) / 2);
     if (same(new Date(mid))) lo = mid;
@@ -82,7 +88,13 @@ function findEnd(start: Date, same: (date: Date) => boolean) {
 }
 
 function span(start: Date, end: Date, timeZone: string, lang: "en" | "ne") {
-  return `${clock(start, timeZone, lang)} – ${clock(end, timeZone, lang)}`;
+  const startDay = localDate(start, timeZone);
+  const endDay = localDate(end, timeZone);
+  const startClock = clock(start, timeZone, lang);
+  const endClock = clock(end, timeZone, lang);
+  if (startDay === endDay) return `${startClock} – ${endClock}`;
+  if (lang === "ne") return `${startClock} (${startDay}) – ${endClock} (${endDay})`;
+  return `${startClock}, ${startDay} – ${endClock}, ${endDay}`;
 }
 
 function dayPart(sunrise: Date, sunset: Date, index: number, parts: number) {
@@ -284,7 +296,13 @@ export function festivalTiming(place: Place, festival: FestivalOccurrence, lang:
     timing.windows.push(lang === "ne" ? `उषा अर्घ्य: ${clock(nextSunrise, place.timeZone, lang)}` : `Usha Arghya: ${clock(nextSunrise, place.timeZone, lang)}`);
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "ram-navami") {
-    addWindow("Madhyahna Puja", "मध्याह्न पूजा", clip(madhyahna, tithiSpan(sunrise, 8)) ?? madhyahna);
+    const navamiWindow = clip(madhyahna, tithiSpan(sunrise, 8));
+    addWindow("Madhyahna Puja", "मध्याह्न पूजा", navamiWindow);
+    if (!navamiWindow) {
+      timing.note = lang === "ne"
+        ? "नवमी मध्याह्नअघि सकिन्छ, त्यसैले मध्याह्न पूजाको साइत देखाइएको छैन।"
+        : "Navami ends before Madhyahna, so no noon puja window is shown.";
+    }
     timing.sait = timing.windows[0] ?? "";
   } else if (festival.id === "basanta") {
     const panchami = tithiSpan(sunrise, 4);
@@ -312,7 +330,6 @@ export function festivalTiming(place: Place, festival: FestivalOccurrence, lang:
     const noteEn = festival.rule === "nishita" ? "Observe at Nishita / midnight." : festival.rule === "pradosh" ? "Observe in Pradosh / evening." : festival.rule === "sankranti" ? "Observe at the local solar ingress." : "Observe on the Udaya tithi at local sunrise.";
     const noteNe = festival.rule === "nishita" ? "निशीथ / मध्यरातमा मनाउने।" : festival.rule === "pradosh" ? "प्रदोष / साँझमा मनाउने।" : festival.rule === "sankranti" ? "स्थानीय सूर्य संक्रान्तिमा मनाउने।" : "स्थानीय सूर्योदयको उदय तिथिमा मनाउने।";
     timing.note = lang === "ne" ? noteNe : noteEn;
-    timing.sait = timing.note;
   }
 
   cache.set(key, timing);

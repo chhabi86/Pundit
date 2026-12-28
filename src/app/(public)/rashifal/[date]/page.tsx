@@ -73,10 +73,12 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
                 <span className="rashi-symbol" aria-hidden="true">{rashi?.symbol}</span>
                 {rashi?.roman} · {rashi?.ne} · {rashi?.en}
               </h2>
-              <p className="lucky-pill">
-                <span className="lucky-swatch" style={{ background: SWATCH[color.en] ?? "#c9972c" }} />
-                {lang === "ne" ? `शुभ रङ ${color.ne}` : `Lucky colour ${color.en}`}
-              </p>
+              {record.day.source === "generated" ? (
+                <p className="lucky-pill">
+                  <span className="lucky-swatch" style={{ background: SWATCH[color.en] ?? "#c9972c" }} />
+                  {lang === "ne" ? `शुभ रङ ${color.ne}` : `Lucky colour ${color.en}`}
+                </p>
+              ) : null}
               {entry.namakshar ? (
                 <p className="mt-2 text-sm text-muted">
                   {t(lang, "namakshar")}: {lang === "ne" ? namaksharInNepali(entry.namakshar) : entry.namakshar}

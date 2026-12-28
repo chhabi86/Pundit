@@ -279,7 +279,8 @@ export function buildChina(input: {
   const sunset = sunsetAt(input.place, vedicDay);
   const nextSunrise = sunriseAt(input.place, addDays(vedicDay, 1));
   const bs = bsLabel(vedicDay);
-  const shaka = bs.ok ? neNum(bs.yearNumber - 135) : bs.year;
+  const shakaYear = bs.yearNumber - 135;
+  const shaka = neNum(shakaYear);
   const tithi = tithiIndex(input.when);
   const nak = nakshatraIndex(input.moonSidereal);
   const yoga = yogaIndex(input.when);
@@ -329,7 +330,7 @@ export function buildChina(input: {
 
   return {
     shaka,
-    shakaEn: String(bs.ok ? bs.yearNumber - 135 : bs.yearNumber - 135),
+    shakaEn: String(shakaYear),
     bsYear: bs.year,
     bsYearEn: String(bs.yearNumber),
     bsMonth: bs.month,

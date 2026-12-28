@@ -11,12 +11,12 @@ export const metadata: Metadata = { title: "Kundli" };
 
 const SAMPLE_DATE = "1994-04-14";
 const SAMPLE_TIME = "06:30";
+let sampleChinaCache: ReturnType<typeof computeKundli>["china"] | null | undefined;
 
-export default async function KundliPage() {
-  const lang = await getLang();
-  const place = await getPlace();
+function sampleChina() {
+  if (sampleChinaCache !== undefined) return sampleChinaCache;
   const sampleBirth = birthPlaceFromId("np-bagmati", SAMPLE_DATE, SAMPLE_TIME);
-  const sampleChina = sampleBirth
+  sampleChinaCache = sampleBirth
     ? computeKundli({
         date: SAMPLE_DATE,
         time: SAMPLE_TIME,
@@ -26,11 +26,18 @@ export default async function KundliPage() {
         place: sampleBirth.place,
       }).china
     : null;
+  return sampleChinaCache;
+}
+
+export default async function KundliPage() {
+  const lang = await getLang();
+  const place = await getPlace();
+  const sample = sampleChina();
   return (
     <section className="shell py-12">
       <PageBanner title={t(lang, "kundliTitle")} lead={t(lang, "kundliLead")} />
       <div className="mt-8">
-        <KundliForm lang={lang} placeId={place.id} sampleChina={sampleChina} />
+        <KundliForm lang={lang} placeId={place.id} sampleChina={sample} />
       </div>
     </section>
   );
