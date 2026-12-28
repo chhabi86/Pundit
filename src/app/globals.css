@@ -88,12 +88,7 @@ a { color: inherit; }
 .home-hero :focus-visible,
 .site-footer :focus-visible,
 .page-banner :focus-visible,
-.patro-month-banner :focus-visible,
-.btn-primary:focus-visible,
-.nav-bilingual-link.is-active:focus-visible,
-.mobile-nav-link.is-active:focus-visible,
-.lang-switch button.is-on:focus-visible,
-.skip-link:focus-visible {
+.patro-month-banner :focus-visible {
   outline-color: #fff8ee;
 }
 
