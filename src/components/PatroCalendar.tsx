@@ -7,7 +7,7 @@ import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
 import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
-import { gregorianMonthName } from "@/lib/patro-day";
+import { AD_TABLE_END, AD_TABLE_START, adMonthDays, gregorianMonthName } from "@/lib/patro-day";
 import { weekdayIndex } from "@/lib/localtime";
 import { placeLabel, type Place } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -56,9 +56,10 @@ export function PatroCalendar({
   const english = lang === "en";
   const adYear = Number(day.slice(0, 4));
   const adMonth = Number(day.slice(5, 7));
-  const length = english ? new Date(Date.UTC(adYear, adMonth, 0)).getUTCDate() : bsMonthLength(bs.year, bs.month);
-  const firstAd = english ? `${day.slice(0, 7)}-01` : bsToAd(bs.year, bs.month, 1);
-  const lastAd = english ? `${day.slice(0, 7)}-${String(length).padStart(2, "0")}` : bsToAd(bs.year, bs.month, length);
+  const englishDays = english ? adMonthDays(adYear, adMonth) : [];
+  const length = english ? englishDays.length : bsMonthLength(bs.year, bs.month);
+  const firstAd = english ? englishDays[0] : bsToAd(bs.year, bs.month, 1);
+  const lastAd = english ? englishDays[englishDays.length - 1] : bsToAd(bs.year, bs.month, length);
   const pad = weekdayIndex(firstAd);
   const selected = panchangForDay(day, place);
   const prev = english
@@ -87,12 +88,12 @@ export function PatroCalendar({
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <PatroJump lang={lang} year={english ? adYear : bs.year} month={english ? adMonth : bs.month} basePath={basePath} startYear={english ? 1944 : BS_START_YEAR} endYear={english ? 2034 : BS_END_YEAR} />
-          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
+          {(!english || prev.ad >= AD_TABLE_START) ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
             {t(lang, "prevMonth")}
-          </Link>
-          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(next.ad)}>
+          </Link> : null}
+          {(!english || next.ad <= AD_TABLE_END) ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(next.ad)}>
             {t(lang, "nextMonth")}
-          </Link>
+          </Link> : null}
         </div>
       </div>
       <div className="patro-month-banner mt-4 flex items-end justify-between gap-3">
@@ -116,7 +117,7 @@ export function PatroCalendar({
         ))}
         {Array.from({ length }).map((_, index) => {
           const gate = index + 1;
-          const ad = english ? `${day.slice(0, 7)}-${String(gate).padStart(2, "0")}` : bsToAd(bs.year, bs.month, gate);
+          const ad = english ? englishDays[index] : bsToAd(bs.year, bs.month, gate);
           const info = panchangForDay(ad, place);
           const selectedDay = ad === day;
           const isToday = ad === todayKey;

@@ -269,7 +269,14 @@ function adMonthDays(day: string) {
   const month = Number(day.slice(5, 7));
   const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const prefix = day.slice(0, 7);
-  return Array.from({ length }, (_, index) => `${prefix}-${String(index + 1).padStart(2, "0")}`);
+  return Array.from({ length }, (_, index) => `${prefix}-${String(index + 1).padStart(2, "0")}`).filter((cursor) => {
+    try {
+      adToBs(cursor);
+      return true;
+    } catch {
+      return false;
+    }
+  });
 }
 
 export function monthMuhurat(day: string, place: Place, calendar: "bs" | "ad" = "bs"): MonthMuhurat {

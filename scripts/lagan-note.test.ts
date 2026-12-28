@@ -7,6 +7,8 @@ import { PanchangCard } from "../src/components/PanchangCard";
 import { panchangForDay } from "../src/lib/jyotish/panchang";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { readFileSync } from "node:fs";
+import { monthSait } from "../src/lib/jyotish/jyotih-sara-sait";
+import { patroDayFromParams } from "../src/lib/patro-day";
 import { placeById } from "../src/lib/places";
 
 test("Patro panchang does not link to the lagan page", () => {
@@ -59,6 +61,14 @@ test("English lagan and patro labels stay on the Gregorian calendar", () => {
   const nepali = renderToStaticMarkup(createElement(PanchangCard, { panchang: panchangForDay(day, placeById("etna-oh")), lang: "ne", placeName: "ओहायो", collapsible: true, defaultOpen: true }));
   assert.match(nepali, /मंसिर/);
   assert.match(nepali, /2083/);
+});
+
+test("English months stop at the last date in the Bikram Sambat table", () => {
+  assert.equal(patroDayFromParams({ adYear: "2034", adMonth: "5" }, "2026-12-15"), "2026-12-15");
+  assert.equal(patroDayFromParams({ day: "2034-04-14" }, "2026-12-15"), "2026-12-15");
+  assert.equal(patroDayFromParams({ adYear: "2034", adMonth: "4" }, "2026-12-15"), "2034-04-01");
+  const april = monthSait("2034-04-01", placeById("etna-oh"), { calendar: "ad" });
+  assert.ok(april.griha.every((row) => row.ad <= "2034-04-13"));
 });
 
 test("the lagan notice names Muhurta-Bhaskar and Jyotih Sara", () => {

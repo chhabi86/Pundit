@@ -311,14 +311,21 @@ function rowsForSait(day: string, place: Place, kind: SaitKind, options: SaitOpt
 
 export function monthSait(day: string, place: Place, options: SaitOptions = {}) {
   const bs = adToBs(day);
-  const adLength = new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)), 0)).getUTCDate();
-  const length = options.calendar === "ad" ? adLength : bsMonthLength(bs.year, bs.month);
+  const adDays = Array.from({ length: new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)), 0)).getUTCDate() }, (_, index) => `${day.slice(0, 7)}-${String(index + 1).padStart(2, "0")}`).filter((cursor) => {
+    try {
+      adToBs(cursor);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  const length = options.calendar === "ad" ? adDays.length : bsMonthLength(bs.year, bs.month);
   const griha: MuhuratRow[] = [];
   const pasni: MuhuratRow[] = [];
   const chuda: MuhuratRow[] = [];
   for (let index = 0; index < length; index += 1) {
     const cursor = options.calendar === "ad"
-      ? `${day.slice(0, 7)}-${String(index + 1).padStart(2, "0")}`
+      ? adDays[index]
       : bsToAd(bs.year, bs.month, index + 1);
     griha.push(...rowsForSait(cursor, place, "griha", options));
     pasni.push(...rowsForSait(cursor, place, "pasni"));
