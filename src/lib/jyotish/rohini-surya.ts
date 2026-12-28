@@ -1,18 +1,88 @@
-import { formatLocal, localDate } from "../localtime";
+import { addDays, formatLocal, localDate } from "../localtime";
 import type { Place } from "../places";
 import { adDaySupported, formatGregorian } from "../patro-day";
-import { nakshatraIndex } from "./constants";
+import { nakshatraIndex, NAKSHATRAS } from "./constants";
 import { sunMoonSidereal } from "./ephemeris";
 import { adToBs, formatBs } from "./sambat";
 
+/** Each nakshatra spans 13°20′ of sidereal longitude. */
+export const NAKSHATRA_SPAN = 360 / 27;
 /** Rohini is the fourth nakshatra: 40°00′ to 53°20′ sidereal. */
-export const ROHINI_START = 40;
-export const ROHINI_END = 40 + 360 / 27;
+export const ROHINI_START = 3 * NAKSHATRA_SPAN;
+export const ROHINI_END = 4 * NAKSHATRA_SPAN;
 
 const NE_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
-const utcCache = new Map<number, { start: Date; end: Date }>();
+const utcCache = new Map<string, SuryaNakshatraUtc[]>();
 
-export type RohiniSuryaWindow = {
+/** Traditional Nepali panchang locative forms for सूर्य नक्षत्र प्रवेश. */
+export const SURYA_NAKSHATRA_NE = [
+  "अश्विन्याम् सूर्यः",
+  "भरण्याम् सूर्यः",
+  "कृत्तिकायाम् सूर्यः",
+  "रोहिण्याम् सूर्यः",
+  "मृगशिरसि सूर्यः",
+  "आर्द्रायाम् सूर्यः",
+  "पुनर्वसौ सूर्यः",
+  "पुष्ये सूर्यः",
+  "आश्लेषायाम् सूर्यः",
+  "मघायाम् सूर्यः",
+  "पूर्वफाल्गुन्याम् सूर्यः",
+  "उत्तरफाल्गुन्याम् सूर्यः",
+  "हस्ते सूर्यः",
+  "चित्रायाम् सूर्यः",
+  "स्वात्याम् सूर्यः",
+  "विशाखायाम् सूर्यः",
+  "अनुराधायाम् सूर्यः",
+  "ज्येष्ठायाम् सूर्यः",
+  "मूले सूर्यः",
+  "पूर्वाषाढायाम् सूर्यः",
+  "उत्तराषाढायाम् सूर्यः",
+  "श्रवणे सूर्यः",
+  "धनिष्ठायाम् सूर्यः",
+  "शतभिषायाम् सूर्यः",
+  "पूर्वभाद्रपदायाम् सूर्यः",
+  "उत्तरभाद्रपदायाम् सूर्यः",
+  "रेवत्याम् सूर्यः",
+] as const;
+
+export const SURYA_NAKSHATRA_EN = [
+  "Ashwini",
+  "Bharani",
+  "Krittika",
+  "Rohini",
+  "Mrigashira",
+  "Ardra",
+  "Punarvasu",
+  "Pushya",
+  "Ashlesha",
+  "Magha",
+  "Purva Phalguni",
+  "Uttara Phalguni",
+  "Hasta",
+  "Chitra",
+  "Swati",
+  "Vishakha",
+  "Anuradha",
+  "Jyeshtha",
+  "Mula",
+  "Purva Ashadha",
+  "Uttara Ashadha",
+  "Shravana",
+  "Dhanishtha",
+  "Shatabhisha",
+  "Purva Bhadrapada",
+  "Uttara Bhadrapada",
+  "Revati",
+] as const;
+
+export type SuryaNakshatraUtc = {
+  index: number;
+  start: Date;
+  end: Date;
+};
+
+export type SuryaNakshatraWindow = {
+  index: number;
   startUtc: Date;
   endUtc: Date;
   startDay: string;
@@ -27,42 +97,79 @@ export type RohiniSuryaWindow = {
   minutes: number;
 };
 
+export type RohiniSuryaWindow = SuryaNakshatraWindow;
+
 function sunSidereal(date: Date) {
   return sunMoonSidereal(date).sun;
+}
+
+function boundaryLongitude(index: number) {
+  return index === 0 ? 0 : index * NAKSHATRA_SPAN;
+}
+
+function crossedBoundary(prev: number, next: number, target: number) {
+  if (target === 0) return prev > 180 && next < 180;
+  return prev < target && next >= target;
+}
+
+function beforeBoundary(lon: number, target: number) {
+  if (target === 0) return lon > 180;
+  return lon < target;
 }
 
 function findSunCrossing(target: number, from: Date, to: Date) {
   let lo = from.getTime();
   let hi = to.getTime();
-  if (sunSidereal(new Date(lo)) >= target) return new Date(lo);
-  if (sunSidereal(new Date(hi)) < target) throw new Error("Sun did not reach the Rohini boundary");
+  if (!beforeBoundary(sunSidereal(new Date(lo)), target) && sunSidereal(new Date(lo)) !== target) {
+    return new Date(lo);
+  }
+  if (beforeBoundary(sunSidereal(new Date(hi)), target)) {
+    throw new Error("Sun did not reach the nakshatra boundary");
+  }
   for (let i = 0; i < 42; i += 1) {
     const mid = Math.floor((lo + hi) / 2);
-    if (sunSidereal(new Date(mid)) < target) lo = mid;
+    if (beforeBoundary(sunSidereal(new Date(mid)), target)) lo = mid;
     else hi = mid;
   }
   return new Date(hi);
 }
 
-function scanUntil(target: number, start: Date, limitDays: number) {
+function scanCrossing(target: number, start: Date, direction: 1 | -1, limitDays: number) {
   let cursor = start;
   for (let step = 0; step < limitDays * 2; step += 1) {
-    const next = new Date(cursor.getTime() + 12 * 60 * 60 * 1000);
-    if (sunSidereal(next) >= target) return findSunCrossing(target, cursor, next);
+    const next = new Date(cursor.getTime() + direction * 12 * 60 * 60 * 1000);
+    const from = direction === 1 ? cursor : next;
+    const to = direction === 1 ? next : cursor;
+    if (crossedBoundary(sunSidereal(from), sunSidereal(to), target) || (!beforeBoundary(sunSidereal(to), target) && beforeBoundary(sunSidereal(from), target))) {
+      return findSunCrossing(target, from, to);
+    }
     cursor = next;
   }
-  throw new Error("Rohini Surya crossing was not found");
+  throw new Error("Solar nakshatra crossing was not found");
 }
 
-export function rohiniSuryaUtc(year: number) {
-  const cached = utcCache.get(year);
-  if (cached) return cached;
-  const searchFrom = new Date(Date.UTC(year, 3, 15));
-  const start = scanUntil(ROHINI_START, searchFrom, 50);
-  const end = scanUntil(ROHINI_END, start, 20);
-  const window = { start, end };
-  utcCache.set(year, window);
-  return window;
+function entryBefore(at: Date) {
+  const index = nakshatraIndex(sunSidereal(at));
+  const target = boundaryLongitude(index);
+  const start = scanCrossing(target, at, -1, 20);
+  return { index, start };
+}
+
+export function suryaNakshatraWindowsUtc(from: Date, to: Date) {
+  const key = `${from.getTime()}:${to.getTime()}`;
+  const cached = utcCache.get(key);
+  if (cached) return cached.map((window) => ({ index: window.index, start: window.start, end: window.end }));
+  const windows: SuryaNakshatraUtc[] = [];
+  let current = entryBefore(from);
+  while (current.start <= to) {
+    const nextIndex = (current.index + 1) % 27;
+    const end = scanCrossing(boundaryLongitude(nextIndex), current.start, 1, 20);
+    windows.push({ index: current.index, start: current.start, end });
+    current = { index: nextIndex, start: end };
+    if (end > to) break;
+  }
+  utcCache.set(key, windows);
+  return windows.map((window) => ({ index: window.index, start: window.start, end: window.end }));
 }
 
 function clockOf(local: string) {
@@ -74,17 +181,17 @@ function digits(value: string | number, nepali: boolean) {
   return nepali ? text.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]) : text;
 }
 
-export function rohiniSuryaForPlace(year: number, place: Place): RohiniSuryaWindow {
-  const utc = rohiniSuryaUtc(year);
-  const durationMs = utc.end.getTime() - utc.start.getTime();
+function toPlaceWindow(window: SuryaNakshatraUtc, place: Place): SuryaNakshatraWindow {
+  const durationMs = window.end.getTime() - window.start.getTime();
   const totalMinutes = Math.max(0, Math.round(durationMs / 60000));
-  const startLocal = formatLocal(utc.start, place.timeZone);
-  const endLocal = formatLocal(utc.end, place.timeZone);
+  const startLocal = formatLocal(window.start, place.timeZone);
+  const endLocal = formatLocal(window.end, place.timeZone);
   return {
-    startUtc: utc.start,
-    endUtc: utc.end,
-    startDay: localDate(utc.start, place.timeZone),
-    endDay: localDate(utc.end, place.timeZone),
+    index: window.index,
+    startUtc: window.start,
+    endUtc: window.end,
+    startDay: localDate(window.start, place.timeZone),
+    endDay: localDate(window.end, place.timeZone),
     startLocal,
     endLocal,
     startClock: clockOf(startLocal),
@@ -96,21 +203,43 @@ export function rohiniSuryaForPlace(year: number, place: Place): RohiniSuryaWind
   };
 }
 
-export function rohiniSuryaForMonth(firstAd: string, lastAd: string, place: Place) {
-  const startMonth = Number(firstAd.slice(5, 7));
-  const endMonth = Number(lastAd.slice(5, 7));
-  const nearRohini = [startMonth, endMonth].some((month) => month >= 4 && month <= 7);
-  if (!nearRohini) return null;
-  const years = new Set([Number(firstAd.slice(0, 4)), Number(lastAd.slice(0, 4))]);
-  if (Number(firstAd.slice(5, 7)) <= 2) years.add(Number(firstAd.slice(0, 4)) - 1);
-  for (const year of years) {
-    const window = rohiniSuryaForPlace(year, place);
-    if (window.startDay <= lastAd && window.endDay >= firstAd) return window;
-  }
-  return null;
+export function suryaNakshatraForMonth(firstAd: string, lastAd: string, place: Place) {
+  const from = new Date(`${addDays(firstAd, -16)}T00:00:00Z`);
+  const to = new Date(`${addDays(lastAd, 16)}T23:59:59Z`);
+  return suryaNakshatraWindowsUtc(from, to)
+    .map((window) => toPlaceWindow(window, place))
+    .filter((window) => window.startDay <= lastAd && window.endDay >= firstAd);
 }
 
-export function rohiniDurationLabel(window: RohiniSuryaWindow, lang: "en" | "ne") {
+export function suryaNakshatraTitle(index: number, lang: "en" | "ne") {
+  if (lang === "ne") return SURYA_NAKSHATRA_NE[index];
+  const name = SURYA_NAKSHATRA_EN[index];
+  return index === 3 ? `Sun in ${name} Nakshatra (Rohinyam Suryah)` : `Sun in ${name} Nakshatra`;
+}
+
+export function suryaNakshatraBadge(index: number, lang: "en" | "ne") {
+  if (lang === "ne") return `${NAKSHATRAS[index].ne} सूर्य`;
+  return index === 3 ? "Rohini Sun" : `${SURYA_NAKSHATRA_EN[index]} Sun`;
+}
+
+export function rohiniSuryaUtc(year: number) {
+  const from = new Date(Date.UTC(year, 3, 15));
+  const to = new Date(Date.UTC(year, 5, 20));
+  const window = suryaNakshatraWindowsUtc(from, to).find((item) => item.index === 3);
+  if (!window) throw new Error("Rohini Surya crossing was not found");
+  return { start: window.start, end: window.end };
+}
+
+export function rohiniSuryaForPlace(year: number, place: Place): RohiniSuryaWindow {
+  const utc = rohiniSuryaUtc(year);
+  return toPlaceWindow({ index: 3, start: utc.start, end: utc.end }, place);
+}
+
+export function rohiniSuryaForMonth(firstAd: string, lastAd: string, place: Place) {
+  return suryaNakshatraForMonth(firstAd, lastAd, place).find((window) => window.index === 3) ?? null;
+}
+
+export function rohiniDurationLabel(window: SuryaNakshatraWindow, lang: "en" | "ne") {
   if (lang === "ne") {
     return `${digits(window.days, true)} दिन ${digits(window.hours, true)} घण्टा ${digits(window.minutes, true)} मिनेट`;
   }
@@ -125,27 +254,29 @@ export function rohiniDateLabel(day: string, lang: "en" | "ne") {
   return formatBs(adToBs(day), "ne").replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]);
 }
 
-export function rohiniEntryLine(window: RohiniSuryaWindow, lang: "en" | "ne") {
+export function rohiniEntryLine(window: SuryaNakshatraWindow, lang: "en" | "ne") {
   if (lang === "ne") {
-    return `रोहिण्याम् सूर्यः ${digits(window.startClock, true)} बजे`;
+    return `${SURYA_NAKSHATRA_NE[window.index]} ${digits(window.startClock, true)} बजे`;
   }
-  return `Rohinyam Suryah (Sun enters Rohini Nakshatra) — ${window.startClock}`;
+  const name = SURYA_NAKSHATRA_EN[window.index];
+  const rohini = window.index === 3 ? " (Rohinyam Suryah)" : "";
+  return `Sun enters ${name} Nakshatra${rohini} — ${window.startClock}`;
 }
 
-export function rohiniNoticeLines(window: RohiniSuryaWindow, lang: "en" | "ne") {
+export function rohiniNoticeLines(window: SuryaNakshatraWindow, lang: "en" | "ne") {
   const start = `${rohiniDateLabel(window.startDay, lang)} · ${lang === "ne" ? digits(window.startClock, true) : window.startClock}`;
   const end = `${rohiniDateLabel(window.endDay, lang)} · ${lang === "ne" ? digits(window.endClock, true) : window.endClock}`;
   const duration = rohiniDurationLabel(window, lang);
   if (lang === "ne") {
     return {
-      title: "रोहिण्याम् सूर्यः",
+      title: SURYA_NAKSHATRA_NE[window.index],
       start: `प्रवेश: ${start}`,
       end: `निर्गमन: ${end}`,
       duration: `अवधि: ${duration}`,
     };
   }
   return {
-    title: "Rohinyam Suryah · Sun in Rohini Nakshatra",
+    title: suryaNakshatraTitle(window.index, "en"),
     start: `Starts: ${start}`,
     end: `Ends: ${end}`,
     duration: `Duration: ${duration}`,

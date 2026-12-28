@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 import type { Panchang } from "@/lib/jyotish/panchang";
 import { formatGregorian } from "@/lib/patro-day";
 import { panchakEndLine, panchakNoticeLines, panchakStartLine, type PanchakWindow } from "@/lib/jyotish/panchak";
-import { rohiniEntryLine, rohiniNoticeLines, type RohiniSuryaWindow } from "@/lib/jyotish/rohini-surya";
+import { rohiniEntryLine, rohiniNoticeLines, type SuryaNakshatraWindow } from "@/lib/jyotish/rohini-surya";
 
 export function PanchangCard({
   panchang,
@@ -13,7 +13,7 @@ export function PanchangCard({
   collapsible = false,
   compact = false,
   defaultOpen = false,
-  rohini = null,
+  surya = [],
   panchak = [],
 }: {
   panchang: Panchang;
@@ -22,7 +22,7 @@ export function PanchangCard({
   collapsible?: boolean;
   compact?: boolean;
   defaultOpen?: boolean;
-  rohini?: RohiniSuryaWindow | null;
+  surya?: SuryaNakshatraWindow[];
   panchak?: PanchakWindow[];
 }) {
   const ne = lang === "ne";
@@ -81,14 +81,14 @@ export function PanchangCard({
         {ne ? panchang.day : formatGregorian(panchang.day)} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
       </p>
       <p className="patro-sun-line mt-2 text-sm font-semibold leading-6 text-indigo">{sunLine}</p>
-      {rohini ? (
-        <div className="rohini-surya-notice mt-3">
-          <p className="font-semibold">{panchang.day === rohini.startDay ? rohiniEntryLine(rohini, lang) : rohiniNoticeLines(rohini, lang).title}</p>
-          <p>{rohiniNoticeLines(rohini, lang).start}</p>
-          <p>{rohiniNoticeLines(rohini, lang).end}</p>
-          <p>{rohiniNoticeLines(rohini, lang).duration}</p>
+      {surya.map((window) => (
+        <div key={window.startUtc.toISOString()} className="rohini-surya-notice mt-3">
+          <p className="font-semibold">{panchang.day === window.startDay ? rohiniEntryLine(window, lang) : rohiniNoticeLines(window, lang).title}</p>
+          <p>{rohiniNoticeLines(window, lang).start}</p>
+          <p>{rohiniNoticeLines(window, lang).end}</p>
+          <p>{rohiniNoticeLines(window, lang).duration}</p>
         </div>
-      ) : null}
+      ))}
       {panchak.map((window) => (
         <div key={window.startUtc.toISOString()} className="rohini-surya-notice mt-3">
           <p className="font-semibold">
