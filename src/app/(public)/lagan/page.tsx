@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LaganMonth } from "@/components/LaganMonth";
 import { LaganPersonalForm } from "@/components/LaganPersonalForm";
-import { readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
+import { birthChart, readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
 import { PatroJump } from "@/components/PatroJump";
 import { getLang } from "@/lib/lang";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
@@ -30,7 +30,21 @@ export default async function LaganPage({
   const brataBirth = readBirth(params, "brata");
   const brideBirth = readBirth(params, "bride");
   const groomBirth = readBirth(params, "groom");
-  const personal: PersonalInput = {
+  const pasniChart = pasniBirth ? birthChart(pasniBirth) : null;
+  const chudaChart = chudaBirth ? birthChart(chudaBirth) : null;
+  const ownerChart = ownerBirth ? birthChart(ownerBirth) : null;
+  const brataChart = brataBirth ? birthChart(brataBirth) : null;
+  const brideChart = brideBirth ? birthChart(brideBirth) : null;
+  const groomChart = groomBirth ? birthChart(groomBirth) : null;
+  const invalidPersonal = Boolean(
+    (pasniBirth && !pasniChart) ||
+    (chudaBirth && !chudaChart) ||
+    (ownerBirth && !ownerChart) ||
+    (brataBirth && !brataChart) ||
+    (brideBirth && !brideChart) ||
+    (groomBirth && !groomChart),
+  );
+  const personal: PersonalInput = invalidPersonal ? {} : {
     pasni: pasniBirth ? { ...pasniBirth, sex: params.pasniSex === "girl" ? "girl" : "boy" } : undefined,
     chuda: chudaBirth ? { ...chudaBirth, pregnant: params.chudaPregnant === "1", pregnancyMonth: Number(params.chudaPregMonth) || 0, eldest: params.chudaEldest === "1" } : undefined,
     griha: params.grihaDoor || params.grihaHouse || ownerBirth ? { door: (params.grihaDoor as "east" | "south" | "west" | "north" | "") || "", house: (params.grihaHouse as "new" | "old" | "") || "", owner: ownerBirth ?? undefined } : undefined,
@@ -54,7 +68,7 @@ export default async function LaganPage({
         <LaganPersonalForm lang={lang} year={bs.year} month={bs.month} day={day} values={params} />
       </div>
       <div className="mt-6">
-        <LaganMonth lang={lang} place={place} day={day} personal={personal} />
+        <LaganMonth lang={lang} place={place} day={day} personal={personal} invalidPersonal={invalidPersonal} />
       </div>
     </div>
   );

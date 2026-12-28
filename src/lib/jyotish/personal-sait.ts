@@ -122,6 +122,7 @@ export function suryaBala(janmaRashi: number, time: Date) {
 export function personalPasniFail(chart: BirthChart, birthDate: string, sex: "boy" | "girl", day: string, time: Date, lagna: number, nak: number) {
   // Jyotih Sara p. 117 v211: boy in even months from the 6th; girl in odd months from the 5th.
   const months = monthsBetween(birthDate, day);
+  if (months < 0) return "Before birth";
   if (sex === "boy" && (months < 6 || months % 2 === 1)) return "Pasni month";
   if (sex === "girl" && (months < 5 || months % 2 === 0)) return "Pasni month";
   const eighthLagna = (chart.lagna + 7) % 12;
@@ -135,6 +136,7 @@ export function personalPasniFail(chart: BirthChart, birthDate: string, sex: "bo
 
 export function personalChudaFail(input: NonNullable<PersonalInput["chuda"]>, chart: BirthChart, day: string, time: Date, lagna: number, nak: number) {
   const years = yearsBetween(input.date, day);
+  if (years < 0 || day < input.date) return "Before birth";
   // p. 118 v215: odd years. Completed age 0, 2, 4... is the 1st, 3rd, 5th year.
   if (years % 2 === 1) return "Even year";
   // p. 119 v216: mother past 5 months pregnant, unless the child is over 5.
@@ -210,7 +212,7 @@ export function readBirth(params: Record<string, string | undefined>, prefix: st
   const lat = Number(latText);
   const lon = Number(lonText);
   const tz = (params[`${prefix}Tz`] ?? "").trim();
-  if (latText && lonText && Number.isFinite(lat) && Number.isFinite(lon) && tz) {
+  if (latText && lonText && Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 && tz) {
     return { date, time, placeId: placeId || "custom", latitude: lat, longitude: lon, timeZone: tz };
   }
   if (!isKnownPlace(placeId)) return null;

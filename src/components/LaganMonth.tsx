@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { NAKSHATRAS } from "@/lib/jyotish/constants";
 import { monthMuhurat, type MuhuratRow } from "@/lib/jyotish/lagan";
-import { monthSait, saitWindowsForDay, type SaitKind } from "@/lib/jyotish/jyotih-sara-sait";
+import { monthSait, type SaitKind } from "@/lib/jyotish/jyotih-sara-sait";
 import {
   birthChart,
   guruBala,
@@ -85,15 +85,14 @@ function midpoint(row: MuhuratRow, place: Place) {
 function keepSait(rows: MuhuratRow[], place: Place, kind: SaitKind, personal: PersonalInput) {
   return rows.filter((row) => {
     const time = midpoint(row, place);
-    const window = saitWindowsForDay(row.ad, place, kind).find((item) => item.lagna === row.lagna);
-    const lagna = (window?.lagna ?? row.lagna) - 1;
+    const lagna = row.lagna - 1;
     if (kind === "pasni" && personal.pasni) {
       const chart = birthChart(personal.pasni);
-      return chart ? !personalPasniFail(chart, personal.pasni.date, personal.pasni.sex, row.ad, time, lagna, row.nak) : true;
+      return chart ? !personalPasniFail(chart, personal.pasni.date, personal.pasni.sex, row.ad, time, lagna, row.nak) : false;
     }
     if (kind === "chuda" && personal.chuda) {
       const chart = birthChart(personal.chuda);
-      return chart ? !personalChudaFail(personal.chuda, chart, row.ad, time, lagna, row.nak) : true;
+      return chart ? !personalChudaFail(personal.chuda, chart, row.ad, time, lagna, row.nak) : false;
     }
     if (kind === "griha" && personal.griha) {
       const chart = personal.griha.owner ? birthChart(personal.griha.owner) : null;
@@ -123,13 +122,14 @@ function keepLagan(rows: MuhuratRow[], place: Place, kind: "bratabandha" | "biba
   });
 }
 
-export function LaganMonth({ lang, place, day, personal = {} }: { lang: Lang; place: Place; day: string; personal?: PersonalInput }) {
+export function LaganMonth({ lang, place, day, personal = {}, invalidPersonal = false }: { lang: Lang; place: Place; day: string; personal?: PersonalInput; invalidPersonal?: boolean }) {
   const ne = lang === "ne";
   const month = monthMuhurat(day, place);
   const sait = monthSait(day, place);
   const monthName = ne ? BS_MONTHS_NE[month.bsMonth - 1] : BS_MONTHS_EN[month.bsMonth - 1];
   const personalized = ne ? "यी मिति दिइएको विवरणअनुसार व्यक्तिगत रूपमा निकालिएका हुन्।" : "Personalized for the details entered.";
   const noneLeft = ne ? "दिइएको विवरणअनुसार यस महिना कुनै मिति बाँकी छैन।" : "No dates remain this month for the details entered.";
+  const invalidNote = ne ? "जन्म विवरण अधुरो वा अमान्य छ, त्यसैले व्यक्तिगत साइत निकालिएन। सामान्य मिति देखाइएका छन्।" : "The birth details are incomplete or invalid, so personalized sait was not calculated. The general dates are shown.";
   const bratabandha = keepLagan(month.bratabandha, place, "bratabandha", personal);
   const bibaha = keepLagan(month.bibaha, place, "bibaha", personal);
   const griha = keepSait(sait.griha, place, "griha", personal);
@@ -141,6 +141,7 @@ export function LaganMonth({ lang, place, day, personal = {} }: { lang: Lang; pl
   ];
   return (
     <div className="patro-muhurat-grid">
+      {invalidPersonal ? <p className="patro-muhurat-note">{invalidNote}</p> : null}
       {shuddhi.length || month.adhika ? (
         <section>
           <h3>{ne ? `समय शुद्धि — ${monthName}` : `Samaya Shuddhi — ${monthName}`}</h3>

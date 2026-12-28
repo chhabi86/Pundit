@@ -7,7 +7,7 @@ import { monthSait } from "../src/lib/jyotish/jyotih-sara-sait";
 import { monthMuhurat } from "../src/lib/jyotish/lagan";
 import { localDate } from "../src/lib/localtime";
 import { LaganPersonalForm } from "../src/components/LaganPersonalForm";
-import { birthChart, personalPasniFail, readBirth } from "../src/lib/jyotish/personal-sait";
+import { birthChart, personalChudaFail, personalPasniFail, readBirth } from "../src/lib/jyotish/personal-sait";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { placeById } from "../src/lib/places";
 
@@ -65,6 +65,19 @@ test("blank custom coordinates keep the selected birth place", () => {
 test("an invalid time zone or a birthday outside the BS table does not throw", () => {
   assert.equal(birthChart({ ...child, timeZone: "Not/AZone" }), null);
   assert.equal(birthChart({ ...child, date: "1940-01-01" }), null);
+});
+
+test("out-of-range coordinates are rejected and a date before birth is not a Chudakarma age", () => {
+  assert.equal(readBirth({
+    pasniDate: "2026-06-15",
+    pasniTime: "10:00",
+    pasniLat: "100",
+    pasniLon: "500",
+    pasniTz: "America/New_York",
+  }, "pasni"), null);
+  const chart = birthChart(child);
+  assert.ok(chart);
+  assert.equal(personalChudaFail({ ...child, pregnant: false, pregnancyMonth: 0, eldest: false }, chart, "2026-01-15", new Date("2026-01-15T18:00:00Z"), 1, 3), "Before birth");
 });
 
 test("personal form restores submitted birth details", () => {
