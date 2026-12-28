@@ -93,7 +93,7 @@ const LUNAR: LunarRule[] = [
   { id: "paushe", nameEn: "Paushe Aunsi", nameNe: "पौषे औंसी", month: "Pausha", tithi: 29 },
   { id: "swasthani-start", nameEn: "Swasthani Vrata begins", nameNe: "स्वस्थानी व्रतारम्भ", month: "Pausha", tithi: 14 },
   { id: "basanta", nameEn: "Basanta Panchami / Saraswati Puja", nameNe: "वसन्त पञ्चमी", major: true, month: "Magha", tithi: 4 },
-  { id: "sonam", nameEn: "Sonam Lhosar", nameNe: "सोनाम ल्होसार", major: true, month: "Pausha", tithi: 0, observance: "udaya" },
+  { id: "sonam", nameEn: "Sonam Lhosar", nameNe: "सोनाम ल्होसार", major: true, month: "Magha", tithi: 0, observance: "udaya" },
   { id: "swasthani-end", nameEn: "Swasthani Vrata ends", nameNe: "स्वस्थानी व्रतसमाप्ति", month: "Magha", tithi: 14 },
   { id: "shivaratri", nameEn: "Maha Shivaratri", nameNe: "महाशिवरात्रि", major: true, month: "Phalguna", tithi: 28, observance: "nishita" },
   { id: "holi", nameEn: "Holi / Fagu Purnima", nameNe: "होली / फागु पूर्णिमा", major: true, month: "Phalguna", tithi: 14 },
@@ -110,6 +110,12 @@ type DaySnap = {
 
 const snapCache = new Map<string, DaySnap>();
 const yearCache = new Map<string, FestivalOccurrence[]>();
+
+function remember<T>(cache: Map<string, T>, key: string, value: T) {
+  if (cache.size > 4000) cache.clear();
+  cache.set(key, value);
+  return value;
+}
 
 function tithiAt(date: Date) {
   const { sun, moon } = sunMoonSidereal(date);
@@ -134,8 +140,7 @@ function snap(place: Place, day: string): DaySnap {
     adhika: false,
     place,
   };
-  snapCache.set(key, row);
-  return row;
+  return remember(snapCache, key, row);
 }
 
 function monthOf(day: DaySnap) {
@@ -181,49 +186,53 @@ function lunarLabel(rule: LunarRule, lang: "en" | "ne") {
 }
 
 function tithiSkipped(from: number, to: number, target: number) {
-  if (from === target || from === to) return false;
+  if (from === target || to === target || from === to) return false;
   let cursor = from;
   for (let step = 0; step < 30; step += 1) {
     cursor = (cursor + 1) % 30;
-    if (cursor === target) return true;
     if (cursor === to) return false;
+    if (cursor === target) return true;
   }
   return false;
 }
 
-function udayaDay(place: Place, days: DaySnap[], rule: LunarRule, start: string, end: string) {
-  const inYear = days.filter((day) => day.day >= start && day.day <= end);
-  const exact = inYear.find((day) => day.tithi === rule.tithi && monthOf(day) === rule.month && !day.adhika);
-  if (exact) return exact.day;
-  return inYear.find((day) => {
-    if (monthOf(day) !== rule.month || day.adhika) return false;
-    const next = snap(place, addDays(day.day, 1));
-    return tithiSkipped(day.tithi, next.tithi, rule.tithi);
-  })?.day;
+function skippedMonth(place: Place, day: DaySnap, rule: LunarRule) {
+  const next = snap(place, addDays(day.day, 1));
+  if (!tithiSkipped(day.tithi, next.tithi, rule.tithi)) return false;
+  const month = rule.tithi === 15 ? monthOf(next) : monthOf(day);
+  return month === rule.month && !day.adhika;
 }
 
-function nishitaDay(place: Place, days: DaySnap[], rule: LunarRule, needRohini: boolean, start: string, end: string) {
-  const matches = days.filter((day) => {
+function udayaDays(place: Place, days: DaySnap[], rule: LunarRule, start: string, end: string) {
+  const found: string[] = [];
+  for (const day of days) {
+    if (day.day < start || day.day > end || day.adhika) continue;
+    if (day.tithi === rule.tithi && monthOf(day) === rule.month) found.push(day.day);
+    else if (skippedMonth(place, day, rule)) found.push(day.day);
+  }
+  return found;
+}
+
+function nishitaDays(place: Place, days: DaySnap[], rule: LunarRule, needRohini: boolean, start: string, end: string) {
+  return days.filter((day) => {
     if (day.day < start || day.day > end) return false;
     const midnight = localToUtc(addDays(day.day, 1), "00:00", place.timeZone);
     if (tithiAt(midnight) !== rule.tithi || monthOf(day) !== rule.month || day.adhika) return false;
     if (!needRohini) return true;
     return NAKSHATRAS[nakshatraAt(midnight)].en === "Rohini";
-  });
-  return matches[0]?.day ?? udayaDay(place, days, rule, start, end);
+  }).map((day) => day.day);
 }
 
-function pradoshDay(place: Place, days: DaySnap[], rule: LunarRule, start: string, end: string) {
-  const matches = days.filter((day) => {
-    if (day.day < start || day.day > end) return false;
+function pradoshDays(place: Place, days: DaySnap[], rule: LunarRule, start: string, end: string) {
+  return days.filter((day) => {
+    if (day.day < start || day.day > end || day.adhika || monthOf(day) !== rule.month) return false;
     const pradosh = new Date(sunsetAt(place, day.day).getTime() + 60 * 60 * 1000);
-    return tithiAt(pradosh) === rule.tithi && monthOf(day) === rule.month && !day.adhika;
-  });
-  return matches[0]?.day ?? udayaDay(place, days, rule, start, end);
+    return tithiAt(pradosh) === rule.tithi;
+  }).map((day) => day.day);
 }
 
 function sankrantiDay(place: Place, start: string, end: string, rashi: number) {
-  const scanStart = addDays(start, -2);
+  const scanStart = addDays(start, -40);
   const scanEnd = addDays(end, 2);
   let previous = Math.floor(sunMoonSidereal(sunriseAt(place, scanStart)).sun / 30);
   for (const day of eachDay(addDays(scanStart, 1), scanEnd)) {
@@ -237,7 +246,8 @@ function sankrantiDay(place: Place, start: string, end: string, rashi: number) {
         if (Math.floor(sunMoonSidereal(new Date(mid)).sun / 30) === rashi) hi = mid;
         else lo = mid;
       }
-      return localDate(new Date(hi), place.timeZone);
+      const local = localDate(new Date(hi), place.timeZone);
+      if (local >= start && local <= end) return local;
     }
     previous = current;
   }
@@ -256,18 +266,21 @@ function push(
 
 function gyalpoDay(place: Place, start: string, end: string) {
   const days = eachDay(addDays(start, -3), addDays(end, 3)).map((day) => snap(place, day));
-  return udayaDay(place, days, { id: "gyalpo", nameEn: "", nameNe: "", month: "Magha", tithi: 0 }, start, end);
+  fillMonths(days);
+  return udayaDays(place, days, { id: "gyalpo", nameEn: "", nameNe: "", month: "Phalguna", tithi: 0 }, start, end)[0];
 }
 
 export function festivalYearBounds(lang: "en" | "ne", params: { bsYear?: string; adYear?: string }, today: string) {
   if (lang === "ne") {
     const fallback = adToBs(today).year;
     const requested = Number(params.bsYear);
-    const year = Number.isInteger(requested) && requested >= BS_START_YEAR && requested <= BS_END_YEAR ? requested : fallback;
+    const fromAd = Number(params.adYear);
+    const converted = Number.isInteger(fromAd) ? adToBs(`${fromAd}-07-01`).year : fallback;
+    const year = Number.isInteger(requested) && requested >= BS_START_YEAR && requested <= BS_END_YEAR ? requested : converted;
     return { year, start: bsToAd(year, 1, 1), end: bsToAd(year, 12, bsMonthLength(year, 12)), label: String(year) };
   }
   const fallback = Number(today.slice(0, 4));
-  const requested = Number(params.adYear);
+  const requested = Number(params.adYear) || (Number(params.bsYear) ? Number(bsToAd(Number(params.bsYear), 1, 1).slice(0, 4)) : NaN);
   const min = Number(AD_TABLE_START.slice(0, 4));
   const max = Number(AD_TABLE_END.slice(0, 4));
   const year = Number.isInteger(requested) && requested >= min && requested <= max ? requested : fallback;
@@ -288,47 +301,57 @@ export function festivalsForYear(place: Place, start: string, end: string) {
 
   for (const rule of LUNAR) {
     const observance = rule.observance ?? "udaya";
-    let day: string | undefined;
+    let matches: string[] = [];
     let ruleKind: FestivalRule = "udaya";
     let ruleEn = `Udaya tithi · ${lunarLabel(rule, "en")}`;
     let ruleNe = `उदय तिथि · ${lunarLabel(rule, "ne")}`;
     if (observance === "nishita" || observance === "janmashtami-smarta") {
-      day = nishitaDay(place, days, rule, false, start, end);
+      matches = nishitaDays(place, days, rule, false, start, end);
+      if (!matches.length) matches = udayaDays(place, days, rule, start, end);
       ruleKind = "nishita";
       ruleEn = `Nishita / midnight · ${lunarLabel(rule, "en")}`;
       ruleNe = `निशीथ / मध्यरात · ${lunarLabel(rule, "ne")}`;
     } else if (observance === "janmashtami-vaishnava") {
-      day = nishitaDay(place, days, rule, true, start, end) ?? nishitaDay(place, days, rule, false, start, end);
+      const rohini = nishitaDays(place, days, rule, true, start, end);
+      matches = rohini.length ? rohini : nishitaDays(place, days, rule, false, start, end);
+      if (!matches.length) matches = udayaDays(place, days, rule, start, end);
       ruleKind = "nishita";
-      ruleEn = day && nishitaDay(place, days, rule, true, start, end)
+      ruleEn = rohini.length
         ? `Nishita · Ashtami with Rohini · ${lunarLabel(rule, "en")}`
         : `Nishita · Ashtami; Rohini not at midnight · ${lunarLabel(rule, "en")}`;
-      ruleNe = day && nishitaDay(place, days, rule, true, start, end)
+      ruleNe = rohini.length
         ? `निशीथ · रोहिणीयुक्त अष्टमी · ${lunarLabel(rule, "ne")}`
         : `निशीथ · अष्टमी; मध्यरातमा रोहिणी छैन · ${lunarLabel(rule, "ne")}`;
     } else if (observance === "pradosh") {
-      day = pradoshDay(place, days, rule, start, end);
-      ruleKind = "pradosh";
-      ruleEn = `Pradosh / evening · ${lunarLabel(rule, "en")}`;
-      ruleNe = `प्रदोष / साँझ · ${lunarLabel(rule, "ne")}`;
+      matches = pradoshDays(place, days, rule, start, end);
+      ruleKind = matches.length ? "pradosh" : "udaya";
+      if (!matches.length) matches = udayaDays(place, days, rule, start, end);
+      ruleEn = matches.length && ruleKind === "pradosh"
+        ? `Pradosh / evening · ${lunarLabel(rule, "en")}`
+        : `Udaya tithi · ${lunarLabel(rule, "en")}`;
+      ruleNe = matches.length && ruleKind === "pradosh"
+        ? `प्रदोष / साँझ · ${lunarLabel(rule, "ne")}`
+        : `उदय तिथि · ${lunarLabel(rule, "ne")}`;
     } else {
-      day = udayaDay(place, days, rule, start, end);
+      matches = udayaDays(place, days, rule, start, end);
     }
     if (rule.id === "sonam") {
       ruleKind = "lhosar";
       ruleEn = `Tamang new year · Udaya tithi · ${lunarLabel(rule, "en")}`;
       ruleNe = `तामाङ ल्होसार · उदय तिथि · ${lunarLabel(rule, "ne")}`;
     }
-    push(rows, start, end, {
-      id: rule.id,
-      nameEn: rule.nameEn,
-      nameNe: rule.nameNe,
-      major: Boolean(rule.major),
-      day,
-      rule: ruleKind,
-      ruleEn,
-      ruleNe,
-    });
+    for (const day of matches) {
+      push(rows, start, end, {
+        id: rule.id,
+        nameEn: rule.nameEn,
+        nameNe: rule.nameNe,
+        major: Boolean(rule.major),
+        day,
+        rule: ruleKind,
+        ruleEn,
+        ruleNe,
+      });
+    }
   }
 
   const sankrantis: { id: string; nameEn: string; nameNe: string; rashi: number; major: boolean; ruleEn: string; ruleNe: string }[] = [
@@ -390,13 +413,12 @@ export function festivalsForYear(place: Place, start: string, end: string) {
     major: true,
     day: gyalpo,
     rule: "lhosar",
-    ruleEn: "Sherpa / Tibetan new year · Udaya tithi · Magha Pratipada",
-    ruleNe: "शेर्पा / भोट ल्होसार · उदय तिथि · माघ शुक्ल प्रतिपदा",
+    ruleEn: "Sherpa / Tibetan new year · Udaya tithi · Phalguna Pratipada",
+    ruleNe: "शेर्पा / भोट ल्होसार · उदय तिथि · फाल्गुन शुक्ल प्रतिपदा",
   });
 
   rows.sort((a, b) => a.day.localeCompare(b.day) || a.nameEn.localeCompare(b.nameEn));
-  yearCache.set(key, rows);
-  return rows;
+  return remember(yearCache, key, rows);
 }
 
 export function festivalDateLabel(day: string, lang: "en" | "ne") {

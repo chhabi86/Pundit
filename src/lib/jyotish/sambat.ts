@@ -246,14 +246,15 @@ const nsYearCache = new Map<string, string>();
 
 /**
  * Amanta month: from one new moon to the next. The month is named by the
- * Sun's sidereal rashi at the full moon inside that month.
- * Verified against 24 Dec 2026, when the Sun is in Dhanu at Margashirsha Purnima.
+ * Sun's sidereal rashi at the new moon that closes that month, after any
+ * sankranti inside the month. Naming from the full-moon Sun sign put
+ * Phalguna Purnima 2026 in Magha and moved Holi into April.
  */
 function amantaMonthAt(place: Place, day: string) {
   const sunrise = sunriseAt(place, day);
   const previousNewMoon = findCrossing(sunrise, 0, -1);
-  const purnima = findCrossing(previousNewMoon, 180, 1);
-  const index = rashiIndex(sunMoon(purnima).sun);
+  const closingNewMoon = findCrossing(new Date(previousNewMoon.getTime() + 36 * 60 * 60 * 1000), 0, 1);
+  const index = rashiIndex(sunMoon(closingNewMoon).sun);
   return {
     index,
     lunarEn: LUNAR_EN[index],
@@ -263,12 +264,13 @@ function amantaMonthAt(place: Place, day: string) {
   };
 }
 
-/** Purnimanta month changes at the end of Purnima, so Krishna paksha belongs to the next name. */
+/** Purnimanta month changes at the end of Purnima, so Krishna paksha belongs to the next name. The month is named from the Sun at the new moon that follows that Purnima. */
 export function purnimantaMonthAt(place: Place, day: string) {
   const sunrise = sunriseAt(place, day);
   const tithi = tithiAt(sunrise);
   const purnima = tithi < 15 ? findCrossing(sunrise, 180, 1) : findCrossing(sunrise, 180, -1);
-  const base = rashiIndex(sunMoon(purnima).sun);
+  const closingNewMoon = findCrossing(new Date(purnima.getTime() + 36 * 60 * 60 * 1000), 0, 1);
+  const base = rashiIndex(sunMoon(closingNewMoon).sun);
   const named = tithi < 15 ? base : (base + 1) % 12;
   return { lunarEn: LUNAR_EN[named], lunarNe: LUNAR_NE[named] };
 }

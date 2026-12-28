@@ -24,6 +24,9 @@ test("festival dates follow the selected place and can shift by a day", () => {
   assert.equal(kathmandu.find((row) => row.id === "baisakh")?.day, "2026-04-14");
   assert.equal(kathmandu.find((row) => row.id === "gyalpo")?.day, "2026-02-18");
   assert.equal(kathmandu.find((row) => row.id === "sonam")?.day, "2026-01-19");
+  assert.equal(kathmandu.find((row) => row.id === "holi")?.day, "2026-03-03");
+  assert.equal(kathmandu.find((row) => row.id === "shivaratri")?.day, "2026-02-15");
+  assert.equal(kathmandu.find((row) => row.id === "dashami")?.day, "2026-10-21");
 });
 
 test("English festival dates stay Gregorian and major festivals are marked", () => {
@@ -53,4 +56,6 @@ test("year bounds use BS years in Nepali and Gregorian years in English", () => 
   assert.equal(english.start, "2026-01-01");
   assert.equal(english.end, "2026-12-31");
   assert.ok(nepali.start < "2026-05-01" && nepali.end > "2027-03-01");
+  assert.equal(festivalYearBounds("ne", { adYear: "2000" }, "2026-12-28").year, 2057);
+  assert.equal(festivalYearBounds("en", { bsYear: "2083" }, "2026-12-28").year, 2026);
 });

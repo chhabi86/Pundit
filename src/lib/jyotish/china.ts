@@ -291,8 +291,11 @@ export function buildChina(input: {
   const sun = input.positions.find((item) => item.id === "surya");
   const lunar = purnimantaMonthAt(input.place, vedicDay);
   const yoni = YONI[nak];
-  const lagnaMinutes = Math.round((input.lagnaDegree % 1) * 60);
-  const lagnaDeg = Math.floor(input.lagnaDegree);
+  const lagnaArcMinutes = Math.round(input.lagnaDegree * 60);
+  const lagnaCarry = lagnaArcMinutes >= 30 * 60;
+  const lagnaDeg = lagnaCarry ? 0 : Math.floor(lagnaArcMinutes / 60);
+  const lagnaMinutes = lagnaCarry ? 0 : lagnaArcMinutes % 60;
+  const lagnaRashi = lagnaCarry ? (input.lagnaRashi + 1) % 12 : input.lagnaRashi;
   const [hour, minute] = input.time.split(":").map(Number);
   const dinaman = ghatiFrom(sunrise, sunset);
   const ratriman = ghatiFrom(sunset, nextSunrise);
@@ -352,8 +355,8 @@ export function buildChina(input: {
     },
     clock: `${neNum(hour)}:${neNum(String(minute).padStart(2, "0"))}`,
     clockEn: input.time,
-    lagna: RASHIS[input.lagnaRashi].ne,
-    lagnaEn: RASHIS[input.lagnaRashi].en,
+    lagna: RASHIS[lagnaRashi].ne,
+    lagnaEn: RASHIS[lagnaRashi].en,
     lagnaDegree: `${neNum(lagnaDeg)}°${neNum(String(lagnaMinutes).padStart(2, "0"))}′`,
     lagnaDegreeEn: `${lagnaDeg}°${String(lagnaMinutes).padStart(2, "0")}′`,
     navamsha: RASHIS[input.saral.lagnaNavamsha].ne,
@@ -447,7 +450,7 @@ export function buildChina(input: {
         retro: Boolean(graha && (graha.retrograde || id === "rahu" || id === "ketu")),
       };
     }),
-    lagnaChart: houses(input.lagnaRashi),
+    lagnaChart: houses(lagnaRashi),
     moonChart: houses(input.moonRashi),
     tribhagiSamanya: samanyaColumns(input.saral.tribhagi, (id) => GRAHA_SHORT[id] ?? id).map((column, index) => ({
       short: column.short,

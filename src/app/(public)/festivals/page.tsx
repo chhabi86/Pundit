@@ -55,6 +55,7 @@ export default async function FestivalsPage({
       />
       <FestivalYearSelect lang={lang} year={bounds.year} years={years} />
       <FestivalBoard
+        key={`${lang}-${bounds.year}`}
         lang={lang}
         rows={rows}
         featured={featured}

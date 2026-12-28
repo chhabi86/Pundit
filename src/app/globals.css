@@ -60,7 +60,7 @@ a { color: inherit; }
 }
 
 .patro-day-today:not(.patro-day-active) {
-  box-shadow: inset 0 0 0 2px var(--gold);
+  box-shadow: inset 0 0 0 2px #7a4b08;
 }
 
 .patro-day-sat .font-serif {
@@ -615,6 +615,7 @@ a { color: inherit; }
 }
 
 .hero-card { position: relative; color: var(--ink); }
+.text-gold { color: #7a4b08; }
 .hero-card .text-gold { color: #7a4b08; }
 .hero-mandala {
   position: absolute;
