@@ -9,6 +9,7 @@ import { panchangForDay } from "@/lib/jyotish/panchang";
 import { patroDayExtras } from "@/lib/jyotish/patro-day-details";
 import { localClock, windowsForDay } from "@/lib/jyotish/muhurta-bhaskar";
 import { isAdhikaMasa } from "@/lib/jyotish/lagan";
+import { saitWindowsForDay } from "@/lib/jyotish/jyotih-sara-sait";
 import { eclipseBadge, eclipseContactLabel, eclipseDurationLabel, eclipseOnDay, eclipseTitle, eclipsesForMonth } from "@/lib/jyotish/eclipse";
 import { panchakDateLabel, panchakDurationLabel, panchakEndLine, panchakForMonth, panchakStartLine } from "@/lib/jyotish/panchak";
 import { rohiniDateLabel, rohiniDurationLabel, rohiniEntryLine, suryaNakshatraBadge, suryaNakshatraForMonth, suryaNakshatraTitle } from "@/lib/jyotish/rohini-surya";
@@ -95,14 +96,24 @@ export function PatroCalendar({
   const extras = basePath === "/patro" ? patroDayExtras(day, place, selected) : undefined;
   const adhika = basePath === "/patro" ? isAdhikaMasa(place, day) : false;
   const sait = basePath === "/patro"
-    ? (["bibaha", "bratabandha"] as const).flatMap((kind) =>
-        windowsForDay(day, place, kind, adhika).windows.map((window) => {
-          const start = localClock(window.start, place.timeZone);
-          const end = localClock(window.end, place.timeZone);
-          const name = kind === "bibaha" ? (lang === "ne" ? "विवाह" : "Bibaha") : lang === "ne" ? "व्रतबन्ध" : "Bratabandha";
-          return `${name} ${start}–${end}`;
-        }),
-      )
+    ? [
+        ...(["bibaha", "bratabandha"] as const).flatMap((kind) =>
+          windowsForDay(day, place, kind, adhika).windows.map((window) => {
+            const start = localClock(window.start, place.timeZone);
+            const end = localClock(window.end, place.timeZone);
+            const name = kind === "bibaha" ? (lang === "ne" ? "विवाह" : "Bibaha") : lang === "ne" ? "व्रतबन्ध" : "Bratabandha";
+            return `${name} ${start}–${end}`;
+          }),
+        ),
+        ...(["griha", "pasni", "chuda"] as const).flatMap((kind) =>
+          saitWindowsForDay(day, place, kind).map((window) => {
+            const start = localClock(window.start, place.timeZone);
+            const end = localClock(window.end, place.timeZone);
+            const name = kind === "griha" ? (lang === "ne" ? "गृहप्रवेश" : "Griha Pravesh") : kind === "pasni" ? (lang === "ne" ? "पास्नी" : "Pasni") : lang === "ne" ? "चूडाकर्म" : "Chhewar";
+            return `${name} ${start}–${end}`;
+          }),
+        ),
+      ]
     : [];
   const selectedSurya = suryaWindows.filter((window) => {
     if (window.startDay === day) return true;
