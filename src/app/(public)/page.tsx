@@ -10,6 +10,7 @@ import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { currentRashifalDay, ensureToday, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { pageMetadata } from "@/lib/seo";
+import { brandName } from "@/lib/site";
 import { patroDayFromParams } from "@/lib/patro-day";
 
 export function generateMetadata() {
@@ -23,6 +24,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const params = await searchParams;
   const today = currentRashifalDay(place);
   const patroDay = patroDayFromParams(params, vedicDay(place));
+  const hindiBodies = new Map(
+    lang === "hi" ? computeDayRashifal(today, place).entries.map((entry) => [entry.rashi, entry.body_hi]) : [],
+  );
   let rashifal = null as Awaited<ReturnType<typeof getDayWithEntries>>;
   if (place.id === DEFAULT_PLACE_ID) {
     await ensureToday();
@@ -45,9 +49,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ProfessionalService",
-            name: lang === "ne" ? "माण्डव पञ्चाङ्ग" : "Mandav Panchang",
+            name: brandName(lang),
             description:
-              lang === "ne"
+              lang === "hi"
+                ? "ज्योतिष, पंडित और पुरोहित, मंदिर, पंचांग और दैनिक राशिफल"
+                : lang === "ne"
                 ? "ज्योतिष, पण्डित-पुरोहित, मन्दिर, पात्रो र दैनिक राशिफल"
                 : "Jyotish, pandits and purohits, temples, patro and daily rashifal",
             email: profile.email,
@@ -130,7 +136,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                         {rashi?.symbol} {rashi?.roman} · {rashi?.en}
                       </h3>
                       <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">
-                        {lang === "ne" ? entry.body_ne : entry.body_en}
+                        {lang === "hi" ? (hindiBodies.get(entry.rashi) ?? entry.body_ne) : lang === "ne" ? entry.body_ne : entry.body_en}
                       </p>
                     </article>
                   );

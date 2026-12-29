@@ -5,7 +5,8 @@ import type { Lang } from "@/lib/site";
 
 export function EkadashiYearSelect({ lang, year, years }: { lang: Lang; year: number; years: number[] }) {
   const router = useRouter();
-  const ne = lang === "ne";
+  const ne = lang !== "en";
+  const hi = lang === "hi";
   const digits = (value: number) => (ne ? String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : String(value));
   const go = (next: number) => {
     const safe = Math.min(years[years.length - 1], Math.max(years[0], next));
@@ -13,7 +14,7 @@ export function EkadashiYearSelect({ lang, year, years }: { lang: Lang; year: nu
   };
   return (
     <div className="festival-years">
-      <button type="button" className="btn" onClick={() => go(year - 1)}>{ne ? "अघिल्लो वर्ष" : "Previous year"}</button>
+      <button type="button" className="btn" onClick={() => go(year - 1)}>{hi ? "पिछला वर्ष" : ne ? "अघिल्लो वर्ष" : "Previous year"}</button>
       <label>
         {ne ? "विक्रम संवत्" : "Vikram Samvat"}
         <select value={year} onChange={(event) => go(Number(event.target.value))}>
@@ -22,7 +23,7 @@ export function EkadashiYearSelect({ lang, year, years }: { lang: Lang; year: nu
           ))}
         </select>
       </label>
-      <button type="button" className="btn" onClick={() => go(year + 1)}>{ne ? "अर्को वर्ष" : "Next year"}</button>
+      <button type="button" className="btn" onClick={() => go(year + 1)}>{hi ? "अगला वर्ष" : ne ? "अर्को वर्ष" : "Next year"}</button>
     </div>
   );
 }

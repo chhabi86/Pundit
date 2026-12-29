@@ -31,6 +31,7 @@ import {
 } from "./ephemeris";
 import { adToBs, formatBs, neDigits, nepalSambat, purnimantaMonthAt, shakaDate } from "./sambat";
 import { festivalsForDay } from "./festivals";
+import { hindiFestival, hindiFestivals } from "./hindi-festivals";
 import { observancesOnDay, patroFestivalNames } from "./major-festivals";
 
 export type GhadiPala = { ghadi: number; pala: number };
@@ -90,8 +91,10 @@ export type Panchang = {
   lunarMonthNe: string;
   festivalsEn: string[];
   festivalsNe: string[];
+  festivalsHi: string[];
   festivalBadgeEn: string;
   festivalBadgeNe: string;
+  festivalBadgeHi: string;
   rahuEn: string;
   yamagandaEn: string;
   gulikaEn: string;
@@ -299,8 +302,10 @@ export function panchangForDay(day: string, place: Place): Panchang {
     lunarMonthNe: lunar.lunarNe,
     festivalsEn: feast.en,
     festivalsNe: feast.ne,
+    festivalsHi: hindiFestivals(feast.ne),
     festivalBadgeEn: feast.badgeEn,
     festivalBadgeNe: feast.badgeNe,
+    festivalBadgeHi: hindiFestival(feast.badgeNe),
     rahuEn: partWindow(sunrise, sunset, RAHU[varaIndex], zone),
     yamagandaEn: partWindow(sunrise, sunset, YAMA[varaIndex], zone),
     gulikaEn: partWindow(sunrise, sunset, GULIKA[varaIndex], zone),

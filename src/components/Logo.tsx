@@ -1,7 +1,7 @@
-import { SITE_NAME, SITE_NAME_NE, type Lang } from "@/lib/site";
+import { brandName, type Lang } from "@/lib/site";
 
 export function Logo({ compact = false, lang = "en" }: { compact?: boolean; lang?: Lang }) {
-  const name = lang === "ne" ? SITE_NAME_NE : SITE_NAME;
+  const name = brandName(lang);
   return (
     <span className="brand-lockup inline-flex min-w-0 items-center gap-2">
       <svg width={compact ? 32 : 38} height={compact ? 32 : 38} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">

@@ -38,9 +38,13 @@ export function formatGregorian(day: string) {
 
 const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-export function selectedPatroDate(day: string, lang: "en" | "ne", bsLabel: string, varaNe: string, weekday: number) {
+const WEEKDAYS_HI = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+
+export function selectedPatroDate(day: string, lang: "en" | "ne" | "hi", bsLabel: string, varaNe: string, weekday: number) {
   if (lang === "en") return `${WEEKDAYS_EN[weekday]}, ${formatGregorian(day)}`;
-  return `${bsLabel.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])}, ${varaNe}`;
+  const date = bsLabel.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
+  if (lang === "hi") return `${date}, ${WEEKDAYS_HI[weekday]}`;
+  return `${date}, ${varaNe}`;
 }
 
 export function gregorianMonthName(day: string) {

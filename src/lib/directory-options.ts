@@ -28,8 +28,34 @@ export const SERVICE_OPTIONS = [
   ["palmistry", "Palmistry", "हस्तरेखा"],
 ] as const;
 
-export function labelFor(options: readonly (readonly [string, string, string])[], key: string, lang: "en" | "ne") {
+const HINDI_LABELS: Record<string, string> = {
+  bratabandha: "व्रतबंध",
+  bibaha: "विवाह",
+  nwaran: "नामकरण",
+  pasni: "अन्नप्राशन",
+  chudakarma: "चूड़ाकर्म",
+  "griha-pravesh": "गृह प्रवेश",
+  satyanarayan: "सत्यनारायण पूजा",
+  rudri: "रुद्री / रुद्राभिषेक",
+  shraddha: "श्राद्ध",
+  ekadashi: "एकादशी",
+  saptaha: "सप्ताह / भागवत कथा",
+  "graha-shanti": "ग्रह शांति",
+  vastu: "वास्तु",
+  laxmi: "लक्ष्मी पूजा",
+  durga: "दुर्गा / चंडी पाठ",
+  mahamrityunjaya: "महामृत्युंजय जप",
+  swasthani: "स्वस्थानी पाठ",
+  kundli: "कुंडली / चीना",
+  milan: "कुंडली मिलान",
+  muhurta: "मुहूर्त / साइत",
+  prashna: "प्रश्न",
+  palmistry: "हस्तरेखा",
+};
+
+export function labelFor(options: readonly (readonly [string, string, string])[], key: string, lang: "en" | "ne" | "hi") {
   const found = options.find((item) => item[0] === key);
   if (!found) return key;
+  if (lang === "hi") return HINDI_LABELS[key] ?? found[2];
   return lang === "ne" ? found[2] : found[1];
 }

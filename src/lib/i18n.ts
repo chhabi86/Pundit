@@ -1,4 +1,5 @@
 import type { Lang } from "./site";
+import { hi } from "./i18n-hi";
 
 const en = {
   skip: "Skip to content",
@@ -576,9 +577,11 @@ const ne: Record<keyof typeof en, string> = {
 export type MessageKey = keyof typeof en;
 
 export function t(lang: Lang, key: MessageKey): string {
+  if (lang === "hi") return hi[key];
   return lang === "ne" ? ne[key] : en[key];
 }
 
 export function messages(lang: Lang) {
+  if (lang === "hi") return hi;
   return lang === "ne" ? ne : en;
 }

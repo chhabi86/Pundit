@@ -39,7 +39,7 @@ const SHORT_BADGE: Record<string, string> = {
 
 function digits(value: string | number, lang: Lang) {
   const text = String(value);
-  return lang === "ne" ? text.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]) : text;
+  return lang === "ne" || lang === "hi" ? text.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]) : text;
 }
 
 export function PatroCalendar({
@@ -103,7 +103,7 @@ export function PatroCalendar({
           windowsForDay(day, place, kind, adhika).windows.map((window) => {
             const start = localClock(window.start, place.timeZone);
             const end = localClock(window.end, place.timeZone);
-            const name = kind === "bibaha" ? (lang === "ne" ? "विवाह" : "Bibaha") : lang === "ne" ? "व्रतबन्ध" : "Bratabandha";
+            const name = kind === "bibaha" ? (lang === "en" ? "Bibaha" : "विवाह") : lang === "hi" ? "व्रतबंध" : lang === "ne" ? "व्रतबन्ध" : "Bratabandha";
             return `${name} ${start}–${end}`;
           }),
         ),
@@ -111,7 +111,7 @@ export function PatroCalendar({
           saitWindowsForDay(day, place, kind).map((window) => {
             const start = localClock(window.start, place.timeZone);
             const end = localClock(window.end, place.timeZone);
-            const name = kind === "griha" ? (lang === "ne" ? "गृहप्रवेश" : "Griha Pravesh") : kind === "pasni" ? (lang === "ne" ? "पास्नी" : "Pasni") : lang === "ne" ? "चूडाकर्म" : "Chhewar";
+            const name = kind === "griha" ? (lang === "en" ? "Griha Pravesh" : lang === "hi" ? "गृह प्रवेश" : "गृहप्रवेश") : kind === "pasni" ? (lang === "en" ? "Pasni" : lang === "hi" ? "अन्नप्राशन" : "पास्नी") : lang === "en" ? "Chhewar" : lang === "hi" ? "चूड़ाकर्म" : "चूडाकर्म";
             return `${name} ${start}–${end}`;
           }),
         ),
@@ -143,7 +143,7 @@ export function PatroCalendar({
           </p>
           {basePath === "/patro" ? (
             <p className="mt-1 text-sm">
-              <Link href="/ekadashi">{lang === "ne" ? "एकादशी सूची" : "Ekadashi list"}</Link>
+              <Link href="/ekadashi">{lang === "hi" ? "एकादशी सूची" : lang === "ne" ? "एकादशी सूची" : "Ekadashi list"}</Link>
             </p>
           ) : null}
         </div>
@@ -160,9 +160,9 @@ export function PatroCalendar({
       <div className="patro-month-banner mt-4">
         <p className="patro-selected-date font-serif text-xl leading-7">{selectedDate}</p>
         <p className="patro-selected-detail">
-          {lang === "ne" ? selected.tithiNe : selected.tithiEn}
-          {(lang === "ne" ? selected.festivalsNe : selected.festivalsEn).length
-            ? ` · ${(lang === "ne" ? selected.festivalsNe : selected.festivalsEn).join(", ")}`
+          {lang === "en" ? selected.tithiEn : selected.tithiNe}
+          {(lang === "hi" ? selected.festivalsHi : lang === "en" ? selected.festivalsEn : selected.festivalsNe).length
+            ? ` · ${(lang === "hi" ? selected.festivalsHi : lang === "en" ? selected.festivalsEn : selected.festivalsNe).join(", ")}`
             : ""}
           {selectedEclipses.map((window) => ` · ${eclipseTitle(window, lang)}`).join("")}
         </p>
@@ -172,14 +172,14 @@ export function PatroCalendar({
         <p className="patro-loho">{lohoBannerLabel(lohoYear, lang)}</p>
       </div>
       {suryaWindows.length || panchakWindows.length || eclipseWindows.length ? (
-        <div className="patro-notice-table-wrap mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={lang === "ne" ? "सूर्य गोचर, पञ्चक र ग्रहण" : "Transit, Panchak, and eclipse"}>
+        <div className="patro-notice-table-wrap mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={lang === "hi" ? "सूर्य गोचर, पंचक और ग्रहण" : lang === "ne" ? "सूर्य गोचर, पञ्चक र ग्रहण" : "Transit, Panchak, and eclipse"}>
           <table className="patro-notice-table">
             <thead>
               <tr>
-                <th>{lang === "ne" ? "सूर्य गोचर / पञ्चक / ग्रहण" : "Transit / Panchak / Eclipse"}</th>
-                <th>{lang === "ne" ? "प्रवेश / आरम्भ" : "Start"}</th>
-                <th>{lang === "ne" ? "निर्गमन / समाप्त" : "End"}</th>
-                <th>{lang === "ne" ? "अवधि" : "Duration"}</th>
+                <th>{lang === "hi" ? "सूर्य गोचर / पंचक / ग्रहण" : lang === "ne" ? "सूर्य गोचर / पञ्चक / ग्रहण" : "Transit / Panchak / Eclipse"}</th>
+                <th>{lang === "hi" ? "प्रवेश / आरंभ" : lang === "ne" ? "प्रवेश / आरम्भ" : "Start"}</th>
+                <th>{lang === "hi" ? "निकास / समाप्त" : lang === "ne" ? "निर्गमन / समाप्त" : "End"}</th>
+                <th>{lang === "en" ? "Duration" : "अवधि"}</th>
               </tr>
             </thead>
             <tbody>
@@ -193,7 +193,7 @@ export function PatroCalendar({
               ))}
               {panchakWindows.map((window) => (
                 <tr key={`panchak-${window.startUtc.toISOString()}`}>
-                  <td>{lang === "ne" ? "पञ्चक" : "Panchak"}</td>
+                  <td>{lang === "hi" ? "पंचक" : lang === "ne" ? "पञ्चक" : "Panchak"}</td>
                   <td>{panchakDateLabel(window.startDay, lang)} · {digits(window.startClock, lang)}</td>
                   <td>{panchakDateLabel(window.endDay, lang)} · {digits(window.endClock, lang)}</td>
                   <td>{panchakDurationLabel(window, lang)}</td>
@@ -212,7 +212,7 @@ export function PatroCalendar({
         </div>
       ) : null}
       <div className="patro-grid mt-3 grid grid-cols-7 gap-1 text-center">
-        {(lang === "ne" ? ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map(
+        {(lang === "hi" ? ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"] : lang === "ne" ? ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map(
           (name, index) => (
             <div key={name} className={`py-1 text-xs font-semibold ${index === 6 ? "text-saffron" : "text-indigo"}`}>
               {name}
@@ -233,20 +233,20 @@ export function PatroCalendar({
           const panchakStart = panchakWindows.find((window) => window.startDay === ad);
           const panchakEnd = panchakWindows.find((window) => window.endDay === ad);
           const dayEclipses = eclipseOnDay(eclipseWindows, ad);
-          const badgeFull = lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn;
-          const badge = lang === "ne" ? badgeFull : (SHORT_BADGE[badgeFull] ?? badgeFull);
+          const badgeFull = lang === "hi" ? info.festivalBadgeHi : lang === "en" ? info.festivalBadgeEn : info.festivalBadgeNe;
+          const badge = lang === "en" ? (SHORT_BADGE[badgeFull] ?? badgeFull) : badgeFull;
           const eventBadge = panchakStart
-            ? (lang === "ne" ? "पञ्चकारम्भ" : "Panchak")
+            ? (lang === "hi" ? "पंचक आरंभ" : lang === "ne" ? "पञ्चकारम्भ" : "Panchak")
             : panchakEnd
-              ? (lang === "ne" ? "पञ्चक समाप्त" : "Panchak end")
+              ? (lang === "hi" ? "पंचक समाप्त" : lang === "ne" ? "पञ्चक समाप्त" : "Panchak end")
               : "";
           const suryaBadge = suryaEntry ? suryaNakshatraBadge(suryaEntry.index, lang) : "";
           const eclipseBadgeText = dayEclipses.map((window) => eclipseBadge(window, lang)).join(" · ");
-          const festivals = lang === "ne" ? info.festivalsNe : info.festivalsEn;
+          const festivals = lang === "hi" ? info.festivalsHi : lang === "en" ? info.festivalsEn : info.festivalsNe;
           const rohiniTitle = suryaEntry ? ` · ${rohiniEntryLine(suryaEntry, lang)}` : "";
           const panchakTitle = `${panchakStart ? ` · ${panchakStartLine(panchakStart, lang)}` : ""}${panchakEnd ? ` · ${panchakEndLine(panchakEnd, lang)}` : ""}`;
           const eclipseTitleText = dayEclipses.map((window) => ` · ${eclipseTitle(window, lang)}`).join("");
-          const tithiFull = lang === "ne" ? info.tithiNe : info.tithiEn;
+          const tithiFull = lang === "en" ? info.tithiEn : info.tithiNe;
           const badgeEn = info.festivalBadgeEn;
           const mark = badgeEn === "Ekadashi" || badgeEn === "Ekad."
             ? "patro-mark-ekadashi"

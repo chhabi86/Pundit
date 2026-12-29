@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/site";
 type Report = NonNullable<ReturnType<typeof import("@/lib/jyotish/chart").computeKundli>["saral"]>;
 
 function g(id: string, lang: Lang) {
-  return (lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id]) ?? id;
+  return (lang === "en" ? GRAHA_EN[id] : GRAHA_NE[id]) ?? id;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -23,7 +23,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function KundliReport({ report, lang }: { report: Report; lang: Lang }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
   const num = (value: string | number) => (ne ? neDigits(value) : String(value));
   const today = new Date().toISOString().slice(0, 10);
   return (

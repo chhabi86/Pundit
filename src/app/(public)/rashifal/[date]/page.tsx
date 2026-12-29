@@ -31,8 +31,12 @@ export async function generateMetadata({ params }: { params: Promise<{ date: str
   const { date } = await params;
   const lang = await getLang();
   const brand = brandName(lang);
-  const title = lang === "ne" ? `${date.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])} को राशिफल – ${brand}` : `Rashifal for ${date} – ${brand}`;
-  const description = lang === "ne"
+  const title = lang === "hi"
+    ? `${date.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])} का राशिफल – ${brand}`
+    : lang === "ne" ? `${date.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])} को राशिफल – ${brand}` : `Rashifal for ${date} – ${brand}`;
+  const description = lang === "hi"
+    ? `${brand} में ${date} का दैनिक राशिफल।`
+    : lang === "ne"
     ? `${brand} मा ${date} को दैनिक राशिफल।`
     : `${brand} daily rashifal for ${date}.`;
   return pageMetadata(`/rashifal/${date}`, { title, description });
@@ -55,10 +59,13 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
       panchang: computed.panchang,
     };
   }
+  const hindiByRashi = new Map(
+    lang === "hi" ? computeDayRashifal(date, place).entries.map((entry) => [entry.rashi, entry.body_hi]) : [],
+  );
   if (!record || record.day.status !== "published") {
     return (
       <section className="shell py-12">
-        <h1 className="font-serif text-4xl text-indigo">{lang === "ne" ? neDigits(date) : formatGregorian(date)}</h1>
+        <h1 className="font-serif text-4xl text-indigo">{lang === "en" ? formatGregorian(date) : neDigits(date)}</h1>
         <p className="card mt-6 p-5">{t(lang, "rashifalMissing")}</p>
         <Link className="btn btn-ghost mt-6" href="/rashifal">
           {t(lang, "rashifalToday")}
@@ -70,7 +77,7 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
   return (
     <section className="shell py-12">
       <p className="text-sm font-semibold text-gold">{t(lang, "rashifalArchive")}</p>
-      <h1 className="mt-2 font-serif text-5xl text-indigo">{lang === "ne" ? neDigits(date) : formatGregorian(date)}</h1>
+      <h1 className="mt-2 font-serif text-5xl text-indigo">{lang === "en" ? formatGregorian(date) : neDigits(date)}</h1>
       <p className="mt-3 text-sm text-muted">
         {record.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")}
       </p>
@@ -87,15 +94,15 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
               {record.day.source === "generated" ? (
                 <p className="lucky-pill">
                   <span className="lucky-swatch" style={{ background: SWATCH[color.en] ?? "#c9972c" }} />
-                  {lang === "ne" ? `शुभ रङ ${color.ne}` : `Lucky colour ${color.en}`}
+                  {lang === "hi" ? `शुभ रंग ${color.hi}` : lang === "ne" ? `शुभ रङ ${color.ne}` : `Lucky colour ${color.en}`}
                 </p>
               ) : null}
               {entry.namakshar ? (
                 <p className="mt-2 text-sm text-muted">
-                  {t(lang, "namakshar")}: {lang === "ne" ? namaksharInNepali(entry.namakshar) : entry.namakshar}
+                  {t(lang, "namakshar")}: {lang === "en" ? entry.namakshar : namaksharInNepali(entry.namakshar)}
                 </p>
               ) : null}
-              <p className="mt-3 leading-8">{lang === "ne" ? entry.body_ne : entry.body_en}</p>
+              <p className="mt-3 leading-8">{lang === "hi" ? (hindiByRashi.get(entry.rashi) ?? entry.body_ne) : lang === "ne" ? entry.body_ne : entry.body_en}</p>
               {(lang === "ne" ? entry.basis_ne : entry.basis_en) ? (
                 <details className="mt-3">
                   <summary className="cursor-pointer text-sm font-semibold text-indigo">{t(lang, "basisTitle")}</summary>

@@ -43,7 +43,7 @@ function neDigits(value: string | number) {
   return String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
 }
 
-function clock(date: Date, timeZone: string, lang: "en" | "ne") {
+function clock(date: Date, timeZone: string, lang: "en" | "ne" | "hi") {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hour: "numeric",
@@ -55,18 +55,22 @@ function clock(date: Date, timeZone: string, lang: "en" | "ne") {
   const period = parts.find((part) => part.type === "dayPeriod")?.value ?? "";
   if (lang === "en") return `${hour}:${minute} ${period}`;
   const hour24 = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(date));
-  const when = hour24 < 4 || hour24 >= 19 ? "राति" : hour24 < 12 ? "बिहान" : hour24 < 16 ? "दिउँसो" : "बेलुका";
+  const when = lang === "hi"
+    ? hour24 < 4 || hour24 >= 19 ? "रात" : hour24 < 12 ? "सुबह" : hour24 < 16 ? "दोपहर" : "शाम"
+    : hour24 < 4 || hour24 >= 19 ? "राति" : hour24 < 12 ? "बिहान" : hour24 < 16 ? "दिउँसो" : "बेलुका";
   return `${when} ${neDigits(hour)}:${neDigits(minute)}`;
 }
 
-function ghadiText(sunrise: Date, event: Date, lang: "en" | "ne") {
+function ghadiText(sunrise: Date, event: Date, lang: "en" | "ne" | "hi") {
   const value = ghadiPala(sunrise, event);
+  if (lang === "hi") return `${neDigits(value.ghadi)} घड़ी ${neDigits(String(value.pala).padStart(2, "0"))} पल`;
   if (lang === "ne") return `${neDigits(value.ghadi)} घटी ${neDigits(String(value.pala).padStart(2, "0"))} पला`;
   return `${value.ghadi} ghadi ${String(value.pala).padStart(2, "0")} pala`;
 }
 
-function patroGhadi(sunrise: Date, event: Date, lang: "en" | "ne") {
+function patroGhadi(sunrise: Date, event: Date, lang: "en" | "ne" | "hi") {
   const value = ghadiPala(sunrise, event);
+  if (lang === "hi") return `${neDigits(value.ghadi)} घड़ी ${neDigits(value.pala)} पल`;
   if (lang === "ne") return `${neDigits(value.ghadi)} घडी ${neDigits(value.pala)} पला`;
   return `${value.ghadi} ghadi ${value.pala} pala`;
 }
@@ -93,7 +97,7 @@ function findTithiEdge(from: Date, tithi: number, forward: boolean) {
   return new Date(forward ? hi : lo);
 }
 
-function tithiSpanLine(place: Place, festival: FestivalOccurrence, lang: "en" | "ne") {
+function tithiSpanLine(place: Place, festival: FestivalOccurrence, lang: "en" | "ne" | "hi") {
   const sunriseInfo = sunriseTithiEnd(festival.day, place);
   const nextDay = addDays(festival.day, 1);
   const nextSunrise = sunriseAt(place, nextDay);
@@ -153,7 +157,7 @@ function findEnd(start: Date, same: (date: Date) => boolean) {
   return new Date(hi);
 }
 
-function span(start: Date, end: Date, timeZone: string, lang: "en" | "ne") {
+function span(start: Date, end: Date, timeZone: string, lang: "en" | "ne" | "hi") {
   const startDay = localDate(start, timeZone);
   const endDay = localDate(end, timeZone);
   const startClock = clock(start, timeZone, lang);
@@ -233,11 +237,11 @@ function bhadraFree(place: Place, start: Date, end: Date) {
   return windows.filter((window) => window.end.getTime() - window.start.getTime() >= 10 * 60 * 1000);
 }
 
-function line(label: string, window: { start: Date; end: Date }, place: Place, lang: "en" | "ne") {
+function line(label: string, window: { start: Date; end: Date }, place: Place, lang: "en" | "ne" | "hi") {
   return `${label}: ${span(window.start, window.end, place.timeZone, lang)}`;
 }
 
-export function festivalTiming(place: Place, festival: FestivalOccurrence, lang: "en" | "ne"): FestivalTiming {
+export function festivalTiming(place: Place, festival: FestivalOccurrence, lang: "en" | "ne" | "hi"): FestivalTiming {
   const key = `${place.id}:${place.timeZone}:${festival.id}:${festival.day}:${lang}`;
   const cached = cache.get(key);
   if (cached) return cached;

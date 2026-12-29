@@ -29,6 +29,7 @@ export default async function LaganPage({
   const now = nowInZone(place.timeZone);
   const bs = adToBs(day);
   const ne = lang === "ne";
+  const hi = lang === "hi";
   const pasniBirth = readBirth(params, "pasni");
   const chudaBirth = readBirth(params, "chuda");
   const ownerBirth = readBirth(params, "owner");
@@ -59,18 +60,20 @@ export default async function LaganPage({
 
   return (
     <div className="shell py-8">
-      <PageBanner title={ne ? "लगन र साइत" : "Lagan & Sait"} />
+      <PageBanner title={hi ? "लग्न और साइत" : ne ? "लगन र साइत" : "Lagan & Sait"} />
       <p className="mt-2 text-sm text-muted">{placeLabel(place, lang)}</p>
       <p className="mt-4 max-w-3xl leading-7">
-        {ne
+        {hi
+          ? "ये इस महीने के मुख्य और प्रमाणित लग्न तथा साइत हैं, जो पूरी तरह मुहूर्त-भास्कर और ज्योतिःसार पर आधारित हैं। कुछ अपवादों के साथ और लग्न, साइत या अन्य तिथि चाहिए तो अपने स्थानीय ज्योतिषी या पुरोहित से परामर्श लें।"
+          : ne
           ? "यस महिनाका मुख्य र प्रमाणित लगन तथा साइत हुन्, जुन पूर्ण रूपमा मुहूर्त-भास्कर र ज्योतिःसारः मा आधारित छन्। केही अपवादसहित थप लगन, साइत वा अन्य मिति चाहिएमा कृपया आफ्नो स्थानीय ज्योतिषी वा पुरोहितसँग परामर्श लिनुहोस्।"
           : "These are the main, verified lagan and sait for this month, purely based on Muhurta-Bhaskar and Jyotih Sara. If you want to explore more lagan and sait with some exceptions, or need other dates, please consult your local jyotish or priest."}
       </p>
       <div className="mt-4">
-        <PatroJump lang={lang} year={ne ? bs.year : Number(day.slice(0, 4))} month={ne ? bs.month : Number(day.slice(5, 7))} basePath="/lagan" startYear={ne ? BS_START_YEAR : Number(AD_TABLE_START.slice(0, 4))} endYear={ne ? BS_END_YEAR : Number(AD_TABLE_END.slice(0, 4))} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "adYear" && key !== "adMonth" && key !== "day") as [string, string][]).toString()} />
+        <PatroJump lang={lang} year={lang === "en" ? Number(day.slice(0, 4)) : bs.year} month={lang === "en" ? Number(day.slice(5, 7)) : bs.month} basePath="/lagan" startYear={lang === "en" ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={lang === "en" ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "adYear" && key !== "adMonth" && key !== "day") as [string, string][]).toString()} />
       </div>
       <div className="mt-4">
-        <LaganPersonalForm key={place.id} lang={lang} year={ne ? bs.year : Number(day.slice(0, 4))} month={ne ? bs.month : Number(day.slice(5, 7))} day={day} values={params} defaultDate={now.date} defaultTime={now.time} />
+        <LaganPersonalForm key={place.id} lang={lang} year={lang === "en" ? Number(day.slice(0, 4)) : bs.year} month={lang === "en" ? Number(day.slice(5, 7)) : bs.month} day={day} values={params} defaultDate={now.date} defaultTime={now.time} />
       </div>
       <div className="mt-6">
         <LaganMonth lang={lang} place={place} day={day} personal={personal} invalidPersonal={invalidPersonal} />

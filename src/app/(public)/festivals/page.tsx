@@ -36,11 +36,12 @@ export default async function FestivalsPage({
     ...row,
     dateLabel: festivalDateLabel(row.day, lang),
     monthLabel: festivalMonthLabel(row.day, lang),
-    monthId: lang === "ne" ? `${adToBs(row.day).year}-${adToBs(row.day).month}` : row.day.slice(0, 7),
+    monthId: lang === "en" ? row.day.slice(0, 7) : `${adToBs(row.day).year}-${adToBs(row.day).month}`,
     timing: festivalTiming(place, row, lang),
   }));
   const featured = featuredFestivals(rows);
-  const ne = lang === "ne";
+  const ne = lang !== "en";
+  const hi = lang === "hi";
   const years = ne
     ? Array.from({ length: BS_END_YEAR - BS_START_YEAR + 1 }, (_, index) => BS_START_YEAR + index)
     : Array.from({ length: Number(AD_TABLE_END.slice(0, 4)) - Number(AD_TABLE_START.slice(0, 4)) + 1 }, (_, index) => Number(AD_TABLE_START.slice(0, 4)) + index);
@@ -48,15 +49,17 @@ export default async function FestivalsPage({
   return (
     <section className="shell py-8">
       <PageBanner
-        title={ne ? "चाडपर्व" : "Festivals"}
+        title={hi ? "पर्व" : ne ? "चाडपर्व" : "Festivals"}
         lead={
-          ne
+          hi
+            ? "चुने स्थान के स्थानीय सूर्योदय, निशीथ, प्रदोष और संक्रांति के अनुसार इस वर्ष के पर्व।"
+            : ne
             ? "छानिएको स्थानको स्थानीय सूर्योदय, निशीथ, प्रदोष र संक्रान्तिअनुसार यस वर्षका चाडपर्व।"
             : "Festivals for the selected place, using local sunrise, midnight, evening, and solar ingress."
         }
       />
       <p className="mt-3">
-        <Link href="/ekadashi">{ne ? "यस वर्षका एकादशी" : "Ekadashi dates this year"}</Link>
+        <Link href="/ekadashi">{hi ? "इस वर्ष की एकादशी" : ne ? "यस वर्षका एकादशी" : "Ekadashi dates this year"}</Link>
       </p>
       <FestivalYearSelect lang={lang} year={bounds.year} years={years} />
       <FestivalBoard

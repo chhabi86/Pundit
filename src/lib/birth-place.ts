@@ -7,7 +7,7 @@ export function offsetForLocalBirth(date: string, time: string, timeZone: string
   return zoneOffsetMinutes(instant, timeZone);
 }
 
-export function birthPlaceFromId(placeId: string, date: string, time: string, lang: "en" | "ne" = "en") {
+export function birthPlaceFromId(placeId: string, date: string, time: string, lang: "en" | "ne" | "hi" = "en") {
   if (!isKnownPlace(placeId) || !isDate(date)) return null;
   const clock = time && isTime(time) ? time : "12:00";
   const place = placeById(placeId);

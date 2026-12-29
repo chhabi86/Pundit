@@ -127,35 +127,49 @@ export function panchakForMonth(firstAd: string, lastAd: string, place: Place) {
     .filter((window) => window.startDay <= lastAd && window.endDay >= firstAd);
 }
 
-export function panchakDurationLabel(window: PanchakWindow, lang: "en" | "ne") {
+export function panchakDurationLabel(window: PanchakWindow, lang: "en" | "ne" | "hi") {
+  if (lang === "hi") {
+    return `${digits(window.days, true)} दिन ${digits(window.hours, true)} घंटे ${digits(window.minutes, true)} मिनट`;
+  }
   if (lang === "ne") {
     return `${digits(window.days, true)} दिन ${digits(window.hours, true)} घण्टा ${digits(window.minutes, true)} मिनेट`;
   }
   return `${window.days} days ${window.hours} hours ${window.minutes} minutes`;
 }
 
-export function panchakDateLabel(day: string, lang: "en" | "ne") {
+export function panchakDateLabel(day: string, lang: "en" | "ne" | "hi") {
   if (lang === "en" || !adDaySupported(day)) {
     const gregorian = formatGregorian(day);
+    if (lang === "hi") return `${gregorian.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)])} ईस्वी`;
     return lang === "ne" ? `${gregorian} ईस्वी` : gregorian;
   }
-  return formatBs(adToBs(day), "ne").replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]);
+  return formatBs(adToBs(day), lang === "hi" ? "hi" : "ne").replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]);
 }
 
-export function panchakStartLine(window: PanchakWindow, lang: "en" | "ne") {
+export function panchakStartLine(window: PanchakWindow, lang: "en" | "ne" | "hi") {
+  if (lang === "hi") return `पंचक आरंभ ${digits(window.startClock, true)} बजे`;
   if (lang === "ne") return `पञ्चकारम्भ ${digits(window.startClock, true)} बजे`;
   return `Panchak Arambha — ${window.startClock}`;
 }
 
-export function panchakEndLine(window: PanchakWindow, lang: "en" | "ne") {
+export function panchakEndLine(window: PanchakWindow, lang: "en" | "ne" | "hi") {
+  if (lang === "hi") return `पंचक समाप्त ${digits(window.endClock, true)} बजे`;
   if (lang === "ne") return `पञ्चक समाप्त ${digits(window.endClock, true)} बजे`;
   return `Panchak Samapta — ${window.endClock}`;
 }
 
-export function panchakNoticeLines(window: PanchakWindow, lang: "en" | "ne") {
-  const start = `${panchakDateLabel(window.startDay, lang)} · ${lang === "ne" ? digits(window.startClock, true) : window.startClock}`;
-  const end = `${panchakDateLabel(window.endDay, lang)} · ${lang === "ne" ? digits(window.endClock, true) : window.endClock}`;
+export function panchakNoticeLines(window: PanchakWindow, lang: "en" | "ne" | "hi") {
+  const start = `${panchakDateLabel(window.startDay, lang)} · ${lang === "en" ? window.startClock : digits(window.startClock, true)}`;
+  const end = `${panchakDateLabel(window.endDay, lang)} · ${lang === "en" ? window.endClock : digits(window.endClock, true)}`;
   const duration = panchakDurationLabel(window, lang);
+  if (lang === "hi") {
+    return {
+      title: "पंचक",
+      start: `पंचक आरंभ: ${start}`,
+      end: `पंचक समाप्त: ${end}`,
+      duration: `अवधि: ${duration}`,
+    };
+  }
   if (lang === "ne") {
     return {
       title: "पञ्चक",

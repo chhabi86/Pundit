@@ -76,7 +76,9 @@ test("after-midnight birth stays on the previous sunrise day", () => {
   assert.match(nepali, /तिथौ <b>८<\/b>/);
   assert.match(nepali, /नक्षत्रे <b>आर्द्रा<\/b>/);
   assert.match(nepali, /प्रातोदया इष्टकाल/);
-  assert.match(nepali, /पर/);
+  assert.match(nepali, /<b>पर<\/b>/);
+  assert.doesNotMatch(nepali, /तस्य पर|तस्या पर|उदय तिथि|उदय नक्षत्र/);
+  assert.doesNotMatch(nepali, /मृगशिरा/);
   assert.match(nepali, /चिनाको दिन <b>२०२६-१०-०२<\/b>/);
   assert.match(nepali, /घडीको मिति <b>२०२६-१०-०३<\/b>/);
 });

@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: brandName(lang),
       title: home.title,
       description: home.description,
-      locale: lang === "ne" ? "ne_NP" : "en_US",
+      locale: lang === "hi" ? "hi_IN" : lang === "ne" ? "ne_NP" : "en_US",
       type: "website",
     },
   };

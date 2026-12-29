@@ -79,7 +79,7 @@ export function JoinForm({ lang }: { lang: Lang }) {
         <select id="place_id" name="place_id" defaultValue="etna-oh">
           {PLACES.map((place) => (
             <option key={place.id} value={place.id}>
-              {lang === "ne" ? `${place.cityNe}, ${place.countryNe}` : `${place.city}, ${place.country}`}
+              {lang === "en" ? `${place.city}, ${place.country}` : `${place.cityNe}, ${place.countryNe}`}
             </option>
           ))}
         </select>

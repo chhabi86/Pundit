@@ -63,10 +63,13 @@ test("public page titles and descriptions name the brand in both languages", () 
   for (const path of paths) {
     const en = pageCopy(path, "en");
     const ne = pageCopy(path, "ne");
+    const hi = pageCopy(path, "hi");
     assert.match(en.title, /Mandav Panchang/);
     assert.match(en.description, /Mandav Panchang/);
     assert.match(ne.title, /माण्डव पञ्चाङ्ग/);
     assert.match(ne.description, /माण्डव पञ्चाङ्ग/);
+    assert.match(hi.title, /माण्डव पंचांग/);
+    assert.match(hi.description, /माण्डव पंचांग/);
   }
   assert.equal(pageCopy("/", "en").title, "Mandav Panchang – Nepali Patro, Rashifal, Lagan & Kundli");
   assert.equal(pageCopy("/", "ne").title, "माण्डव पञ्चाङ्ग – नेपाली पात्रो, राशिफल, लगन र कुण्डली");
@@ -82,7 +85,7 @@ test("public page titles and descriptions name the brand in both languages", () 
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Mandav Panchang",
-    alternateName: "माण्डव पञ्चाङ्ग",
+    alternateName: ["माण्डव पञ्चाङ्ग", "माण्डव पंचांग"],
     url: "https://mandavpanchang.com",
   });
 });
