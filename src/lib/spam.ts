@@ -3,7 +3,11 @@ import { sql } from "./db";
 
 export function clientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
+  if (forwarded) {
+    const hops = forwarded.split(",").map((hop) => hop.trim()).filter(Boolean);
+    // The first hop can be set by the visitor. The last hop is the address the edge added.
+    return hops[hops.length - 1] || "unknown";
+  }
   return request.headers.get("x-real-ip")?.trim() || "unknown";
 }
 

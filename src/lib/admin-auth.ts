@@ -63,6 +63,7 @@ export function adminKeyMatches(candidate: string): boolean {
 
 function signedInOwner(identity: Awaited<ReturnType<typeof getIdentity>>): boolean {
   if (!identity.verified || identity.kind !== "person") return false;
+  // Person identity is issued only for private and team apps. Public apps get no person header.
   if (identity.appVisibility === "private") return true;
   if (identity.appVisibility === "team") {
     return !(requireTeamRole(identity, ["admin"]) instanceof Response);

@@ -79,7 +79,7 @@ function sunriseCached(place: Place, day: string) {
 
 const lunarSpanCache = new Map<string, { start: number; end: number; adhika: boolean }>();
 
-function isAdhikaMasa(place: Place, day: string) {
+export function isAdhikaMasa(place: Place, day: string) {
   const sunrise = sunriseCached(place, day);
   const span = lunarSpanCache.get(place.id);
   if (span && sunrise.getTime() >= span.start && sunrise.getTime() < span.end) return span.adhika;
@@ -137,6 +137,8 @@ export type MuhuratRow = {
   grade: MuhuratGrade;
   start: string;
   end: string;
+  startAt: string;
+  endAt: string;
   tithi: number;
   paksha: "shukla" | "krishna";
   nak: number;
@@ -237,6 +239,8 @@ function rowsFor(day: string, place: Place, kind: LaganKind): MuhuratRow[] {
     grade: window.grade,
     start: localClock(window.start, place.timeZone),
     end: localClock(window.end, place.timeZone),
+    startAt: window.start.toISOString(),
+    endAt: window.end.toISOString(),
     tithi: window.tithi,
     paksha: window.paksha,
     nak: window.nak,

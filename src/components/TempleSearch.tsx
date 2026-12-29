@@ -152,7 +152,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
                 {m.openMaps}
               </a>
               <a href={temple.osmUrl} rel="noreferrer">
-                OpenStreetMap
+                {m.viewOnMap}
               </a>
             </p>
           </article>

@@ -7,7 +7,7 @@
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "npx --yes tsx --test scripts/rashifal-rollover.test.ts scripts/muhurta-bhaskar.test.ts scripts/jyotih-sara-gochar.test.ts scripts/jyotih-sara-matching.test.ts scripts/lagan-note.test.ts"
+    "test": "npx --yes tsx --test scripts/rashifal-rollover.test.ts scripts/muhurta-bhaskar.test.ts scripts/jyotih-sara-gochar.test.ts scripts/jyotih-sara-matching.test.ts scripts/lagan-note.test.ts scripts/jyotih-sara-sait.test.ts scripts/personal-sait.test.ts scripts/temples.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",

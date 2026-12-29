@@ -26,7 +26,9 @@ export type DayLagan = {
 export const LAGAN_SETTINGS = {
   bibahaGuruShukra: true,
   adhikaMasa: true,
-  bratabandhaKrishnaTithis: [2, 3] as number[],
+  bratabandhaKrishnaTithis: [2, 3, 5] as number[],
+  /** Muhurta-Bhaskar p. 66 and Jyotih Sara leave Ashadh out. Owner community setting keeps it open. */
+  bratabandhaAllowAshadh: true,
   aparahnaStart: 0.6,
   vriddhaDays: 3,
   balaDays: 3,
@@ -139,7 +141,7 @@ function addDaysSafe(day: string) {
   return date.toISOString().slice(0, 10);
 }
 
-function tithiNumber(index: number) {
+export function tithiNumber(index: number) {
   if (index === 14) return 15;
   if (index === 29) return 30;
   return (index % 15) + 1;
@@ -228,10 +230,11 @@ function combustAt(time: number, planet: "guru" | "shukra") {
   return value;
 }
 
-function guruShukraBlocked(time: Date) {
+export function guruShukraBlocked(time: Date, skipShukra = false) {
   const now = time.getTime();
   const day = 24 * 60 * 60 * 1000;
   for (const planet of ["guru", "shukra"] as const) {
+    if (skipShukra && planet === "shukra") continue;
     if (combustAt(now, planet)) return planet === "guru" ? "Jupiter is asta" : "Venus is asta";
     if (combustAt(now + LAGAN_SETTINGS.vriddhaDays * day, planet)) {
       return planet === "guru" ? "Jupiter is vriddha, within 3 days of asta" : "Venus is vriddha, within 3 days of asta";
@@ -261,7 +264,7 @@ function inRange(ghati: number, range: [number, number] | undefined) {
   return Boolean(range && ghati >= range[0] && ghati < range[1]);
 }
 
-function bhadraBlocked(time: Date, place: Place, tithi: number, moonRashi: number) {
+export function bhadraBlocked(time: Date, place: Place, tithi: number, moonRashi: number) {
   const karana = Math.floor(norm360(sunMoonSidereal(time).moon - sunMoonSidereal(time).sun) / 6);
   const vishti = karana !== 0 && karana < 57 && (karana - 1) % 7 === 6;
   if (!vishti) return false;
@@ -281,7 +284,11 @@ function localDay(time: Date, place: Place) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: place.timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(time);
 }
 
-function yogaBlocked(time: Date) {
+export function sarvakaryaBlocked(vara: number, nak: number, tithi: number) {
+  return SARVAKARYA.some((item) => item.vara === vara && item.nak === nak && item.tithi === tithi);
+}
+
+export function yogaBlocked(time: Date) {
   const yoga = yogaIndexAt(time);
   const skip = YOGA_SKIP[yoga];
   if (skip === "all") return true;
@@ -289,7 +296,8 @@ function yogaBlocked(time: Date) {
   return ghatisInto(time, spanAround(time, yogaIndexAt, "yoga")) < skip;
 }
 
-function warnYoga(time: Date, vara: number, tithi: number, nak: number) {
+/** `tithi` is the 0-29 index. The 1-15/30 number is derived here once. */
+export function warnYoga(time: Date, vara: number, tithi: number, nak: number) {
   const number = tithiNumber(tithi);
   if (MRITYU[vara]?.includes(number)) return true;
   if (DAGDHA[vara] === number || VISHA[vara] === number || KRAKACHA[vara] === number) return true;
@@ -355,7 +363,9 @@ function hardFail(place: Place, day: string, time: Date, kind: LaganKind, adhika
   const lum = sunMoonSidereal(time);
   const month = solarMonth(lum.sun);
   if (kind === "bibaha" && !BIBAHA_MONTHS.has(month)) return "Solar month is not a Bibaha month";
-  if (kind === "bratabandha" && !BRATA_MONTHS.has(month)) return "Solar month is not a Bratabandha month";
+  if (kind === "bratabandha" && !BRATA_MONTHS.has(month) && !(LAGAN_SETTINGS.bratabandhaAllowAshadh && month === 3)) {
+    return "Solar month is not a Bratabandha month";
+  }
   if (LAGAN_SETTINGS.adhikaMasa && adhika) return "Adhika masa, extended rule";
   const guruShukra = kind === "bratabandha" || LAGAN_SETTINGS.bibahaGuruShukra ? guruShukraBlocked(time) : null;
   if (guruShukra) return guruShukra;
@@ -384,11 +394,11 @@ function hardFail(place: Place, day: string, time: Date, kind: LaganKind, adhika
   return null;
 }
 
-function gradeAt(time: Date, day: string): { grade: "shubham" | "madhyam"; warn: boolean } {
+export function gradeAt(time: Date, day: string): { grade: "shubham" | "madhyam"; warn: boolean } {
   const lum = sunMoonSidereal(time);
   const tithi = Math.floor(norm360(lum.moon - lum.sun) / 12);
   const nak = nakshatraIndex(lum.moon);
-  const warn = warnYoga(time, weekdayIndex(day), tithiNumber(tithi), nak) && !raviyoga(lum.sun, lum.moon);
+  const warn = warnYoga(time, weekdayIndex(day), tithi, nak) && !raviyoga(lum.sun, lum.moon);
   return { grade: warn ? "madhyam" : "shubham", warn };
 }
 
@@ -445,7 +455,7 @@ export function monthBlockReason(month: number, kind: LaganKind) {
   if (kind === "bibaha" && month === 12) {
     return { en: "Muhurta-Bhaskar p. 79 excludes Chaitra for Bibaha.", ne: "मुहूर्त-भास्कर पृ. ७९: विवाहमा चैत छोडिन्छ।" };
   }
-  if (kind === "bratabandha" && month === 3) {
+  if (kind === "bratabandha" && month === 3 && !LAGAN_SETTINGS.bratabandhaAllowAshadh) {
     return { en: "Muhurta-Bhaskar p. 66 excludes Ashadh for Bratabandha.", ne: "मुहूर्त-भास्कर पृ. ६६: व्रतबन्धमा आषाढ छोडिन्छ।" };
   }
   if (kind === "bratabandha" && month >= 4 && month <= 9) {
@@ -487,7 +497,7 @@ function windowsForDayUncached(day: string, place: Place, kind: LaganKind, adhik
       const graded = gradeAt(mid, day);
       const lagna = lagnaIndexAt(mid, place) + 1;
       const previous = windows[windows.length - 1];
-      if (previous && previous.lagna === lagna && previous.grade === graded.grade && Math.abs(previous.end.getTime() - point[0]) < 2000) {
+      if (previous && previous.lagna === lagna && previous.grade === graded.grade && previous.tithi === tithiNumber(tithi) && previous.paksha === (tithi < 15 ? "shukla" : "krishna") && previous.nak === nakshatraIndex(lum.moon) && Math.abs(previous.end.getTime() - point[0]) < 2000) {
         previous.end = new Date(point[1]);
         continue;
       }

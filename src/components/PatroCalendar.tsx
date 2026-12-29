@@ -139,9 +139,6 @@ export function PatroCalendar({
         collapsible={collapsible}
         compact={sidebar}
         defaultOpen={detailsOpen}
-        place={place}
-        day={day}
-        basePath={basePath}
       />
       </div>
     </section>

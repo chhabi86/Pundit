@@ -2,33 +2,47 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { LaganNote } from "../src/components/LaganNote";
+import { LaganMonth } from "../src/components/LaganMonth";
+import { PanchangCard } from "../src/components/PanchangCard";
+import { panchangForDay } from "../src/lib/jyotish/panchang";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { placeById } from "../src/lib/places";
 
-function render(lang: "en" | "ne", month: number) {
-  return renderToStaticMarkup(
-    createElement(LaganNote, {
+test("Patro panchang does not link to the lagan page", () => {
+  const place = placeById("etna-oh");
+  const day = "2027-01-20";
+  const panchang = panchangForDay(day, place);
+  for (const lang of ["en", "ne"] as const) {
+    const html = renderToStaticMarkup(createElement(PanchangCard, {
+      panchang,
       lang,
-      place: placeById("etna-oh"),
-      day: bsToAd(2083, month, 1),
-      basePath: "/patro",
-    }),
+      placeName: "Ohio",
+      collapsible: true,
+    }));
+    assert.doesNotMatch(html, /\/lagan|See Lagan|View Lagan|लगन र साइत हेर्नुहोस्|patro-lagan-status/);
+  }
+});
+
+test("lagan page hides a muhurta section when that month has no dates", () => {
+  const poush = renderToStaticMarkup(
+    createElement(LaganMonth, { lang: "en", place: placeById("etna-oh"), day: bsToAd(2083, 9, 1) }),
   );
-}
+  assert.doesNotMatch(poush, /Bratabandha Muhurat|Bibaha Muhurat/);
+  assert.match(poush, /Pasni \/ Annaprashan/);
+  assert.doesNotMatch(poush, /Chudakarma \/ Chhewar/);
 
-test("monthly lagan notices omit events that do not occur", () => {
-  const emptyEn = render("en", 5);
-  const emptyNe = render("ne", 5);
-  assert.doesNotMatch(emptyEn, /none this month|Jupiter setting|Venus setting|Adhika Masa|Samaya Shuddhi|No marriage lagan|No bratabandha lagan/);
-  assert.doesNotMatch(emptyNe, /यस महिना छैन|बृहस्पति अस्त|शुक्रास्त|अधिक मास|समय शुद्धि|यस महिना विवाह|यस महिना व्रतबन्ध/);
-  assert.doesNotMatch(emptyEn, /patro-muhurat-grid/);
+  const magh = renderToStaticMarkup(
+    createElement(LaganMonth, { lang: "ne", place: placeById("etna-oh"), day: bsToAd(2083, 10, 1) }),
+  );
+  assert.match(magh, /व्रतबन्धमुहूर्त/);
+  assert.match(magh, /विवाहमुहूर्त/);
+  assert.doesNotMatch(magh, /गृहप्रवेश/);
+  assert.doesNotMatch(magh, /पास्नी/);
+  assert.doesNotMatch(magh, /चूडाकर्म/);
 
-  const astaEn = render("en", 3);
-  assert.match(astaEn, /Jupiter setting:/);
-  assert.doesNotMatch(astaEn, /none this month|Venus setting|Jupiter rising/);
-
-  const presentEn = render("en", 1);
-  assert.match(presentEn, /Bibaha Muhurat/);
-  assert.doesNotMatch(presentEn, /none this month|Jupiter setting|Venus setting/);
+  const falgun = renderToStaticMarkup(
+    createElement(LaganMonth, { lang: "ne", place: placeById("etna-oh"), day: bsToAd(2083, 11, 1) }),
+  );
+  assert.match(falgun, /गृहप्रवेश/);
+  assert.match(falgun, /चूडाकर्म/);
 });
