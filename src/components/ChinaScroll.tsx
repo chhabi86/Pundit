@@ -204,34 +204,43 @@ export function ChinaScroll({
             <p>श्री शालिवाहनीय नृपवर शाके <b>{china.shaka}</b> श्री विक्रमादित्य राजेण श्री संवत् <b>{china.bsYear}</b> साल्</p>
             <p>सौरमास <b>{china.bsMonth}</b> दिनगता <b>{china.bsDay}</b> गते <b>{china.vara}</b> वासरे</p>
             <p>(रात्रौ गत घटी <b>{china.ratrau ? `${china.ratrau.ghati} पला ${china.ratrau.pala}` : "—"}</b>) प्रातोदय इष्ट घटी <b>{china.pratodaya.ghati}</b> पला <b>{china.pratodaya.pala}</b></p>
+            {china.dayBirth ? null : <p>रातीको इष्टकाल दिनमान <b>{china.dinaman}</b> र रात्रौ गत घडी जोडेर सूर्योदयदेखि गनिन्छ।</p>}
             <p><b>{china.dayBirth ? "दिनको" : "राती"}</b> <b>{china.clock}</b> बजे</p>
             <p>लग्ने <b>{china.lagna}</b> अंशके <b>{china.lagnaDegree}</b> नवांशके <b>{china.navamsha}</b> द्रेष्काणे <b>{china.drekkana}</b> होरा <b>{china.hora}</b></p>
             <p>चान्द्रमास <b>{china.lunarMonth}</b> <b>{china.paksha}</b> पक्षे तिथौ <b>{china.tithi}</b> घटी <b>{neDigits(china.tithiEnd.ghati)}</b> पला <b>{neDigits(String(china.tithiEnd.pala).padStart(2, "0"))}</b> तस्य पर <b>{china.nextTithi}</b></p>
+            <p>{china.tithiCompareNe} · जन्म तिथि <b>{china.birthTithi}</b></p>
             <p>नक्षत्रे <b>{china.nakshatra}</b> घटी <b>{neDigits(china.nakshatraEnd.ghati)}</b> पला <b>{neDigits(String(china.nakshatraEnd.pala).padStart(2, "0"))}</b> तस्या पर <b>{china.nextNakshatra}</b></p>
-            <p>सो नक्षत्र भुक्त <b>{china.bhukta}</b> भोग्या <b>{china.bhogya}</b> भभोग <b>{china.bhabhoga}</b></p>
+            <p>{china.nakCompareNe} · जन्म नक्षत्र <b>{china.birthNakshatra}</b></p>
+            <p>जन्म नक्षत्र भुक्त <b>{china.bhukta}</b> भोग्या <b>{china.bhogya}</b> भभोग <b>{china.bhabhoga}</b></p>
             <p>योगे <b>{china.yoga}</b> घटी <b>{neDigits(china.yogaEnd.ghati)}</b> पला <b>{neDigits(String(china.yogaEnd.pala).padStart(2, "0"))}</b> तस्या पर <b>{china.nextYoga}</b></p>
+            <p>{china.yogaCompareNe} · जन्म योग <b>{china.birthYoga}</b></p>
             <p>करणे <b>{china.karana}</b> घटी <b>{neDigits(china.karanaEnd.ghati)}</b> पला <b>{neDigits(String(china.karanaEnd.pala).padStart(2, "0"))}</b> तस्या पर <b>{china.nextKarana}</b></p>
+            <p>{china.karanaCompareNe} · जन्म करण <b>{china.birthKarana}</b></p>
             <p>श्री सूर्ये <b>{china.ayana}</b> ऋतौ <b>{china.ritu}</b></p>
             <p>दिनमान <b>{china.dinaman}</b> रात्रीप्रमाण <b>{china.ratriman}</b> अहोरात्र घटी ६० पला ००</p>
             <p>राशौ <b>{china.moonRashi}</b> वर्ण <b>{china.varna}</b> योनि <b>{china.yoni}</b> वैर <b>{china.vaira}</b> गण <b>{china.gana}</b> नाडी <b>{china.nadi}</b></p>
             <p>श्रीमत् <b>{china.country}</b> देशे <b>{china.place}</b> ग्रामस्थाने जन्म</p>
             <p>श्री पिता नाम <b>{fatherName.trim() || blank}</b> माता नाम <b>{motherName.trim() || blank}</b></p>
-            <p>सो नक्षत्रे चरणे <b>{china.pada}</b> नाम <b>{nameLine}</b></p>
-            <p>जन्म मिति <b>{neDigits(china.birthDate)}</b></p>
+            <p>जन्म नक्षत्र <b>{china.birthNakshatra}</b> चरणे <b>{china.pada}</b> नाम <b>{nameLine}</b></p>
+            <p>चिनाको दिन <b>{neDigits(china.birthDate)}</b>{china.clockDateDiffers ? <> · घडीको मिति <b>{neDigits(china.clockDate)}</b></> : null}</p>
           </>
         ) : (
           <>
             <p>Shri Shalivahana Shaka <b>{china.shakaEn}</b> · Shri Vikramaditya Samvat <b>{china.bsYearEn}</b></p>
-            <p>Gregorian birth date <b>{china.birthDateEn}</b> · Vedic day <b>{china.vedicDayEn}</b></p>
+            <p>Cheena day <b>{china.birthDateEn}</b>{china.clockDateDiffers ? <> · Clock date <b>{china.clockDateEn}</b></> : null}</p>
             <p>Solar month <b>{china.bsMonthEn}</b> · Lunar month <b>{china.lunarMonthEn}</b> · Weekday <b>{china.varaEn}</b></p>
-            <p>Birth time <b>{china.clockEn}</b> · {china.dayBirth ? "Day birth" : "Night birth"} · Ishta ghati <b>{china.pratodayaEn.ghati}</b> ghati <b>{china.pratodayaEn.pala}</b> pala</p>
-            {china.ratrauEn ? <p>Night elapsed <b>{china.ratrauEn.ghati}</b> ghati <b>{china.ratrauEn.pala}</b> pala</p> : null}
+            <p>Birth time <b>{china.clockEn}</b> · {china.dayBirth ? "Day birth" : "Night birth"} · Ishta ghati <b>{china.pratodayaEn.ghati}</b> ghati <b>{china.pratodayaEn.pala}</b> pala, counted from sunrise</p>
+            {china.ratrauEn ? <p>Night elapsed <b>{china.ratrauEn.ghati}</b> ghati <b>{china.ratrauEn.pala}</b> pala · Dinaman <b>{china.dinamanEn}</b> plus night elapsed</p> : null}
             <p>Lagna <b>{china.lagnaEn}</b> <b>{china.lagnaDegreeEn}</b> · Navamsha <b>{china.navamshaEn}</b> · Drekkana <b>{china.drekkanaEn}</b> · Hora <b>{china.horaEn}</b></p>
-            <p>Paksha <b>{china.pakshaEn}</b> · Tithi <b>{china.tithiEn}</b> until <b>{china.tithiEndEn}</b>, then <b>{china.nextTithiEn}</b></p>
-            <p>Nakshatra <b>{china.nakshatraEn}</b> pada <b>{china.padaEn}</b> until <b>{china.nakshatraEndEn}</b>, then <b>{china.nextNakshatraEn}</b></p>
-            <p>Nakshatra elapsed <b>{china.bhuktaEn}</b> · remaining <b>{china.bhogyaEn}</b> · full span <b>{china.bhabhogaEn}</b></p>
-            <p>Yoga <b>{china.yogaEn}</b> until <b>{china.yogaEndEn}</b>, then <b>{china.nextYogaEn}</b></p>
-            <p>Karana <b>{china.karanaEn}</b> until <b>{china.karanaEndEn}</b>, then <b>{china.nextKaranaEn}</b></p>
+            <p>Paksha <b>{china.pakshaEn}</b> · Udaya tithi <b>{china.tithiEn}</b> until <b>{china.tithiEndEn}</b>, then <b>{china.nextTithiEn}</b></p>
+            <p>{china.tithiCompareEn} · Birth tithi <b>{china.birthTithiEn}</b></p>
+            <p>Udaya nakshatra <b>{china.nakshatraEn}</b> until <b>{china.nakshatraEndEn}</b>, then <b>{china.nextNakshatraEn}</b></p>
+            <p>{china.nakCompareEn} · Birth nakshatra <b>{china.birthNakshatraEn}</b> pada <b>{china.padaEn}</b></p>
+            <p>Birth nakshatra elapsed <b>{china.bhuktaEn}</b> · remaining <b>{china.bhogyaEn}</b> · full span <b>{china.bhabhogaEn}</b></p>
+            <p>Udaya yoga <b>{china.yogaEn}</b> until <b>{china.yogaEndEn}</b>, then <b>{china.nextYogaEn}</b></p>
+            <p>{china.yogaCompareEn} · Birth yoga <b>{china.birthYogaEn}</b></p>
+            <p>Udaya karana <b>{china.karanaEn}</b> until <b>{china.karanaEndEn}</b>, then <b>{china.nextKaranaEn}</b></p>
+            <p>{china.karanaCompareEn} · Birth karana <b>{china.birthKaranaEn}</b></p>
             <p>Ayana <b>{china.ayanaEn}</b> · Season <b>{china.rituEn}</b></p>
             <p>Dinaman <b>{china.dinamanEn}</b> · Ratriman <b>{china.ratrimanEn}</b></p>
             <p>Moon rashi <b>{china.moonRashiEn}</b> · Varna <b>{china.varnaEn}</b> · Yoni <b>{china.yoniEn}</b> · Vaira <b>{china.vairaEn}</b> · Gana <b>{china.ganaEn}</b> · Nadi <b>{china.nadiEn}</b></p>

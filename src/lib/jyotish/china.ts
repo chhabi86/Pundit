@@ -280,14 +280,24 @@ export function buildChina(input: {
   const bs = bsLabel(vedicDay);
   const shakaYear = bs.yearNumber - 135;
   const shaka = neNum(shakaYear);
-  const tithi = tithiIndex(input.when);
+  const birthTithi = tithiIndex(input.when);
   const nak = nakshatraIndex(input.moonSidereal);
-  const yoga = yogaIndex(input.when);
-  const karana = karanaIndex(input.when);
-  const tithiEnd = findEnd(input.when, tithiIndex);
-  const nakEnd = findEnd(input.when, (date) => nakshatraIndex(sunMoon(date).moon));
-  const yogaEnd = findEnd(input.when, yogaIndex);
-  const karanaEnd = findEnd(input.when, karanaIndex);
+  const birthYoga = yogaIndex(input.when);
+  const birthKarana = karanaIndex(input.when);
+  const tithi = tithiIndex(sunrise);
+  const udayaNak = nakshatraIndex(sunMoon(sunrise).moon);
+  const yoga = yogaIndex(sunrise);
+  const karana = karanaIndex(sunrise);
+  const tithiEnd = findEnd(sunrise, tithiIndex);
+  const nakEnd = findEnd(sunrise, (date) => nakshatraIndex(sunMoon(date).moon));
+  const yogaEnd = findEnd(sunrise, yogaIndex);
+  const karanaEnd = findEnd(sunrise, karanaIndex);
+  const ishta = ghatiFrom(sunrise, input.when);
+  const choice = (end: Date) => (input.when.getTime() >= end.getTime() ? "para" : "tasya");
+  const tithiChoice = choice(tithiEnd);
+  const nakChoice = choice(nakEnd);
+  const yogaChoice = choice(yogaEnd);
+  const karanaChoice = choice(karanaEnd);
   const sun = input.positions.find((item) => item.id === "surya");
   const lunar = purnimantaMonthAt(input.place, vedicDay);
   const yoni = YONI[nak];
@@ -323,6 +333,11 @@ export function buildChina(input: {
   const nextNakIndex = nakshatraIndex(sunMoon(new Date(nakEnd.getTime() + 60000)).moon);
   const nextYogaIndex = yogaIndex(new Date(yogaEnd.getTime() + 60000));
   const nextKaranaIndex = karanaIndex(new Date(karanaEnd.getTime() + 60000));
+  const ghatiNe = (value: { ghati: number; pala: number }) => `${neNum(value.ghati)} घडी ${neNum(String(value.pala).padStart(2, "0"))} पला`;
+  const compareNe = (label: string, name: string, end: { ghati: number; pala: number }, result: "para" | "tasya") =>
+    `उदय ${label} ${name} ${ghatiNe(end)} सम्म; इष्टकाल ${ghatiNe(ishta)} → ${result === "para" ? "पर" : "तस्य"}`;
+  const compareEn = (label: string, name: string, end: { ghati: number; pala: number }, result: "para" | "tasya") =>
+    `Udaya ${label} ${name} until ${latinGhati(end)}; ishtakala ${latinGhati(ishta)} → ${result}`;
   const padaIndex0 = Math.max(0, input.saral.pada - 1);
 
   return {
@@ -344,13 +359,14 @@ export function buildChina(input: {
       ? { ghati: String(input.saral.ratrau.ghati), pala: String(Math.round(input.saral.ratrau.pala)) }
       : null,
     pratodaya: {
-      ghati: neNum(input.saral.pratodaya.ghati),
-      pala: neNum(input.saral.pratodaya.pala.toFixed(0)),
+      ghati: neNum(ishta.ghati),
+      pala: neNum(String(ishta.pala).padStart(2, "0")),
     },
     pratodayaEn: {
-      ghati: String(input.saral.pratodaya.ghati),
-      pala: String(Math.round(input.saral.pratodaya.pala)),
+      ghati: String(ishta.ghati),
+      pala: String(ishta.pala).padStart(2, "0"),
     },
+    ishta,
     clock: `${neNum(hour)}:${neNum(String(minute).padStart(2, "0"))}`,
     clockEn: input.time,
     lagna: RASHIS[input.lagnaRashi].ne,
@@ -373,12 +389,22 @@ export function buildChina(input: {
     tithiEndEn: latinGhati(tithiEndGhati),
     nextTithi: TITHI_NE[nextTithiIndex],
     nextTithiEn: TITHI_EN[nextTithiIndex],
-    nakshatra: NAKSHATRAS[nak].ne,
-    nakshatraEn: NAKSHATRAS[nak].en,
+    birthTithi: TITHI_NE[birthTithi],
+    birthTithiEn: TITHI_EN[birthTithi],
+    tithiChoice,
+    tithiCompareNe: compareNe("तिथि", TITHI_NE[tithi], tithiEndGhati, tithiChoice),
+    tithiCompareEn: compareEn("tithi", TITHI_EN[tithi], tithiEndGhati, tithiChoice),
+    nakshatra: NAKSHATRAS[udayaNak].ne,
+    nakshatraEn: NAKSHATRAS[udayaNak].en,
     nakshatraEnd: nakEndGhati,
     nakshatraEndEn: latinGhati(nakEndGhati),
     nextNakshatra: NAKSHATRAS[nextNakIndex].ne,
     nextNakshatraEn: NAKSHATRAS[nextNakIndex].en,
+    birthNakshatra: NAKSHATRAS[nak].ne,
+    birthNakshatraEn: NAKSHATRAS[nak].en,
+    nakChoice,
+    nakCompareNe: compareNe("नक्षत्र", NAKSHATRAS[udayaNak].ne, nakEndGhati, nakChoice),
+    nakCompareEn: compareEn("nakshatra", NAKSHATRAS[udayaNak].en, nakEndGhati, nakChoice),
     bhukta: ghatiText({ ghati: input.saral.bhukta.ghati, pala: Math.round(input.saral.bhukta.pala) }),
     bhogya: ghatiText({ ghati: input.saral.bhogya.ghati, pala: Math.round(input.saral.bhogya.pala) }),
     bhabhoga: ghatiText({ ghati: input.saral.bhabhoga.ghati, pala: Math.round(input.saral.bhabhoga.pala) }),
@@ -391,12 +417,22 @@ export function buildChina(input: {
     yogaEndEn: latinGhati(yogaEndGhati),
     nextYoga: YOGA_NE[nextYogaIndex],
     nextYogaEn: YOGA_EN[nextYogaIndex],
+    birthYoga: YOGA_NE[birthYoga],
+    birthYogaEn: YOGA_EN[birthYoga],
+    yogaChoice,
+    yogaCompareNe: compareNe("योग", YOGA_NE[yoga], yogaEndGhati, yogaChoice),
+    yogaCompareEn: compareEn("yoga", YOGA_EN[yoga], yogaEndGhati, yogaChoice),
     karana: karanaNe(karana),
     karanaEn: karanaEn(karana),
     karanaEnd: karanaEndGhati,
     karanaEndEn: latinGhati(karanaEndGhati),
     nextKarana: karanaNe(nextKaranaIndex),
     nextKaranaEn: karanaEn(nextKaranaIndex),
+    birthKarana: karanaNe(birthKarana),
+    birthKaranaEn: karanaEn(birthKarana),
+    karanaChoice,
+    karanaCompareNe: compareNe("करण", karanaNe(karana), karanaEndGhati, karanaChoice),
+    karanaCompareEn: compareEn("karana", karanaEn(karana), karanaEndGhati, karanaChoice),
     ayana: input.saral.ayana.ne === "उत्तरायण" ? "उत्तरायणे" : "दक्षिणायणे",
     ayanaEn: input.saral.ayana.en,
     ritu: rituForSunRashi(sun?.rashi ?? 0).ne,
@@ -425,9 +461,12 @@ export function buildChina(input: {
     padaEn: String(input.saral.pada),
     syllable: input.saral.syllable,
     syllableEn: HODA_EN[nak][padaIndex0],
-    birthDate: input.date,
-    birthDateEn: gregorian(input.date),
+    birthDate: vedicDay,
+    birthDateEn: gregorian(vedicDay),
+    clockDate: input.date,
+    clockDateEn: gregorian(input.date),
     vedicDayEn: gregorian(vedicDay),
+    clockDateDiffers: vedicDay !== input.date,
     grahas: ORDER.map((id) => {
       const graha = input.positions.find((item) => item.id === id);
       const sidereal = graha?.sidereal ?? (graha ? graha.rashi * 30 + graha.degree : 0);
