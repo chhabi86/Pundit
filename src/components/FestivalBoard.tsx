@@ -77,6 +77,7 @@ export function FestivalBoard({
                 <h3>{ne ? row.nameNe : row.nameEn}</h3>
                 <p>{row.dateLabel}</p>
                 <p className="festival-rule">{ne ? row.ruleNe : row.ruleEn}</p>
+                <p className="festival-rule">{row.timing.tithiSpan}</p>
                 {row.timing.sait ? <p className="festival-sait">{ne ? "शुभ साइत" : "Sait"} · {row.timing.sait}</p> : null}
               </article>
             ))}
@@ -115,6 +116,7 @@ export function FestivalBoard({
                 {row.major ? <span className="festival-badge">{ne ? "प्रमुख" : "Major"}</span> : null}
               </p>
               <p className="festival-rule">{ne ? row.ruleNe : row.ruleEn}</p>
+              <p className="festival-rule">{row.timing.tithiSpan}</p>
               {row.timing.sait ? <p className="festival-sait">{ne ? "शुभ साइत" : "Sait"} · {row.timing.sait}</p> : null}
               <TimingDetails timing={row.timing} lang={lang} />
             </div>

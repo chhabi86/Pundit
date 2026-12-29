@@ -19,6 +19,7 @@ export type FestivalOccurrence = {
   ruleEn: string;
   ruleNe: string;
   monthKey: string;
+  tithi?: number;
 };
 
 type LunarRule = {
@@ -374,6 +375,7 @@ export function festivalsForYear(place: Place, start: string, end: string) {
         rule: ruleKind,
         ruleEn,
         ruleNe,
+        tithi: rule.tithi,
       });
     }
   }
@@ -439,6 +441,7 @@ export function festivalsForYear(place: Place, start: string, end: string) {
     rule: "lhosar",
     ruleEn: "Sherpa / Tibetan new year · Udaya tithi · Phalguna Pratipada",
     ruleNe: "शेर्पा / भोट ल्होसार · उदय तिथि · फाल्गुन शुक्ल प्रतिपदा",
+    tithi: 0,
   });
 
   rows.sort((a, b) => a.day.localeCompare(b.day) || a.nameEn.localeCompare(b.nameEn));

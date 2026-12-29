@@ -51,6 +51,15 @@ export function Header({
         </Link>
         <div className="hidden min-w-0 items-center gap-2 lg:flex">
           <PlacePicker lang={lang} placeId={placeId} label={placeLabel} />
+        </div>
+        <Link href="/register" className="register-cta no-underline">
+          <span className="register-cta-icon" aria-hidden="true">ॐ</span>
+          <span className="register-cta-copy">
+            <span className="register-cta-label">{lang === "ne" ? "दर्ता गर्नुहोस्" : "Register"}</span>
+            <span className="register-cta-sub">{lang === "ne" ? "पण्डित · ज्योतिषी · मन्दिर" : "Pandit · Jyotish · Temple"}</span>
+          </span>
+        </Link>
+        <div className="hidden lg:block">
           <LanguageSwitcher lang={lang} english={english} nepali={nepali} label={language} />
         </div>
       </div>

@@ -144,6 +144,13 @@ function findEnd(start: Date, indexAt: (date: Date) => number): Date {
   return new Date(hi);
 }
 
+/** Sunrise tithi and the instant it ends, using the same search as the Patro panel. */
+export function sunriseTithiEnd(day: string, place: Place) {
+  const sunrise = sunriseAt(place, day);
+  const tithi = tithiIndex(sunrise);
+  return { sunrise, tithi, end: findEnd(sunrise, tithiIndex) };
+}
+
 /** One ghadi is 24 minutes and one pala is 24 seconds, counted from local sunrise. */
 export function ghadiPala(sunrise: Date, event: Date): GhadiPala {
   const seconds = Math.max(0, (event.getTime() - sunrise.getTime()) / 1000);
