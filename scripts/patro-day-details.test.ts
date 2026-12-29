@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PanchangCard } from "../src/components/PanchangCard";
+import { SunriseGrahas } from "../src/components/SunriseGrahas";
+import { panchangForDay } from "../src/lib/jyotish/panchang";
+import { patroDayExtras, rituForSunRashi } from "../src/lib/jyotish/patro-day-details";
+import { placeById } from "../src/lib/places";
+
+test("each sun rashi maps to the requested ritu", () => {
+  const expected = [
+    ["Vasanta", "वसन्त"],
+    ["Grishma", "ग्रीष्म"],
+    ["Grishma", "ग्रीष्म"],
+    ["Varsha", "वर्षा"],
+    ["Varsha", "वर्षा"],
+    ["Sharad", "शरद"],
+    ["Sharad", "शरद"],
+    ["Hemanta", "हेमन्त"],
+    ["Hemanta", "हेमन्त"],
+    ["Shishira", "शिशिर"],
+    ["Shishira", "शिशिर"],
+    ["Vasanta", "वसन्त"],
+  ];
+  expected.forEach(([en, ne], rashi) => {
+    assert.deepEqual(rituForSunRashi(rashi), { en, ne });
+  });
+  const home = placeById("np-bagmati");
+  assert.equal(patroDayExtras("2027-01-15", home, panchangForDay("2027-01-15", home)).rituEn, "Shishira");
+  assert.equal(patroDayExtras("2026-04-14", home, panchangForDay("2026-04-14", home)).rituEn, "Vasanta");
+  assert.equal(patroDayExtras("2026-07-17", home, panchangForDay("2026-07-17", home)).rituEn, "Varsha");
+});
+
+test("Bhadra windows match Karana and Tithi to the minute in Ohio", () => {
+  const place = placeById("etna-oh");
+  const december = panchangForDay("2026-12-28", place);
+  const decemberExtras = patroDayExtras("2026-12-28", place, december);
+  assert.equal(december.tithiEndsNpt, "29/12/2026, 02:55");
+  assert.match(decemberExtras.bhadraEn.join(" "), /29\/12\/2026, 02:55/);
+  assert.doesNotMatch(decemberExtras.bhadraEn.join(" "), /03:01/);
+
+  const february = panchangForDay("2027-02-10", place);
+  const februaryExtras = patroDayExtras("2027-02-10", place, february);
+  assert.equal(february.karanaEn, "Vishti");
+  assert.equal(february.karanaEndsNpt, "10/02/2027, 16:34");
+  assert.match(februaryExtras.bhadraEn.join(" "), /10\/02\/2027, 16:34/);
+  assert.doesNotMatch(februaryExtras.bhadraEn.join(" "), /16:40/);
+});
+
+test("patro day panel has one Vikram row and one graha list", () => {
+  const place = placeById("etna-oh");
+  const day = "2026-12-28";
+  const panchang = panchangForDay(day, place);
+  const extras = patroDayExtras(day, place, panchang);
+  const nepali = renderToStaticMarkup(createElement(PanchangCard, {
+    panchang,
+    lang: "ne",
+    placeName: "ओहायो",
+    extras,
+    showGrahas: false,
+  }));
+  assert.equal((nepali.match(/विक्रम संवत्/g) ?? []).length, 1);
+  assert.doesNotMatch(nepali, /Graha positions at sunrise|सूर्योदयको ग्रहस्थिति/);
+  assert.match(nepali, /नेपाल संवत्|Nepal Sambat/);
+  assert.match(nepali, /शक संवत्|Shaka/);
+
+  const source = readFileSync(new URL("../src/components/PatroCalendar.tsx", import.meta.url), "utf8");
+  assert.match(source, /showGrahas=\{false\}/);
+  const patroCard = renderToStaticMarkup(createElement(PanchangCard, {
+    panchang,
+    lang: "en",
+    placeName: "Ohio",
+    extras,
+    showGrahas: false,
+  }));
+  const grahas = renderToStaticMarkup(createElement(SunriseGrahas, { panchang, lang: "en", compact: true }));
+  const patro = `${patroCard}${grahas}`;
+  assert.equal((patro.match(/Graha positions at sunrise/g) ?? []).length, 0);
+  assert.equal((patro.match(/Sunrise Planetary Positions/g) ?? []).length, 1);
+  assert.match(patro, /Brahma Muhurta/);
+  assert.match(patro, /Ratriman/);
+});
+
+test("a sankranti day names the ingress and its local time", () => {
+  const place = placeById("np-bagmati");
+  const day = "2027-01-14";
+  const extras = patroDayExtras(day, place, panchangForDay(day, place));
+  assert.match(extras.sankrantiEn, /^Maghe Sankranti · \d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}$/);
+  assert.match(extras.sankrantiNe, /^माघे संक्रान्ति · \d{2}\/\d{2}\/\d{4}, \d{2}:\d{2}$/);
+  const html = renderToStaticMarkup(createElement(PanchangCard, {
+    panchang: panchangForDay(day, place),
+    lang: "en",
+    placeName: "Bagmati",
+    extras,
+  }));
+  assert.match(html, /Maghe Sankranti · /);
+});
+
+test("home panchang includes the selected day's extras", () => {
+  const source = readFileSync(new URL("../src/components/PatroCalendar.tsx", import.meta.url), "utf8");
+  assert.match(source, /const extras = patroDayExtras\(day, place, selected\);/);
+  assert.match(source, /extras=\{extras\}/);
+  assert.match(source, /sait=\{sait\}/);
+  const place = placeById("etna-oh");
+  const day = "2026-12-28";
+  const panchang = panchangForDay(day, place);
+  const html = renderToStaticMarkup(createElement(PanchangCard, {
+    panchang,
+    lang: "en",
+    placeName: "Ohio",
+    extras: patroDayExtras(day, place, panchang),
+    collapsible: true,
+    defaultOpen: true,
+  }));
+  assert.match(html, /Brahma Muhurta/);
+  assert.match(html, /Ritu/);
+  assert.match(html, /Graha positions at sunrise/);
+});

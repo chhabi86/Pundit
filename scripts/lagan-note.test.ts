@@ -43,7 +43,8 @@ test("Patro day details open under the calendar without the old fold", () => {
   }));
   assert.doesNotMatch(english, /panchang-fold/);
   assert.match(english, /December 28, 2026/);
-  assert.match(english, /2083|Vikram Samvat/);
+  assert.match(english, /2083/);
+  assert.doesNotMatch(english, /Vikram Samvat/);
   assert.match(english, /Brahma Muhurta/);
   assert.match(english, /Dishashool/);
   assert.match(english, /Ratriman/);

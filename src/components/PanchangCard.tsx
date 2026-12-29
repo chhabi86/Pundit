@@ -18,6 +18,7 @@ export function PanchangCard({
   panchak = [],
   extras,
   sait = [],
+  showGrahas = true,
 }: {
   panchang: Panchang;
   lang: Lang;
@@ -29,6 +30,7 @@ export function PanchangCard({
   panchak?: PanchakWindow[];
   extras?: PatroDayExtras;
   sait?: string[];
+  showGrahas?: boolean;
 }) {
   const ne = lang === "ne";
   const ghadi = (value: string) => (ne ? value.replace("ghadi", "घडी").replace("pala", "पला") : value);
@@ -40,7 +42,6 @@ export function PanchangCard({
     [t(lang, "vara"), ne ? panchang.varaNe : panchang.varaEn],
     [t(lang, "nepalSambat"), ne ? panchang.nepalSambatNe : panchang.nepalSambatEn],
     [t(lang, "shaka"), ne ? panchang.shakaNe : panchang.shakaEn],
-    [ne ? "विक्रम संवत्" : "Vikram Samvat", String(panchang.bsYear)],
     [t(lang, "lunarMonth"), `${ne ? panchang.lunarMonthNe : panchang.lunarMonthEn} · ${ne ? "पूर्णिमान्त" : "Purnimanta"}`],
     ...(extras ? [
       [ne ? "ऋतु" : "Ritu", ne ? extras.rituNe : extras.rituEn],
@@ -138,15 +139,19 @@ export function PanchangCard({
           </div>
         ))}
       </dl>
-      <h3 className="mt-5 font-serif text-2xl text-indigo">{t(lang, "grahaTitle")}</h3>
-      <ul className={`mt-2 grid gap-1 text-sm ${compact ? "" : "sm:grid-cols-2"}`}>
-        {panchang.grahas.map((graha) => (
-          <li key={graha.id}>
-            {ne ? graha.nameNe : graha.nameEn}: {ne ? graha.rashiNe : graha.rashiEn} {graha.degree.toFixed(2)}°
-            {graha.retrograde ? ` · ${t(lang, "retrograde")}` : ""}
-          </li>
-        ))}
-      </ul>
+      {showGrahas ? (
+        <>
+          <h3 className="mt-5 font-serif text-2xl text-indigo">{t(lang, "grahaTitle")}</h3>
+          <ul className={`mt-2 grid gap-1 text-sm ${compact ? "" : "sm:grid-cols-2"}`}>
+            {panchang.grahas.map((graha) => (
+              <li key={graha.id}>
+                {ne ? graha.nameNe : graha.nameEn}: {ne ? graha.rashiNe : graha.rashiEn} {graha.degree.toFixed(2)}°
+                {graha.retrograde ? ` · ${t(lang, "retrograde")}` : ""}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
     </>
   );
 

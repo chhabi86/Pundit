@@ -113,7 +113,7 @@ a { color: inherit; }
   margin-inline: auto;
 }
 
-.patro-day-details { scroll-margin-top: 28rem; }
+.patro-day-details { scroll-margin-top: calc(var(--site-header-height, 6rem) + 0.5rem); }
 .panchang-fold > summary {
   list-style: none;
 }

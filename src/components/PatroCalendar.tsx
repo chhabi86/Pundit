@@ -93,10 +93,10 @@ export function PatroCalendar({
   const eclipseWindows = eclipsesForMonth(firstAd, lastAd, place);
   const selectedEclipses = eclipseOnDay(eclipseWindows, day);
   const selectedPanchak = panchakWindows.filter((window) => day === window.startDay || day === window.endDay);
-  const extras = basePath === "/patro" ? patroDayExtras(day, place, selected) : undefined;
-  const adhika = basePath === "/patro" ? isAdhikaMasa(place, day) : false;
-  const sait = basePath === "/patro"
-    ? [
+  const extras = patroDayExtras(day, place, selected);
+  const adhika = isAdhikaMasa(place, day);
+  const sait = [
+
         ...(["bibaha", "bratabandha"] as const).flatMap((kind) =>
           windowsForDay(day, place, kind, adhika).windows.map((window) => {
             const start = localClock(window.start, place.timeZone);
@@ -113,8 +113,7 @@ export function PatroCalendar({
             return `${name} ${start}–${end}`;
           }),
         ),
-      ]
-    : [];
+      ];
   const selectedSurya = suryaWindows.filter((window) => {
     if (window.startDay === day) return true;
     if (day > window.startDay && day < window.endDay) return true;
@@ -286,6 +285,7 @@ export function PatroCalendar({
             panchak={selectedPanchak}
             extras={extras}
             sait={sait}
+            showGrahas={false}
           />
           {selectedEclipses.length ? (
             <ul className="mt-3 grid gap-1 text-sm">
@@ -307,6 +307,8 @@ export function PatroCalendar({
           defaultOpen={detailsOpen}
           surya={selectedSurya}
           panchak={selectedPanchak}
+          extras={extras}
+          sait={sait}
         />
       ) : null}
       </div>
