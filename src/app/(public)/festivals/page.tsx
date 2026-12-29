@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FestivalBoard } from "@/components/FestivalBoard";
 import { FestivalYearSelect } from "@/components/FestivalYearSelect";
 import { PageBanner } from "@/components/PageBanner";
@@ -54,6 +55,9 @@ export default async function FestivalsPage({
             : "Festivals for the selected place, using local sunrise, midnight, evening, and solar ingress."
         }
       />
+      <p className="mt-3">
+        <Link href="/ekadashi">{ne ? "यस वर्षका एकादशी" : "Ekadashi dates this year"}</Link>
+      </p>
       <FestivalYearSelect lang={lang} year={bounds.year} years={years} />
       <FestivalBoard
         key={`${lang}-${bounds.year}`}

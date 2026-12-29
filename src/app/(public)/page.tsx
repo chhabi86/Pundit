@@ -140,13 +140,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <p className="card mt-6 p-5">{t(lang, "rashifalPending")}</p>
             )}
           </section>
-
-          <section className="pb-4">
-            <div className="card p-6">
-              <h2 className="font-serif text-2xl text-indigo">{t(lang, "disclaimerTitle")}</h2>
-              <p className="mt-2 leading-7 text-muted">{t(lang, "disclaimer")}</p>
-            </div>
-          </section>
         </div>
 
         <aside className="min-w-0">

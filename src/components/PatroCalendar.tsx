@@ -139,6 +139,11 @@ export function PatroCalendar({
           <p className="mt-1 text-sm text-muted">
             {placeLabel(place, lang)} · {place.timeZone}
           </p>
+          {basePath === "/patro" ? (
+            <p className="mt-1 text-sm">
+              <Link href="/ekadashi">{lang === "ne" ? "एकादशी सूची" : "Ekadashi list"}</Link>
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <PatroJump lang={lang} year={english ? adYear : bs.year} month={english ? adMonth : bs.month} basePath={basePath} startYear={english ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={english ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} />

@@ -839,6 +839,8 @@ a { color: inherit; }
 
 .lagan-card { border-top: 4px solid #c2410c; }
 .festival-place { margin: 0.8rem 0; color: var(--muted); }
+.ekadashi-list { display: grid; gap: 0.8rem; margin-top: 1rem; }
+.ekadashi-card { overflow-wrap: anywhere; }
 .festival-years, .festival-controls, .festival-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; }
 .festival-years { margin: 1rem 0; }
 .festival-years button { border: 1px solid var(--line); border-radius: 999px; background: #fffdf8; padding: 0.35rem 0.8rem; color: var(--indigo); }
