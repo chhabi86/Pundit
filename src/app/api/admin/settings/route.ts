@@ -34,7 +34,7 @@ export async function PATCH(request: Request) {
         is_sample = false, updated_at = now()
        where id = 1`,
       [
-        clean(body.astrologer_name, 120) || "Chhabi Sharma",
+        clean(body.astrologer_name, 120) || "Mandav Panchang",
         clean(body.tagline_en, 240),
         clean(body.tagline_ne, 240),
         cleanMultiline(body.about_en, 6000),

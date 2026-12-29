@@ -9,8 +9,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const listing = await getApprovedListing(id);
   const name = listing?.full_name ?? "Pandit";
   return pageMetadata(`/pandits/${id}`, {
-    title: `${name} – MandavPanchang`,
-    description: `MandavPanchang profile for ${name}.`,
+    title: `${name} – Mandav Panchang`,
+    description: `Mandav Panchang profile for ${name}.`,
   });
 }
 

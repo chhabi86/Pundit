@@ -23,9 +23,9 @@ export async function getProfile(): Promise<SiteProfile> {
   );
   return (
     rows[0] ?? {
-      astrologer_name: "Chhabi Sharma",
-      tagline_en: "Vedic astrology consultations",
-      tagline_ne: "वैदिक ज्योतिष परामर्श",
+      astrologer_name: "Mandav Panchang",
+      tagline_en: "Jyotish, pandits and purohits, temples, patro and daily rashifal",
+      tagline_ne: "ज्योतिष, पण्डित-पुरोहित, मन्दिर, पात्रो र दैनिक राशिफल",
       about_en: "",
       about_ne: "",
       phone: "",

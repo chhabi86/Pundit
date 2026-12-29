@@ -80,5 +80,5 @@ export async function POST(request: Request) {
     ],
   );
   await recordSubmission(ipHash, "pandit-booking");
-  return NextResponse.json({ ok: true, pandit: { name: profile?.name || "MandavPanchang", address: profile?.address || "" } });
+  return NextResponse.json({ ok: true, pandit: { name: profile?.name || "Mandav Panchang", address: profile?.address || "" } });
 }
