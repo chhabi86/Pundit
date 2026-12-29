@@ -14,6 +14,24 @@ type China = NonNullable<Parameters<typeof ChinaScroll>[0]["china"]>;
 type Chart = {
   ayanamsa: number;
   lagnaDegree: number;
+  exactLagna: number;
+  lagnaWorking: {
+    night: boolean;
+    sunriseLocal: string;
+    sunsetLocal: string;
+    ishtaStartLocal: string;
+    ishtaGhadi: number;
+    ishtaPalaPart: number;
+    sayanaSun: number;
+    bhogyamsha: number;
+    bhogyaPala: number;
+    steps: { roman: string; ne: string; udayaPala: number; subtracted: boolean }[];
+    remainderPala: number;
+    sayanaLagna: number;
+    ayanamsa: number;
+    lagna: number;
+    exactLagna: number;
+  } | null;
   lagnaRashi: { roman: string; ne: string; en: string };
   moonNakshatra: { en: string; ne: string };
   moonPada: number;
@@ -137,6 +155,31 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
         </details>
       ) : null}
 
+      {chart?.lagnaWorking ? (
+        <details className="card p-4">
+          <summary className="cursor-pointer font-serif text-2xl text-indigo">
+            {ne ? "ज्योतिःसार लग्न साधन" : "Jyotih Sara lagna working"}
+          </summary>
+          <div className="mt-3 grid gap-1 text-sm leading-6">
+            <p>{ne ? "सूर्योदय" : "Sunrise"}: {chart.lagnaWorking.sunriseLocal} · {ne ? "सूर्यास्त" : "Sunset"}: {chart.lagnaWorking.sunsetLocal}</p>
+            <p>{ne ? "इष्टकाल" : "Ishtakala"}: {chart.lagnaWorking.ishtaGhadi} {ne ? "घडी" : "ghadi"} {chart.lagnaWorking.ishtaPalaPart.toFixed(1)} {ne ? "पला" : "pala"} · {chart.lagnaWorking.night ? (ne ? "सूर्यास्तदेखि" : "from sunset") : (ne ? "सूर्योदयदेखि" : "from sunrise")} {chart.lagnaWorking.ishtaStartLocal}</p>
+            <p>{ne ? "सायन सूर्य" : "Sayana Sun"}: {chart.lagnaWorking.sayanaSun.toFixed(4)}° · {ne ? "भोग्यांश" : "Bhogyamsha"}: {chart.lagnaWorking.bhogyamsha.toFixed(4)}° · {ne ? "भोग्य पला" : "Bhogya pala"}: {chart.lagnaWorking.bhogyaPala.toFixed(2)}</p>
+            <ul className="grid gap-1">
+              {chart.lagnaWorking.steps.map((step, index) => (
+                <li key={`${step.roman}-${index}`}>
+                  {ne ? step.ne : step.roman}: {step.udayaPala.toFixed(2)} {ne ? "पला" : "pala"} · {step.subtracted ? (ne ? "घटाइयो" : "subtracted") : (ne ? "अशुद्ध" : "does not fit")}
+                </li>
+              ))}
+            </ul>
+            <p>{ne ? "शेष पला" : "Remainder pala"}: {chart.lagnaWorking.remainderPala.toFixed(2)}</p>
+            <p>{ne ? "सायन लग्न" : "Sayana lagna"}: {chart.lagnaWorking.sayanaLagna.toFixed(4)}°</p>
+            <p>{ne ? "अयनांश" : "Ayanamsa"}: {chart.lagnaWorking.ayanamsa.toFixed(4)}°</p>
+            <p>{ne ? "निरयण लग्न" : "Nirayana lagna"}: {chart.lagnaWorking.lagna.toFixed(4)}°</p>
+            <p className="text-muted">{ne ? "खगोलीय लग्न" : "Astronomical ascendant"}: {chart.exactLagna.toFixed(4)}°</p>
+          </div>
+        </details>
+      ) : null}
+
       {chart?.china ? (
         <div className="china-live grid min-w-0 max-w-full gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -173,6 +216,7 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
           <h2 className="mt-2 font-serif text-3xl text-indigo">
             {m.lagna}: {lang === "ne" ? chart.lagnaRashi.ne : `${chart.lagnaRashi.roman} · ${chart.lagnaRashi.en}`} {chart.lagnaDegree.toFixed(2)}°
           </h2>
+          <p className="mt-1 text-sm text-muted">{ne ? "खगोलीय लग्न" : "Astronomical ascendant"}: {chart.exactLagna.toFixed(2)}°</p>
           <p className="mt-2 text-muted">
             {m.ayanamsa}: {chart.ayanamsa.toFixed(4)}° · {m.nakshatra}:{" "}
             {lang === "ne" ? chart.moonNakshatra.ne : chart.moonNakshatra.en}, {m.pada} {chart.moonPada} · {m.namakshar}:{" "}
