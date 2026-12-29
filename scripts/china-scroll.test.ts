@@ -96,6 +96,7 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(nepali, /ग्रह स्पष्ट/);
   assert.match(english, /Shri Ganeshaya Namah/);
   assert.match(english, /April 14, 1994/);
+  assert.match(nepali, /चिनाको दिन <b>१९९४-०४-१४<\/b>/);
   assert.match(english, /Traditional|Graha Spashta|Tribhagi Dasha|Yogini Dasha|Vimshottari Dasha/);
   assert.match(english, /Asha/);
   assert.doesNotMatch(english, /परम्परागत नेपाली चिनाको नमुना/);
@@ -107,7 +108,7 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(english, new RegExp(`>${china.moonChart[0].rashiNumber}<`));
   const nepaliText = nepali.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(nepaliText, /[0-9]/);
-  assert.match(nepali, /जन्म मिति <b>१९९४-०४-१४<\/b>/);
+  assert.match(nepali, /चिनाको दिन <b>१९९४-०४-१४<\/b>/);
   assert.match(nepali, /योगिनी भुक्त[\s\S]*संवत्/);
   assert.doesNotMatch(nepali, /त्रिभागी भुक्त[\s\S]*संवत्[\s\S]*योगिनी दशा/);
   assert.doesNotMatch(nepali, /विंशोत्तरी भुक्त[\s\S]*संवत्/);
