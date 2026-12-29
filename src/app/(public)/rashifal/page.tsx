@@ -9,6 +9,7 @@ import { namaksharInNepali } from "@/lib/jyotish/constants";
 import { RASHI_COLOR } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { PageBanner } from "@/components/PageBanner";
+import { neDigits } from "@/lib/jyotish/sambat";
 import { formatGregorian } from "@/lib/patro-day";
 import { pageMetadata } from "@/lib/seo";
 
@@ -51,7 +52,7 @@ export default async function RashifalPage() {
     <section className="shell py-12">
       <PageBanner title={t(lang, "rashifalTitle")} lead={t(lang, "rashifalLead")} />
       <p className="mt-3 text-sm text-muted">
-        {lang === "ne" ? today : formatGregorian(today)} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
+        {lang === "ne" ? neDigits(today) : formatGregorian(today)} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
       </p>
       <p className="mt-1 text-sm text-muted">
         {t(lang, "rashifalRollover")} · {place.timeZone}
@@ -100,7 +101,7 @@ export default async function RashifalPage() {
           {archive.map((item) => (
             <li key={item.day}>
               <Link className="card block p-4 no-underline" href={`/rashifal/${item.day}`}>
-                <span className="font-semibold text-indigo">{lang === "ne" ? item.day : formatGregorian(item.day)}</span>
+                <span className="font-semibold text-indigo">{lang === "ne" ? neDigits(item.day) : formatGregorian(item.day)}</span>
                 <span className="mt-1 block text-sm text-muted">{t(lang, "readDay")}</span>
               </Link>
             </li>

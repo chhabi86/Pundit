@@ -105,6 +105,9 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(english, new RegExp(`>${china.lagnaChart[0].rashiNumber}<`));
   assert.match(nepali, new RegExp(`>${china.moonChart[0].rashi}<`));
   assert.match(english, new RegExp(`>${china.moonChart[0].rashiNumber}<`));
+  const nepaliText = nepali.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ");
+  assert.doesNotMatch(nepaliText, /[0-9]/);
+  assert.match(nepali, /जन्म मिति <b>१९९४-०४-१४<\/b>/);
   assert.match(nepali, /योगिनी भुक्त[\s\S]*संवत्/);
   assert.doesNotMatch(nepali, /त्रिभागी भुक्त[\s\S]*संवत्[\s\S]*योगिनी दशा/);
   assert.doesNotMatch(nepali, /विंशोत्तरी भुक्त[\s\S]*संवत्/);

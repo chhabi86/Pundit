@@ -30,7 +30,7 @@ const CHANDRA = [
 ];
 
 test("engine version regenerates cached rashifal", () => {
-  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v6");
+  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v7");
 });
 
 test("Jyotih Sara gives twelve house results for all nine grahas", () => {
@@ -131,6 +131,7 @@ test("daily rashifal uses Jyotih Sara text for several locations and stays under
       assert.doesNotMatch(entry.body_ne, /भाव \d|गोचर:|दान गर्नुहोस्/);
       assert.doesNotMatch(entry.body_en, /\d+\.\d+°/);
       assert.doesNotMatch(entry.body_ne, /\d+\.\d+°/);
+      assert.doesNotMatch(entry.basis_ne, /[0-9]/);
       assert.equal(entry.influence_en, "");
       assert.equal(entry.influence_ne, "");
       assert.ok(entry.body_en.length < 700, `${placeId} ${entry.rashi} en ${entry.body_en.length}`);

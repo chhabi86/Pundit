@@ -250,8 +250,8 @@ export function KundliForm({
                 {chart.lagnaTable.map((row) => (
                   <tr key={`${row.rashi}-${row.startLocal}`} className={`border-b border-line/70 ${row.birth ? "bg-[#f3e6d4] font-semibold" : ""}`}>
                     <td className="py-2">{ne ? row.ne : row.roman}</td>
-                    <td>{row.startLocal}{ne ? ` · ${row.startGhadi} घडी ${String(row.startPala).padStart(2, "0")} पला` : ""}</td>
-                    <td>{row.endLocal}{ne ? ` · ${row.endGhadi} घडी ${String(row.endPala).padStart(2, "0")} पला` : ""}</td>
+                    <td>{neDigits(row.startLocal, ne)}{ne ? ` · ${neDigits(row.startGhadi, ne)} घडी ${neDigits(String(row.startPala).padStart(2, "0"), ne)} पला` : ""}</td>
+                    <td>{neDigits(row.endLocal, ne)}{ne ? ` · ${neDigits(row.endGhadi, ne)} घडी ${neDigits(String(row.endPala).padStart(2, "0"), ne)} पला` : ""}</td>
                   </tr>
                 ))}
               </tbody>
