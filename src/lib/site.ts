@@ -1,7 +1,7 @@
 export const SITE_URL = "https://mandavpanchang.com";
-export const SITE_NAME = "MandavPanchang";
+export const SITE_NAME = "Mandav Panchang";
 export const SITE_NAME_NE = "माण्डव पञ्चाङ्ग";
-export const ASTROLOGER_NAME = "Chhabi Sharma";
+export const ASTROLOGER_NAME = "Mandav Panchang";
 export const LANG_COOKIE = "bajgain_lang";
 export const ADMIN_COOKIE = "bajgain_admin";
 

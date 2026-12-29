@@ -46,8 +46,8 @@ export function Header({
     <header className="site-header sticky top-0 z-30">
       <div className="site-ornament" aria-hidden="true" />
       <div className="shell flex items-center gap-2 py-2 lg:py-3">
-        <Link href="/" className="mr-auto min-w-0 no-underline" aria-label={`${SITE_NAME} (${SITE_NAME_NE})`}>
-          <Logo />
+        <Link href="/" className="mr-auto min-w-0 no-underline" aria-label={lang === "ne" ? SITE_NAME_NE : SITE_NAME}>
+          <Logo lang={lang} />
         </Link>
         <div className="hidden min-w-0 items-center gap-2 lg:flex">
           <PlacePicker lang={lang} placeId={placeId} label={placeLabel} />

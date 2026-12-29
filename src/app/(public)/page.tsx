@@ -10,7 +10,6 @@ import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { currentRashifalDay, ensureToday, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { pageMetadata } from "@/lib/seo";
-import { SITE_NAME } from "@/lib/site";
 import { patroDayFromParams } from "@/lib/patro-day";
 
 export function generateMetadata() {
@@ -46,9 +45,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ProfessionalService",
-            name: "MandavPanchang",
+            name: lang === "ne" ? "माण्डव पञ्चाङ्ग" : "Mandav Panchang",
             description:
-              "Find a local Jyotish or pandit, read the Nepali patro and daily rashifal, and ask a question.",
+              lang === "ne"
+                ? "ज्योतिष, पण्डित-पुरोहित, मन्दिर, पात्रो र दैनिक राशिफल"
+                : "Jyotish, pandits and purohits, temples, patro and daily rashifal",
             email: profile.email,
             telephone: profile.phone.replace(/[^\d+]/g, ""),
             address: {
@@ -93,8 +94,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <circle cx="100" cy="100" r="28" fill="none" stroke="#fde68a" strokeWidth="1.2" />
             <path d="M100 12v28M100 160v28M12 100h28M160 100h28M38 38l20 20M142 142l20 20M162 38l-20 20M58 142l-20 20" stroke="#fde68a" strokeWidth="1.2" />
           </svg>
-          <p className="text-sm font-semibold text-gold">{SITE_NAME}</p>
-          <h2 className="mt-2 font-serif text-3xl text-indigo">{profile.astrologer_name}</h2>
+          <h2 className="mt-2 font-serif text-3xl text-indigo">{lang === "ne" ? "माण्डव पञ्चाङ्ग" : "Mandav Panchang"}</h2>
           <p className="mt-3 leading-7 text-muted">{lang === "ne" ? profile.tagline_ne : profile.tagline_en}</p>
           <dl className="mt-6 grid gap-2 text-sm">
             <div>

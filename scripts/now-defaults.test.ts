@@ -7,6 +7,7 @@ import { LaganPersonalForm } from "../src/components/LaganPersonalForm";
 import { MatchForm } from "../src/components/MatchForm";
 import { QuestionForm } from "../src/components/QuestionForm";
 import { nowInZone } from "../src/lib/localtime";
+import { t } from "../src/lib/i18n";
 import { pageCopy, websiteJsonLd } from "../src/lib/seo";
 
 test("current local date and time follow the selected place timezone", () => {
@@ -62,18 +63,25 @@ test("public page titles and descriptions name the brand in both languages", () 
   for (const path of paths) {
     const en = pageCopy(path, "en");
     const ne = pageCopy(path, "ne");
-    assert.match(en.title, /MandavPanchang/);
-    assert.match(en.description, /MandavPanchang/);
+    assert.match(en.title, /Mandav Panchang/);
+    assert.match(en.description, /Mandav Panchang/);
     assert.match(ne.title, /माण्डव पञ्चाङ्ग/);
     assert.match(ne.description, /माण्डव पञ्चाङ्ग/);
   }
-  assert.equal(pageCopy("/", "en").title, "MandavPanchang – Nepali Patro, Rashifal, Lagan & Kundli");
-  assert.equal(pageCopy("/patro", "en").title, "Nepali Patro (Bikram Sambat calendar) – MandavPanchang");
-  assert.equal(pageCopy("/rashifal", "en").title, "Aajako Rashifal / Daily Horoscope – MandavPanchang");
+  assert.equal(pageCopy("/", "en").title, "Mandav Panchang – Nepali Patro, Rashifal, Lagan & Kundli");
+  assert.equal(pageCopy("/", "ne").title, "माण्डव पञ्चाङ्ग – नेपाली पात्रो, राशिफल, लगन र कुण्डली");
+  assert.equal(pageCopy("/", "en").description, "Mandav Panchang — Jyotish, pandits and purohits, temples, patro and daily rashifal.");
+  assert.equal(pageCopy("/", "ne").description, "माण्डव पञ्चाङ्ग — ज्योतिष, पण्डित-पुरोहित, मन्दिर, पात्रो र दैनिक राशिफल।");
+  assert.match(t("en", "heroLead"), /pandits and purohits/);
+  assert.match(t("en", "heroLead"), /find temples near you/);
+  assert.match(t("ne", "heroLead"), /पण्डित र पुरोहित/);
+  assert.match(t("ne", "heroLead"), /मन्दिर पत्ता लगाउन/);
+  assert.equal(pageCopy("/patro", "en").title, "Nepali Patro (Bikram Sambat calendar) – Mandav Panchang");
+  assert.equal(pageCopy("/rashifal", "en").title, "Aajako Rashifal / Daily Horoscope – Mandav Panchang");
   assert.deepEqual(websiteJsonLd(), {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "MandavPanchang",
+    name: "Mandav Panchang",
     alternateName: "माण्डव पञ्चाङ्ग",
     url: "https://mandavpanchang.com",
   });

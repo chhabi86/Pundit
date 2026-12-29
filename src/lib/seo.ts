@@ -6,18 +6,18 @@ type Copy = { title: string; description: string };
 const PAGES: Record<string, Record<Lang, Copy>> = {
   "/": {
     en: {
-      title: "MandavPanchang – Nepali Patro, Rashifal, Lagan & Kundli",
-      description: "MandavPanchang publishes the Nepali patro, daily rashifal, lagan and sait, kundli, and matching, and helps visitors find a local Jyotish, pandit, or Hindu temple.",
+      title: "Mandav Panchang – Nepali Patro, Rashifal, Lagan & Kundli",
+      description: "Mandav Panchang — Jyotish, pandits and purohits, temples, patro and daily rashifal.",
     },
     ne: {
       title: "माण्डव पञ्चाङ्ग – नेपाली पात्रो, राशिफल, लगन र कुण्डली",
-      description: "माण्डव पञ्चाङ्गले नेपाली पात्रो, दैनिक राशिफल, लगन र साइत, कुण्डली र गुण मिलान देखाउँछ, र स्थानीय ज्योतिष, पण्डित तथा हिन्दू मन्दिर खोज्न सहयोग गर्छ।",
+      description: "माण्डव पञ्चाङ्ग — ज्योतिष, पण्डित-पुरोहित, मन्दिर, पात्रो र दैनिक राशिफल।",
     },
   },
   "/patro": {
     en: {
-      title: "Nepali Patro (Bikram Sambat calendar) – MandavPanchang",
-      description: "MandavPanchang Nepali Patro shows the Bikram Sambat calendar with tithi, nakshatra, sunrise, festivals, and the selected day's panchang for your place.",
+      title: "Nepali Patro (Bikram Sambat calendar) – Mandav Panchang",
+      description: "Mandav Panchang Nepali Patro shows the Bikram Sambat calendar with tithi, nakshatra, sunrise, festivals, and the selected day's panchang for your place.",
     },
     ne: {
       title: "नेपाली पात्रो (विक्रम संवत्) – माण्डव पञ्चाङ्ग",
@@ -26,8 +26,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/rashifal": {
     en: {
-      title: "Aajako Rashifal / Daily Horoscope – MandavPanchang",
-      description: "MandavPanchang Aajako Rashifal gives the daily horoscope for all twelve rashis, with the day's colour and practical notes for the selected place.",
+      title: "Aajako Rashifal / Daily Horoscope – Mandav Panchang",
+      description: "Mandav Panchang Aajako Rashifal gives the daily horoscope for all twelve rashis, with the day's colour and practical notes for the selected place.",
     },
     ne: {
       title: "आजको राशिफल – माण्डव पञ्चाङ्ग",
@@ -36,8 +36,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/lagan": {
     en: {
-      title: "Lagan and Sait – MandavPanchang",
-      description: "MandavPanchang lists lagan and sait for the month from Muhurta-Bhaskar and Jyotih Sara, including optional family details for a personal reading.",
+      title: "Lagan and Sait – Mandav Panchang",
+      description: "Mandav Panchang lists lagan and sait for the month from Muhurta-Bhaskar and Jyotih Sara, including optional family details for a personal reading.",
     },
     ne: {
       title: "लगन र साइत – माण्डव पञ्चाङ्ग",
@@ -46,8 +46,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/kundli": {
     en: {
-      title: "Kundli and Cheena – MandavPanchang",
-      description: "MandavPanchang calculates a kundli and traditional Nepali cheena with lagna, graha positions, and dasha for the birth date, time, and place.",
+      title: "Kundli and Cheena – Mandav Panchang",
+      description: "Mandav Panchang calculates a kundli and traditional Nepali cheena with lagna, graha positions, and dasha for the birth date, time, and place.",
     },
     ne: {
       title: "कुण्डली र चिना – माण्डव पञ्चाङ्ग",
@@ -56,8 +56,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/matching": {
     en: {
-      title: "Kundli Matching – MandavPanchang",
-      description: "MandavPanchang matches two birth charts with the Jyotih Sara guna milan, including dosha notes and the combined score.",
+      title: "Kundli Matching – Mandav Panchang",
+      description: "Mandav Panchang matches two birth charts with the Jyotih Sara guna milan, including dosha notes and the combined score.",
     },
     ne: {
       title: "कुण्डली मिलान – माण्डव पञ्चाङ्ग",
@@ -66,8 +66,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/festivals": {
     en: {
-      title: "Nepali Festivals – MandavPanchang",
-      description: "MandavPanchang lists Nepali festivals for the year with local dates, tithi timing, and sait windows for the selected place.",
+      title: "Nepali Festivals – Mandav Panchang",
+      description: "Mandav Panchang lists Nepali festivals for the year with local dates, tithi timing, and sait windows for the selected place.",
     },
     ne: {
       title: "नेपाली चाडपर्व – माण्डव पञ्चाङ्ग",
@@ -76,8 +76,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/temples": {
     en: {
-      title: "Hindu Temples Nearby – MandavPanchang",
-      description: "MandavPanchang searches real Hindu temples near the selected state or province, with address, distance, and map links.",
+      title: "Hindu Temples Nearby – Mandav Panchang",
+      description: "Mandav Panchang searches real Hindu temples near the selected state or province, with address, distance, and map links.",
     },
     ne: {
       title: "नजिकका हिन्दू मन्दिर – माण्डव पञ्चाङ्ग",
@@ -86,8 +86,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/pandits": {
     en: {
-      title: "Pandit Directory – MandavPanchang",
-      description: "MandavPanchang lists approved pandits and can match a local pandit for a ritual, in person or online.",
+      title: "Pandit Directory – Mandav Panchang",
+      description: "Mandav Panchang lists approved pandits and can match a local pandit for a ritual, in person or online.",
     },
     ne: {
       title: "पण्डित सूची – माण्डव पञ्चाङ्ग",
@@ -96,8 +96,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/pandits/book": {
     en: {
-      title: "Book a Pandit – MandavPanchang",
-      description: "MandavPanchang lets you book an approved pandit for a ritual, choosing the place, date, and an available time.",
+      title: "Book a Pandit – Mandav Panchang",
+      description: "Mandav Panchang lets you book an approved pandit for a ritual, choosing the place, date, and an available time.",
     },
     ne: {
       title: "पण्डित बुक गर्नुहोस् – माण्डव पञ्चाङ्ग",
@@ -106,8 +106,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/pandits/join": {
     en: {
-      title: "Register as a Pandit – MandavPanchang",
-      description: "MandavPanchang accepts pandit registrations for review before a profile appears in the public directory.",
+      title: "Register as a Pandit – Mandav Panchang",
+      description: "Mandav Panchang accepts pandit registrations for review before a profile appears in the public directory.",
     },
     ne: {
       title: "पण्डित दर्ता – माण्डव पञ्चाङ्ग",
@@ -116,8 +116,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/jyotish": {
     en: {
-      title: "Jyotish Directory – MandavPanchang",
-      description: "MandavPanchang lists approved Jyotish and can match a local Jyotish for an in-person or online sitting.",
+      title: "Jyotish Directory – Mandav Panchang",
+      description: "Mandav Panchang lists approved Jyotish and can match a local Jyotish for an in-person or online sitting.",
     },
     ne: {
       title: "ज्योतिष सूची – माण्डव पञ्चाङ्ग",
@@ -126,8 +126,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/jyotish/join": {
     en: {
-      title: "Register as a Jyotish – MandavPanchang",
-      description: "MandavPanchang accepts Jyotish registrations for review before a profile appears in the public directory.",
+      title: "Register as a Jyotish – Mandav Panchang",
+      description: "Mandav Panchang accepts Jyotish registrations for review before a profile appears in the public directory.",
     },
     ne: {
       title: "ज्योतिष दर्ता – माण्डव पञ्चाङ्ग",
@@ -136,8 +136,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/register": {
     en: {
-      title: "Register a Pandit, Jyotish, or Temple – MandavPanchang",
-      description: "MandavPanchang accepts pandit, Jyotish, and temple registrations. Approved profiles appear first when visitors search.",
+      title: "Register a Pandit, Jyotish, or Temple – Mandav Panchang",
+      description: "Mandav Panchang accepts pandit, Jyotish, and temple registrations. Approved profiles appear first when visitors search.",
     },
     ne: {
       title: "पण्डित, ज्योतिष र मन्दिर दर्ता – माण्डव पञ्चाङ्ग",
@@ -146,8 +146,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/register/pandit": {
     en: {
-      title: "Pandit Registration – MandavPanchang",
-      description: "MandavPanchang pandit registration collects rituals, contact details, and service area for review before the profile is public.",
+      title: "Pandit Registration – Mandav Panchang",
+      description: "Mandav Panchang pandit registration collects rituals, contact details, and service area for review before the profile is public.",
     },
     ne: {
       title: "पण्डित दर्ता – माण्डव पञ्चाङ्ग",
@@ -156,8 +156,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/register/jyotish": {
     en: {
-      title: "Jyotish Registration – MandavPanchang",
-      description: "MandavPanchang Jyotish registration collects services, contact details, and service area for review before the profile is public.",
+      title: "Jyotish Registration – Mandav Panchang",
+      description: "Mandav Panchang Jyotish registration collects services, contact details, and service area for review before the profile is public.",
     },
     ne: {
       title: "ज्योतिष दर्ता – माण्डव पञ्चाङ्ग",
@@ -166,8 +166,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/register/temple": {
     en: {
-      title: "Temple Registration – MandavPanchang",
-      description: "MandavPanchang temple registration collects the temple address, contact, and pujas for review before the listing is public.",
+      title: "Temple Registration – Mandav Panchang",
+      description: "Mandav Panchang temple registration collects the temple address, contact, and pujas for review before the listing is public.",
     },
     ne: {
       title: "मन्दिर दर्ता – माण्डव पञ्चाङ्ग",
@@ -176,8 +176,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/ask": {
     en: {
-      title: "Ask a Question – MandavPanchang",
-      description: "MandavPanchang receives a question for the Jyotish, with optional birth date, time, and place.",
+      title: "Ask a Question – Mandav Panchang",
+      description: "Mandav Panchang receives a question for the Jyotish, with optional birth date, time, and place.",
     },
     ne: {
       title: "प्रश्न सोध्नुहोस् – माण्डव पञ्चाङ्ग",
@@ -186,8 +186,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/book": {
     en: {
-      title: "Book a Jyotish – MandavPanchang",
-      description: "MandavPanchang books a local Jyotish for an in-person visit or an online sitting, with birth details for the reading.",
+      title: "Book a Jyotish – Mandav Panchang",
+      description: "Mandav Panchang books a local Jyotish for an in-person visit or an online sitting, with birth details for the reading.",
     },
     ne: {
       title: "ज्योतिष बुक गर्नुहोस् – माण्डव पञ्चाङ्ग",
@@ -196,8 +196,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/about": {
     en: {
-      title: "About – MandavPanchang",
-      description: "About MandavPanchang, the Nepali patro, rashifal, kundli, and local Jyotish service published for visitors in Nepal and abroad.",
+      title: "About – Mandav Panchang",
+      description: "About Mandav Panchang, the Nepali patro, rashifal, kundli, and local Jyotish service published for visitors in Nepal and abroad.",
     },
     ne: {
       title: "बारेमा – माण्डव पञ्चाङ्ग",
@@ -206,8 +206,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/services": {
     en: {
-      title: "Services – MandavPanchang",
-      description: "MandavPanchang services include the Nepali patro, rashifal, kundli, matching, questions, and booking a Jyotish or pandit.",
+      title: "Services – Mandav Panchang",
+      description: "Mandav Panchang services include the Nepali patro, rashifal, kundli, matching, questions, and booking a Jyotish or pandit.",
     },
     ne: {
       title: "सेवाहरू – माण्डव पञ्चाङ्ग",
@@ -216,8 +216,8 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
   "/contact": {
     en: {
-      title: "Contact – MandavPanchang",
-      description: "Contact MandavPanchang to ask a question, book a sitting, or reach the Jyotish service.",
+      title: "Contact – Mandav Panchang",
+      description: "Contact Mandav Panchang to ask a question, book a sitting, or reach the Jyotish service.",
     },
     ne: {
       title: "सम्पर्क – माण्डव पञ्चाङ्ग",
@@ -258,7 +258,7 @@ export function websiteJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: SITE_NAME,
+    name: "Mandav Panchang",
     alternateName: SITE_NAME_NE,
     url: "https://mandavpanchang.com",
   };

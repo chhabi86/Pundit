@@ -16,8 +16,8 @@ export default async function AboutPage() {
     <section className="shell py-12">
       <PageBanner title={t(lang, "aboutTitle")} lead={t(lang, "aboutLead")} />
       <article className="card mt-8 max-w-3xl p-6 leading-8">
-        <h2 className="font-serif text-3xl text-indigo">{profile.astrologer_name}</h2>
-        <p className="mt-4 whitespace-pre-wrap">{lang === "ne" ? profile.about_ne : profile.about_en}</p>
+        <h2 className="font-serif text-3xl text-indigo">{lang === "ne" ? "माण्डव पञ्चाङ्ग" : "Mandav Panchang"}</h2>
+        <p className="mt-4 whitespace-pre-wrap">{(lang === "ne" ? profile.about_ne : profile.about_en).replaceAll("Chhabi Sharma", "Mandav Panchang").replaceAll("छवि शर्मा", "माण्डव पञ्चाङ्ग")}</p>
         <p className="mt-4">
           <ContactLink kind="phone" value={profile.phone} />
         </p>

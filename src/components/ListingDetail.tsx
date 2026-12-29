@@ -10,7 +10,7 @@ export function ListingDetail({ listing, lang }: { listing: PublicListing; lang:
   const whatsapp = listing.whatsapp ? listing.whatsapp.replace(/[^\d]/g, "") : "";
   return (
     <article className="card p-6">
-      <p className="text-sm font-semibold text-gold">{ne ? "माण्डव पञ्चाङ्गमा दर्ता" : "Registered with MandavPanchang"}</p>
+      <p className="text-sm font-semibold text-gold">{ne ? "माण्डव पञ्चाङ्गमा दर्ता" : "Registered with Mandav Panchang"}</p>
       <h1 className="mt-2 font-serif text-4xl text-indigo">{listing.full_name}</h1>
       {listing.photo_url ? (
         // eslint-disable-next-line @next/next/no-img-element

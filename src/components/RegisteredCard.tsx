@@ -11,7 +11,7 @@ export function RegisteredCard({ listing, lang, href }: { listing: PublicListing
   ].slice(0, 4);
   return (
     <article className="card p-5">
-      <p className="text-sm font-semibold text-gold">{ne ? "माण्डव पञ्चाङ्गमा दर्ता" : "Registered with MandavPanchang"}</p>
+      <p className="text-sm font-semibold text-gold">{ne ? "माण्डव पञ्चाङ्गमा दर्ता" : "Registered with Mandav Panchang"}</p>
       <h3 className="mt-1 font-serif text-2xl text-indigo">{listing.full_name}</h3>
       <p className="mt-2 text-sm text-muted">{[listing.city, listing.region, listing.country].filter(Boolean).join(", ")}</p>
       {listing.bio ? <p className="mt-3 leading-7">{listing.bio}</p> : null}
