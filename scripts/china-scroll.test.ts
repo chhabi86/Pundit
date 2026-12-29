@@ -24,6 +24,29 @@ function sampleChina() {
   return chart.china;
 }
 
+test("Cheena Ritu follows the sun rashi for the reported birth dates", () => {
+  const cases = [
+    ["2026-10-02", "Sharad", "शरद"],
+    ["2026-06-01", "Grishma", "ग्रीष्म"],
+    ["2027-01-20", "Shishira", "शिशिर"],
+    ["2026-04-01", "Vasanta", "वसन्त"],
+  ] as const;
+  for (const [date, en, ne] of cases) {
+    const birth = birthPlaceFromId("us-pa", date, "12:00");
+    assert.ok(birth);
+    const chart = computeKundli({
+      date,
+      time: "12:00",
+      latitude: birth.latitude,
+      longitude: birth.longitude,
+      utcOffsetMinutes: birth.utcOffsetMinutes,
+      place: birth.place,
+    });
+    assert.equal(chart.china?.rituEn, en, date);
+    assert.equal(chart.china?.ritu, ne, date);
+  }
+});
+
 test("traditional Cheena uses Mars short मौ and fills three dasha tables with dates", () => {
   const china = sampleChina();
   assert.equal(china.grahas.find((graha) => graha.id === "mangal")?.short, "मौ");

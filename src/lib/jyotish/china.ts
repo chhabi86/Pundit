@@ -17,6 +17,7 @@ import {
 } from "./constants";
 import { grahaPositions, sunriseAt, sunsetAt } from "./ephemeris";
 import { adToBs, BS_MONTHS_EN, BS_MONTHS_NE, purnimantaMonthAt } from "./sambat";
+import { rituForSunRashi } from "./patro-day-details";
 import { HODA_EN, buildSaralReport } from "./saral-kundli";
 
 type Saral = ReturnType<typeof buildSaralReport>;
@@ -32,8 +33,6 @@ const GANA_EN = ["Deva", "Manushya", "Rakshasa"];
 const NADI = [0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2];
 const NADI_NE = ["आद्य", "मध्य", "अन्त्य"];
 const NADI_EN = ["Adi", "Madhya", "Antya"];
-const RITU = ["वसन्त", "वसन्त", "ग्रीष्म", "ग्रीष्म", "वर्षा", "वर्षा", "शरद", "शरद", "हेमन्त", "हेमन्त", "शिशिर", "शिशिर"];
-const RITU_EN = ["Vasanta", "Vasanta", "Grishma", "Grishma", "Varsha", "Varsha", "Sharad", "Sharad", "Hemanta", "Hemanta", "Shishira", "Shishira"];
 const GRAHA_SHORT: Record<string, string> = {
   surya: "आ",
   chandra: "चं",
@@ -400,8 +399,8 @@ export function buildChina(input: {
     nextKaranaEn: karanaEn(nextKaranaIndex),
     ayana: input.saral.ayana.ne === "उत्तरायण" ? "उत्तरायणे" : "दक्षिणायणे",
     ayanaEn: input.saral.ayana.en,
-    ritu: RITU[sun?.rashi ?? 0],
-    rituEn: RITU_EN[sun?.rashi ?? 0],
+    ritu: rituForSunRashi(sun?.rashi ?? 0).ne,
+    rituEn: rituForSunRashi(sun?.rashi ?? 0).en,
     dinaman: ghatiText(dinaman),
     ratriman: ghatiText(ratriman),
     dinamanEn: latinGhati(dinaman),

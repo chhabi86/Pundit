@@ -49,6 +49,23 @@ test("Bhadra windows match Karana and Tithi to the minute in Ohio", () => {
   assert.doesNotMatch(februaryExtras.bhadraEn.join(" "), /16:40/);
 });
 
+test("California daytime Vishti windows stay on the patro", () => {
+  const place = placeById("us-ca");
+  const january18 = panchangForDay("2027-01-18", place);
+  const january18Extras = patroDayExtras("2027-01-18", place, january18);
+  assert.equal(january18.karanaEn, "Vanija");
+  assert.equal(january18.karanaEndsNpt, "18/01/2027, 07:42");
+  assert.ok(january18Extras.bhadraEn.length >= 1);
+  assert.match(january18Extras.bhadraEn.join(" "), /18\/01\/2027, 07:42/);
+
+  const january21 = panchangForDay("2027-01-21", place);
+  const january21Extras = patroDayExtras("2027-01-21", place, january21);
+  assert.equal(january21.karanaEn, "Vanija");
+  assert.equal(january21.karanaEndsNpt, "21/01/2027, 08:00");
+  assert.ok(january21Extras.bhadraEn.length >= 1);
+  assert.match(january21Extras.bhadraEn.join(" "), /21\/01\/2027, 08:00/);
+});
+
 test("patro day panel has one Vikram row and one graha list", () => {
   const place = placeById("etna-oh");
   const day = "2026-12-28";

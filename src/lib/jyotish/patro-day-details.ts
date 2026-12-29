@@ -96,31 +96,41 @@ function findChange(start: Date, end: Date, same: (date: Date) => boolean) {
   return new Date(hi);
 }
 
+const PROBE_MS = 30 * 60 * 1000;
+
+function nextProbe(from: Date, end: Date) {
+  const next = from.getTime() + PROBE_MS;
+  return new Date(Math.min(next, end.getTime()));
+}
+
 function bhadraWindows(place: Place, start: Date, end: Date) {
   const windows: string[] = [];
   let cursor = start;
   while (cursor.getTime() < end.getTime()) {
     if (isVishti(cursor)) {
-      const exit = isVishti(end) ? end : findChange(cursor, end, isVishti);
+      let lastVishti = cursor;
+      let probe = nextProbe(cursor, end);
+      while (probe.getTime() < end.getTime() && isVishti(probe)) {
+        lastVishti = probe;
+        probe = nextProbe(probe, end);
+      }
+      const exit = isVishti(probe) ? probe : findChange(lastVishti, probe, isVishti);
       windows.push(`${formatLocal(cursor, place.timeZone)} – ${formatLocal(exit, place.timeZone)}`);
       if (exit.getTime() >= end.getTime()) break;
       cursor = new Date(exit.getTime() + 1000);
       continue;
     }
-    if (!isVishti(end)) {
-      let probe = cursor.getTime() + 30 * 60 * 1000;
-      let found = false;
-      while (probe < end.getTime()) {
-        if (isVishti(new Date(probe))) {
-          found = true;
-          break;
-        }
-        probe += 30 * 60 * 1000;
-      }
-      if (!found) break;
+    let previous = cursor;
+    let probe = nextProbe(cursor, end);
+    let found = isVishti(probe);
+    while (!found && probe.getTime() < end.getTime()) {
+      previous = probe;
+      probe = nextProbe(probe, end);
+      found = isVishti(probe);
     }
-    const entry = findChange(cursor, end, (date) => !isVishti(date));
-    if (entry.getTime() >= end.getTime()) break;
+    if (!found) break;
+    const entry = findChange(previous, probe, (date) => !isVishti(date));
+    if (entry.getTime() <= cursor.getTime()) break;
     cursor = entry;
   }
   return windows;
