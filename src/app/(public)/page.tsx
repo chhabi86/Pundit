@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
@@ -9,8 +10,10 @@ import { computeDayRashifal } from "@/lib/jyotish/rashifal";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { currentRashifalDay, ensureToday, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, pageSeo } from "@/lib/site";
 import { patroDayFromParams } from "@/lib/patro-day";
+
+export const metadata: Metadata = { ...pageSeo("/") };
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ day?: string; open?: string; bsYear?: string; bsMonth?: string }> }) {
   const lang = await getLang();

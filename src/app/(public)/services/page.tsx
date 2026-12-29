@@ -3,8 +3,9 @@ import Link from "next/link";
 import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { pageSeo } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Services" };
+export const metadata: Metadata = { ...pageSeo("/services"), title: "Services" };
 
 export default async function ServicesPage() {
   const lang = await getLang();

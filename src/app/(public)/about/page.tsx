@@ -3,8 +3,9 @@ import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getProfile } from "@/lib/profile";
+import { pageSeo } from "@/lib/site";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = { ...pageSeo("/about"), title: "About" };
 
 export default async function AboutPage() {
   const lang = await getLang();

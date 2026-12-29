@@ -17,8 +17,9 @@ import {
 } from "@/lib/jyotish/major-festivals";
 import { adToBs } from "@/lib/jyotish/sambat";
 import { festivalTiming } from "@/lib/jyotish/festival-timings";
+import { pageSeo } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Festivals" };
+export const metadata: Metadata = { ...pageSeo("/festivals"), title: "Festivals" };
 
 export default async function FestivalsPage({
   searchParams,

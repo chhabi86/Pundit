@@ -11,8 +11,9 @@ import { adToBs } from "@/lib/jyotish/sambat";
 import { getPlace } from "@/lib/place";
 import { AD_TABLE_END, AD_TABLE_START, patroDayFromParams } from "@/lib/patro-day";
 import { placeLabel } from "@/lib/places";
+import { pageSeo } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Lagan & Sait" };
+export const metadata: Metadata = { ...pageSeo("/lagan"), title: "Lagan & Sait" };
 
 export default async function LaganPage({
   searchParams,

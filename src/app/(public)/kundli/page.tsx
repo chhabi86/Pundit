@@ -6,8 +6,9 @@ import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
 import { computeKundli } from "@/lib/jyotish/chart";
+import { pageSeo } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Kundli" };
+export const metadata: Metadata = { ...pageSeo("/kundli"), title: "Kundli" };
 
 const SAMPLE_DATE = "1994-04-14";
 const SAMPLE_TIME = "06:30";

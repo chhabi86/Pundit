@@ -3,8 +3,9 @@ import { PageBanner } from "@/components/PageBanner";
 import { QuestionForm } from "@/components/QuestionForm";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { pageSeo } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Ask a question" };
+export const metadata: Metadata = { ...pageSeo("/ask"), title: "Ask a question" };
 
 export default async function AskPage() {
   const lang = await getLang();

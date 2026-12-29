@@ -3,8 +3,9 @@ import { JoinPanditForm } from "@/components/JoinPanditForm";
 import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { pageSeo } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Register as a pandit" };
+export const metadata: Metadata = { ...pageSeo("/pandits/join"), title: "Register as a pandit" };
 
 export default async function JoinPanditPage() {
   const lang = await getLang();

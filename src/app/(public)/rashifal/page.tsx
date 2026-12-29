@@ -11,6 +11,7 @@ import { RASHI_COLOR } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { PageBanner } from "@/components/PageBanner";
 import { formatGregorian } from "@/lib/patro-day";
+import { pageSeo } from "@/lib/site";
 
 const ELEMENT: Record<string, string> = {
   mesh: "fire", singh: "fire", dhanu: "fire",
@@ -24,7 +25,7 @@ const SWATCH: Record<string, string> = {
   grey: "#6b7280", gold: "#c9972c",
 };
 
-export const metadata: Metadata = { title: "Daily rashifal" };
+export const metadata: Metadata = { ...pageSeo("/rashifal"), title: "Daily rashifal" };
 
 export default async function RashifalPage() {
   const lang = await getLang();

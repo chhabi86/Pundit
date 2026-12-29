@@ -4,8 +4,9 @@ import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
+import { pageSeo } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { ...pageSeo("/book"),
   title: "Book a Jyotish",
   description: "Book a local Jyotish through MandavPanchang for an in-person visit or an online sitting.",
 };

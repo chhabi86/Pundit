@@ -23,9 +23,13 @@ const SWATCH: Record<string, string> = {
   grey: "#6b7280", gold: "#c9972c",
 };
 import { formatGregorian } from "@/lib/patro-day";
+import { pageSeo } from "@/lib/site";
 import { isDate } from "@/lib/validate";
 
-export const metadata: Metadata = { title: "Rashifal archive" };
+export async function generateMetadata({ params }: { params: Promise<{ date: string }> }): Promise<Metadata> {
+  const { date } = await params;
+  return { ...pageSeo(`/rashifal/${date}`), title: "Rashifal archive" };
+}
 
 export default async function RashifalDayPage({ params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;
