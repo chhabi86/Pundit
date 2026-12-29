@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { listApprovedListings } from "@/lib/directory-listings";
 import { searchLiveTemples } from "@/lib/osm-temples";
 import { isKnownPlace } from "@/lib/places";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
@@ -16,8 +17,9 @@ export async function GET(request: Request) {
   }
   await recordSubmission(ipHash, "place-search");
   const result = await searchLiveTemples(placeId, query);
+  const registered = await listApprovedListings({ placeId, role: "temple" });
   return NextResponse.json(
-    { scope: result.temples.length > 0 ? "nearby" : "none", source: result.source, label: result.label, temples: result.temples },
+    { scope: result.temples.length > 0 ? "nearby" : "none", source: result.source, label: result.label, temples: result.temples, registered },
     { headers: { "cache-control": "no-store" } },
   );
 }

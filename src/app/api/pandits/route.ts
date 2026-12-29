@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { listApprovedPandits, publicPandit, RITUALS } from "@/lib/pandits";
+import { listApprovedListings } from "@/lib/directory-listings";
+import { RITUAL_OPTIONS } from "@/lib/directory-options";
 import { isKnownPlace } from "@/lib/places";
 
 export async function GET(request: Request) {
@@ -13,12 +15,15 @@ export async function GET(request: Request) {
   if (mode !== "in_person" && mode !== "virtual" && mode !== "any") {
     return NextResponse.json({ error: "Unknown visit mode" }, { status: 400 });
   }
-  if (ritual !== "any" && !RITUALS.includes(ritual as (typeof RITUALS)[number])) {
+  const knownRitual = ritual === "any" || ritual === "other" || RITUALS.includes(ritual as (typeof RITUALS)[number]) || RITUAL_OPTIONS.some((item) => item[0] === ritual);
+  if (!knownRitual) {
     return NextResponse.json({ error: "Unknown ritual" }, { status: 400 });
   }
-  const result = await listApprovedPandits(placeId, mode, ritual);
+  const legacyRitual = ritual === "bratabandha" ? "bratabandha" : ritual === "bibaha" ? "wedding" : ritual === "griha-pravesh" ? "griha-pravesh" : ritual === "shraddha" ? "shraddha" : ritual === "satyanarayan" ? "satyanarayan" : RITUALS.includes(ritual as (typeof RITUALS)[number]) ? ritual : "any";
+  const result = await listApprovedPandits(placeId, mode, legacyRitual);
+  const registered = await listApprovedListings({ placeId, role: "pandit", ritual });
   return NextResponse.json(
-    { scope: result.scope, profiles: result.profiles.map(publicPandit) },
+    { scope: result.scope, profiles: result.profiles.map(publicPandit), registered },
     { headers: { "cache-control": "no-store" } },
   );
 }
