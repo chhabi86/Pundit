@@ -205,7 +205,6 @@ export function ChinaScroll({
             <p>श्री शालिवाहनीय नृपवर शाके <b>{china.shaka}</b> श्री विक्रमादित्य राजेण श्री संवत् <b>{china.bsYear}</b> साल्</p>
             <p>सौरमास <b>{china.bsMonth}</b> दिनगता <b>{china.bsDay}</b> गते <b>{china.vara}</b> वासरे</p>
             <p>(रात्रौ गत घटी <b>{china.ratrau ? `${china.ratrau.ghati} पला ${china.ratrau.pala}` : "—"}</b>) प्रातोदया इष्टकाल घटी <b>{china.pratodaya.ghati}</b> पला <b>{china.pratodaya.pala}</b></p>
-            {china.dayBirth ? null : <p>{hi ? "रात के जन्म में रात्रि गत घड़ी और दिनमान" : "रातीको जन्ममा रात्री गत घडी र दिनमान"} <b>{china.dinaman}</b> {hi ? "जोड़कर प्रातोदय बनता है।" : "जोडेर प्रातोदया बन्छ।"}</p>}
             <p><b>{hi ? (china.dayBirth ? "दिन" : "रात") : china.dayBirth ? "दिनको" : "राती"}</b> <b>{china.clock}</b> {hi ? "बजे" : "बजे"}</p>
             <p>लग्ने <b>{china.lagna}</b> अंशके <b>{china.lagnaDegree}</b> नवांशके <b>{china.navamsha}</b> द्रेष्काणे <b>{china.drekkana}</b> होरा <b>{china.hora}</b></p>
             <p>चान्द्रमास <b>{china.lunarMonth}</b> <b>{china.paksha}</b> पक्षे तिथौ <b>{china.tithi}</b> घटी <b>{neDigits(china.tithiEnd.ghati)}</b> पला <b>{neDigits(String(china.tithiEnd.pala).padStart(2, "0"))}</b> <b>{china.tithiChoice === "para" ? "पर" : "तस्य"}</b></p>
@@ -226,8 +225,8 @@ export function ChinaScroll({
             <p>Shri Shalivahana Shaka <b>{china.shakaEn}</b> · Shri Vikramaditya Samvat <b>{china.bsYearEn}</b></p>
             <p>Cheena day <b>{china.birthDateEn}</b>{china.clockDateDiffers ? <> · Clock date <b>{china.clockDateEn}</b></> : null}</p>
             <p>Solar month <b>{china.bsMonthEn}</b> · Lunar month <b>{china.lunarMonthEn}</b> · Weekday <b>{china.varaEn}</b></p>
-            <p>Birth time <b>{china.clockEn}</b> · {china.dayBirth ? "Day birth" : "Night birth"} · Pratodaya ishtakala <b>{china.pratodayaEn.ghati}</b> ghati <b>{china.pratodayaEn.pala}</b> pala, counted from sunrise</p>
-            {china.ratrauEn ? <p>Night elapsed <b>{china.ratrauEn.ghati}</b> ghati <b>{china.ratrauEn.pala}</b> pala · Dinaman <b>{china.dinamanEn}</b> plus night elapsed makes pratodaya</p> : null}
+            <p>Birth time <b>{china.clockEn}</b> · {china.dayBirth ? "Day birth" : "Night birth"} · Pratodaya ishtakala <b>{china.pratodayaEn.ghati}</b> ghati <b>{china.pratodayaEn.pala}</b> pala</p>
+            {china.ratrauEn ? <p>Night elapsed <b>{china.ratrauEn.ghati}</b> ghati <b>{china.ratrauEn.pala}</b> pala</p> : null}
             <p>Lagna <b>{china.lagnaEn}</b> <b>{china.lagnaDegreeEn}</b> · Navamsha <b>{china.navamshaEn}</b> · Drekkana <b>{china.drekkanaEn}</b> · Hora <b>{china.horaEn}</b></p>
             <p>Paksha <b>{china.pakshaEn}</b> · Tithi <b>{china.tithiEn}</b> · <b>{china.tithiEndEn}</b> · <b>{china.tithiChoice}</b></p>
             <p>Nakshatra <b>{china.nakshatraEn}</b> pada <b>{china.padaEn}</b> · <b>{china.nakshatraEndEn}</b> · <b>{china.nakChoice}</b></p>
