@@ -31,8 +31,8 @@ test("Patro panchang does not link to the lagan page", () => {
 test("Patro day details open under the calendar without the old fold", () => {
   const source = readFileSync(new URL("../src/components/PatroCalendar.tsx", import.meta.url), "utf8");
   assert.match(source, /id="patro-day-details"/);
-  assert.match(source, /basePath === "\/patro" \? <SunriseGrahas/);
-  assert.ok(source.indexOf("patro-day-details") < source.indexOf("SunriseGrahas panchang={selected} lang={lang} compact"));
+  assert.doesNotMatch(source, /basePath === "\/patro" \? <SunriseGrahas/);
+  assert.match(source, /basePath === "\/patro" \? null : <SunriseGrahas/);
   const place = placeById("etna-oh");
   const panchang = panchangForDay("2026-12-28", place);
   const english = renderToStaticMarkup(createElement(PanchangCard, {
@@ -123,17 +123,23 @@ test("English lagan and patro labels stay on the Gregorian calendar", () => {
   const day = "2026-12-15";
   const lagan = renderToStaticMarkup(createElement(LaganMonth, { lang: "en", place: placeById("etna-oh"), day }));
   assert.match(lagan, /December 2026/);
+  assert.match(lagan, /Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday/);
+  assert.doesNotMatch(lagan, /<span>(Sun|Mon|Tue|Wed|Thu|Fri|Sat)<\/span>/);
+  const laganNe = renderToStaticMarkup(createElement(LaganMonth, { lang: "ne", place: placeById("etna-oh"), day: bsToAd(2083, 9, 1) }));
+  assert.match(laganNe, /आइतबार|सोमबार|मङ्गलबार|बुधबार|बिहीबार|शुक्रबार|शनिबार/);
+  assert.doesNotMatch(laganNe, /<span>(आइत|सोम|मंगल|मङ्गल|बुध|बिही|शुक्र|शनि)<\/span>/);
   assert.doesNotMatch(lagan, /\b(Baisakh|Jestha|Ashadh|Shrawan|Ashwin|Kartik|Mangsir|Poush|Magh|Falgun|Chaitra|2083)\b/);
   const patro = renderToStaticMarkup(createElement(PanchangCard, { panchang: panchangForDay(day, placeById("etna-oh")), lang: "en", placeName: "Ohio", collapsible: true, defaultOpen: true }));
   assert.match(patro, /December 15, 2026/);
   assert.match(patro, /2083/);
   const nepali = renderToStaticMarkup(createElement(PanchangCard, { panchang: panchangForDay(day, placeById("etna-oh")), lang: "ne", placeName: "ओहायो", collapsible: true, defaultOpen: true }));
   assert.match(nepali, /मंसिर/);
-  assert.match(nepali, /2083/);
+  assert.match(nepali, /२०८३/);
+  assert.doesNotMatch(nepali, /2083/);
 });
 
 test("selected patro date uses the full Nepali or Gregorian day", () => {
-  assert.equal(selectedPatroDate("2026-12-28", "ne", "2083 पुस 13 गते", "सोमबार", 1), "2083 पुस 13 गते, सोमबार");
+  assert.equal(selectedPatroDate("2026-12-28", "ne", "2083 पुस 13 गते", "सोमबार", 1), "२०८३ पुस १३ गते, सोमबार");
   assert.equal(selectedPatroDate("2026-12-28", "en", "2083 पुस 13 गते", "सोमबार", 1), "Monday, December 28, 2026");
 });
 
@@ -171,6 +177,8 @@ test("dark surfaces keep a light keyboard focus outline", () => {
 test("the lagan notice names Muhurta-Bhaskar and Jyotih Sara", () => {
   const page = readFileSync(new URL("../src/app/(public)/lagan/page.tsx", import.meta.url), "utf8");
   assert.match(page, /purely based on Muhurta-Bhaskar and Jyotih Sara/);
+  assert.match(page, /"यस महिनाका मुख्य र प्रमाणित लगन तथा साइत हुन्/);
+  assert.doesNotMatch(page, /यी यस महिनाका/);
   assert.match(page, /मुहूर्त-भास्कर र ज्योतिःसारः मा आधारित छन्/);
 });
 

@@ -26,7 +26,7 @@ export function SunriseGrahas({
         {t(lang, "sunriseGrahaTitle")}
       </h2>
       <p className="mt-1 text-sm leading-6 text-muted">
-        {t(lang, "sunriseGrahaLead")} {panchang.sunriseNpt}
+        {t(lang, "sunriseGrahaLead")} {ne ? panchang.sunriseNpt.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : panchang.sunriseNpt}
       </p>
       <p className="patro-sun-line mt-2 text-sm font-semibold leading-6 text-indigo">{sunLine}</p>
     </section>

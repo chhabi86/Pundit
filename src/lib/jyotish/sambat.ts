@@ -351,8 +351,12 @@ export function nepalSambat(place: Place, day: string) {
   };
 }
 
+export function neDigits(value: string | number) {
+  return String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
+}
+
 export function formatBs(bs: BsDate, lang: "en" | "ne"): string {
-  if (lang === "ne") return `${bs.year} ${BS_MONTHS_NE[bs.month - 1]} ${bs.day} गते`;
+  if (lang === "ne") return `${neDigits(bs.year)} ${BS_MONTHS_NE[bs.month - 1]} ${neDigits(bs.day)} गते`;
   return `${bs.day} ${BS_MONTHS_EN[bs.month - 1]} ${bs.year}`;
 }
 

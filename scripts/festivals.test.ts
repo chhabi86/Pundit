@@ -47,11 +47,14 @@ test("English festival dates stay Gregorian and major festivals are marked", () 
   assert.ok(rows.some((row) => row.id === "laxmi" && /Pradosh/.test(row.ruleEn)));
   const english = festivalDateLabel(dashami!.day, "en");
   assert.match(english, /October 21, 2026/);
+  assert.match(english, /^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), /);
   assert.doesNotMatch(english, BS_MARK);
   assert.doesNotMatch(english, /[०-९]/);
   const nepali = festivalDateLabel(dashami!.day, "ne");
   assert.match(nepali, /असोज|कात्तिक|२०८३/);
-  assert.match(nepali, /October 21, 2026/);
+  assert.match(nepali, /आइतबार|सोमबार|मङ्गलबार|बुधबार|बिहीबार|शुक्रबार|शनिबार/);
+  assert.match(nepali, /October २१, २०२६/);
+  assert.doesNotMatch(nepali, /[0-9]/);
 });
 
 test("year bounds use BS years in Nepali and Gregorian years in English", () => {

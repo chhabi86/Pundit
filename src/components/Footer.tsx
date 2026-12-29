@@ -45,7 +45,7 @@ export function Footer({
         </div>
       </div>
       <div className="site-footer-base py-4 text-center text-sm">
-        © {new Date().getFullYear()} {lang === "ne" ? SITE_NAME_NE : SITE_NAME}. {rights}.
+        © {lang === "ne" ? String(new Date().getFullYear()).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : new Date().getFullYear()} {lang === "ne" ? SITE_NAME_NE : SITE_NAME}. {rights}.
       </div>
     </footer>
   );

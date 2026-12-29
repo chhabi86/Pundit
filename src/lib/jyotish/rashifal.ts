@@ -11,8 +11,9 @@ import type { Place } from "../places";
 import { grahaPositions, lagnaSidereal, sunriseAt, type GrahaPosition } from "./ephemeris";
 import { panchangForDay, type Panchang } from "./panchang";
 import { phalaPortion, practicalPhala, type GocharPlanet } from "./jyotih-sara-gochar";
+import { neDigits } from "./sambat";
 
-export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v5";
+export const RASHIFAL_ENGINE = "jyotih-sara-gochar-v7";
 
 export type ComputedRashifal = {
   rashi: RashiId;
@@ -96,7 +97,7 @@ function chartBasis(positions: GrahaPosition[], lagna: number, lang: "en" | "ne"
     const nakName = lang === "ne" ? nak.ne : nak.en;
     return `${grahaName(id, lang)} ${rashiName} ${graha.degree.toFixed(2)}° ${nakName}${retro}`;
   });
-  if (lang === "ne") return `सूर्योदय लग्न ${lagnaName} ${(lagna % 30).toFixed(2)}°। ${rows.join("; ")}।`;
+  if (lang === "ne") return `सूर्योदय लग्न ${lagnaName} ${(lagna % 30).toFixed(2).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])}°। ${rows.join("; ").replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])}।`;
   return `Sunrise lagna ${lagnaName} ${(lagna % 30).toFixed(2)}°. ${rows.join("; ")}.`;
 }
 
@@ -196,7 +197,7 @@ export function computeDayRashifal(
     const bodyNe = [
       ...dayLines(positions, index, "ne"),
       moonFull && moonHouse === 8 ? "आज चन्द्राष्टम छ, यात्रा र नयाँ कबुल कम राख्नुहोस्।" : "",
-      `शुभ रङ ${color.ne}, शुभ अङ्क ${lucky}।`,
+      `शुभ रङ ${color.ne}, शुभ अङ्क ${String(lucky).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])}।`,
     ]
       .filter(Boolean)
       .join(" ");
@@ -208,7 +209,7 @@ export function computeDayRashifal(
       "The visible reading uses only Jyotih Sara results that are full for the planet's place in the sign.",
     ].join(" ");
     const basisNe = [
-      `${place.cityNe} सूर्योदय ${panchang.sunriseNpt} स्थानीय समय। लाहिरी अयनांश ${panchang.ayanamsa.toFixed(4)}°।`,
+      `${place.cityNe} सूर्योदय ${neDigits(panchang.sunriseNpt)} स्थानीय समय। लाहिरी अयनांश ${neDigits(panchang.ayanamsa.toFixed(4))}°।`,
       chartBasis(positions, lagna, "ne"),
       `नामाक्षर: ${syllables}।`,
       "देखिने पाठमा ज्योतिःसारःका ती फल मात्र छन् जुन ग्रहको राशिभित्रको स्थानअनुसार पूर्ण छन्।",

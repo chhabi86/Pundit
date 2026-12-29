@@ -10,6 +10,11 @@ import { placeById, placeLabel } from "@/lib/places";
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
 import type { Lang } from "@/lib/site";
 
+function neDigits(value: string | number, ne: boolean) {
+  const text = String(value);
+  return ne ? text.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : text;
+}
+
 type China = NonNullable<Parameters<typeof ChinaScroll>[0]["china"]>;
 
 type Chart = {
@@ -245,8 +250,8 @@ export function KundliForm({
                 {chart.lagnaTable.map((row) => (
                   <tr key={`${row.rashi}-${row.startLocal}`} className={`border-b border-line/70 ${row.birth ? "bg-[#f3e6d4] font-semibold" : ""}`}>
                     <td className="py-2">{ne ? row.ne : row.roman}</td>
-                    <td>{row.startLocal}{ne ? ` · ${row.startGhadi} घडी ${String(row.startPala).padStart(2, "0")} पला` : ""}</td>
-                    <td>{row.endLocal}{ne ? ` · ${row.endGhadi} घडी ${String(row.endPala).padStart(2, "0")} पला` : ""}</td>
+                    <td>{neDigits(row.startLocal, ne)}{ne ? ` · ${neDigits(row.startGhadi, ne)} घडी ${neDigits(String(row.startPala).padStart(2, "0"), ne)} पला` : ""}</td>
+                    <td>{neDigits(row.endLocal, ne)}{ne ? ` · ${neDigits(row.endGhadi, ne)} घडी ${neDigits(String(row.endPala).padStart(2, "0"), ne)} पला` : ""}</td>
                   </tr>
                 ))}
               </tbody>
@@ -261,21 +266,21 @@ export function KundliForm({
             {ne ? "ज्योतिःसार लग्न साधन" : "Jyotih Sara lagna working"}
           </summary>
           <div className="mt-3 grid gap-1 text-sm leading-6">
-            <p>{ne ? "सूर्योदय" : "Sunrise"}: {chart.lagnaWorking.sunriseLocal} · {ne ? "सूर्यास्त" : "Sunset"}: {chart.lagnaWorking.sunsetLocal}</p>
-            <p>{ne ? "इष्टकाल" : "Ishtakala"}: {chart.lagnaWorking.ishtaGhadi} {ne ? "घडी" : "ghadi"} {chart.lagnaWorking.ishtaPalaPart.toFixed(1)} {ne ? "पला" : "pala"} · {chart.lagnaWorking.night ? (ne ? "सूर्यास्तदेखि" : "from sunset") : (ne ? "सूर्योदयदेखि" : "from sunrise")} {chart.lagnaWorking.ishtaStartLocal}</p>
-            <p>{ne ? "सायन सूर्य" : "Sayana Sun"}: {chart.lagnaWorking.sayanaSun.toFixed(4)}° · {ne ? "भोग्यांश" : "Bhogyamsha"}: {chart.lagnaWorking.bhogyamsha.toFixed(4)}° · {ne ? "भोग्य पला" : "Bhogya pala"}: {chart.lagnaWorking.bhogyaPala.toFixed(2)}</p>
+            <p>{ne ? "सूर्योदय" : "Sunrise"}: {neDigits(chart.lagnaWorking.sunriseLocal, ne)} · {ne ? "सूर्यास्त" : "Sunset"}: {neDigits(chart.lagnaWorking.sunsetLocal, ne)}</p>
+            <p>{ne ? "इष्टकाल" : "Ishtakala"}: {neDigits(chart.lagnaWorking.ishtaGhadi, ne)} {ne ? "घडी" : "ghadi"} {neDigits(chart.lagnaWorking.ishtaPalaPart.toFixed(1), ne)} {ne ? "पला" : "pala"} · {chart.lagnaWorking.night ? (ne ? "सूर्यास्तदेखि" : "from sunset") : (ne ? "सूर्योदयदेखि" : "from sunrise")} {neDigits(chart.lagnaWorking.ishtaStartLocal, ne)}</p>
+            <p>{ne ? "सायन सूर्य" : "Sayana Sun"}: {neDigits(chart.lagnaWorking.sayanaSun.toFixed(4), ne)}° · {ne ? "भोग्यांश" : "Bhogyamsha"}: {neDigits(chart.lagnaWorking.bhogyamsha.toFixed(4), ne)}° · {ne ? "भोग्य पला" : "Bhogya pala"}: {neDigits(chart.lagnaWorking.bhogyaPala.toFixed(2), ne)}</p>
             <ul className="grid gap-1">
               {chart.lagnaWorking.steps.map((step, index) => (
                 <li key={`${step.roman}-${index}`}>
-                  {ne ? step.ne : step.roman}: {step.udayaPala.toFixed(2)} {ne ? "पला" : "pala"} · {step.subtracted ? (ne ? "घटाइयो" : "subtracted") : (ne ? "अशुद्ध" : "does not fit")}
+                  {ne ? step.ne : step.roman}: {neDigits(step.udayaPala.toFixed(2), ne)} {ne ? "पला" : "pala"} · {step.subtracted ? (ne ? "घटाइयो" : "subtracted") : (ne ? "अशुद्ध" : "does not fit")}
                 </li>
               ))}
             </ul>
-            <p>{ne ? "शेष पला" : "Remainder pala"}: {chart.lagnaWorking.remainderPala.toFixed(2)}</p>
-            <p>{ne ? "सायन लग्न" : "Sayana lagna"}: {chart.lagnaWorking.sayanaLagna.toFixed(4)}°</p>
-            <p>{ne ? "अयनांश" : "Ayanamsa"}: {chart.lagnaWorking.ayanamsa.toFixed(4)}°</p>
-            <p>{ne ? "निरयण लग्न" : "Nirayana lagna"}: {chart.lagnaWorking.lagna.toFixed(4)}°</p>
-            <p className="text-muted">{ne ? "खगोलीय लग्न" : "Astronomical ascendant"}: {chart.exactLagna.toFixed(4)}°</p>
+            <p>{ne ? "शेष पला" : "Remainder pala"}: {neDigits(chart.lagnaWorking.remainderPala.toFixed(2), ne)}</p>
+            <p>{ne ? "सायन लग्न" : "Sayana lagna"}: {neDigits(chart.lagnaWorking.sayanaLagna.toFixed(4), ne)}°</p>
+            <p>{ne ? "अयनांश" : "Ayanamsa"}: {neDigits(chart.lagnaWorking.ayanamsa.toFixed(4), ne)}°</p>
+            <p>{ne ? "निरयण लग्न" : "Nirayana lagna"}: {neDigits(chart.lagnaWorking.lagna.toFixed(4), ne)}°</p>
+            <p className="text-muted">{ne ? "खगोलीय लग्न" : "Astronomical ascendant"}: {neDigits(chart.exactLagna.toFixed(4), ne)}°</p>
           </div>
         </details>
       ) : null}
@@ -314,19 +319,19 @@ export function KundliForm({
             {m.calculatedFor}: {calculatedFor || chart.calculatedFor}
           </p>
           <h2 className="mt-2 font-serif text-3xl text-indigo">
-            {m.lagna}: {lang === "ne" ? chart.lagnaRashi.ne : `${chart.lagnaRashi.roman} · ${chart.lagnaRashi.en}`} {chart.lagnaDegree.toFixed(2)}°
+            {m.lagna}: {lang === "ne" ? chart.lagnaRashi.ne : `${chart.lagnaRashi.roman} · ${chart.lagnaRashi.en}`} {neDigits(chart.lagnaDegree.toFixed(2), ne)}°
           </h2>
-          <p className="mt-1 text-sm text-muted">{ne ? "खगोलीय लग्न" : "Astronomical ascendant"}: {chart.exactLagna.toFixed(2)}°</p>
+          <p className="mt-1 text-sm text-muted">{ne ? "खगोलीय लग्न" : "Astronomical ascendant"}: {neDigits(chart.exactLagna.toFixed(2), ne)}°</p>
           {chart.lagnaBoundary ? (
             <p className="mt-2 text-sm leading-6">
               {ne
-                ? `लग्न राशि सीमा नजिक छ। ${chart.lagnaBoundary.fromNe} बाट ${chart.lagnaBoundary.toNe} मा ज्योतिःसार विधिले ${chart.lagnaBoundary.bookLocal} मा बदलिन्छ। जन्म समय ठ्याक्कै हुनुपर्छ।`
+                ? `लग्न राशि सीमा नजिक छ। ${chart.lagnaBoundary.fromNe} बाट ${chart.lagnaBoundary.toNe} मा ज्योतिःसार विधिले ${neDigits(chart.lagnaBoundary.bookLocal, true)} मा बदलिन्छ। जन्म समय ठ्याक्कै हुनुपर्छ।`
                 : `This lagna is near a rashi boundary. It changes from ${chart.lagnaBoundary.fromRoman} to ${chart.lagnaBoundary.toRoman} at ${chart.lagnaBoundary.bookLocal}. The birth time must be exact.`}
             </p>
           ) : null}
           <p className="mt-2 text-muted">
-            {m.ayanamsa}: {chart.ayanamsa.toFixed(4)}° · {m.nakshatra}:{" "}
-            {lang === "ne" ? chart.moonNakshatra.ne : chart.moonNakshatra.en}, {m.pada} {chart.moonPada} · {m.namakshar}:{" "}
+            {m.ayanamsa}: {neDigits(chart.ayanamsa.toFixed(4), ne)}° · {m.nakshatra}:{" "}
+            {lang === "ne" ? chart.moonNakshatra.ne : chart.moonNakshatra.en}, {m.pada} {neDigits(chart.moonPada, ne)} · {m.namakshar}:{" "}
             {chart.saral ? chart.saral.syllable : lang === "ne" ? chart.moonSyllableNe : chart.moonSyllable}
           </p>
           <div className="mt-4 overflow-x-auto">
@@ -346,9 +351,9 @@ export function KundliForm({
                     <td>
                       {lang === "ne" ? graha.rashiNe : graha.rashiRoman}
                     </td>
-                    <td>{graha.degree.toFixed(2)}°</td>
+                    <td>{neDigits(graha.degree.toFixed(2), ne)}°</td>
                     <td>
-                      {graha.house}
+                      {neDigits(graha.house, ne)}
                       {graha.retrograde ? ` · ${m.retrograde}` : ""}
                     </td>
                   </tr>
@@ -359,13 +364,13 @@ export function KundliForm({
           <h3 className="mt-6 font-serif text-2xl text-indigo">{m.dashaTitle}</h3>
           <p className="mt-2 leading-7">
             {m.birthDasha}: {grahaName(chart.dasha.birthLord, lang)}, {m.balanceYears}{" "}
-            {chart.dasha.balanceYears.toFixed(2)}.
+            {neDigits(chart.dasha.balanceYears.toFixed(2), ne)}.
             <br />
             {m.currentMahadasha}: {grahaName(chart.dasha.currentMahadasha.lord, lang)},{" "}
-            {chart.dasha.currentMahadasha.start} – {chart.dasha.currentMahadasha.end}.
+            {neDigits(chart.dasha.currentMahadasha.start, ne)} – {neDigits(chart.dasha.currentMahadasha.end, ne)}.
             <br />
             {m.currentAntardasha}: {grahaName(chart.dasha.currentAntardasha.lord, lang)},{" "}
-            {chart.dasha.currentAntardasha.start} – {chart.dasha.currentAntardasha.end}.
+            {neDigits(chart.dasha.currentAntardasha.start, ne)} – {neDigits(chart.dasha.currentAntardasha.end, ne)}.
           </p>
         </section>
       ) : null}

@@ -14,6 +14,7 @@ import { eclipseBadge, eclipseContactLabel, eclipseDurationLabel, eclipseOnDay, 
 import { panchakDateLabel, panchakDurationLabel, panchakEndLine, panchakForMonth, panchakStartLine } from "@/lib/jyotish/panchak";
 import { rohiniDateLabel, rohiniDurationLabel, rohiniEntryLine, suryaNakshatraBadge, suryaNakshatraForMonth, suryaNakshatraTitle } from "@/lib/jyotish/rohini-surya";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
+import { lohoBannerLabel, majorityBsYear } from "@/lib/jyotish/loho";
 import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
 import { AD_TABLE_END, AD_TABLE_START, adMonthDays, gregorianMonthName, selectedPatroDate } from "@/lib/patro-day";
 import { weekdayIndex } from "@/lib/localtime";
@@ -87,6 +88,7 @@ export function PatroCalendar({
       ? { ad: "" }
       : { ad: bsToAd(bs.month === 12 ? bs.year + 1 : bs.year, bs.month === 12 ? 1 : bs.month + 1, 1) };
   const monthName = english ? gregorianMonthName(day) : BS_MONTHS_NE[bs.month - 1];
+  const lohoYear = english ? majorityBsYear(englishDays.length ? englishDays : [day]) : bs.year;
   const todayKey = today ?? day;
   const suryaWindows = suryaNakshatraForMonth(firstAd, lastAd, place);
   const panchakWindows = panchakForMonth(firstAd, lastAd, place);
@@ -164,14 +166,10 @@ export function PatroCalendar({
             : ""}
           {selectedEclipses.map((window) => ` · ${eclipseTitle(window, lang)}`).join("")}
         </p>
-        <div className="mt-1 flex items-end justify-between gap-3">
-        <h3 className={`font-serif ${sidebar ? "text-2xl" : "text-3xl"}`}>
+        <h3 className={`mt-1 font-serif ${sidebar ? "text-2xl" : "text-3xl"}`}>
           {english ? monthName : `${monthName} ${digits(bs.year, lang)}`}
         </h3>
-        <p className="text-sm text-muted">
-          {english ? `${firstAd} – ${lastAd}` : `${digits(firstAd, lang)} – ${digits(lastAd, lang)}`}
-        </p>
-        </div>
+        <p className="patro-loho">{lohoBannerLabel(lohoYear, lang)}</p>
       </div>
       {suryaWindows.length || panchakWindows.length || eclipseWindows.length ? (
         <div className="patro-notice-table-wrap mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={lang === "ne" ? "सूर्य गोचर, पञ्चक र ग्रहण" : "Transit, Panchak, and eclipse"}>
@@ -300,7 +298,6 @@ export function PatroCalendar({
           ) : null}
         </div>
       ) : null}
-      {basePath === "/patro" ? <SunriseGrahas panchang={selected} lang={lang} compact /> : null}
       {showPanchang ? (
         <PanchangCard
           panchang={selected}

@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PanchangCard } from "../src/components/PanchangCard";
-import { SunriseGrahas } from "../src/components/SunriseGrahas";
 import { panchangForDay } from "../src/lib/jyotish/panchang";
 import { patroDayExtras, rituForSunRashi } from "../src/lib/jyotish/patro-day-details";
 import { placeById } from "../src/lib/places";
@@ -66,7 +65,7 @@ test("California daytime Vishti windows stay on the patro", () => {
   assert.match(january21Extras.bhadraEn.join(" "), /21\/01\/2027, 08:00/);
 });
 
-test("patro day panel has one Vikram row and one graha list", () => {
+test("patro day panel has one Vikram row and no bottom sunrise card", () => {
   const place = placeById("etna-oh");
   const day = "2026-12-28";
   const panchang = panchangForDay(day, place);
@@ -79,12 +78,13 @@ test("patro day panel has one Vikram row and one graha list", () => {
     showGrahas: false,
   }));
   assert.equal((nepali.match(/विक्रम संवत्/g) ?? []).length, 1);
-  assert.doesNotMatch(nepali, /Graha positions at sunrise|सूर्योदयको ग्रहस्थिति/);
+  assert.doesNotMatch(nepali, /Graha positions at sunrise|सूर्योदयको ग्रहस्थिति|Sunrise Planetary Positions/);
   assert.match(nepali, /नेपाल संवत्|Nepal Sambat/);
   assert.match(nepali, /शक संवत्|Shaka/);
 
   const source = readFileSync(new URL("../src/components/PatroCalendar.tsx", import.meta.url), "utf8");
   assert.match(source, /showGrahas=\{false\}/);
+  assert.doesNotMatch(source, /basePath === "\/patro" \? <SunriseGrahas/);
   const patroCard = renderToStaticMarkup(createElement(PanchangCard, {
     panchang,
     lang: "en",
@@ -92,12 +92,39 @@ test("patro day panel has one Vikram row and one graha list", () => {
     extras,
     showGrahas: false,
   }));
-  const grahas = renderToStaticMarkup(createElement(SunriseGrahas, { panchang, lang: "en", compact: true }));
-  const patro = `${patroCard}${grahas}`;
-  assert.equal((patro.match(/Graha positions at sunrise/g) ?? []).length, 0);
-  assert.equal((patro.match(/Sunrise Planetary Positions/g) ?? []).length, 1);
-  assert.match(patro, /Brahma Muhurta/);
-  assert.match(patro, /Ratriman/);
+  assert.equal((patroCard.match(/Graha positions at sunrise/g) ?? []).length, 0);
+  assert.equal((patroCard.match(/Sunrise Planetary Positions/g) ?? []).length, 0);
+  assert.match(patroCard, /Brahma Muhurta/);
+  assert.match(patroCard, /Ratriman/);
+});
+
+test("Nepali panchang card writes Bhadra windows with Devanagari digits", () => {
+  const place = placeById("etna-oh");
+  const day = "2026-12-29";
+  const panchang = panchangForDay(day, place);
+  const extras = patroDayExtras(day, place, panchang);
+  assert.ok(extras.bhadraEn.length);
+  const window = extras.bhadraEn.join("; ");
+  const nepaliWindow = window.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
+  const english = renderToStaticMarkup(createElement(PanchangCard, {
+    panchang,
+    lang: "en",
+    placeName: "Ohio",
+    extras,
+    showGrahas: false,
+  }));
+  const nepali = renderToStaticMarkup(createElement(PanchangCard, {
+    panchang,
+    lang: "ne",
+    placeName: "ओहायो",
+    extras,
+    showGrahas: false,
+  }));
+  assert.match(english, new RegExp(window.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(nepali, /भद्रा \/ विष्टि/);
+  assert.match(nepali, new RegExp(nepaliWindow.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.doesNotMatch(nepali, /29\/12\/2026/);
+  assert.match(nepali, /२९\/१२\/२०२६, ०७:५२ – २९\/१२\/२०२६, १४:२५/);
 });
 
 test("a sankranti day names the ingress and its local time", () => {

@@ -30,7 +30,7 @@ const CHANDRA = [
 ];
 
 test("engine version regenerates cached rashifal", () => {
-  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v5");
+  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v7");
 });
 
 test("Jyotih Sara gives twelve house results for all nine grahas", () => {
@@ -123,7 +123,7 @@ test("daily rashifal uses Jyotih Sara text for several locations and stays under
     for (const entry of computed.entries) {
       assert.ok(entry.body_en.length < 4000, `${placeId} ${entry.rashi} en ${entry.body_en.length}`);
       assert.ok(entry.body_ne.length < 4000, `${placeId} ${entry.rashi} ne ${entry.body_ne.length}`);
-      assert.match(entry.body_ne, /शुभ रङ .+, शुभ अङ्क \d+।$/);
+      assert.match(entry.body_ne, /शुभ रङ .+, शुभ अङ्क [०-९]+।$/);
       assert.match(entry.body_en, /Lucky colour [a-z]+, lucky number \d+\.$/);
       assert.doesNotMatch(entry.body_ne, /ज्योतिःसारःका होइनन्/);
       assert.doesNotMatch(entry.body_en, /not from Jyotih Sara/);
@@ -131,6 +131,7 @@ test("daily rashifal uses Jyotih Sara text for several locations and stays under
       assert.doesNotMatch(entry.body_ne, /भाव \d|गोचर:|दान गर्नुहोस्/);
       assert.doesNotMatch(entry.body_en, /\d+\.\d+°/);
       assert.doesNotMatch(entry.body_ne, /\d+\.\d+°/);
+      assert.doesNotMatch(entry.basis_ne, /[0-9]/);
       assert.equal(entry.influence_en, "");
       assert.equal(entry.influence_ne, "");
       assert.ok(entry.body_en.length < 700, `${placeId} ${entry.rashi} en ${entry.body_en.length}`);

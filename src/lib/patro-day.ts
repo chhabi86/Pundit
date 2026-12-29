@@ -40,7 +40,7 @@ const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Fr
 
 export function selectedPatroDate(day: string, lang: "en" | "ne", bsLabel: string, varaNe: string, weekday: number) {
   if (lang === "en") return `${WEEKDAYS_EN[weekday]}, ${formatGregorian(day)}`;
-  return `${bsLabel}, ${varaNe}`;
+  return `${bsLabel.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])}, ${varaNe}`;
 }
 
 export function gregorianMonthName(day: string) {

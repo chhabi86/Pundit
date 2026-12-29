@@ -13,7 +13,7 @@ export function generateMetadata() {
   return pageMetadata("/ekadashi");
 }
 
-function neNum(value: number) {
+function neNum(value: string | number) {
   return String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
 }
 
@@ -58,18 +58,18 @@ export default async function EkadashiPage({ searchParams }: { searchParams: Pro
                 <dd>
                   {!row.ekadashiAtSunrise
                     ? ne
-                      ? `एकादशी यस सूर्योदयअघि सकियो (${row.endClock})`
+                      ? `एकादशी यस सूर्योदयअघि सकियो (${neNum(row.endClock)})`
                       : `Ekadashi ended before this sunrise (${row.endClock})`
                     : row.startAfterSunrise
                     ? ne
-                      ? `सूर्योदयपछि ${ghadi(row.startGhadi, row.startPala)} मा सुरु (${row.startClock})`
+                      ? `सूर्योदयपछि ${ghadi(row.startGhadi, row.startPala)} मा सुरु (${neNum(row.startClock)})`
                       : `Starts ${ghadi(row.startGhadi, row.startPala)} after sunrise (${row.startClock})`
                     : ne
-                      ? `सूर्योदयअघि सुरु (${row.startClock})`
+                      ? `सूर्योदयअघि सुरु (${neNum(row.startClock)})`
                       : `Starts before sunrise (${row.startClock})`}
                   {" · "}
                   {ne
-                    ? `एकादशी ${ghadi(row.endGhadi, row.endPala)} सम्म (${row.endClock})`
+                    ? `एकादशी ${ghadi(row.endGhadi, row.endPala)} सम्म (${neNum(row.endClock)})`
                     : `Ekadashi until ${ghadi(row.endGhadi, row.endPala)} (${row.endClock})`}
                 </dd>
               </div>
@@ -88,9 +88,9 @@ export default async function EkadashiPage({ searchParams }: { searchParams: Pro
               <div>
                 <dt className="font-semibold">{ne ? "पारण" : "Parana"}</dt>
                 <dd>
-                  {row.paranaDay}
+                  {ne ? neNum(row.paranaDay) : row.paranaDay}
                   {" · "}
-                  {row.paranaStartClock} – {row.paranaEndClock}
+                  {ne ? neNum(row.paranaStartClock) : row.paranaStartClock} – {ne ? neNum(row.paranaEndClock) : row.paranaEndClock}
                   {" · "}
                   {ghadi(row.paranaStartGhadi, row.paranaStartPala)}
                   {" – "}

@@ -1,6 +1,6 @@
 import { addDays, localDate, weekdayIndex } from "../localtime";
 import type { Place } from "../places";
-import { NAKSHATRAS, TITHI_EN, TITHI_NE, VARA_NE, nakshatraIndex, norm360 } from "./constants";
+import { NAKSHATRAS, TITHI_EN, TITHI_NE, nakshatraIndex, norm360 } from "./constants";
 import { sunriseAt, sunsetAt, sunMoonSidereal } from "./ephemeris";
 import { isAdhikaMasa } from "./lagan";
 import { BS_END_YEAR, BS_START_YEAR } from "./bs-calendar";
@@ -35,6 +35,7 @@ type LunarRule = {
 const LUNAR_EN = ["Chaitra", "Vaishakha", "Jyeshtha", "Ashadha", "Shravana", "Bhadrapada", "Ashwin", "Kartik", "Margashirsha", "Pausha", "Magha", "Phalguna"];
 const LUNAR_NE = ["चैत्र", "वैशाख", "ज्येष्ठ", "आषाढ", "श्रावण", "भाद्रपद", "आश्विन", "कार्तिक", "मार्गशीर्ष", "पौष", "माघ", "फाल्गुन"];
 const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS_NE = ["आइतबार", "सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const LUNAR: LunarRule[] = [
@@ -452,8 +453,8 @@ export function festivalDateLabel(day: string, lang: "en" | "ne") {
   const weekday = weekdayIndex(day);
   if (lang === "en") return `${WEEKDAYS_EN[weekday]}, ${formatGregorian(day)}`;
   const bs = adToBs(day);
-  const neNum = (value: number) => String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
-  return `${neNum(bs.year)} ${BS_MONTHS_NE[bs.month - 1]} ${neNum(bs.day)} गते, ${VARA_NE[weekday]} · ${formatGregorian(day)}`;
+  const neNum = (value: string | number) => String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
+  return `${neNum(bs.year)} ${BS_MONTHS_NE[bs.month - 1]} ${neNum(bs.day)} गते, ${WEEKDAYS_NE[weekday]} · ${neNum(formatGregorian(day))}`;
 }
 
 export function festivalMonthLabel(day: string, lang: "en" | "ne") {

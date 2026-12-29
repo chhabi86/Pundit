@@ -22,6 +22,7 @@ const SWATCH: Record<string, string> = {
   cream: "#f3e0b5", pink: "#db2777", maroon: "#9b1c31", yellow: "#eab308", blue: "#1d4ed8",
   grey: "#6b7280", gold: "#c9972c",
 };
+import { neDigits } from "@/lib/jyotish/sambat";
 import { formatGregorian } from "@/lib/patro-day";
 import { brandName, pageMetadata } from "@/lib/seo";
 import { isDate } from "@/lib/validate";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ date: str
   const { date } = await params;
   const lang = await getLang();
   const brand = brandName(lang);
-  const title = lang === "ne" ? `${date} को राशिफल – ${brand}` : `Rashifal for ${date} – ${brand}`;
+  const title = lang === "ne" ? `${date.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])} को राशिफल – ${brand}` : `Rashifal for ${date} – ${brand}`;
   const description = lang === "ne"
     ? `${brand} मा ${date} को दैनिक राशिफल।`
     : `${brand} daily rashifal for ${date}.`;
@@ -57,7 +58,7 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
   if (!record || record.day.status !== "published") {
     return (
       <section className="shell py-12">
-        <h1 className="font-serif text-4xl text-indigo">{lang === "ne" ? date : formatGregorian(date)}</h1>
+        <h1 className="font-serif text-4xl text-indigo">{lang === "ne" ? neDigits(date) : formatGregorian(date)}</h1>
         <p className="card mt-6 p-5">{t(lang, "rashifalMissing")}</p>
         <Link className="btn btn-ghost mt-6" href="/rashifal">
           {t(lang, "rashifalToday")}
@@ -69,7 +70,7 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
   return (
     <section className="shell py-12">
       <p className="text-sm font-semibold text-gold">{t(lang, "rashifalArchive")}</p>
-      <h1 className="mt-2 font-serif text-5xl text-indigo">{lang === "ne" ? date : formatGregorian(date)}</h1>
+      <h1 className="mt-2 font-serif text-5xl text-indigo">{lang === "ne" ? neDigits(date) : formatGregorian(date)}</h1>
       <p className="mt-3 text-sm text-muted">
         {record.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")}
       </p>
