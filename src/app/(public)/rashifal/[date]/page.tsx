@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ date: str
   const { date } = await params;
   const lang = await getLang();
   const brand = brandName(lang);
-  const title = lang === "ne" ? `${date} को राशिफल – ${brand}` : `Rashifal for ${date} – ${brand}`;
+  const title = lang === "ne" ? `${date.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)])} को राशिफल – ${brand}` : `Rashifal for ${date} – ${brand}`;
   const description = lang === "ne"
     ? `${brand} मा ${date} को दैनिक राशिफल।`
     : `${brand} daily rashifal for ${date}.`;

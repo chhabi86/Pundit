@@ -21,8 +21,8 @@ import type { Place } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
 const NE_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
-const VARA_NE = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
-const VARA_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const VARA_NE = ["आइतबार", "सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
+const VARA_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const GRADE_NE = { shubham: "शुभम्", madhyam: "मध्यम्", kanishtham: "कनिष्ठम्" };
 const GRADE_EN = { shubham: "Shubham", madhyam: "Madhyam", kanishtham: "Kanishtham" };
 const PAKSHA_NE = { shukla: "शुक्ल", krishna: "कृष्ण" };
@@ -41,7 +41,7 @@ function MuhuratList({ rows, lang }: { rows: MuhuratRow[]; lang: Lang }) {
         return (
           <li key={`${row.ad}-${row.start}-${row.lagna}-${row.grade}`}>
             <Link href={`/patro?day=${row.ad}`}>
-              {ne ? `${BS_MONTHS_NE[row.bsMonth - 1]} ${digits(row.bsDay, lang)} (${row.gregorian})` : formatGregorian(row.ad)}
+              {ne ? `${BS_MONTHS_NE[row.bsMonth - 1]} ${digits(row.bsDay, lang)} (${digits(row.gregorian, lang)})` : formatGregorian(row.ad)}
             </Link>
             <span>{ne ? VARA_NE[row.vara] : VARA_EN[row.vara]}</span>
             <span>{digits(row.start, lang)}–{digits(row.end, lang)}</span>

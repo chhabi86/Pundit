@@ -34,8 +34,8 @@ const NAMES: Record<string, { shukla: [string, string]; krishna: [string, string
   Phalguna: { shukla: ["Amalaki Ekadashi", "आमलकी एकादशी"], krishna: ["Vijaya Ekadashi", "विजया एकादशी"] },
 };
 
-const VARA_SHORT_NE = ["आइत", "सोमे", "मङ्गले", "बुधे", "गुरौ", "शुक्रे", "शनौ"];
-const VARA_SHORT_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const VARA_NE = ["आइतबार", "सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
+const VARA_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const AD_MONTH_NE = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रेल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"];
 const AD_MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -225,8 +225,8 @@ function observanceRow(
     adLabelNe: date.adLabelNe,
     bsEn: date.bsEn,
     bsNe: date.bsNe,
-    varaEn: VARA_SHORT_EN[vara],
-    varaNe: VARA_SHORT_NE[vara],
+    varaEn: VARA_EN[vara],
+    varaNe: VARA_NE[vara],
     pakshaEn: shukla ? "Shukla" : "Krishna",
     pakshaNe: shukla ? "शुक्लपक्ष" : "कृष्णपक्ष",
     monthEn: adhika ? `Adhik ${month.lunarEn}` : month.lunarEn,

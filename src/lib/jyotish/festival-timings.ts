@@ -159,7 +159,7 @@ function span(start: Date, end: Date, timeZone: string, lang: "en" | "ne") {
   const startClock = clock(start, timeZone, lang);
   const endClock = clock(end, timeZone, lang);
   if (startDay === endDay) return `${startClock} – ${endClock}`;
-  if (lang === "ne") return `${startClock} (${startDay}) – ${endClock} (${endDay})`;
+  if (lang === "ne") return `${startClock} (${neDigits(startDay)}) – ${endClock} (${neDigits(endDay)})`;
   return `${startClock}, ${startDay} – ${endClock}, ${endDay}`;
 }
 
@@ -257,7 +257,7 @@ export function festivalTiming(place: Place, festival: FestivalOccurrence, lang:
     const sameDay = localDate(event, place.timeZone) === festival.day;
     if (sameDay) return clock(event, place.timeZone, lang);
     const next = localDate(event, place.timeZone);
-    return lang === "ne" ? `${clock(event, place.timeZone, lang)} (${next})` : `${clock(event, place.timeZone, lang)}, ${next}`;
+    return lang === "ne" ? `${clock(event, place.timeZone, lang)} (${neDigits(next)})` : `${clock(event, place.timeZone, lang)}, ${next}`;
   };
 
   const timing: FestivalTiming = {
@@ -363,7 +363,7 @@ export function festivalTiming(place: Place, festival: FestivalOccurrence, lang:
     const chaturdashi = tithiSpan(sunrise, 28);
     addWindow("Nishita Kaal", "निशीथ काल", clip(nishita, chaturdashi));
     for (let prahar = 0; prahar < 4; prahar += 1) {
-      addWindow(`Prahara ${prahar + 1}`, `प्रहर ${prahar + 1}`, clip({
+      addWindow(`Prahara ${prahar + 1}`, `प्रहर ${neDigits(prahar + 1)}`, clip({
         start: new Date(sunset.getTime() + (nightLength * prahar) / 4),
         end: new Date(sunset.getTime() + (nightLength * (prahar + 1)) / 4),
       }, chaturdashi));

@@ -29,7 +29,7 @@ import {
   sunsetAt,
   sunMoonSidereal,
 } from "./ephemeris";
-import { adToBs, formatBs, nepalSambat, purnimantaMonthAt, shakaDate } from "./sambat";
+import { adToBs, formatBs, neDigits, nepalSambat, purnimantaMonthAt, shakaDate } from "./sambat";
 import { festivalsForDay } from "./festivals";
 import { observancesOnDay, patroFestivalNames } from "./major-festivals";
 
@@ -292,9 +292,9 @@ export function panchangForDay(day: string, place: Place): Panchang {
     bsMonth: bs.month,
     bsDay: bs.day,
     shakaEn: `${shaka.day} ${shaka.monthEn} ${shaka.year}`,
-    shakaNe: `${shaka.day} ${shaka.monthNe} ${shaka.year}`,
+    shakaNe: neDigits(`${shaka.day} ${shaka.monthNe} ${shaka.year}`),
     nepalSambatEn: `${ns.year} ${ns.monthEn} ${ns.pakshaEn} ${ns.tithiNumber}`,
-    nepalSambatNe: `${ns.year} ${ns.monthNe} ${ns.pakshaNe} ${ns.tithiNumber}`,
+    nepalSambatNe: neDigits(`${ns.year} ${ns.monthNe} ${ns.pakshaNe} ${ns.tithiNumber}`),
     lunarMonthEn: lunar.lunarEn,
     lunarMonthNe: lunar.lunarNe,
     festivalsEn: feast.en,

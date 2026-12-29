@@ -369,6 +369,7 @@ a { color: inherit; }
 .patro-jump label { display: grid; gap: 0.15rem; font-size: 0.75rem; font-weight: 700; color: var(--indigo); }
 .patro-jump select { min-width: 6.5rem; border: 1px solid var(--line); border-radius: 0.6rem; background: white; padding: 0.4rem 0.5rem; font: inherit; color: var(--ink); }
 .patro-muhurat-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.45rem; font-size: 0.78rem; line-height: 1.35; padding: 0.2rem 0; border-bottom: 1px solid var(--line); }
+.patro-muhurat-list li span:nth-child(2) { white-space: nowrap; }
 .patro-muhurat-list li span:nth-child(n+3) { grid-column: 1 / -1; }
 .patro-muhurat-list a { color: var(--indigo); font-weight: 700; text-decoration: none; }
 

@@ -164,14 +164,9 @@ export function PatroCalendar({
             : ""}
           {selectedEclipses.map((window) => ` · ${eclipseTitle(window, lang)}`).join("")}
         </p>
-        <div className="mt-1 flex items-end justify-between gap-3">
-        <h3 className={`font-serif ${sidebar ? "text-2xl" : "text-3xl"}`}>
+        <h3 className={`mt-1 font-serif ${sidebar ? "text-2xl" : "text-3xl"}`}>
           {english ? monthName : `${monthName} ${digits(bs.year, lang)}`}
         </h3>
-        <p className="text-sm text-muted">
-          {english ? `${firstAd} – ${lastAd}` : `${digits(firstAd, lang)} – ${digits(lastAd, lang)}`}
-        </p>
-        </div>
       </div>
       {suryaWindows.length || panchakWindows.length || eclipseWindows.length ? (
         <div className="patro-notice-table-wrap mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={lang === "ne" ? "सूर्य गोचर, पञ्चक र ग्रहण" : "Transit, Panchak, and eclipse"}>
@@ -300,7 +295,6 @@ export function PatroCalendar({
           ) : null}
         </div>
       ) : null}
-      {basePath === "/patro" ? <SunriseGrahas panchang={selected} lang={lang} compact /> : null}
       {showPanchang ? (
         <PanchangCard
           panchang={selected}

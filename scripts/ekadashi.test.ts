@@ -18,6 +18,8 @@ test("Ekadashi end ghadi-pala matches the Patro panel for Kathmandu and Etna", (
       assert.equal(row.endGhadi, span.ghadi, `${placeId} ${row.day} ghadi`);
       assert.equal(row.endPala, span.pala, `${placeId} ${row.day} pala`);
       assert.equal(`${row.endGhadi} ghadi ${row.endPala} pala`, panel.tithiEndsGhadi);
+      assert.match(row.varaEn, /^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)$/);
+      assert.match(row.varaNe, /^(आइतबार|सोमबार|मङ्गलबार|बुधबार|बिहीबार|शुक्रबार|शनिबार)$/);
     }
   }
 });

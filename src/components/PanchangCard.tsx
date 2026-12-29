@@ -33,7 +33,8 @@ export function PanchangCard({
   showGrahas?: boolean;
 }) {
   const ne = lang === "ne";
-  const ghadi = (value: string) => (ne ? value.replace("ghadi", "घडी").replace("pala", "पला") : value);
+  const neText = (value: string) => (ne ? value.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : value);
+  const ghadi = (value: string) => neText(ne ? value.replace("ghadi", "घडी").replace("pala", "पला") : value);
   const dinaman = ne ? panchang.dinaman.replace(" h ", " घण्टा ").replace(" min", " मिनेट") : panchang.dinaman;
   const festivals = ne ? panchang.festivalsNe : panchang.festivalsEn;
   const rows: [string, string][] = [
@@ -98,7 +99,7 @@ export function PanchangCard({
     <>
       <p className="mt-3 font-serif text-xl leading-7 text-indigo">{heading}</p>
       <p className="text-sm text-muted">
-        {ne ? panchang.day : formatGregorian(panchang.day)} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
+        {ne ? neText(panchang.day) : formatGregorian(panchang.day)} · {ne ? panchang.nepalSambatNe : panchang.nepalSambatEn}
       </p>
       <p className="patro-sun-line mt-2 text-sm font-semibold leading-6 text-indigo">{sunLine}</p>
       {surya.map((window) => (
@@ -135,7 +136,7 @@ export function PanchangCard({
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt className="text-sm font-semibold text-indigo">{label}</dt>
-            <dd className="leading-6">{value}</dd>
+            <dd className="leading-6">{neText(value)}</dd>
           </div>
         ))}
       </dl>
@@ -145,7 +146,7 @@ export function PanchangCard({
           <ul className={`mt-2 grid gap-1 text-sm ${compact ? "" : "sm:grid-cols-2"}`}>
             {panchang.grahas.map((graha) => (
               <li key={graha.id}>
-                {ne ? graha.nameNe : graha.nameEn}: {ne ? graha.rashiNe : graha.rashiEn} {graha.degree.toFixed(2)}°
+                {ne ? graha.nameNe : graha.nameEn}: {ne ? graha.rashiNe : graha.rashiEn} {neText(graha.degree.toFixed(2))}°
                 {graha.retrograde ? ` · ${t(lang, "retrograde")}` : ""}
               </li>
             ))}
