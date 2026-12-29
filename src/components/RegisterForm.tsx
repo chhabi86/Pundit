@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { RITUAL_OPTIONS, SERVICE_OPTIONS } from "@/lib/directory-options";
+import { RITUAL_OPTIONS, SERVICE_OPTIONS, labelFor } from "@/lib/directory-options";
 import { countriesInOrder, PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
 export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyotish" | "temple" }) {
   const ne = lang !== "en";
   const hi = lang === "hi";
+  const tx = (english: string, nepali: string, hindi: string) => (hi ? hindi : ne ? nepali : english);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [country, setCountry] = useState("United States");
@@ -95,133 +96,133 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
     <form className="card grid gap-4 p-6" onSubmit={onSubmit}>
       <input className="hidden" tabIndex={-1} autoComplete="off" name="company_website" aria-hidden="true" />
       <div className="field">
-        <label htmlFor="full_name">{kind === "temple" ? (ne ? "मन्दिरको नाम" : "Temple name") : ne ? "पूरा नाम" : "Full name"}</label>
+        <label htmlFor="full_name">{kind === "temple" ? tx("Temple name", "मन्दिरको नाम", "मंदिर का नाम") : tx("Full name", "पूरा नाम", "पूरा नाम")}</label>
         <input id="full_name" name="full_name" required maxLength={120} />
       </div>
       {kind === "temple" ? (
         <div className="field">
-          <label htmlFor="deity">{ne ? "देवता / परम्परा" : "Deity / tradition"}</label>
+          <label htmlFor="deity">{tx("Deity / tradition", "देवता / परम्परा", "देवता / परंपरा")}</label>
           <input id="deity" name="deity" maxLength={120} />
         </div>
       ) : null}
       <div className="field">
-        <label htmlFor="photo_url">{ne ? "फोटो लिङ्क (ऐच्छिक)" : "Photo URL (optional)"}</label>
+        <label htmlFor="photo_url">{tx("Photo URL (optional)", "फोटो लिङ्क (ऐच्छिक)", "फ़ोटो लिंक (वैकल्पिक)")}</label>
         <input id="photo_url" name="photo_url" maxLength={300} placeholder="https://" />
       </div>
       {practitioner ? (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="field">
-            <label htmlFor="gender">{ne ? "लिङ्ग (ऐच्छिक)" : "Gender (optional)"}</label>
+            <label htmlFor="gender">{tx("Gender (optional)", "लिङ्ग (ऐच्छिक)", "लिंग (वैकल्पिक)")}</label>
             <select id="gender" name="gender" defaultValue="">
-              <option value="">{ne ? "नखुलाउने" : "Prefer not to say"}</option>
-              <option value="woman">{ne ? "महिला" : "Woman"}</option>
-              <option value="man">{ne ? "पुरुष" : "Man"}</option>
-              <option value="other">{ne ? "अन्य" : "Other"}</option>
+              <option value="">{tx("Prefer not to say", "नखुलाउने", "नहीं बताना")}</option>
+              <option value="woman">{tx("Woman", "महिला", "महिला")}</option>
+              <option value="man">{tx("Man", "पुरुष", "पुरुष")}</option>
+              <option value="other">{tx("Other", "अन्य", "अन्य")}</option>
             </select>
           </div>
           <div className="field">
-            <label htmlFor="age">{ne ? "उमेर (ऐच्छिक)" : "Age (optional)"}</label>
+            <label htmlFor="age">{tx("Age (optional)", "उमेर (ऐच्छिक)", "आयु (वैकल्पिक)")}</label>
             <input id="age" name="age" type="number" min={18} max={120} />
           </div>
           <div className="field">
-            <label htmlFor="birth_date">{ne ? "जन्म मिति (ऐच्छिक)" : "Date of birth (optional)"}</label>
+            <label htmlFor="birth_date">{tx("Date of birth (optional)", "जन्म मिति (ऐच्छिक)", "जन्म तिथि (वैकल्पिक)")}</label>
             <input id="birth_date" name="birth_date" type="date" />
           </div>
           <div className="field">
-            <label htmlFor="gotra">{ne ? "गोत्र (ऐच्छिक)" : "Gotra (optional)"}</label>
+            <label htmlFor="gotra">{tx("Gotra (optional)", "गोत्र (ऐच्छिक)", "गोत्र (वैकल्पिक)")}</label>
             <input id="gotra" name="gotra" maxLength={80} />
           </div>
           <div className="field">
-            <label htmlFor="languages">{ne ? "भाषा" : "Languages spoken"}</label>
+            <label htmlFor="languages">{tx("Languages spoken", "भाषा", "भाषाएँ")}</label>
             <input id="languages" name="languages" required maxLength={160} />
           </div>
           <div className="field">
-            <label htmlFor="experience_years">{ne ? "अनुभव वर्ष" : "Years of experience"}</label>
+            <label htmlFor="experience_years">{tx("Years of experience", "अनुभव वर्ष", "अनुभव के वर्ष")}</label>
             <input id="experience_years" name="experience_years" type="number" min={0} max={80} />
           </div>
         </div>
       ) : null}
       {practitioner ? (
         <div className="field">
-          <label htmlFor="education">{ne ? "शिक्षा / परम्परा (ऐच्छिक)" : "Education / lineage (optional)"}</label>
+          <label htmlFor="education">{tx("Education / lineage (optional)", "शिक्षा / परम्परा (ऐच्छिक)", "शिक्षा / परंपरा (वैकल्पिक)")}</label>
           <input id="education" name="education" maxLength={200} />
         </div>
       ) : null}
       <div className="field">
-        <label htmlFor="bio">{kind === "temple" ? (ne ? "छोटो परिचय" : "Short description") : ne ? "छोटो परिचय" : "Short bio"}</label>
+        <label htmlFor="bio">{kind === "temple" ? tx("Short description", "छोटो परिचय", "संक्षिप्त परिचय") : tx("Short bio", "छोटो परिचय", "संक्षिप्त परिचय")}</label>
         <textarea id="bio" name="bio" required={practitioner} maxLength={2000} rows={4} />
       </div>
       {practitioner ? (
         <fieldset className="grid gap-2">
-          <legend className="font-semibold">{ne ? "भूमिका" : "Role"}</legend>
+          <legend className="font-semibold">{tx("Role", "भूमिका", "भूमिका")}</legend>
           <label className="flex items-center gap-2">
             <input type="checkbox" name="role_pandit" defaultChecked={kind === "pandit"} />
-            {ne ? "पण्डित / पुरोहित" : "Pandit / priest"}
+            {tx("Pandit / priest", "पण्डित / पुरोहित", "पंडित / पुरोहित")}
           </label>
           <label className="flex items-center gap-2">
             <input type="checkbox" name="role_jyotish" defaultChecked={kind === "jyotish"} />
-            {ne ? "ज्योतिषी" : "Jyotish"}
+            {tx("Jyotish", "ज्योतिषी", "ज्योतिष")}
           </label>
         </fieldset>
       ) : null}
       {practitioner || kind === "temple" ? (
         <fieldset className="grid gap-2">
-          <legend className="font-semibold">{kind === "jyotish" ? (ne ? "सेवा" : "Services") : ne ? "कर्मकाण्ड / पूजा" : "Rituals and pujas"}</legend>
+          <legend className="font-semibold">{kind === "jyotish" ? tx("Services", "सेवा", "सेवाएँ") : tx("Rituals and pujas", "कर्मकाण्ड / पूजा", "कर्म / पूजा")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {(kind === "jyotish" ? SERVICE_OPTIONS : RITUAL_OPTIONS).map(([key, en, nepali]) => (
+            {(kind === "jyotish" ? SERVICE_OPTIONS : RITUAL_OPTIONS).map(([key]) => (
               <label key={key} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name={kind === "jyotish" ? "services" : "rituals"} value={key} />
-                {ne ? nepali : en}
+                {labelFor(kind === "jyotish" ? SERVICE_OPTIONS : RITUAL_OPTIONS, key, lang)}
               </label>
             ))}
           </div>
-          <input name={kind === "jyotish" ? "services_other" : "rituals_other"} maxLength={160} placeholder={ne ? "अन्य" : "Other"} />
+          <input name={kind === "jyotish" ? "services_other" : "rituals_other"} maxLength={160} placeholder={tx("Other", "अन्य", "अन्य")} />
         </fieldset>
       ) : null}
       {kind === "pandit" ? (
         <fieldset className="grid gap-2">
-          <legend className="font-semibold">{ne ? "ज्योतिष सेवा (यदि ज्योतिषी पनि हो)" : "Jyotish services, if also a Jyotish"}</legend>
+          <legend className="font-semibold">{tx("Jyotish services, if also a Jyotish", "ज्योतिष सेवा (यदि ज्योतिषी पनि हो)", "ज्योतिष सेवाएँ, यदि ज्योतिष भी हैं")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {SERVICE_OPTIONS.map(([key, en, nepali]) => (
+            {SERVICE_OPTIONS.map(([key]) => (
               <label key={key} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="services" value={key} />
-                {ne ? nepali : en}
+                {labelFor(SERVICE_OPTIONS, key, lang)}
               </label>
             ))}
           </div>
-          <input name="services_other" maxLength={160} placeholder={ne ? "अन्य सेवा" : "Other service"} />
+          <input name="services_other" maxLength={160} placeholder={tx("Other service", "अन्य सेवा", "अन्य सेवा")} />
         </fieldset>
       ) : null}
       {kind === "jyotish" ? (
         <fieldset className="grid gap-2">
-          <legend className="font-semibold">{ne ? "कर्मकाण्ड (यदि पण्डित पनि हो)" : "Rituals, if also a pandit"}</legend>
+          <legend className="font-semibold">{tx("Rituals, if also a pandit", "कर्मकाण्ड (यदि पण्डित पनि हो)", "कर्म, यदि पंडित भी हैं")}</legend>
           <div className="grid gap-2 sm:grid-cols-2">
-            {RITUAL_OPTIONS.map(([key, en, nepali]) => (
+            {RITUAL_OPTIONS.map(([key]) => (
               <label key={key} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="rituals" value={key} />
-                {ne ? nepali : en}
+                {labelFor(RITUAL_OPTIONS, key, lang)}
               </label>
             ))}
           </div>
-          <input name="rituals_other" maxLength={160} placeholder={ne ? "अन्य कर्मकाण्ड" : "Other ritual"} />
+          <input name="rituals_other" maxLength={160} placeholder={tx("Other ritual", "अन्य कर्मकाण्ड", "अन्य कर्म")} />
         </fieldset>
       ) : null}
       <div className="grid gap-4 md:grid-cols-2">
         <div className="field">
-          <label htmlFor="phone">{ne ? "फोन" : "Phone"}</label>
+          <label htmlFor="phone">{tx("Phone", "फोन", "फ़ोन")}</label>
           <input id="phone" name="phone" type="tel" maxLength={24} />
         </div>
         <div className="field">
-          <label htmlFor="email">{ne ? "इमेल" : "Email"}</label>
+          <label htmlFor="email">{tx("Email", "इमेल", "ईमेल")}</label>
           <input id="email" name="email" type="email" maxLength={160} />
         </div>
         <div className="field">
-          <label htmlFor="whatsapp">{ne ? "व्हाट्सएप (ऐच्छिक)" : "WhatsApp (optional)"}</label>
+          <label htmlFor="whatsapp">{tx("WhatsApp (optional)", "व्हाट्सएप (ऐच्छिक)", "व्हाट्सऐप (वैकल्पिक)")}</label>
           <input id="whatsapp" name="whatsapp" type="tel" maxLength={24} />
         </div>
         {kind === "temple" ? (
           <div className="field">
-            <label htmlFor="website">{ne ? "वेबसाइट (ऐच्छिक)" : "Website (optional)"}</label>
+            <label htmlFor="website">{tx("Website (optional)", "वेबसाइट (ऐच्छिक)", "वेबसाइट (वैकल्पिक)")}</label>
             <input id="website" name="website" maxLength={300} />
           </div>
         ) : null}
@@ -229,18 +230,18 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
       {kind === "temple" ? (
         <>
           <div className="field">
-            <label htmlFor="contact_person">{ne ? "सम्पर्क व्यक्ति" : "Contact person"}</label>
+            <label htmlFor="contact_person">{tx("Contact person", "सम्पर्क व्यक्ति", "संपर्क व्यक्ति")}</label>
             <input id="contact_person" name="contact_person" maxLength={120} />
           </div>
           <div className="field">
-            <label htmlFor="timings">{ne ? "खुल्ने समय" : "Timings"}</label>
+            <label htmlFor="timings">{tx("Timings", "खुल्ने समय", "खुलने का समय")}</label>
             <input id="timings" name="timings" maxLength={200} />
           </div>
         </>
       ) : null}
       <div className="grid gap-4 md:grid-cols-2">
         <div className="field">
-          <label htmlFor="country">{ne ? "देश" : "Country"}</label>
+          <label htmlFor="country">{tx("Country", "देश", "देश")}</label>
           <select id="country" name="country" value={country} onChange={(event) => setCountry(event.target.value)}>
             {countries.map((item) => (
               <option key={item} value={item}>{item}</option>
@@ -248,7 +249,7 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
           </select>
         </div>
         <div className="field">
-          <label htmlFor="place_id">{ne ? "राज्य / प्रदेश" : "State / province"}</label>
+          <label htmlFor="place_id">{tx("State / province", "राज्य / प्रदेश", "राज्य / प्रांत")}</label>
           <select id="place_id" name="place_id" defaultValue={regions[0]?.id ?? ""}>
             {regions.map((place) => (
               <option key={place.id} value={place.id}>{lang === "en" ? place.city : place.cityNe}</option>
@@ -257,48 +258,48 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
         </div>
       </div>
       <div className="field">
-        <label htmlFor="city">{ne ? "शहर" : "City"}</label>
+        <label htmlFor="city">{tx("City", "शहर", "शहर")}</label>
         <input id="city" name="city" required maxLength={80} />
       </div>
       <div className="field">
-        <label htmlFor="address">{ne ? "पूरा ठेगाना" : "Full address"}</label>
+        <label htmlFor="address">{tx("Full address", "पूरा ठेगाना", "पूरा पता")}</label>
         <input id="address" name="address" required maxLength={200} />
       </div>
       {practitioner ? (
         <div className="grid gap-4 md:grid-cols-2">
           <div className="field">
-            <label htmlFor="service_radius_km">{ne ? "यात्रा दूरी किलोमिटर (ऐच्छिक)" : "Travel radius in km (optional)"}</label>
+            <label htmlFor="service_radius_km">{tx("Travel radius in km (optional)", "यात्रा दूरी किलोमिटर (ऐच्छिक)", "यात्रा दूरी किलोमीटर (वैकल्पिक)")}</label>
             <input id="service_radius_km" name="service_radius_km" type="number" min={0} max={2000} />
           </div>
           <div className="field">
-            <label htmlFor="fee_range">{ne ? "शुल्क दायरा (ऐच्छिक)" : "Fee range (optional)"}</label>
+            <label htmlFor="fee_range">{tx("Fee range (optional)", "शुल्क दायरा (ऐच्छिक)", "शुल्क सीमा (वैकल्पिक)")}</label>
             <input id="fee_range" name="fee_range" maxLength={80} />
           </div>
           <label className="flex items-center gap-2">
             <input type="checkbox" name="offers_online" />
-            {ne ? "अनलाइन परामर्श गर्छु" : "I offer online consultation"}
+            {tx("I offer online consultation", "अनलाइन परामर्श गर्छु", "मैं ऑनलाइन परामर्श देता/देती हूँ")}
           </label>
         </div>
       ) : null}
       <label className="flex items-center gap-2">
         <input type="checkbox" name="show_phone" />
-        {ne ? "फोन सार्वजनिक देखाउने" : "Show my phone publicly"}
+        {tx("Show my phone publicly", "फोन सार्वजनिक देखाउने", "फ़ोन सार्वजनिक दिखाएँ")}
       </label>
       <label className="flex items-center gap-2">
         <input type="checkbox" name="show_email" />
-        {ne ? "इमेल सार्वजनिक देखाउने" : "Show my email publicly"}
+        {tx("Show my email publicly", "इमेल सार्वजनिक देखाउने", "ईमेल सार्वजनिक दिखाएँ")}
       </label>
       <label className="flex items-center gap-2">
         <input type="checkbox" name="show_whatsapp" />
-        {ne ? "व्हाट्सएप सार्वजनिक देखाउने" : "Show my WhatsApp publicly"}
+        {tx("Show my WhatsApp publicly", "व्हाट्सएप सार्वजनिक देखाउने", "व्हाट्सऐप सार्वजनिक दिखाएँ")}
       </label>
       <label className="flex items-center gap-2">
         <input type="checkbox" name="consent_public" required />
-        {ne ? "स्वीकृत भएपछि मेरो विवरण सार्वजनिक गर्न सहमत छु।" : "I agree to show this information publicly after approval."}
+        {tx("I agree to show this information publicly after approval.", "स्वीकृत भएपछि मेरो विवरण सार्वजनिक गर्न सहमत छु।", "स्वीकृति के बाद यह जानकारी सार्वजनिक करने के लिए सहमत हूँ।")}
       </label>
       {error ? <p role="alert">{error}</p> : null}
       <button className="btn btn-primary w-fit" type="submit" disabled={status === "sending"}>
-        {ne ? "दर्ता पठाउनुहोस्" : "Submit registration"}
+        {tx("Submit registration", "दर्ता पठाउनुहोस्", "पंजीकरण भेजें")}
       </button>
     </form>
   );
