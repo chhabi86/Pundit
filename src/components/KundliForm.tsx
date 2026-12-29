@@ -15,6 +15,26 @@ type Chart = {
   ayanamsa: number;
   lagnaDegree: number;
   exactLagna: number;
+  lagnaBoundary: {
+    fromRoman: string;
+    toRoman: string;
+    fromNe: string;
+    toNe: string;
+    bookLocal: string;
+    exactLocal: string;
+  } | null;
+  lagnaTable: {
+    rashi: number;
+    roman: string;
+    ne: string;
+    startLocal: string;
+    endLocal: string;
+    startGhadi: number;
+    startPala: number;
+    endGhadi: number;
+    endPala: number;
+    birth: boolean;
+  }[];
   lagnaWorking: {
     night: boolean;
     sunriseLocal: string;
@@ -155,6 +175,40 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
         </details>
       ) : null}
 
+      {chart?.lagnaBoundary ? (
+        <p className="card p-4 text-sm leading-6">
+          {ne
+            ? `लग्न राशि सीमा नजिक छ। ${chart.lagnaBoundary.fromNe} बाट ${chart.lagnaBoundary.toNe} मा ज्योतिःसार विधिले ${chart.lagnaBoundary.bookLocal} मा, र खगोलीय लग्नले ${chart.lagnaBoundary.exactLocal} मा बदलिन्छ। जन्म समय ठ्याक्कै हुनुपर्छ।`
+            : `This lagna is near a rashi boundary. It changes from ${chart.lagnaBoundary.fromRoman} to ${chart.lagnaBoundary.toRoman} at ${chart.lagnaBoundary.bookLocal} by the Jyotih Sara method, and at ${chart.lagnaBoundary.exactLocal} by the astronomical ascendant. The birth time must be exact.`}
+        </p>
+      ) : null}
+
+      {chart?.lagnaTable?.length ? (
+        <details className="card p-4">
+          <summary className="cursor-pointer font-serif text-2xl text-indigo">{ne ? "लग्न सारिणी" : "Lagna table"}</summary>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className="py-2">{ne ? "लग्न" : "Lagna"}</th>
+                  <th>{ne ? "सुरु" : "Start"}</th>
+                  <th>{ne ? "अन्त्य" : "End"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {chart.lagnaTable.map((row) => (
+                  <tr key={`${row.rashi}-${row.startLocal}`} className={`border-b border-line/70 ${row.birth ? "bg-[#f3e6d4] font-semibold" : ""}`}>
+                    <td className="py-2">{ne ? row.ne : row.roman}</td>
+                    <td>{row.startLocal}{ne ? ` · ${row.startGhadi} घडी ${String(row.startPala).padStart(2, "0")} पला` : ""}</td>
+                    <td>{row.endLocal}{ne ? ` · ${row.endGhadi} घडी ${String(row.endPala).padStart(2, "0")} पला` : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ) : null}
+
       {chart?.lagnaWorking ? (
         <details className="card p-4">
           <summary className="cursor-pointer font-serif text-2xl text-indigo">
@@ -217,6 +271,13 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
             {m.lagna}: {lang === "ne" ? chart.lagnaRashi.ne : `${chart.lagnaRashi.roman} · ${chart.lagnaRashi.en}`} {chart.lagnaDegree.toFixed(2)}°
           </h2>
           <p className="mt-1 text-sm text-muted">{ne ? "खगोलीय लग्न" : "Astronomical ascendant"}: {chart.exactLagna.toFixed(2)}°</p>
+          {chart.lagnaBoundary ? (
+            <p className="mt-2 text-sm leading-6">
+              {ne
+                ? `लग्न राशि सीमा नजिक छ। ${chart.lagnaBoundary.fromNe} बाट ${chart.lagnaBoundary.toNe} मा ज्योतिःसार विधिले ${chart.lagnaBoundary.bookLocal} मा बदलिन्छ। जन्म समय ठ्याक्कै हुनुपर्छ।`
+                : `This lagna is near a rashi boundary. It changes from ${chart.lagnaBoundary.fromRoman} to ${chart.lagnaBoundary.toRoman} at ${chart.lagnaBoundary.bookLocal}. The birth time must be exact.`}
+            </p>
+          ) : null}
           <p className="mt-2 text-muted">
             {m.ayanamsa}: {chart.ayanamsa.toFixed(4)}° · {m.nakshatra}:{" "}
             {lang === "ne" ? chart.moonNakshatra.ne : chart.moonNakshatra.en}, {m.pada} {chart.moonPada} · {m.namakshar}:{" "}

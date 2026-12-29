@@ -71,6 +71,31 @@ test("lagna cycles through all 12 rashis and stays near the exact ascendant", ()
   }
 });
 
+test("Ohio Vrishchik becomes Dhanu at about 6:58 AM on 29 December 2026", () => {
+  const chart = chartFor("etna-oh", "2026-12-29", "07:00");
+  assert.equal(chart.lagnaRashi.roman, "Dhanu");
+  assert.ok(chart.lagnaDegree < 1);
+  assert.ok(chart.lagnaBoundary);
+  assert.equal(chart.lagnaBoundary?.fromRoman, "Vrishchik");
+  assert.equal(chart.lagnaBoundary?.toRoman, "Dhanu");
+  assert.match(chart.lagnaBoundary?.bookLocal ?? "", /29\/12\/2026, 06:5[6-9]/);
+  const later = chartFor("etna-oh", "2026-12-29", "07:30");
+  assert.equal(later.lagnaBoundary, null);
+});
+
+test("the day lagna table covers sunrise to next sunrise in 12 rows", () => {
+  const chart = chartFor("etna-oh", "2026-12-29", "07:00");
+  assert.ok(chart.lagnaTable.length === 12 || chart.lagnaTable.length === 13);
+  assert.equal(new Set(chart.lagnaTable.map((row) => row.rashi)).size, 12);
+  for (let index = 1; index < chart.lagnaTable.length; index += 1) {
+    assert.equal(chart.lagnaTable[index].startUtc, chart.lagnaTable[index - 1].endUtc);
+    assert.equal(chart.lagnaTable[index].rashi, (chart.lagnaTable[index - 1].rashi + 1) % 12);
+  }
+  assert.equal(chart.lagnaTable.filter((row) => row.birth).length, 1);
+  const span = Date.parse(chart.lagnaTable.at(-1)?.endUtc ?? "") - Date.parse(chart.lagnaTable[0].startUtc);
+  assert.ok(span > 23 * 60 * 60 * 1000 && span < 25 * 60 * 60 * 1000);
+});
+
 test("swadeshodaya pala sums to one day for Ohio and Pennsylvania", () => {
   for (const placeId of ["etna-oh", "us-pa"] as const) {
     const pala = swadeshodayaPala(placeById(placeId).latitude, 23.44);

@@ -1,5 +1,5 @@
 import * as Astronomy from "astronomy-engine";
-import { addDays, formatLocal } from "../localtime";
+import { addDays, formatLocal, localDate } from "../localtime";
 import type { Place } from "../places";
 import { RASHIS } from "../rashis";
 import { norm360 } from "./constants";
@@ -32,6 +32,32 @@ export type LagnaWorking = {
   ayanamsa: number;
   lagna: number;
   exactLagna: number;
+};
+
+export type LagnaSpan = {
+  rashi: number;
+  roman: string;
+  ne: string;
+  startUtc: string;
+  endUtc: string;
+  startLocal: string;
+  endLocal: string;
+  startGhadi: number;
+  startPala: number;
+  endGhadi: number;
+  endPala: number;
+  birth: boolean;
+};
+
+export type LagnaBoundary = {
+  fromRashi: number;
+  toRashi: number;
+  fromRoman: string;
+  toRoman: string;
+  fromNe: string;
+  toNe: string;
+  bookLocal: string;
+  exactLocal: string;
 };
 
 function dms(value: number) {
@@ -135,5 +161,88 @@ export function jyotihSaraLagna(when: Date, place: Place, day: string): LagnaWor
     ayanamsa,
     lagna,
     exactLagna: lagnaSidereal(when, place.latitude, place.longitude),
+  };
+}
+
+function bookLagnaAt(when: Date, place: Place) {
+  return jyotihSaraLagna(when, place, localDate(when, place.timeZone)).lagna;
+}
+
+function rashiAt(when: Date, place: Place, exact: boolean) {
+  const lagna = exact ? lagnaSidereal(when, place.latitude, place.longitude) : bookLagnaAt(when, place);
+  return Math.floor(lagna / 30);
+}
+
+function findRashiChange(place: Place, start: Date, end: Date, rashi: number, exact: boolean) {
+  let lo = start.getTime();
+  let hi = end.getTime();
+  for (let i = 0; i < 28; i += 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (rashiAt(new Date(mid), place, exact) === rashi) lo = mid;
+    else hi = mid;
+  }
+  return new Date(hi);
+}
+
+function ghadiParts(sunrise: Date, event: Date) {
+  const totalPala = Math.max(0, Math.floor((event.getTime() - sunrise.getTime()) / 24000));
+  return { ghadi: Math.floor(totalPala / 60), pala: totalPala % 60 };
+}
+
+export function dayLagnaTable(place: Place, day: string, birth: Date): LagnaSpan[] {
+  const sunrise = sunriseAt(place, day);
+  const nextSunrise = sunriseAt(place, addDays(day, 1));
+  const rows: LagnaSpan[] = [];
+  let cursor = sunrise;
+  let rashi = rashiAt(cursor, place, false);
+  while (cursor.getTime() < nextSunrise.getTime() && rows.length < 14) {
+    let probe = new Date(Math.min(cursor.getTime() + 20 * 60 * 1000, nextSunrise.getTime()));
+    while (probe.getTime() < nextSunrise.getTime() && rashiAt(probe, place, false) === rashi) {
+      probe = new Date(Math.min(probe.getTime() + 20 * 60 * 1000, nextSunrise.getTime()));
+    }
+    const end = rashiAt(probe, place, false) === rashi ? nextSunrise : findRashiChange(place, cursor, probe, rashi, false);
+    const startParts = ghadiParts(sunrise, cursor);
+    const endParts = ghadiParts(sunrise, end);
+    rows.push({
+      rashi,
+      roman: RASHIS[rashi].roman,
+      ne: RASHIS[rashi].ne,
+      startUtc: cursor.toISOString(),
+      endUtc: end.toISOString(),
+      startLocal: formatLocal(cursor, place.timeZone),
+      endLocal: formatLocal(end, place.timeZone),
+      startGhadi: startParts.ghadi,
+      startPala: startParts.pala,
+      endGhadi: endParts.ghadi,
+      endPala: endParts.pala,
+      birth: birth.getTime() >= cursor.getTime() && birth.getTime() < end.getTime(),
+    });
+    if (end.getTime() >= nextSunrise.getTime()) break;
+    cursor = end;
+    rashi = (rashi + 1) % 12;
+  }
+  return rows;
+}
+
+export function lagnaBoundary(when: Date, place: Place, lagna: number): LagnaBoundary | null {
+  const degree = lagna % 30;
+  if (degree >= 1 && degree <= 29) return null;
+  const rashi = Math.floor(lagna / 30);
+  const forward = degree > 29;
+  const fromRashi = forward ? rashi : (rashi + 11) % 12;
+  const toRashi = forward ? (rashi + 1) % 12 : rashi;
+  const windowStart = new Date(when.getTime() - 3 * 60 * 60 * 1000);
+  const windowEnd = new Date(when.getTime() + 3 * 60 * 60 * 1000);
+  const bookAt = findRashiChange(place, windowStart, windowEnd, fromRashi, false);
+  const exactAt = findRashiChange(place, windowStart, windowEnd, fromRashi, true);
+  return {
+    fromRashi,
+    toRashi,
+    fromRoman: RASHIS[fromRashi].roman,
+    toRoman: RASHIS[toRashi].roman,
+    fromNe: RASHIS[fromRashi].ne,
+    toNe: RASHIS[toRashi].ne,
+    bookLocal: formatLocal(bookAt, place.timeZone),
+    exactLocal: formatLocal(exactAt, place.timeZone),
   };
 }

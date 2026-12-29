@@ -1,8 +1,8 @@
 import { GRAHA_EN, NAKSHATRAS, PADA_SYLLABLES, PADA_SYLLABLES_NE, nakshatraIndex, padaIndex } from "./constants";
 import { vimshottari } from "./dasha";
-import { grahaPositions, lagnaSidereal, lahiriAyanamsa } from "./ephemeris";
-import { jyotihSaraLagna, type LagnaWorking } from "./jyotih-sara-lagna";
-import { localToUtc as zonedLocalToUtc } from "../localtime";
+import { grahaPositions, lagnaSidereal, lahiriAyanamsa, sunriseAt } from "./ephemeris";
+import { dayLagnaTable, jyotihSaraLagna, lagnaBoundary, type LagnaWorking } from "./jyotih-sara-lagna";
+import { addDays, localToUtc as zonedLocalToUtc } from "../localtime";
 import { RASHIS } from "../rashis";
 import type { Place } from "../places";
 import { buildSaralReport } from "./saral-kundli";
@@ -81,6 +81,8 @@ export function computeKundli(input: BirthInput) {
     lagnaDegree: lagna % 30,
     exactLagna: working?.exactLagna ?? lagna,
     lagnaWorking: working,
+    lagnaBoundary: working && input.place ? lagnaBoundary(when, input.place, lagna) : null,
+    lagnaTable: working && input.place ? dayLagnaTable(input.place, when < sunriseAt(input.place, input.date) ? addDays(input.date, -1) : input.date, when) : [],
     moonNakshatra: NAKSHATRAS[nak],
     moonPada: pada + 1,
     moonSyllable: PADA_SYLLABLES[nak][pada],
