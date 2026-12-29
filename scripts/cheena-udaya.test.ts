@@ -30,6 +30,9 @@ test("Lancaster afternoon Cheena keeps the sunrise nakshatra when it ends after 
   assert.equal(china.dayBirth, true);
   assert.equal(china.varaEn, "Shukravar");
   assert.equal(china.nakshatraEn, "Mrigashira");
+  assert.equal(china.tithiEn, "7");
+  assert.equal(china.yogaEn, "Variyan");
+  assert.equal(china.karanaEn, "Bava");
   assert.equal(china.nakChoice, "tasya");
   assert.equal(china.birthNakshatraEn, "Mrigashira");
   assert.equal(china.padaEn, "4");
@@ -41,10 +44,10 @@ test("Lancaster afternoon Cheena keeps the sunrise nakshatra when it ends after 
 test("Lancaster night birth uses para tithi and nakshatra after the sunrise ones end", () => {
   const china = chinaFor("2026-10-02", "23:30");
   assert.equal(china.dayBirth, false);
-  assert.equal(china.tithiEn, "Saptami");
+  assert.equal(china.tithiEn, "8");
   assert.equal(china.birthTithiEn, "Ashtami");
   assert.equal(china.tithiChoice, "para");
-  assert.equal(china.nakshatraEn, "Mrigashira");
+  assert.equal(china.nakshatraEn, "Ardra");
   assert.equal(china.birthNakshatraEn, "Ardra");
   assert.equal(china.nakChoice, "para");
   assert.equal(china.padaEn, "2");
@@ -70,6 +73,9 @@ test("after-midnight birth stays on the previous sunrise day", () => {
   );
   const text = nepali.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(text, /[0-9]/);
+  assert.match(nepali, /तिथौ <b>८<\/b>/);
+  assert.match(nepali, /नक्षत्रे <b>आर्द्रा<\/b>/);
+  assert.match(nepali, /प्रातोदया इष्टकाल/);
   assert.match(nepali, /पर/);
   assert.match(nepali, /चिनाको दिन <b>२०२६-१०-०२<\/b>/);
   assert.match(nepali, /घडीको मिति <b>२०२६-१०-०३<\/b>/);

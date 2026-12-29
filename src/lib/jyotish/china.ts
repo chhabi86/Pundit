@@ -329,10 +329,19 @@ export function buildChina(input: {
   const nakEndGhati = ghatiFrom(sunrise, nakEnd);
   const yogaEndGhati = ghatiFrom(sunrise, yogaEnd);
   const karanaEndGhati = ghatiFrom(sunrise, karanaEnd);
-  const nextTithiIndex = tithiIndex(new Date(tithiEnd.getTime() + 60000));
-  const nextNakIndex = nakshatraIndex(sunMoon(new Date(nakEnd.getTime() + 60000)).moon);
-  const nextYogaIndex = yogaIndex(new Date(yogaEnd.getTime() + 60000));
-  const nextKaranaIndex = karanaIndex(new Date(karanaEnd.getTime() + 60000));
+  const birthTithiEnd = findEnd(input.when, tithiIndex);
+  const birthNakEnd = findEnd(input.when, (date) => nakshatraIndex(sunMoon(date).moon));
+  const birthYogaEnd = findEnd(input.when, yogaIndex);
+  const birthKaranaEnd = findEnd(input.when, karanaIndex);
+  const birthTithiEndGhati = ghatiFrom(sunrise, birthTithiEnd);
+  const birthNakEndGhati = ghatiFrom(sunrise, birthNakEnd);
+  const birthYogaEndGhati = ghatiFrom(sunrise, birthYogaEnd);
+  const birthKaranaEndGhati = ghatiFrom(sunrise, birthKaranaEnd);
+  const tithiNumber = (index: number) => (index % 15) + 1;
+  const nextBirthTithi = tithiIndex(new Date(birthTithiEnd.getTime() + 60000));
+  const nextBirthNak = nakshatraIndex(sunMoon(new Date(birthNakEnd.getTime() + 60000)).moon);
+  const nextBirthYoga = yogaIndex(new Date(birthYogaEnd.getTime() + 60000));
+  const nextBirthKarana = karanaIndex(new Date(birthKaranaEnd.getTime() + 60000));
   const ghatiNe = (value: { ghati: number; pala: number }) => `${neNum(value.ghati)} घडी ${neNum(String(value.pala).padStart(2, "0"))} पला`;
   const compareNe = (label: string, name: string, end: { ghati: number; pala: number }, result: "para" | "tasya") =>
     `उदय ${label} ${name} ${ghatiNe(end)} सम्म; इष्टकाल ${ghatiNe(ishta)} → ${result === "para" ? "पर" : "तस्य"}`;
@@ -381,25 +390,25 @@ export function buildChina(input: {
     horaEn: input.saral.lagnaHora.en.includes("Sun") ? "Sun" : "Moon",
     lunarMonth: lunar.lunarNe,
     lunarMonthEn: lunar.lunarEn,
-    paksha: tithi < 15 ? "शुक्ल" : "कृष्ण",
-    pakshaEn: tithi < 15 ? "Shukla" : "Krishna",
-    tithi: TITHI_NE[tithi],
-    tithiEn: TITHI_EN[tithi],
-    tithiEnd: tithiEndGhati,
-    tithiEndEn: latinGhati(tithiEndGhati),
-    nextTithi: TITHI_NE[nextTithiIndex],
-    nextTithiEn: TITHI_EN[nextTithiIndex],
+    paksha: birthTithi < 15 ? "शुक्ल" : "कृष्ण",
+    pakshaEn: birthTithi < 15 ? "Shukla" : "Krishna",
+    tithi: neNum(tithiNumber(birthTithi)),
+    tithiEn: String(tithiNumber(birthTithi)),
+    tithiEnd: birthTithiEndGhati,
+    tithiEndEn: latinGhati(birthTithiEndGhati),
+    nextTithi: neNum(tithiNumber(nextBirthTithi)),
+    nextTithiEn: String(tithiNumber(nextBirthTithi)),
     birthTithi: TITHI_NE[birthTithi],
     birthTithiEn: TITHI_EN[birthTithi],
     tithiChoice,
-    tithiCompareNe: compareNe("तिथि", TITHI_NE[tithi], tithiEndGhati, tithiChoice),
-    tithiCompareEn: compareEn("tithi", TITHI_EN[tithi], tithiEndGhati, tithiChoice),
-    nakshatra: NAKSHATRAS[udayaNak].ne,
-    nakshatraEn: NAKSHATRAS[udayaNak].en,
-    nakshatraEnd: nakEndGhati,
-    nakshatraEndEn: latinGhati(nakEndGhati),
-    nextNakshatra: NAKSHATRAS[nextNakIndex].ne,
-    nextNakshatraEn: NAKSHATRAS[nextNakIndex].en,
+    tithiCompareNe: compareNe("तिथि", neNum(tithiNumber(tithi)), tithiEndGhati, tithiChoice),
+    tithiCompareEn: compareEn("tithi", String(tithiNumber(tithi)), tithiEndGhati, tithiChoice),
+    nakshatra: NAKSHATRAS[nak].ne,
+    nakshatraEn: NAKSHATRAS[nak].en,
+    nakshatraEnd: birthNakEndGhati,
+    nakshatraEndEn: latinGhati(birthNakEndGhati),
+    nextNakshatra: NAKSHATRAS[nextBirthNak].ne,
+    nextNakshatraEn: NAKSHATRAS[nextBirthNak].en,
     birthNakshatra: NAKSHATRAS[nak].ne,
     birthNakshatraEn: NAKSHATRAS[nak].en,
     nakChoice,
@@ -411,23 +420,23 @@ export function buildChina(input: {
     bhuktaEn: latinGhati({ ghati: input.saral.bhukta.ghati, pala: Math.round(input.saral.bhukta.pala) }),
     bhogyaEn: latinGhati({ ghati: input.saral.bhogya.ghati, pala: Math.round(input.saral.bhogya.pala) }),
     bhabhogaEn: latinGhati({ ghati: input.saral.bhabhoga.ghati, pala: Math.round(input.saral.bhabhoga.pala) }),
-    yoga: YOGA_NE[yoga],
-    yogaEn: YOGA_EN[yoga],
-    yogaEnd: yogaEndGhati,
-    yogaEndEn: latinGhati(yogaEndGhati),
-    nextYoga: YOGA_NE[nextYogaIndex],
-    nextYogaEn: YOGA_EN[nextYogaIndex],
+    yoga: YOGA_NE[birthYoga],
+    yogaEn: YOGA_EN[birthYoga],
+    yogaEnd: birthYogaEndGhati,
+    yogaEndEn: latinGhati(birthYogaEndGhati),
+    nextYoga: YOGA_NE[nextBirthYoga],
+    nextYogaEn: YOGA_EN[nextBirthYoga],
     birthYoga: YOGA_NE[birthYoga],
     birthYogaEn: YOGA_EN[birthYoga],
     yogaChoice,
     yogaCompareNe: compareNe("योग", YOGA_NE[yoga], yogaEndGhati, yogaChoice),
     yogaCompareEn: compareEn("yoga", YOGA_EN[yoga], yogaEndGhati, yogaChoice),
-    karana: karanaNe(karana),
-    karanaEn: karanaEn(karana),
-    karanaEnd: karanaEndGhati,
-    karanaEndEn: latinGhati(karanaEndGhati),
-    nextKarana: karanaNe(nextKaranaIndex),
-    nextKaranaEn: karanaEn(nextKaranaIndex),
+    karana: karanaNe(birthKarana),
+    karanaEn: karanaEn(birthKarana),
+    karanaEnd: birthKaranaEndGhati,
+    karanaEndEn: latinGhati(birthKaranaEndGhati),
+    nextKarana: karanaNe(nextBirthKarana),
+    nextKaranaEn: karanaEn(nextBirthKarana),
     birthKarana: karanaNe(birthKarana),
     birthKaranaEn: karanaEn(birthKarana),
     karanaChoice,
