@@ -35,11 +35,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: apiError(lang, "errorRate") }, { status: 429 });
   }
 
+  const id = randomUUID();
   await sql(
     `insert into questions (id, name, email, phone, birth_date, birth_time, birth_place, question, status)
      values ($1, $2, $3, $4, $5, $6, $7, $8, 'new')`,
-    [randomUUID(), name, email || null, phone || null, birthDate || null, birthTime || null, birthPlace || null, question],
+    [id, name, email || null, phone || null, birthDate || null, birthTime || null, birthPlace || null, question],
   );
   await recordSubmission(ipHash, "question");
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true,
+    kind: "ask",
+    id,
+    summary: {
+      name,
+      email: email || "",
+      phone: phone || "",
+      subject: "Ask a question",
+      question,
+      date: birthDate || "",
+      birth_time: birthTime || "",
+      birth_place: birthPlace || "",
+    },
+  });
 }

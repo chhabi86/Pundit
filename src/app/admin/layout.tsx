@@ -31,6 +31,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const links = [
     ["/admin", "Overview"],
     ["/admin/questions", "Questions"],
+    ["/admin/contact", "Contact"],
     ["/admin/appointments", "Appointments"],
     ["/admin/jyotish", "Jyotish"],
     ["/admin/pandits", "Pandits"],

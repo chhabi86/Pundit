@@ -85,6 +85,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: apiError(lang, "errorRate") }, { status: 429 });
   }
 
+  const id = randomUUID();
   await sql(
     `insert into appointments (
       id, name, email, phone, birth_date, birth_time, birth_place,
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
       jyotish_id, visit_mode, client_place_id, quoted_fee, commission_percent, commission_amount
     ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'requested',$15,$16,$17,$18,$19,$20)`,
     [
-      randomUUID(),
+      id,
       name,
       email || null,
       phone || null,
@@ -118,6 +119,19 @@ export async function POST(request: Request) {
   await recordSubmission(ipHash, "appointment");
   return NextResponse.json({
     ok: true,
+    kind: "book",
+    id,
     jyotish: { name: profile?.name || "Mandav Panchang", address: profile?.address || "" },
+    summary: {
+      name,
+      email: email || "",
+      phone: phone || "",
+      subject: consultationType,
+      question: notes || "",
+      date: preferredDate,
+      time: preferredTime,
+      visit_mode: visitMode,
+      jyotish: profile?.name || "Mandav Panchang",
+    },
   });
 }

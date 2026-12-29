@@ -57,13 +57,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: apiError(lang, "errorRate") }, { status: 429 });
   }
 
+  const id = randomUUID();
   await sql(
     `insert into pandit_bookings (
       id, name, email, phone, ritual, visit_mode, client_place_id, pandit_id,
       preferred_date, preferred_time, notes, status, quoted_fee, commission_percent, commission_amount
     ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'requested',$12,$13,$14)`,
     [
-      randomUUID(),
+      id,
       name,
       email || null,
       phone || null,
@@ -80,5 +81,21 @@ export async function POST(request: Request) {
     ],
   );
   await recordSubmission(ipHash, "pandit-booking");
-  return NextResponse.json({ ok: true, pandit: { name: profile?.name || "Mandav Panchang", address: profile?.address || "" } });
+  return NextResponse.json({
+    ok: true,
+    kind: "book-pandit",
+    id,
+    pandit: { name: profile?.name || "Mandav Panchang", address: profile?.address || "" },
+    summary: {
+      name,
+      email: email || "",
+      phone: phone || "",
+      subject: ritual,
+      question: notes || "",
+      date: preferredDate,
+      time: preferredTime,
+      visit_mode: visitMode,
+      pandit: profile?.name || "Mandav Panchang",
+    },
+  });
 }
