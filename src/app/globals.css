@@ -92,10 +92,6 @@ a { color: inherit; }
   outline-color: #fff8ee;
 }
 
-.home-hero .hero-card :focus-visible {
-  outline-color: #7a4b08;
-}
-
 .skip-link {
   position: absolute;
   left: 1rem;
@@ -683,7 +679,7 @@ a { color: inherit; }
   text-transform: uppercase;
 }
 
-.hero-lead { margin-top: 1.1rem; max-width: 36rem; font-size: 1.12rem; line-height: 1.7; color: #fff4e4; }
+.hero-lead { margin-top: 1.1rem; max-width: 42rem; font-size: 1.12rem; line-height: 1.7; color: #fff4e4; }
 
 .btn-hero {
   background: transparent;
@@ -691,18 +687,7 @@ a { color: inherit; }
   color: #fff8f1;
 }
 
-.hero-card { position: relative; color: var(--ink); }
 .text-gold { color: #7a4b08; }
-.hero-card .text-gold { color: #7a4b08; }
-.hero-mandala {
-  position: absolute;
-  right: -1.5rem;
-  top: -1.5rem;
-  width: 9rem;
-  height: 9rem;
-  opacity: 0.35;
-  pointer-events: none;
-}
 
 .page-banner {
   margin-bottom: 1rem;

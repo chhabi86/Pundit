@@ -27,10 +27,6 @@ export default async function ContactPage() {
         <p>
           <strong>{t(lang, "addressLabel")}:</strong> {lang === "ne" ? profile.address_ne : profile.address_en}
         </p>
-        <p>
-          <strong>{t(lang, "hours")}:</strong> {lang === "ne" ? profile.hours_ne : profile.hours_en}
-        </p>
-        {profile.is_sample ? <p className="mt-3 text-sm text-muted">{t(lang, "sampleNotice")}</p> : null}
       </div>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link className="btn btn-primary" href="/ask">

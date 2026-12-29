@@ -162,7 +162,7 @@ test("dark surfaces keep a light keyboard focus outline", () => {
   assert.match(css, /:focus-visible \{\s*outline: 2px solid #7a4b08;/);
   assert.match(css, /\.home-hero :focus-visible,[\s\S]*outline-color: #fff8ee;/);
   assert.match(css, /\.site-footer :focus-visible/);
-  assert.match(css, /\.home-hero \.hero-card :focus-visible \{\s*outline-color: #7a4b08;/);
+  assert.doesNotMatch(css, /\.hero-card/);
   assert.doesNotMatch(css, /\.btn-primary:focus-visible/);
   assert.doesNotMatch(css, /\.skip-link:focus-visible/);
   assert.doesNotMatch(css, /\.nav-bilingual-link\.is-active:focus-visible/);

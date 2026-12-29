@@ -5,6 +5,17 @@ import { t } from "@/lib/i18n";
 import { getProfile } from "@/lib/profile";
 import { pageMetadata } from "@/lib/seo";
 
+function publicAbout(text: string) {
+  return text
+    .replaceAll("Chhabi Sharma", "Mandav Panchang")
+    .replaceAll("छवि शर्मा", "माण्डव पञ्चाङ्ग")
+    .replaceAll(" This biography is sample text and can be replaced from the admin area.", "")
+    .replaceAll("This biography is sample text and can be replaced from the admin area.", "")
+    .replaceAll(" यो परिचय नमूना पाठ हो र प्रशासन क्षेत्रबाट फेर्न सकिन्छ।", "")
+    .replaceAll("यो परिचय नमूना पाठ हो र प्रशासन क्षेत्रबाट फेर्न सकिन्छ।", "")
+    .trim();
+}
+
 export function generateMetadata() {
   return pageMetadata("/about");
 }
@@ -17,7 +28,7 @@ export default async function AboutPage() {
       <PageBanner title={t(lang, "aboutTitle")} lead={t(lang, "aboutLead")} />
       <article className="card mt-8 max-w-3xl p-6 leading-8">
         <h2 className="font-serif text-3xl text-indigo">{lang === "ne" ? "माण्डव पञ्चाङ्ग" : "Mandav Panchang"}</h2>
-        <p className="mt-4 whitespace-pre-wrap">{(lang === "ne" ? profile.about_ne : profile.about_en).replaceAll("Chhabi Sharma", "Mandav Panchang").replaceAll("छवि शर्मा", "माण्डव पञ्चाङ्ग")}</p>
+        <p className="mt-4 whitespace-pre-wrap">{publicAbout(lang === "ne" ? profile.about_ne : profile.about_en)}</p>
         <p className="mt-4">
           <ContactLink kind="phone" value={profile.phone} />
         </p>
@@ -25,7 +36,6 @@ export default async function AboutPage() {
           <ContactLink kind="email" value={profile.email} />
         </p>
         <p>{lang === "ne" ? profile.address_ne : profile.address_en}</p>
-        {profile.is_sample ? <p className="mt-4 text-sm text-muted">{t(lang, "sampleNotice")}</p> : null}
       </article>
     </section>
   );
