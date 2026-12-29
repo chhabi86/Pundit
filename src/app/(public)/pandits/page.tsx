@@ -7,7 +7,7 @@ import { getPlace } from "@/lib/place";
 
 export const metadata: Metadata = {
   title: "Pandits",
-  description: "Find approved pandits and nearby temple priest services, or ask BajgainJotish to match a local pandit.",
+  description: "Find approved pandits and nearby temple priest services, or ask MandavPanchang to match a local pandit.",
 };
 
 export default async function PanditsPage() {

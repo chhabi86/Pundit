@@ -32,7 +32,7 @@ type OsmElement = {
   tags?: Record<string, string>;
 };
 
-const USER_AGENT = "BajgainJotish/1.0 (temple search; https://bajgain-jotish.apps.grok.bot)";
+const USER_AGENT = "MandavPanchang/1.0 (temple search; https://bajgain-jotish.apps.grok.bot)";
 const CACHE_MS = 18 * 60 * 60 * 1000;
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",

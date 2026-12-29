@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PlacePicker } from "./PlacePicker";
-import type { Lang } from "@/lib/site";
+import { SITE_NAME, SITE_NAME_NE, type Lang } from "@/lib/site";
 
 type Nav = { href: string; ne: string; en: string }[];
 
@@ -46,7 +46,7 @@ export function Header({
     <header className="site-header sticky top-0 z-30">
       <div className="site-ornament" aria-hidden="true" />
       <div className="shell flex items-center gap-2 py-2 lg:py-3">
-        <Link href="/" className="mr-auto min-w-0 no-underline" aria-label="BajgainJotish (बजगाईँ ज्योतिष)">
+        <Link href="/" className="mr-auto min-w-0 no-underline" aria-label={`${SITE_NAME} (${SITE_NAME_NE})`}>
           <Logo />
         </Link>
         <div className="hidden min-w-0 items-center gap-2 lg:flex">

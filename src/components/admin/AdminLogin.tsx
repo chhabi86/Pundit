@@ -28,7 +28,7 @@ export function AdminLogin() {
 
   return (
     <form className="card mx-auto mt-16 max-w-md p-6" onSubmit={onSubmit}>
-      <h1 className="font-serif text-3xl text-indigo">BajgainJotish admin</h1>
+      <h1 className="font-serif text-3xl text-indigo">MandavPanchang admin</h1>
       <p className="mt-2 text-sm leading-6 text-muted">
         Admin access is limited to the owner. Enter the admin access key from App Secrets.
       </p>

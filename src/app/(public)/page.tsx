@@ -41,7 +41,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ProfessionalService",
-            name: "BajgainJotish",
+            name: "MandavPanchang",
             description:
               "Find a local Jyotish or pandit, read the Nepali patro and daily rashifal, and ask a question.",
             address: {

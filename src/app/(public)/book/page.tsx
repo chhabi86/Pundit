@@ -7,7 +7,7 @@ import { getPlace } from "@/lib/place";
 
 export const metadata: Metadata = {
   title: "Book a Jyotish",
-  description: "Book a local Jyotish through BajgainJotish for an in-person visit or an online sitting.",
+  description: "Book a local Jyotish through MandavPanchang for an in-person visit or an online sitting.",
 };
 
 export default async function BookPage({ searchParams }: { searchParams: Promise<{ jyotish?: string; match?: string; place?: string }> }) {

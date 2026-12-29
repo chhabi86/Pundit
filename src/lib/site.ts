@@ -1,5 +1,5 @@
-export const SITE_NAME = "BajgainJotish";
-export const SITE_NAME_NE = "बजगाईँ ज्योतिष";
+export const SITE_NAME = "MandavPanchang";
+export const SITE_NAME_NE = "माण्डव पञ्चाङ्ग";
 export const ASTROLOGER_NAME = "Chhabi Sharma";
 export const LANG_COOKIE = "bajgain_lang";
 export const ADMIN_COOKIE = "bajgain_admin";

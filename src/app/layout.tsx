@@ -26,8 +26,12 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "BajgainJotish connects visitors with a local Jyotish or pandit, shows nearby Hindu temples, and publishes the Nepali patro and daily rashifal. Ask a question or book an in-person or online visit.",
+    "MandavPanchang connects visitors with a local Jyotish or pandit, shows nearby Hindu temples, and publishes the Nepali patro and daily rashifal. Ask a question or book an in-person or online visit.",
   applicationName: SITE_NAME,
+  openGraph: {
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+  },
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -35,7 +39,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={lang} data-scroll-behavior="smooth">
       <head>
-        <meta property="og:title" content="BajgainJotish" />
+        <meta property="og:title" content={SITE_NAME} />
+        <meta property="og:site_name" content={SITE_NAME} />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />

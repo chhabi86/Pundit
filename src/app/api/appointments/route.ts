@@ -118,6 +118,6 @@ export async function POST(request: Request) {
   await recordSubmission(ipHash, "appointment");
   return NextResponse.json({
     ok: true,
-    jyotish: { name: profile?.name || "BajgainJotish", address: profile?.address || "" },
+    jyotish: { name: profile?.name || "MandavPanchang", address: profile?.address || "" },
   });
 }

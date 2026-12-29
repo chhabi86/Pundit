@@ -7,7 +7,7 @@ import { getPlace } from "@/lib/place";
 
 export const metadata: Metadata = {
   title: "Jyotish directory",
-  description: "Find approved Jyotish and nearby Hindu temples, or ask BajgainJotish to match a local Jyotish.",
+  description: "Find approved Jyotish and nearby Hindu temples, or ask MandavPanchang to match a local Jyotish.",
 };
 
 export default async function JyotishDirectoryPage() {

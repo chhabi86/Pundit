@@ -1,6 +1,6 @@
-# BajgainJotish
+# MandavPanchang
 
-BajgainJotish is a Vedic astrology site for Chhabi Sharma. The practice address is 112 Princess Street, Etna, Ohio. Visitors can read the Nepali patro and daily rashifal, ask a question, find a nearby Hindu temple, and request a Jyotish or pandit. BajgainJotish matches the request with a local practitioner and confirms the next step. There is no public booking fee.
+MandavPanchang is a Vedic astrology site for Chhabi Sharma. The practice address is 112 Princess Street, Etna, Ohio. Visitors can read the Nepali patro and daily rashifal, ask a question, find a nearby Hindu temple, and request a Jyotish or pandit. MandavPanchang matches the request with a local practitioner and confirms the next step. There is no public booking fee.
 
 The default location is Ohio, United States, America/New_York. Visitors can change country and state, province, or dzongkhag, including all 20 districts of Bhutan; the choice is remembered. English is the default language on a fresh visit, and Nepali can be switched on. The public pages are translated. Admin stays in English.
 

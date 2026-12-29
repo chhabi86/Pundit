@@ -9,7 +9,7 @@ insert into site_profile (
   'Chhabi Sharma is a Vedic astrologer. Consultations are prepared from the birth chart, the running dasha, and the question brought to the sitting. The practice offers horoscope readings, written kundli, compatibility matching, and a daily rashifal for all twelve rashis. This biography is sample text and can be replaced from the admin area.',
   'छवि शर्मा वैदिक ज्योतिषी हुनुहुन्छ। परामर्श जन्म कुण्डली, चलिरहेको दशा र बैठकमा ल्याइएको प्रश्नबाट तयार हुन्छ। अभ्यासमा कुण्डली हेराइ, लिखित कुण्डली, गुण मिलान र बाह्रै राशिको दैनिक राशिफल उपलब्ध छ। यो परिचय नमूना पाठ हो र प्रशासन क्षेत्रबाट फेर्न सकिन्छ।',
   '+977-9800000000',
-  'consult@bajgainjotish.example',
+  'consult@mandavpanchang.example',
   '112 Princess Street, Etna, Ohio',
   '११२ प्रिन्सेस स्ट्रिट, एटना, ओहायो',
   'Sunday to Friday, 10:00 to 17:00 Eastern time',
