@@ -64,50 +64,29 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         }}
       />
       <section className="home-hero">
-        <div className="shell grid items-center gap-10 py-12 md:grid-cols-[1.15fr_0.85fr] md:py-16">
-        <div>
-          <p className="hero-kicker">{t(lang, "heroKicker")}</p>
-          <h1>{t(lang, "heroTitle")}</h1>
-          <p className="hero-lead">{t(lang, "heroLead")}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link className="btn btn-saffron" href="/ask">
-              {t(lang, "ctaAsk")}
-            </Link>
-            <Link className="btn btn-gold" href="/book">
-              {t(lang, "ctaBook")}
-            </Link>
-            <Link className="btn btn-hero" href="/rashifal">
-              {t(lang, "ctaRashifal")}
-            </Link>
-            <Link className="btn btn-hero" href="/pandits">
-              {t(lang, "navPandits")}
-            </Link>
-            <Link className="btn btn-hero" href="/temples">
-              {t(lang, "navTemples")}
-            </Link>
+        <div className="shell py-12 md:py-16">
+          <div className="max-w-3xl">
+            <p className="hero-kicker">{t(lang, "heroKicker")}</p>
+            <h1>{t(lang, "heroTitle")}</h1>
+            <p className="hero-lead">{t(lang, "heroLead")}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link className="btn btn-saffron" href="/ask">
+                {t(lang, "ctaAsk")}
+              </Link>
+              <Link className="btn btn-gold" href="/book">
+                {t(lang, "ctaBook")}
+              </Link>
+              <Link className="btn btn-hero" href="/rashifal">
+                {t(lang, "ctaRashifal")}
+              </Link>
+              <Link className="btn btn-hero" href="/pandits">
+                {t(lang, "navPandits")}
+              </Link>
+              <Link className="btn btn-hero" href="/temples">
+                {t(lang, "navTemples")}
+              </Link>
+            </div>
           </div>
-        </div>
-        <div className="card hero-card mandala relative overflow-hidden p-7">
-          <svg className="hero-mandala" viewBox="0 0 200 200" aria-hidden="true">
-            <circle cx="100" cy="100" r="78" fill="none" stroke="#fde68a" strokeWidth="1.2" />
-            <circle cx="100" cy="100" r="58" fill="none" stroke="#f59e0b" strokeWidth="1" />
-            <circle cx="100" cy="100" r="28" fill="none" stroke="#fde68a" strokeWidth="1.2" />
-            <path d="M100 12v28M100 160v28M12 100h28M160 100h28M38 38l20 20M142 142l20 20M162 38l-20 20M58 142l-20 20" stroke="#fde68a" strokeWidth="1.2" />
-          </svg>
-          <h2 className="mt-2 font-serif text-3xl text-indigo">{lang === "ne" ? "माण्डव पञ्चाङ्ग" : "Mandav Panchang"}</h2>
-          <p className="mt-3 leading-7 text-muted">{lang === "ne" ? profile.tagline_ne : profile.tagline_en}</p>
-          <dl className="mt-6 grid gap-2 text-sm">
-            <div>
-              <dt className="font-semibold">{t(lang, "hours")}</dt>
-              <dd>{lang === "ne" ? profile.hours_ne : profile.hours_en}</dd>
-            </div>
-            <div>
-              <dt className="font-semibold">{t(lang, "addressLabel")}</dt>
-              <dd>{lang === "ne" ? profile.address_ne : profile.address_en}</dd>
-            </div>
-          </dl>
-          {profile.is_sample ? <p className="mt-4 text-sm text-muted">{t(lang, "sampleNotice")}</p> : null}
-        </div>
         </div>
       </section>
 

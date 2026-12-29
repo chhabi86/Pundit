@@ -136,7 +136,6 @@ export function PatroCalendar({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className={`font-serif text-indigo ${sidebar || basePath === "/patro" ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
-          <p className="mt-1 text-sm leading-5 text-muted">{t(lang, "patroLead")}</p>
           <p className="mt-1 text-sm text-muted">
             {placeLabel(place, lang)} · {place.timeZone}
           </p>
