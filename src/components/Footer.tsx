@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactLink } from "./ContactLink";
 import { Logo } from "./Logo";
 import { SITE_NAME } from "@/lib/site";
 import type { SiteProfile } from "@/lib/profile";
@@ -30,8 +31,8 @@ export function Footer({
         <div className="text-sm leading-7">
           <p className="font-semibold">{contact}</p>
           <p>{profile.astrologer_name}</p>
-          {profile.phone ? <p>{profile.phone}</p> : null}
-          {profile.email ? <p>{profile.email}</p> : null}
+          {profile.phone ? <p><ContactLink kind="phone" value={profile.phone} /></p> : null}
+          {profile.email ? <p><ContactLink kind="email" value={profile.email} /></p> : null}
           {address ? <p>{address}</p> : null}
           <p className="mt-3">
             <Link href="/admin">

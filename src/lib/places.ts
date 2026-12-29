@@ -10,7 +10,7 @@ export type Place = {
   timeZone: string;
 };
 
-/** Practice location. Coordinates are for 112 Princess Street, Etna, Ohio. */
+/** Practice location. Coordinates are for 112 Princess St, Etna, Ohio 43062. */
 export const DEFAULT_PLACE_ID = "etna-oh";
 
 export const PLACES: Place[] = [

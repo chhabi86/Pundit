@@ -49,11 +49,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             name: "MandavPanchang",
             description:
               "Find a local Jyotish or pandit, read the Nepali patro and daily rashifal, and ask a question.",
+            email: profile.email,
+            telephone: profile.phone.replace(/[^\d+]/g, ""),
             address: {
               "@type": "PostalAddress",
-              streetAddress: "112 Princess Street",
+              streetAddress: "112 Princess St",
               addressLocality: "Etna",
               addressRegion: "Ohio",
+              postalCode: "43062",
               addressCountry: "US",
             },
           }),
