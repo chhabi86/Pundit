@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactLink } from "@/components/ContactLink";
 import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -18,10 +19,10 @@ export default async function ContactPage() {
       <div className="card mt-8 max-w-xl p-6 leading-8">
         <p className="font-serif text-3xl text-indigo">{profile.astrologer_name}</p>
         <p>
-          <strong>{t(lang, "phoneLabel")}:</strong> {profile.phone || "—"}
+          <strong>{t(lang, "phoneLabel")}:</strong> <ContactLink kind="phone" value={profile.phone} />
         </p>
         <p>
-          <strong>{t(lang, "emailLabel")}:</strong> {profile.email || "—"}
+          <strong>{t(lang, "emailLabel")}:</strong> <ContactLink kind="email" value={profile.email} />
         </p>
         <p>
           <strong>{t(lang, "addressLabel")}:</strong> {lang === "ne" ? profile.address_ne : profile.address_en}
