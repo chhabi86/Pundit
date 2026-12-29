@@ -204,6 +204,16 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
       description: "माण्डव पञ्चाङ्गबाट प्रत्यक्ष वा अनलाइन बैठकका लागि स्थानीय ज्योतिष बुक गर्नुहोस्, र कुण्डलीका लागि जन्म विवरण दिनुहोस्।",
     },
   },
+  "/privacy": {
+    en: {
+      title: "Privacy Policy – Mandav Panchang",
+      description: "Mandav Panchang privacy policy for the website and the iPhone and Android apps, including location, notifications, and contact details.",
+    },
+    ne: {
+      title: "गोपनीयता नीति – माण्डव पञ्चाङ्ग",
+      description: "माण्डव पञ्चाङ्गको वेबसाइट र मोबाइल एपको गोपनीयता नीति: स्थान, सूचना र सम्पर्क विवरण।",
+    },
+  },
   "/about": {
     en: {
       title: "About – Mandav Panchang",

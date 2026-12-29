@@ -1,5 +1,6 @@
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { NativeBridge } from "@/components/NativeBridge";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
@@ -46,6 +47,7 @@ export default async function PublicLayout({ children }: { children: React.React
         placeId={place.id}
         placeLabel={t(lang, "placeLabel")}
       />
+      <NativeBridge lang={lang} />
       <main id="content">{children}</main>
       <Footer
         lang={lang}

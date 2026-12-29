@@ -37,6 +37,9 @@ export function Footer({
           <p className="mt-3">
             <Link href="/register">{lang === "ne" ? "पण्डित, ज्योतिष र मन्दिर दर्ता" : "Register a pandit, Jyotish, or temple"}</Link>
           </p>
+          <p>
+            <Link href="/privacy">{lang === "ne" ? "गोपनीयता नीति" : "Privacy policy"}</Link>
+          </p>
           <p className="mt-3">
             <Link href="/admin">
               {adminLink}
