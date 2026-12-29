@@ -23,12 +23,18 @@ const SWATCH: Record<string, string> = {
   grey: "#6b7280", gold: "#c9972c",
 };
 import { formatGregorian } from "@/lib/patro-day";
-import { pageSeo } from "@/lib/site";
+import { brandName, pageMetadata } from "@/lib/seo";
 import { isDate } from "@/lib/validate";
 
 export async function generateMetadata({ params }: { params: Promise<{ date: string }> }): Promise<Metadata> {
   const { date } = await params;
-  return { ...pageSeo(`/rashifal/${date}`), title: "Rashifal archive" };
+  const lang = await getLang();
+  const brand = brandName(lang);
+  const title = lang === "ne" ? `${date} को राशिफल – ${brand}` : `Rashifal for ${date} – ${brand}`;
+  const description = lang === "ne"
+    ? `${brand} मा ${date} को दैनिक राशिफल।`
+    : `${brand} daily rashifal for ${date}.`;
+  return pageMetadata(`/rashifal/${date}`, { title, description });
 }
 
 export default async function RashifalDayPage({ params }: { params: Promise<{ date: string }> }) {

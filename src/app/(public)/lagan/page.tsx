@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { LaganMonth } from "@/components/LaganMonth";
 import { LaganPersonalForm } from "@/components/LaganPersonalForm";
 import { birthChart, birthDetailsSubmitted, readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
@@ -8,12 +7,15 @@ import { getLang } from "@/lib/lang";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
 import { adToBs } from "@/lib/jyotish/sambat";
+import { nowInZone } from "@/lib/localtime";
 import { getPlace } from "@/lib/place";
 import { AD_TABLE_END, AD_TABLE_START, patroDayFromParams } from "@/lib/patro-day";
 import { placeLabel } from "@/lib/places";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { ...pageSeo("/lagan"), title: "Lagan & Sait" };
+export function generateMetadata() {
+  return pageMetadata("/lagan");
+}
 
 export default async function LaganPage({
   searchParams,
@@ -24,6 +26,7 @@ export default async function LaganPage({
   const place = await getPlace();
   const params = await searchParams;
   const day = patroDayFromParams(params, vedicDay(place));
+  const now = nowInZone(place.timeZone);
   const bs = adToBs(day);
   const ne = lang === "ne";
   const pasniBirth = readBirth(params, "pasni");
@@ -67,7 +70,7 @@ export default async function LaganPage({
         <PatroJump lang={lang} year={ne ? bs.year : Number(day.slice(0, 4))} month={ne ? bs.month : Number(day.slice(5, 7))} basePath="/lagan" startYear={ne ? BS_START_YEAR : Number(AD_TABLE_START.slice(0, 4))} endYear={ne ? BS_END_YEAR : Number(AD_TABLE_END.slice(0, 4))} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "adYear" && key !== "adMonth" && key !== "day") as [string, string][]).toString()} />
       </div>
       <div className="mt-4">
-        <LaganPersonalForm lang={lang} year={ne ? bs.year : Number(day.slice(0, 4))} month={ne ? bs.month : Number(day.slice(5, 7))} day={day} values={params} />
+        <LaganPersonalForm key={place.id} lang={lang} year={ne ? bs.year : Number(day.slice(0, 4))} month={ne ? bs.month : Number(day.slice(5, 7))} day={day} values={params} defaultDate={now.date} defaultTime={now.time} />
       </div>
       <div className="mt-6">
         <LaganMonth lang={lang} place={place} day={day} personal={personal} invalidPersonal={invalidPersonal} />

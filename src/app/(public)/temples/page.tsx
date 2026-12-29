@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
 import { PageBanner } from "@/components/PageBanner";
 import { TempleSearch } from "@/components/TempleSearch";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { ...pageSeo("/temples"),
-  title: "Hindu temples nearby",
-  description: "Search for real Hindu temples near your selected state or province, with address, distance, and map links.",
-};
+export function generateMetadata() {
+  return pageMetadata("/temples");
+}
 
 export default async function TemplesPage() {
   const lang = await getLang();

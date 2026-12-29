@@ -1,14 +1,16 @@
-import type { Metadata } from "next";
 import { KundliForm } from "@/components/KundliForm";
 import { PageBanner } from "@/components/PageBanner";
 import { birthPlaceFromId } from "@/lib/birth-place";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { nowInZone } from "@/lib/localtime";
 import { getPlace } from "@/lib/place";
 import { computeKundli } from "@/lib/jyotish/chart";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { ...pageSeo("/kundli"), title: "Kundli" };
+export function generateMetadata() {
+  return pageMetadata("/kundli");
+}
 
 const SAMPLE_DATE = "1994-04-14";
 const SAMPLE_TIME = "06:30";
@@ -33,12 +35,13 @@ function sampleChina() {
 export default async function KundliPage() {
   const lang = await getLang();
   const place = await getPlace();
+  const now = nowInZone(place.timeZone);
   const sample = sampleChina();
   return (
     <section className="shell py-12">
       <PageBanner title={t(lang, "kundliTitle")} lead={t(lang, "kundliLead")} />
       <div className="mt-8">
-        <KundliForm lang={lang} placeId={place.id} sampleChina={sample} />
+        <KundliForm key={place.id} lang={lang} placeId={place.id} sampleChina={sample} defaultDate={now.date} defaultTime={now.time} />
       </div>
     </section>
   );

@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { JoinForm } from "@/components/JoinForm";
 import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { ...pageSeo("/jyotish/join"), title: "Register as a Jyotish" };
+export function generateMetadata() {
+  return pageMetadata("/jyotish/join");
+}
 
 export default async function JoinPage() {
   const lang = await getLang();

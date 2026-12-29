@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getProfile } from "@/lib/profile";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { ...pageSeo("/contact"), title: "Contact" };
+export function generateMetadata() {
+  return pageMetadata("/contact");
+}
 
 export default async function ContactPage() {
   const lang = await getLang();

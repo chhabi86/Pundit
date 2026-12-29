@@ -1,9 +1,21 @@
+import type { Metadata } from "next";
 import { sql } from "@/lib/db";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
+import { brandName } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const brand = brandName(lang);
+  return {
+    title: { absolute: lang === "ne" ? `व्यक्तिगत राशिफल – ${brand}` : `Personal horoscope – ${brand}` },
+    description: lang === "ne" ? `${brand} को निजी राशिफल पृष्ठ।` : `A private horoscope page from ${brand}.`,
+    robots: { index: false, follow: false },
+  };
+}
 
 export default async function HoroscopePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

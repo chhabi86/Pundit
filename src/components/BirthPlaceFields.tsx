@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { messages } from "@/lib/i18n";
 import { countriesInOrder, PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -9,10 +9,12 @@ export function BirthPlaceFields({
   lang,
   placeId,
   prefix,
+  onPlaceChange,
 }: {
   lang: Lang;
   placeId: string;
   prefix: string;
+  onPlaceChange?: (placeId: string) => void;
 }) {
   const m = messages(lang);
   const start = PLACES.find((place) => place.id === placeId) ?? PLACES[0];
@@ -35,7 +37,10 @@ export function BirthPlaceFields({
                 ? PLACES.find((place) => place.id === "etna-oh")
                 : PLACES.find((place) => place.country === nextCountry);
             setCountry(nextCountry);
-            if (next) setSelectedId(next.id);
+            if (next) {
+              setSelectedId(next.id);
+              onPlaceChange?.(next.id);
+            }
           }}
         >
           {countries.map((item) => {
@@ -54,7 +59,10 @@ export function BirthPlaceFields({
           id={`${prefix}_place`}
           name={`${prefix}_place`}
           value={selectedId}
-          onChange={(event) => setSelectedId(event.target.value)}
+          onChange={(event) => {
+            setSelectedId(event.target.value);
+            onPlaceChange?.(event.target.value);
+          }}
           required
         >
           {places.map((place) => (

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { Logo } from "@/components/Logo";
@@ -5,6 +6,11 @@ import { getAdminAccess } from "@/lib/admin-auth";
 import { SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Admin – MandavPanchang" },
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const access = await getAdminAccess();

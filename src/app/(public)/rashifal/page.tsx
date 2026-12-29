@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -11,7 +10,7 @@ import { RASHI_COLOR } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { PageBanner } from "@/components/PageBanner";
 import { formatGregorian } from "@/lib/patro-day";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
 const ELEMENT: Record<string, string> = {
   mesh: "fire", singh: "fire", dhanu: "fire",
@@ -25,7 +24,9 @@ const SWATCH: Record<string, string> = {
   grey: "#6b7280", gold: "#c9972c",
 };
 
-export const metadata: Metadata = { ...pageSeo("/rashifal"), title: "Daily rashifal" };
+export function generateMetadata() {
+  return pageMetadata("/rashifal");
+}
 
 export default async function RashifalPage() {
   const lang = await getLang();

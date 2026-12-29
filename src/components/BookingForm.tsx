@@ -14,10 +14,14 @@ export function BookingForm({
   lang,
   placeId,
   initialJyotishId,
+  defaultDate,
+  defaultTime,
 }: {
   lang: Lang;
   placeId: string;
   initialJyotishId?: string;
+  defaultDate: string;
+  defaultTime: string;
 }) {
   const m = messages(lang);
   const start = PLACES.find((place) => place.id === placeId) ?? PLACES[0];
@@ -28,7 +32,7 @@ export function BookingForm({
   const [jyotishId, setJyotishId] = useState(initialJyotishId ?? "");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(defaultDate);
   const [slots, setSlots] = useState<string[]>([]);
   const [slotState, setSlotState] = useState<"idle" | "loading" | "ready">("idle");
   const [time, setTime] = useState("");
@@ -310,13 +314,13 @@ export function BookingForm({
       <div className="grid gap-4 md:grid-cols-3">
         <div className="field">
           <label htmlFor="birth_date">{m.birthDate}</label>
-          <input id="birth_date" name="birth_date" type="date" required />
+          <input id="birth_date" name="birth_date" type="date" required defaultValue={defaultDate} />
         </div>
         <div className="field">
           <label htmlFor="birth_time">
             {m.birthTime} <span className="hint">({m.optional})</span>
           </label>
-          <input id="birth_time" name="birth_time" type="time" />
+          <input id="birth_time" name="birth_time" type="time" defaultValue={defaultTime} />
         </div>
         <div className="field">
           <label htmlFor="birth_city">

@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
 import { LocalDirectory } from "@/components/LocalDirectory";
 import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { ...pageSeo("/pandits"),
-  title: "Pandits",
-  description: "Find approved pandits and nearby temple priest services, or ask MandavPanchang to match a local pandit.",
-};
+export function generateMetadata() {
+  return pageMetadata("/pandits");
+}
 
 export default async function PanditsPage() {
   const lang = await getLang();

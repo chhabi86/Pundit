@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { ChinaScroll } from "@/components/ChinaScroll";
 import { KundliReport } from "@/components/KundliReport";
 import { messages } from "@/lib/i18n";
+import { nowInZone } from "@/lib/localtime";
 import { placeById, placeLabel } from "@/lib/places";
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
 import type { Lang } from "@/lib/site";
@@ -80,7 +81,19 @@ function grahaName(id: string, lang: Lang): string {
   return (lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id]) ?? id;
 }
 
-export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId: string; sampleChina: China | null }) {
+export function KundliForm({
+  lang,
+  placeId,
+  sampleChina,
+  defaultDate,
+  defaultTime,
+}: {
+  lang: Lang;
+  placeId: string;
+  sampleChina: China | null;
+  defaultDate: string;
+  defaultTime: string;
+}) {
   const m = messages(lang);
   const ne = lang === "ne";
   const [chart, setChart] = useState<(Chart & { calculatedFor?: string | null }) | null>(null);
@@ -88,28 +101,32 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
   const [calculatedFor, setCalculatedFor] = useState("");
   const [names, setNames] = useState({ child: "", father: "", mother: "" });
   const [view, setView] = useState<"cheena" | "report">("cheena");
+  const [date, setDate] = useState(defaultDate);
+  const [time, setTime] = useState(defaultTime);
+  const [birthPlaceId, setBirthPlaceId] = useState(placeId);
+  const [forNow, setForNow] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const edited = useRef(false);
+  const requestId = useRef(0);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function calculate(nextDate: string, nextTime: string, nextPlaceId: string, nextNames = names) {
+    const id = ++requestId.current;
     setError("");
-    const data = new FormData(event.currentTarget);
-    const placeIdValue = String(data.get("birth_place") ?? "");
-    setNames({
-      child: String(data.get("child_name") ?? ""),
-      father: String(data.get("father_name") ?? ""),
-      mother: String(data.get("mother_name") ?? ""),
-    });
+    setLoading(true);
+    setNames(nextNames);
     const response = await fetch("/api/kundli", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        date: data.get("date"),
-        time: data.get("time"),
-        placeId: placeIdValue,
+        date: nextDate,
+        time: nextTime,
+        placeId: nextPlaceId,
       }),
     });
     const payload = (await response.json().catch(() => null)) as (Chart & { calculatedFor?: string | null }) | null;
-    setCalculatedFor(placeLabel(placeById(placeIdValue), lang));
+    if (id !== requestId.current) return;
+    setCalculatedFor(placeLabel(placeById(nextPlaceId), lang));
+    setLoading(false);
     if (!response.ok || !payload || !payload.lagnaRashi) {
       setChart(null);
       setError(m.errorGeneric);
@@ -117,6 +134,33 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
     }
     setView("cheena");
     setChart(payload);
+  }
+
+  useEffect(() => {
+    void calculate(defaultDate, defaultTime, placeId, { child: "", father: "", mother: "" });
+    // The opening chart uses the server's current time for the selected place.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setForNow(false);
+    await calculate(String(data.get("date") ?? ""), String(data.get("time") ?? ""), String(data.get("birth_place") ?? ""), {
+      child: String(data.get("child_name") ?? ""),
+      father: String(data.get("father_name") ?? ""),
+      mother: String(data.get("mother_name") ?? ""),
+    });
+  }
+
+  function followPlace(nextPlaceId: string) {
+    setBirthPlaceId(nextPlaceId);
+    if (edited.current) return;
+    const next = nowInZone(placeById(nextPlaceId).timeZone);
+    setDate(next.date);
+    setTime(next.time);
+    setForNow(true);
+    void calculate(next.date, next.time, nextPlaceId, { child: "", father: "", mother: "" });
   }
 
   function printCheena() {
@@ -131,35 +175,37 @@ export function KundliForm({ lang, placeId, sampleChina }: { lang: Lang; placeId
         <div className="grid gap-4 md:grid-cols-2">
           <div className="field">
             <label htmlFor="date">{m.birthDate}</label>
-            <input id="date" name="date" type="date" required />
+            <input id="date" name="date" type="date" required value={date} onChange={(event) => { edited.current = true; setDate(event.target.value); }} />
           </div>
           <div className="field">
             <label htmlFor="time">{m.birthTime}</label>
-            <input id="time" name="time" type="time" required defaultValue="12:00" />
+            <input id="time" name="time" type="time" required value={time} onChange={(event) => { edited.current = true; setTime(event.target.value); }} />
           </div>
         </div>
-        <BirthPlaceFields lang={lang} placeId={placeId} prefix="birth" />
+        <BirthPlaceFields key={placeId} lang={lang} placeId={birthPlaceId} prefix="birth" onPlaceChange={followPlace} />
         <div className="grid gap-4 md:grid-cols-3">
           <div className="field">
             <label htmlFor="child_name">{ne ? "नाम (वैकल्पिक)" : "Name (optional)"}</label>
-            <input id="child_name" name="child_name" type="text" autoComplete="name" />
+            <input id="child_name" name="child_name" type="text" autoComplete="name" onChange={() => { edited.current = true; }} />
           </div>
           <div className="field">
             <label htmlFor="father_name">{ne ? "पिताको नाम (वैकल्पिक)" : "Father's name (optional)"}</label>
-            <input id="father_name" name="father_name" type="text" />
+            <input id="father_name" name="father_name" type="text" onChange={() => { edited.current = true; }} />
           </div>
           <div className="field">
             <label htmlFor="mother_name">{ne ? "माताको नाम (वैकल्पिक)" : "Mother's name (optional)"}</label>
-            <input id="mother_name" name="mother_name" type="text" />
+            <input id="mother_name" name="mother_name" type="text" onChange={() => { edited.current = true; }} />
           </div>
         </div>
         <button className="btn btn-primary w-fit" type="submit">
           {m.calculate}
         </button>
         {error ? <p role="alert">{error}</p> : null}
+        {forNow ? <p className="hint">{ne ? "अहिलेको मिति र समयको कुण्डली देखाइएको छ।" : "Showing the kundli for the current date and time."}</p> : null}
+        {loading && !chart ? <p className="hint">{ne ? "कुण्डली बन्दैछ…" : "Calculating the kundli…"}</p> : null}
       </form>
 
-      {!chart && sampleChina ? (
+      {!chart && !loading && sampleChina ? (
         <details className="card p-4" open>
           <summary className="cursor-pointer font-serif text-2xl text-indigo">
             {ne ? "परम्परागत नेपाली चिनाको नमुना" : "Sample Traditional Nepali Cheena Layout"}

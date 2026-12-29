@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { getPlace } from "@/lib/place";
 import { patroDayFromParams } from "@/lib/patro-day";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { ...pageSeo("/patro"), title: "Nepali Patro" };
+export function generateMetadata() {
+  return pageMetadata("/patro");
+}
 
 export default async function PatroPage({
   searchParams,

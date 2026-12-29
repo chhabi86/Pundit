@@ -40,6 +40,19 @@ export function formatLocal(date: Date, timeZone: string): string {
   }).format(date);
 }
 
+export function localTime(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+}
+
+export function nowInZone(timeZone: string, now = new Date()) {
+  return { date: localDate(now, timeZone), time: localTime(now, timeZone) };
+}
+
 export function localDate(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,

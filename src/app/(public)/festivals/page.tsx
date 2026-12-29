@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { FestivalBoard } from "@/components/FestivalBoard";
 import { FestivalYearSelect } from "@/components/FestivalYearSelect";
 import { PageBanner } from "@/components/PageBanner";
@@ -17,9 +16,11 @@ import {
 } from "@/lib/jyotish/major-festivals";
 import { adToBs } from "@/lib/jyotish/sambat";
 import { festivalTiming } from "@/lib/jyotish/festival-timings";
-import { pageSeo } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { ...pageSeo("/festivals"), title: "Festivals" };
+export function generateMetadata() {
+  return pageMetadata("/festivals");
+}
 
 export default async function FestivalsPage({
   searchParams,
