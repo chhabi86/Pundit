@@ -42,7 +42,7 @@ export function PanchangCard({
     : ne
       ? panchang.dinaman.replace(" h ", " घण्टा ").replace(" min", " मिनेट")
       : panchang.dinaman;
-  const festivals = ne ? panchang.festivalsNe : panchang.festivalsEn;
+  const festivals = hi ? panchang.festivalsHi : ne ? panchang.festivalsNe : panchang.festivalsEn;
   const rows: [string, string][] = [
     [t(lang, "bsDate"), ne ? panchang.bsNe : panchang.bsEn],
     [t(lang, "adDate"), ne ? panchang.day : formatGregorian(panchang.day)],
@@ -93,7 +93,9 @@ export function PanchangCard({
   ];
 
   const title = `${t(lang, "panchangTitle")} · ${placeName}`;
-  const heading = ne ? `${panchang.bsNe}, ${panchang.varaNe}` : `${formatGregorian(panchang.day)}, ${panchang.varaEn}`;
+  const heading = hi
+    ? `${panchang.bsNe.replace("वैशाख", "बैसाख").replace("असार", "आषाढ़").replace("साउन", "सावन").replace("भदौ", "भादों").replace("असोज", "आश्विन").replace("कात्तिक", "कार्तिक").replace("मंसिर", "अगहन").replace("पुस", "पूस").replace("चैत", "चैत्र")}, ${VARA_HI[["Ravivar", "Somvar", "Mangalvar", "Budhavar", "Guruvar", "Shukravar", "Shanivar"].indexOf(panchang.varaEn)] ?? panchang.varaNe}`
+    : ne ? `${panchang.bsNe}, ${panchang.varaNe}` : `${formatGregorian(panchang.day)}, ${panchang.varaEn}`;
   const clock = (value: string) => {
     const time = value.includes(",") ? value.split(",").pop()?.trim() ?? value : value;
     return ne ? time.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)] ?? digit) : time;

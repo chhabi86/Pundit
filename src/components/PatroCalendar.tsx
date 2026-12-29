@@ -161,8 +161,8 @@ export function PatroCalendar({
         <p className="patro-selected-date font-serif text-xl leading-7">{selectedDate}</p>
         <p className="patro-selected-detail">
           {lang === "en" ? selected.tithiEn : selected.tithiNe}
-          {(lang === "en" ? selected.festivalsEn : selected.festivalsNe).length
-            ? ` · ${(lang === "en" ? selected.festivalsEn : selected.festivalsNe).join(", ")}`
+          {(lang === "hi" ? selected.festivalsHi : lang === "en" ? selected.festivalsEn : selected.festivalsNe).length
+            ? ` · ${(lang === "hi" ? selected.festivalsHi : lang === "en" ? selected.festivalsEn : selected.festivalsNe).join(", ")}`
             : ""}
           {selectedEclipses.map((window) => ` · ${eclipseTitle(window, lang)}`).join("")}
         </p>
@@ -233,7 +233,7 @@ export function PatroCalendar({
           const panchakStart = panchakWindows.find((window) => window.startDay === ad);
           const panchakEnd = panchakWindows.find((window) => window.endDay === ad);
           const dayEclipses = eclipseOnDay(eclipseWindows, ad);
-          const badgeFull = lang === "en" ? info.festivalBadgeEn : info.festivalBadgeNe;
+          const badgeFull = lang === "hi" ? info.festivalBadgeHi : lang === "en" ? info.festivalBadgeEn : info.festivalBadgeNe;
           const badge = lang === "en" ? (SHORT_BADGE[badgeFull] ?? badgeFull) : badgeFull;
           const eventBadge = panchakStart
             ? (lang === "hi" ? "पंचक आरंभ" : lang === "ne" ? "पञ्चकारम्भ" : "Panchak")
@@ -242,7 +242,7 @@ export function PatroCalendar({
               : "";
           const suryaBadge = suryaEntry ? suryaNakshatraBadge(suryaEntry.index, lang) : "";
           const eclipseBadgeText = dayEclipses.map((window) => eclipseBadge(window, lang)).join(" · ");
-          const festivals = lang === "en" ? info.festivalsEn : info.festivalsNe;
+          const festivals = lang === "hi" ? info.festivalsHi : lang === "en" ? info.festivalsEn : info.festivalsNe;
           const rohiniTitle = suryaEntry ? ` · ${rohiniEntryLine(suryaEntry, lang)}` : "";
           const panchakTitle = `${panchakStart ? ` · ${panchakStartLine(panchakStart, lang)}` : ""}${panchakEnd ? ` · ${panchakEndLine(panchakEnd, lang)}` : ""}`;
           const eclipseTitleText = dayEclipses.map((window) => ` · ${eclipseTitle(window, lang)}`).join("");

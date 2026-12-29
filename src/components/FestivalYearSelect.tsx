@@ -13,7 +13,8 @@ export function FestivalYearSelect({
   years: number[];
 }) {
   const router = useRouter();
-  const ne = lang === "ne";
+  const ne = lang !== "en";
+  const hi = lang === "hi";
   const param = ne ? "bsYear" : "adYear";
   const digits = (value: number) => (ne ? String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : String(value));
   const go = (next: number) => {
@@ -22,7 +23,7 @@ export function FestivalYearSelect({
   };
   return (
     <div className="festival-years">
-      <button type="button" className="btn" onClick={() => go(year - 1)}>{ne ? "अघिल्लो वर्ष" : "Previous year"}</button>
+      <button type="button" className="btn" onClick={() => go(year - 1)}>{hi ? "पिछला वर्ष" : ne ? "अघिल्लो वर्ष" : "Previous year"}</button>
       <label>
         {ne ? "वर्ष" : "Year"}
         <select value={year} onChange={(event) => go(Number(event.target.value))}>
@@ -31,7 +32,7 @@ export function FestivalYearSelect({
           ))}
         </select>
       </label>
-      <button type="button" className="btn" onClick={() => go(year + 1)}>{ne ? "अर्को वर्ष" : "Next year"}</button>
+      <button type="button" className="btn" onClick={() => go(year + 1)}>{hi ? "अगला वर्ष" : ne ? "अर्को वर्ष" : "Next year"}</button>
     </div>
   );
 }

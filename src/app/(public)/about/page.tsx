@@ -6,6 +6,9 @@ import { getProfile } from "@/lib/profile";
 import { pageMetadata } from "@/lib/seo";
 import { brandName } from "@/lib/site";
 
+const ABOUT_HI =
+  "माण्डव पंचांग वैदिक ज्योतिष का अभ्यास है। परामर्श जन्म कुंडली, चल रही दशा और बैठक में लाए गए प्रश्न से तैयार होता है। यहाँ कुंडली पाठ, लिखित कुंडली, गुण मिलान और बारहों राशियों का दैनिक राशिफल उपलब्ध है।";
+
 function publicAbout(text: string) {
   return text
     .replaceAll("Chhabi Sharma", "Mandav Panchang")
@@ -29,7 +32,7 @@ export default async function AboutPage() {
       <PageBanner title={t(lang, "aboutTitle")} lead={t(lang, "aboutLead")} />
       <article className="card mt-8 max-w-3xl p-6 leading-8">
         <h2 className="font-serif text-3xl text-indigo">{brandName(lang)}</h2>
-        <p className="mt-4 whitespace-pre-wrap">{publicAbout(lang === "en" ? profile.about_en : profile.about_ne)}</p>
+        <p className="mt-4 whitespace-pre-wrap">{publicAbout(lang === "hi" ? ABOUT_HI : lang === "en" ? profile.about_en : profile.about_ne)}</p>
         <p className="mt-4">
           <ContactLink kind="phone" value={profile.phone} />
         </p>

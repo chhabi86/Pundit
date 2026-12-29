@@ -147,18 +147,18 @@ export function LaganMonth({ lang, place, day, personal = {}, invalidPersonal = 
       {invalidPersonal ? <p className="patro-muhurat-note">{invalidNote}</p> : null}
       {shuddhi.length || month.adhika ? (
         <section className="muhurta-shuddhi">
-          <h3>{ne ? `समय शुद्धि — ${monthName}` : `Samaya Shuddhi — ${monthName}`}</h3>
+          <h3>{hi ? `समय शुद्धि — ${monthName}` : ne ? `समय शुद्धि — ${monthName}` : `Samaya Shuddhi — ${monthName}`}</h3>
           {shuddhi.map((item) => (
-            <p key={item.key}>{ne ? item.ne : item.en}: {ne ? `${BS_MONTHS_NE[item.event.bsMonth - 1]} ${digits(item.event.bsDay, lang)}` : formatGregorian(item.event.ad)} · {digits(item.event.time, lang)}</p>
+            <p key={item.key}>{hi ? item.ne.replace("बृहस्पति", "गुरु") : ne ? item.ne : item.en}: {ne ? `${hi ? BS_MONTHS_HI[item.event.bsMonth - 1] : BS_MONTHS_NE[item.event.bsMonth - 1]} ${digits(item.event.bsDay, lang)}` : formatGregorian(item.event.ad)} · {digits(item.event.time, lang)}</p>
           ))}
-          {month.adhika ? <p>{ne ? "अधिक मास यस महिना छ" : "Adhika Masa is present this month"}</p> : null}
+          {month.adhika ? <p>{hi ? "इस महीने अधिक मास है" : ne ? "अधिक मास यस महिना छ" : "Adhika Masa is present this month"}</p> : null}
         </section>
       ) : null}
-      <Section tone="brata" title={ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} empty={personal.bratabandha && month.bratabandha.length ? noneLeft : undefined} note={personal.bratabandha ? personalized : undefined} />
-      <Section tone="bibaha" title={ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={bibaha} lang={lang} empty={personal.bibaha && month.bibaha.length ? noneLeft : undefined} note={personal.bibaha ? personalized : undefined} />
-      <Section tone="griha" title={ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={griha} lang={lang} empty={personal.griha && sait.griha.length ? noneLeft : undefined} note={personal.griha ? personalized : undefined} />
-      <Section tone="pasni" title={ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={pasni} lang={lang} empty={personal.pasni && sait.pasni.length ? noneLeft : undefined} note={personal.pasni ? personalized : undefined} />
-      <Section tone="chuda" title={ne ? `चूडाकर्म / छेवर — ${monthName}` : `Chudakarma / Chhewar — ${monthName}`} rows={chuda} lang={lang} empty={personal.chuda && sait.chuda.length ? noneLeft : undefined} note={personal.chuda ? personalized : undefined} />
+      <Section tone="brata" title={hi ? `व्रतबंध मुहूर्त — ${monthName}` : ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} empty={personal.bratabandha && month.bratabandha.length ? noneLeft : undefined} note={personal.bratabandha ? personalized : undefined} />
+      <Section tone="bibaha" title={hi ? `विवाह मुहूर्त — ${monthName}` : ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={bibaha} lang={lang} empty={personal.bibaha && month.bibaha.length ? noneLeft : undefined} note={personal.bibaha ? personalized : undefined} />
+      <Section tone="griha" title={hi ? `गृह प्रवेश — ${monthName}` : ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={griha} lang={lang} empty={personal.griha && sait.griha.length ? noneLeft : undefined} note={personal.griha ? personalized : undefined} />
+      <Section tone="pasni" title={hi ? `अन्नप्राशन — ${monthName}` : ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={pasni} lang={lang} empty={personal.pasni && sait.pasni.length ? noneLeft : undefined} note={personal.pasni ? personalized : undefined} />
+      <Section tone="chuda" title={hi ? `चूड़ाकर्म — ${monthName}` : ne ? `चूडाकर्म / छेवर — ${monthName}` : `Chudakarma / Chhewar — ${monthName}`} rows={chuda} lang={lang} empty={personal.chuda && sait.chuda.length ? noneLeft : undefined} note={personal.chuda ? personalized : undefined} />
     </div>
   );
 }

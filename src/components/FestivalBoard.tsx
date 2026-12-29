@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { FestivalTiming } from "@/lib/jyotish/festival-timings";
+import { hindiFestival } from "@/lib/jyotish/hindi-festivals";
 import type { FestivalOccurrence } from "@/lib/jyotish/major-festivals";
 import type { Lang } from "@/lib/site";
 
@@ -42,6 +43,9 @@ export function FestivalBoard({
   yearLabel: string;
 }) {
   const ne = lang !== "en";
+  const hi = lang === "hi";
+  const nameOf = (row: FestivalView) => (hi ? hindiFestival(row.nameNe) : ne ? row.nameNe : row.nameEn);
+  const ruleOf = (row: FestivalView) => (hi ? hindiFestival(row.ruleNe) : ne ? row.ruleNe : row.ruleEn);
   const [majorOnly, setMajorOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [month, setMonth] = useState("all");
@@ -60,23 +64,25 @@ export function FestivalBoard({
   return (
     <div className="festival-board">
       <p className="festival-place">
-        {ne ? "गणना गरिएको स्थान" : "Calculated for"} · <b>{placeLabel}</b> · {ne ? `वर्ष ${yearLabel}` : yearLabel}
+        {hi ? "गणना स्थान" : ne ? "गणना गरिएको स्थान" : "Calculated for"} · <b>{placeLabel}</b> · {hi ? `वर्ष ${yearLabel}` : ne ? `वर्ष ${yearLabel}` : yearLabel}
       </p>
       <p className="festival-note">
-        {ne
+        {hi
+          ? "शुभ साइत चुने स्थान के स्थानीय सूर्योदय, सूर्यास्त, तिथि, नक्षत्र और लग्न से निकाला जाता है। यह नेपाल की सरकारी दशहरा और भाई दूज की मिनट साइत नहीं है; यहाँ स्थानीय अभिजित और विजय मुहूर्त दिखते हैं।"
+          : ne
           ? "शुभ साइत छानिएको स्थानको स्थानीय सूर्योदय, सूर्यास्त, तिथि, नक्षत्र र लग्नबाट निकालिन्छ। नेपालका सरकारी दशैं र भाइटिकाको मिनेट साइत होइन; यहाँ स्थानीय अभिजित् र विजय मुहूर्त देखाइन्छ।"
           : "Auspicious windows are calculated from local sunrise, sunset, tithi, nakshatra, and lagna for the selected place. They are local Abhijit and Vijay windows, not the official Nepal Panchanga Nirnayak Committee minute for Dashain or Bhai Tika."}
       </p>
       {featured.length ? (
-        <section className="festival-hero" aria-label={ne ? "प्रमुख चाडपर्व" : "Major Festivals"}>
-          <h2>{ne ? "प्रमुख चाडपर्व" : "Major Festivals"}</h2>
+        <section className="festival-hero" aria-label={hi ? "मुख्य पर्व" : ne ? "प्रमुख चाडपर्व" : "Major Festivals"}>
+          <h2>{hi ? "मुख्य पर्व" : ne ? "प्रमुख चाडपर्व" : "Major Festivals"}</h2>
           <div className="festival-hero-grid">
             {featured.map((row) => (
               <article key={`hero-${row.id}-${row.day}`} className="festival-hero-card">
-                <span className="festival-badge">{ne ? "प्रमुख" : "Major"}</span>
-                <h3>{ne ? row.nameNe : row.nameEn}</h3>
+                <span className="festival-badge">{hi ? "मुख्य" : ne ? "प्रमुख" : "Major"}</span>
+                <h3>{nameOf(row)}</h3>
                 <p>{row.dateLabel}</p>
-                <p className="festival-rule">{ne ? row.ruleNe : row.ruleEn}</p>
+                <p className="festival-rule">{ruleOf(row)}</p>
                 <p className="festival-rule">{row.timing.tithiSpan}</p>
                 {row.timing.sait ? <p className="festival-sait">{ne ? "शुभ साइत" : "Sait"} · {row.timing.sait}</p> : null}
               </article>
@@ -85,26 +91,26 @@ export function FestivalBoard({
         </section>
       ) : null}
       <div className="festival-controls">
-        <div className="festival-filters" role="group" aria-label={ne ? "चाड छनोट" : "Festival filter"}>
+        <div className="festival-filters" role="group" aria-label={hi ? "पर्व छनाव" : ne ? "चाड छनोट" : "Festival filter"}>
           <button type="button" className="btn" aria-pressed={!majorOnly} onClick={() => setMajorOnly(false)}>
-            {ne ? "सबै" : "All"}
+            {hi ? "सभी" : ne ? "सबै" : "All"}
           </button>
           <button type="button" className="btn" aria-pressed={majorOnly} onClick={() => setMajorOnly(true)}>
-            {ne ? "प्रमुख मात्र" : "Major Highlights"}
+            {hi ? "केवल मुख्य" : ne ? "प्रमुख मात्र" : "Major Highlights"}
           </button>
         </div>
         <label>
-          {ne ? "महिना" : "Month"}
+          {hi ? "महीना" : ne ? "महिना" : "Month"}
           <select value={month} onChange={(event) => setMonth(event.target.value)}>
-            <option value="all">{ne ? "सबै महिना" : "All months"}</option>
+            <option value="all">{hi ? "सभी महीने" : ne ? "सबै महिना" : "All months"}</option>
             {months.map(([id, label]) => (
               <option key={id} value={id}>{label}</option>
             ))}
           </select>
         </label>
         <label>
-          {ne ? "खोज" : "Search"}
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={ne ? "चाडको नाम" : "Festival name"} />
+          {hi ? "खोज" : ne ? "खोज" : "Search"}
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={hi ? "पर्व का नाम" : ne ? "चाडको नाम" : "Festival name"} />
         </label>
       </div>
       <ol className="festival-list">
@@ -112,10 +118,10 @@ export function FestivalBoard({
           <li key={`${row.id}-${row.day}`} className={row.major ? "festival-row is-major" : "festival-row"}>
             <div>
               <p className="festival-name">
-                {ne ? row.nameNe : row.nameEn}
-                {row.major ? <span className="festival-badge">{ne ? "प्रमुख" : "Major"}</span> : null}
+                {nameOf(row)}
+                {row.major ? <span className="festival-badge">{hi ? "मुख्य" : ne ? "प्रमुख" : "Major"}</span> : null}
               </p>
-              <p className="festival-rule">{ne ? row.ruleNe : row.ruleEn}</p>
+              <p className="festival-rule">{ruleOf(row)}</p>
               <p className="festival-rule">{row.timing.tithiSpan}</p>
               {row.timing.sait ? <p className="festival-sait">{ne ? "शुभ साइत" : "Sait"} · {row.timing.sait}</p> : null}
               <TimingDetails timing={row.timing} lang={lang} />
@@ -124,7 +130,7 @@ export function FestivalBoard({
           </li>
         ))}
       </ol>
-      {visible.length === 0 ? <p>{ne ? "यो छनोटमा चाड भेटिएन।" : "No festivals match this filter."}</p> : null}
+      {visible.length === 0 ? <p>{hi ? "इस छनाव में कोई पर्व नहीं मिला।" : ne ? "यो छनोटमा चाड भेटिएन।" : "No festivals match this filter."}</p> : null}
     </div>
   );
 }

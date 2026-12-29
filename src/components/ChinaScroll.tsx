@@ -219,7 +219,7 @@ export function ChinaScroll({
             <p>श्रीमत् <b>{china.country}</b> देशे <b>{china.place}</b> ग्रामस्थाने जन्म</p>
             <p>श्री पिता नाम <b>{fatherName.trim() || blank}</b> माता नाम <b>{motherName.trim() || blank}</b></p>
             <p>सो नक्षत्रे चरणे <b>{china.pada}</b> नाम <b>{nameLine}</b></p>
-            <p>चिनाको दिन <b>{neDigits(china.birthDate)}</b>{china.clockDateDiffers ? <> · घडीको मिति <b>{neDigits(china.clockDate)}</b></> : null}</p>
+            <p>{hi ? "चीना का दिन" : "चिनाको दिन"} <b>{neDigits(china.birthDate)}</b>{china.clockDateDiffers ? <> · {hi ? "घड़ी की तिथि" : "घडीको मिति"} <b>{neDigits(china.clockDate)}</b></> : null}</p>
           </>
         ) : (
           <>

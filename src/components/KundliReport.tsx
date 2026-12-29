@@ -10,7 +10,7 @@ import type { Lang } from "@/lib/site";
 type Report = NonNullable<ReturnType<typeof import("@/lib/jyotish/chart").computeKundli>["saral"]>;
 
 function g(id: string, lang: Lang) {
-  return (lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id]) ?? id;
+  return (lang === "en" ? GRAHA_EN[id] : GRAHA_NE[id]) ?? id;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {

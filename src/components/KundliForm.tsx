@@ -83,7 +83,7 @@ type Chart = {
 };
 
 function grahaName(id: string, lang: Lang): string {
-  return (lang === "ne" ? GRAHA_NE[id] : GRAHA_EN[id]) ?? id;
+  return (lang === "en" ? GRAHA_EN[id] : GRAHA_NE[id]) ?? id;
 }
 
 export function KundliForm({
@@ -319,7 +319,7 @@ export function KundliForm({
             {m.calculatedFor}: {calculatedFor || chart.calculatedFor}
           </p>
           <h2 className="mt-2 font-serif text-3xl text-indigo">
-            {m.lagna}: {lang === "ne" ? chart.lagnaRashi.ne : `${chart.lagnaRashi.roman} · ${chart.lagnaRashi.en}`} {neDigits(chart.lagnaDegree.toFixed(2), ne)}°
+            {m.lagna}: {lang === "en" ? `${chart.lagnaRashi.roman} · ${chart.lagnaRashi.en}` : chart.lagnaRashi.ne} {neDigits(chart.lagnaDegree.toFixed(2), ne)}°
           </h2>
           <p className="mt-1 text-sm text-muted">{ne ? "खगोलीय लग्न" : "Astronomical ascendant"}: {neDigits(chart.exactLagna.toFixed(2), ne)}°</p>
           {chart.lagnaBoundary ? (
@@ -331,8 +331,8 @@ export function KundliForm({
           ) : null}
           <p className="mt-2 text-muted">
             {m.ayanamsa}: {neDigits(chart.ayanamsa.toFixed(4), ne)}° · {m.nakshatra}:{" "}
-            {lang === "ne" ? chart.moonNakshatra.ne : chart.moonNakshatra.en}, {m.pada} {neDigits(chart.moonPada, ne)} · {m.namakshar}:{" "}
-            {chart.saral ? chart.saral.syllable : lang === "ne" ? chart.moonSyllableNe : chart.moonSyllable}
+            {lang === "en" ? chart.moonNakshatra.en : chart.moonNakshatra.ne}, {m.pada} {neDigits(chart.moonPada, ne)} · {m.namakshar}:{" "}
+            {chart.saral ? chart.saral.syllable : lang === "en" ? chart.moonSyllable : chart.moonSyllableNe}
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -349,7 +349,7 @@ export function KundliForm({
                   <tr key={graha.id} className="border-b border-line/70">
                     <td className="py-2">{grahaName(graha.id, lang)}</td>
                     <td>
-                      {lang === "ne" ? graha.rashiNe : graha.rashiRoman}
+                      {lang === "en" ? graha.rashiRoman : graha.rashiNe}
                     </td>
                     <td>{neDigits(graha.degree.toFixed(2), ne)}°</td>
                     <td>

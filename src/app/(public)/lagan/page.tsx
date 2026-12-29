@@ -70,10 +70,10 @@ export default async function LaganPage({
           : "These are the main, verified lagan and sait for this month, purely based on Muhurta-Bhaskar and Jyotih Sara. If you want to explore more lagan and sait with some exceptions, or need other dates, please consult your local jyotish or priest."}
       </p>
       <div className="mt-4">
-        <PatroJump lang={lang} year={ne ? bs.year : Number(day.slice(0, 4))} month={ne ? bs.month : Number(day.slice(5, 7))} basePath="/lagan" startYear={ne ? BS_START_YEAR : Number(AD_TABLE_START.slice(0, 4))} endYear={ne ? BS_END_YEAR : Number(AD_TABLE_END.slice(0, 4))} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "adYear" && key !== "adMonth" && key !== "day") as [string, string][]).toString()} />
+        <PatroJump lang={lang} year={lang === "en" ? Number(day.slice(0, 4)) : bs.year} month={lang === "en" ? Number(day.slice(5, 7)) : bs.month} basePath="/lagan" startYear={lang === "en" ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={lang === "en" ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "adYear" && key !== "adMonth" && key !== "day") as [string, string][]).toString()} />
       </div>
       <div className="mt-4">
-        <LaganPersonalForm key={place.id} lang={lang} year={ne ? bs.year : Number(day.slice(0, 4))} month={ne ? bs.month : Number(day.slice(5, 7))} day={day} values={params} defaultDate={now.date} defaultTime={now.time} />
+        <LaganPersonalForm key={place.id} lang={lang} year={lang === "en" ? Number(day.slice(0, 4)) : bs.year} month={lang === "en" ? Number(day.slice(5, 7)) : bs.month} day={day} values={params} defaultDate={now.date} defaultTime={now.time} />
       </div>
       <div className="mt-6">
         <LaganMonth lang={lang} place={place} day={day} personal={personal} invalidPersonal={invalidPersonal} />
