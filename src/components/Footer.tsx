@@ -35,6 +35,9 @@ export function Footer({
           {profile.email ? <p><ContactLink kind="email" value={profile.email} /></p> : null}
           {address ? <p>{address}</p> : null}
           <p className="mt-3">
+            <Link href="/register">{lang === "ne" ? "पण्डित, ज्योतिष र मन्दिर दर्ता" : "Register a pandit, Jyotish, or temple"}</Link>
+          </p>
+          <p className="mt-3">
             <Link href="/admin">
               {adminLink}
             </Link>

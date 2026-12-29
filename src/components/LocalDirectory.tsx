@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { JyotishCard } from "@/components/JyotishCard";
 import { PanditCard } from "@/components/PanditCard";
+import { RegisteredCard } from "@/components/RegisteredCard";
 import type { publicJyotish } from "@/lib/directory";
+import type { PublicListing } from "@/lib/directory-listings";
+import { RITUAL_OPTIONS, SERVICE_OPTIONS } from "@/lib/directory-options";
 import { messages } from "@/lib/i18n";
 import type { LiveTemple } from "@/lib/osm-temples";
 import type { publicPandit } from "@/lib/pandits";
@@ -31,25 +34,32 @@ export function LocalDirectory({
   const [temples, setTemples] = useState<LiveTemple[]>([]);
   const [jyotish, setJyotish] = useState<ReturnType<typeof publicJyotish>[]>([]);
   const [pandits, setPandits] = useState<ReturnType<typeof publicPandit>[]>([]);
+  const [registeredRows, setRegisteredRows] = useState<PublicListing[]>([]);
+  const [filter, setFilter] = useState("any");
   const countries = useMemo(() => countriesInOrder(), []);
   const cities = PLACES.filter((place) => place.country === country);
 
-  async function runSearch(nextPlace = cityId, nextQuery = query) {
+  async function runSearch(nextPlace = cityId, nextQuery = query, nextFilter = filter) {
     const current = ++requestId.current;
     setPending(true);
     setFailed(false);
     try {
+      const peopleUrl = kind === "jyotish"
+        ? `/api/jyotish?place=${encodeURIComponent(nextPlace)}&mode=any&service=${encodeURIComponent(nextFilter)}`
+        : `/api/pandits?place=${encodeURIComponent(nextPlace)}&mode=any&ritual=${encodeURIComponent(nextFilter)}`;
       const [placeResponse, peopleResponse] = await Promise.all([
         fetch(`/api/places/search?place=${encodeURIComponent(nextPlace)}&q=${encodeURIComponent(nextQuery)}`),
-        fetch(kind === "jyotish" ? `/api/jyotish?place=${encodeURIComponent(nextPlace)}&mode=any` : `/api/pandits?place=${encodeURIComponent(nextPlace)}&mode=any`),
+        fetch(peopleUrl),
       ]);
       const placePayload = (await placeResponse.json()) as { temples?: LiveTemple[] };
       const peoplePayload = (await peopleResponse.json()) as {
         profiles?: ReturnType<typeof publicJyotish>[] | ReturnType<typeof publicPandit>[];
+        registered?: PublicListing[];
       };
       if (current !== requestId.current) return;
       if (!placeResponse.ok) setFailed(true);
       setTemples(placeResponse.ok ? (placePayload.temples ?? []) : []);
+      setRegisteredRows(peoplePayload.registered ?? []);
       if (kind === "jyotish") setJyotish((peoplePayload.profiles as ReturnType<typeof publicJyotish>[]) ?? []);
       else setPandits((peoplePayload.profiles as ReturnType<typeof publicPandit>[]) ?? []);
     } catch {
@@ -125,6 +135,22 @@ export function LocalDirectory({
           </select>
         </div>
         <div className="field md:col-span-2">
+          <label htmlFor={`${kind}_filter`}>{kind === "pandit" ? (lang === "ne" ? "कर्मकाण्ड" : "Ritual") : lang === "ne" ? "सेवा" : "Service"}</label>
+          <select
+            id={`${kind}_filter`}
+            value={filter}
+            onChange={(event) => {
+              setFilter(event.target.value);
+              void runSearch(cityId, query, event.target.value);
+            }}
+          >
+            <option value="any">{lang === "ne" ? "सबै" : "Any"}</option>
+            {(kind === "pandit" ? RITUAL_OPTIONS : SERVICE_OPTIONS).map(([key, en, nepali]) => (
+              <option key={key} value={key}>{lang === "ne" ? nepali : en}</option>
+            ))}
+          </select>
+        </div>
+        <div className="field md:col-span-2">
           <label htmlFor={`${kind}_query`}>{m.areaQuery}</label>
           <div className="flex flex-wrap gap-2">
             <input id={`${kind}_query`} value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1" />
@@ -137,6 +163,14 @@ export function LocalDirectory({
 
       {pending ? <p>{m.searching}</p> : null}
       {failed && !pending ? <p>{m.errorGeneric}</p> : null}
+
+      {registeredRows.length ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {registeredRows.map((listing) => (
+            <RegisteredCard key={listing.id} listing={listing} lang={lang} href={kind === "pandit" ? `/pandits/${listing.id}` : `/jyotish/${listing.id}`} />
+          ))}
+        </div>
+      ) : null}
 
       {kind === "jyotish" ? (
         <div className="grid gap-4 md:grid-cols-2">
@@ -192,8 +226,8 @@ export function LocalDirectory({
           <Link className="btn btn-primary" href={kind === "pandit" ? `/pandits/book?match=1&place=${encodeURIComponent(cityId)}` : `/book?match=1&place=${encodeURIComponent(cityId)}`}>
             {kind === "pandit" ? m.requestPanditMatch : m.requestJyotishMatch}
           </Link>
-          <Link className="btn btn-ghost" href={kind === "pandit" ? "/pandits/join" : "/jyotish/join"}>
-            {kind === "pandit" ? m.joinPandit : m.navJoin}
+          <Link className="btn btn-ghost" href={kind === "pandit" ? "/register/pandit" : "/register/jyotish"}>
+            {kind === "pandit" ? (lang === "ne" ? "पण्डित दर्ता" : "Register as a pandit") : lang === "ne" ? "ज्योतिष दर्ता" : "Register as a Jyotish"}
           </Link>
         </div>
       </div>

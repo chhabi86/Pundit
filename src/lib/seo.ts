@@ -134,6 +134,46 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
       description: "माण्डव पञ्चाङ्गमा ज्योतिष दर्ता पठाउनुहोस्। समीक्षापछि मात्र प्रोफाइल सार्वजनिक सूचीमा देखिन्छ।",
     },
   },
+  "/register": {
+    en: {
+      title: "Register a Pandit, Jyotish, or Temple – MandavPanchang",
+      description: "MandavPanchang accepts pandit, Jyotish, and temple registrations. Approved profiles appear first when visitors search.",
+    },
+    ne: {
+      title: "पण्डित, ज्योतिष र मन्दिर दर्ता – माण्डव पञ्चाङ्ग",
+      description: "माण्डव पञ्चाङ्गमा पण्डित, ज्योतिष र मन्दिर दर्ता गर्न सकिन्छ। स्वीकृत प्रोफाइल खोज्दा पहिले देखिन्छ।",
+    },
+  },
+  "/register/pandit": {
+    en: {
+      title: "Pandit Registration – MandavPanchang",
+      description: "MandavPanchang pandit registration collects rituals, contact details, and service area for review before the profile is public.",
+    },
+    ne: {
+      title: "पण्डित दर्ता – माण्डव पञ्चाङ्ग",
+      description: "माण्डव पञ्चाङ्गको पण्डित दर्तामा कर्मकाण्ड, सम्पर्क र सेवा क्षेत्र पठाइन्छ। समीक्षापछि प्रोफाइल सार्वजनिक हुन्छ।",
+    },
+  },
+  "/register/jyotish": {
+    en: {
+      title: "Jyotish Registration – MandavPanchang",
+      description: "MandavPanchang Jyotish registration collects services, contact details, and service area for review before the profile is public.",
+    },
+    ne: {
+      title: "ज्योतिष दर्ता – माण्डव पञ्चाङ्ग",
+      description: "माण्डव पञ्चाङ्गको ज्योतिष दर्तामा सेवा, सम्पर्क र सेवा क्षेत्र पठाइन्छ। समीक्षापछि प्रोफाइल सार्वजनिक हुन्छ।",
+    },
+  },
+  "/register/temple": {
+    en: {
+      title: "Temple Registration – MandavPanchang",
+      description: "MandavPanchang temple registration collects the temple address, contact, and pujas for review before the listing is public.",
+    },
+    ne: {
+      title: "मन्दिर दर्ता – माण्डव पञ्चाङ्ग",
+      description: "माण्डव पञ्चाङ्गको मन्दिर दर्तामा ठेगाना, सम्पर्क र पूजा पठाइन्छ। समीक्षापछि सूची सार्वजनिक हुन्छ।",
+    },
+  },
   "/ask": {
     en: {
       title: "Ask a Question – MandavPanchang",

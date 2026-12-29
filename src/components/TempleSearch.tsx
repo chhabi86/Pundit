@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { RegisteredCard } from "@/components/RegisteredCard";
 import { messages } from "@/lib/i18n";
+import type { PublicListing } from "@/lib/directory-listings";
 import type { LiveTemple } from "@/lib/osm-temples";
 import { countriesInOrder, PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
-type SearchResult = { source?: string; label?: string; temples: LiveTemple[] };
+type SearchResult = { source?: string; label?: string; temples: LiveTemple[]; registered?: PublicListing[] };
 
 export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string }) {
   const m = messages(lang);
@@ -34,7 +37,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
         setResult({ temples: [] });
         return;
       }
-      setResult({ temples: payload.temples ?? [], source: payload.source, label: payload.label });
+      setResult({ temples: payload.temples ?? [], source: payload.source, label: payload.label, registered: payload.registered ?? [] });
     } catch {
       if (current !== requestId.current) return;
       setFailed(true);
@@ -123,7 +126,17 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
       {pending ? <p>{m.searching}</p> : null}
       {result?.label ? <p className="text-sm text-muted">{m.calculatedFor}: {result.label}</p> : null}
       {failed && !pending ? <p>{m.errorGeneric}</p> : null}
-      {result && result.temples.length === 0 && !pending && !failed ? <p>{m.noTemples}</p> : null}
+      {result && result.temples.length === 0 && !(result.registered?.length) && !pending && !failed ? <p>{m.noTemples}</p> : null}
+      {result?.registered?.length ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {result.registered.map((listing) => (
+            <RegisteredCard key={listing.id} listing={listing} lang={lang} href={`/temples/${listing.id}`} />
+          ))}
+        </div>
+      ) : null}
+      <p>
+        <Link className="btn btn-ghost" href="/register/temple">{lang === "ne" ? "मन्दिर दर्ता" : "Register a temple"}</Link>
+      </p>
       <div className="grid gap-4 md:grid-cols-2">
         {result?.temples.map((temple) => (
           <article key={temple.id} className="card p-5">
