@@ -411,6 +411,22 @@ a { color: inherit; }
   overflow: hidden;
 }
 
+.match-verdict {
+  display: inline-block;
+  margin-top: 0.85rem;
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-weight: 700;
+}
+.match-verdict-match { background: #e5f4ea; color: #1d5c34; }
+.match-verdict-match_with_parihar { background: #f8efd8; color: #7a5410; }
+.match-verdict-mismatch { background: #f8e4e1; color: #8a2b22; }
+.match-table-wrap { overflow-x: auto; }
+.match-table { width: 100%; min-width: 36rem; border-collapse: collapse; }
+.match-table th,
+.match-table td { border-bottom: 1px solid var(--line); padding: 0.55rem 0.4rem; text-align: left; vertical-align: top; }
+.match-table th { color: var(--indigo); font-size: 0.92rem; }
+
 .mandala {
   background-image:
     radial-gradient(circle at 92% 8%, transparent 0 28px, rgba(166, 124, 61, 0.16) 29px 30px, transparent 31px),

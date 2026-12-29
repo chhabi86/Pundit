@@ -282,13 +282,35 @@ export function rashiIndex(longitude: number): number {
   return Math.floor(norm360(longitude) / 30);
 }
 
+/** Index of an equal division of the circle, nudged onto an exact boundary. */
+function circleIndex(longitude: number, parts: number): number {
+  const index = Math.floor((norm360(longitude) * parts) / 360 + 1e-9);
+  return Math.min(parts - 1, index);
+}
+
 export function nakshatraIndex(longitude: number): number {
-  return Math.floor(norm360(longitude) / (360 / 27));
+  // Four padas make one nakshatra. Deriving the star from the 108-part
+  // division keeps nakshatra, pada, and navamsha on the same boundary.
+  return Math.floor(circleIndex(longitude, 108) / 4);
 }
 
 export function padaIndex(longitude: number): number {
-  const span = 360 / 27 / 4;
-  return Math.floor((norm360(longitude) % (360 / 27)) / span);
+  return circleIndex(longitude, 108) % 4;
+}
+
+export function navamshaIndex(longitude: number): number {
+  return circleIndex(longitude, 108);
+}
+
+/** Fraction of the current nakshatra already crossed, using the same snapped index. */
+export function nakshatraProgress(longitude: number): number {
+  const lon = norm360(longitude);
+  const nak = nakshatraIndex(lon);
+  const start = (nak * 360) / 27;
+  const progressed = (lon - start) / (360 / 27);
+  if (progressed < 0) return 0;
+  if (progressed > 1) return 1;
+  return progressed;
 }
 
 export function namaksharForRashi(rashi: number, script: "en" | "ne" = "en"): string[] {
@@ -298,8 +320,8 @@ export function namaksharForRashi(rashi: number, script: "en" | "ne" = "en"): st
   for (let pada = 0; pada < 108; pada += 1) {
     const lon = pada * (360 / 108) + 0.001;
     if (Math.floor(lon / 30) !== rashi) continue;
-    const nak = Math.floor(lon / (360 / 27));
-    const padaInNak = Math.floor((lon % (360 / 27)) / (360 / 108));
+    const nak = nakshatraIndex(lon);
+    const padaInNak = padaIndex(lon);
     syllables.push(table[nak][padaInNak]);
   }
   void start;
