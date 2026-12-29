@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContactForm } from "@/components/ContactForm";
 import { ContactLink } from "@/components/ContactLink";
 import { PageBanner } from "@/components/PageBanner";
 import { getLang } from "@/lib/lang";
@@ -29,6 +30,7 @@ export default async function ContactPage() {
           <strong>{t(lang, "addressLabel")}:</strong> {lang === "en" ? profile.address_en : profile.address_ne}
         </p>
       </div>
+      <ContactForm lang={lang} />
       <div className="mt-6 flex flex-wrap gap-3">
         <Link className="btn btn-primary" href="/ask">
           {t(lang, "ctaAsk")}

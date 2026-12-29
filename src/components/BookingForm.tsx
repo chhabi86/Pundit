@@ -97,7 +97,7 @@ export function BookingForm({
     setError("");
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
-    const response = await fetch("/api/appointments", {
+    const response = await fetch("/api/forms/book", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({

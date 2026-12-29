@@ -40,5 +40,19 @@ export async function POST(request: Request) {
     ],
   );
   await recordSubmission(ipHash, "register");
-  return NextResponse.json({ ok: true, id });
+  return NextResponse.json({
+    ok: true,
+    kind: "register",
+    id,
+    summary: {
+      name: row.full_name,
+      email: row.email || "",
+      phone: row.phone || "",
+      subject: row.kind === "temple" ? "Temple registration" : row.roles || "Practitioner registration",
+      question: row.bio || "",
+      date: "",
+      city: row.city || "",
+      listing_kind: row.kind,
+    },
+  });
 }

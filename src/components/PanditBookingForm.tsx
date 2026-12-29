@@ -100,7 +100,7 @@ export function PanditBookingForm({
     setError("");
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
-    const response = await fetch("/api/pandit-bookings", {
+    const response = await fetch("/api/forms/book-pandit", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({

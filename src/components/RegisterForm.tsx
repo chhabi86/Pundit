@@ -61,7 +61,7 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
       show_whatsapp: form.get("show_whatsapp") === "on",
       consent_public: form.get("consent_public") === "on",
     };
-    const response = await fetch("/api/register", {
+    const response = await fetch("/api/forms/register", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),

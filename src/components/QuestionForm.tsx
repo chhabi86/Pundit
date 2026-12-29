@@ -15,7 +15,7 @@ export function QuestionForm({ lang, defaultDate, defaultTime }: { lang: Lang; d
     setError("");
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
-    const response = await fetch("/api/questions", {
+    const response = await fetch("/api/forms/ask", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ ...data, lang }),
