@@ -74,6 +74,16 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
       description: "माण्डव पञ्चाङ्गमा वर्षभरिका नेपाली चाडपर्व, स्थानीय मिति, तिथिको समय र छानिएको स्थानको साइत हेर्नुहोस्।",
     },
   },
+  "/ekadashi": {
+    en: {
+      title: "Ekadashi Dates and Parana – Mandav Panchang",
+      description: "Mandav Panchang lists each Ekadashi of the Vikram Samvat year for the selected place, with ghadi-pala from local sunrise, Dashami vedha, and the Parana window.",
+    },
+    ne: {
+      title: "एकादशी मिति र पारण – माण्डव पञ्चाङ्ग",
+      description: "माण्डव पञ्चाङ्गमा छानिएको स्थानको स्थानीय सूर्योदयअनुसार विक्रम संवत् का एकादशी, घडी-पला, दशमी वेध र पारण हेर्नुहोस्।",
+    },
+  },
   "/temples": {
     en: {
       title: "Hindu Temples Nearby – Mandav Panchang",

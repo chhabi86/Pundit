@@ -110,6 +110,16 @@ function tithiIndex(date: Date): number {
   return Math.floor(norm360(moon - sun) / 12);
 }
 
+/** Same tithi index the Patro panel uses at an instant. */
+export function tithiAt(date: Date): number {
+  return tithiIndex(date);
+}
+
+/** Instant the tithi current at `start` ends, using the Patro search. */
+export function tithiEndAfter(start: Date): Date {
+  return findEnd(start, tithiIndex);
+}
+
 function yogaIndex(date: Date): number {
   const { sun, moon } = sunMoon(date);
   return Math.floor(norm360(sun + moon) / (360 / 27));

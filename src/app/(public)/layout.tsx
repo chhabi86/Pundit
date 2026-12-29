@@ -18,6 +18,7 @@ export default async function PublicLayout({ children }: { children: React.React
     { href: "/patro", ne: t("ne", "navPatro"), en: "Nepali Patro" },
     { href: "/lagan", ne: "लगन र साइत", en: "Lagan & Sait" },
     { href: "/festivals", ne: "चाडपर्व", en: "Festivals" },
+    { href: "/ekadashi", ne: "एकादशी", en: "Ekadashi" },
     { href: "/about", ne: t("ne", "navAbout"), en: "About" },
     { href: "/services", ne: t("ne", "navServices"), en: "Services" },
     { href: "/rashifal", ne: t("ne", "navRashifal"), en: "Daily Rashifal" },
