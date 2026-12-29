@@ -1,21 +1,20 @@
-import type { Metadata } from "next";
+import { PageBanner } from "@/components/PageBanner";
 import { TempleSearch } from "@/components/TempleSearch";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Hindu temples nearby",
-  description: "Search for real Hindu temples near your selected state or province, with address, distance, and map links.",
-};
+export function generateMetadata() {
+  return pageMetadata("/temples");
+}
 
 export default async function TemplesPage() {
   const lang = await getLang();
   const place = await getPlace();
   return (
     <section className="shell py-12">
-      <h1 className="font-serif text-5xl text-indigo">{t(lang, "templeTitle")}</h1>
-      <p className="mt-4 max-w-3xl leading-8 text-muted">{t(lang, "templeLead")}</p>
+      <PageBanner title={t(lang, "templeTitle")} lead={t(lang, "templeLead")} />
       <div className="mt-6">
         <TempleSearch lang={lang} placeId={place.id} />
       </div>

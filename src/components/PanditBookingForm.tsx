@@ -22,10 +22,12 @@ export function PanditBookingForm({
   lang,
   placeId,
   initialPanditId,
+  defaultDate,
 }: {
   lang: Lang;
   placeId: string;
   initialPanditId?: string;
+  defaultDate: string;
 }) {
   const m = messages(lang);
   const start = PLACES.find((place) => place.id === placeId) ?? PLACES[0];
@@ -37,7 +39,7 @@ export function PanditBookingForm({
   const [panditId, setPanditId] = useState(initialPanditId ?? "");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
-  const [date, setDate] = useState("");
+  const [date, setDate] = useState(defaultDate);
   const [slots, setSlots] = useState<string[]>([]);
   const [slotState, setSlotState] = useState<"idle" | "loading" | "ready">("idle");
   const [time, setTime] = useState("");

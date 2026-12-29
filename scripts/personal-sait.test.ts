@@ -7,7 +7,7 @@ import { monthSait } from "../src/lib/jyotish/jyotih-sara-sait";
 import { monthMuhurat } from "../src/lib/jyotish/lagan";
 import { localDate } from "../src/lib/localtime";
 import { LaganPersonalForm } from "../src/components/LaganPersonalForm";
-import { birthChart, personalChudaFail, personalPasniFail, readBirth } from "../src/lib/jyotish/personal-sait";
+import { birthChart, birthDetailsSubmitted, personalChudaFail, personalPasniFail, readBirth } from "../src/lib/jyotish/personal-sait";
 import { bsToAd } from "../src/lib/jyotish/sambat";
 import { placeById } from "../src/lib/places";
 
@@ -75,6 +75,27 @@ test("out-of-range coordinates are rejected and a date before birth is not a Chu
     pasniLon: "500",
     pasniTz: "America/New_York",
   }, "pasni"), null);
+  assert.equal(readBirth({
+    pasniDate: "2026-06-15",
+    pasniTime: "10:00",
+    pasniPlace: "etna-oh",
+    pasniLat: "100",
+    pasniLon: "-82.7",
+    pasniTz: "America/New_York",
+  }, "pasni"), null);
+  assert.equal(birthDetailsSubmitted({
+    pasniDate: "2026-06-15",
+    pasniTime: "10:00",
+    pasniPlace: "etna-oh",
+    pasniLat: "100",
+  }, "pasni"), true);
+  assert.equal(birthDetailsSubmitted({ pasniTz: "America/New_York" }, "pasni"), true);
+  assert.equal(birthDetailsSubmitted({ pasniPlace: "etna-oh" }, "pasni"), true);
+  assert.equal(readBirth({ pasniTz: "America/New_York" }, "pasni"), null);
+  assert.equal(readBirth({ pasniPlace: "etna-oh" }, "pasni"), null);
+  assert.equal(birthDetailsSubmitted({ pasniDate: "", pasniTime: "", pasniPlace: "", pasniLat: "", pasniLon: "", pasniTz: "" }, "pasni"), false);
+  assert.equal(birthDetailsSubmitted({ pasniPlaceQuery: "Kathmandu" }, "pasni"), true);
+  assert.equal(readBirth({ pasniDate: "2026-06-15", pasniTime: "10:00", pasniPlaceQuery: "Kathmandu" }, "pasni"), null);
   const chart = birthChart(child);
   assert.ok(chart);
   assert.equal(personalChudaFail({ ...child, pregnant: false, pregnancyMonth: 0, eldest: false }, chart, "2026-01-15", new Date("2026-01-15T18:00:00Z"), 1, 3), "Before birth");
@@ -98,6 +119,14 @@ test("personal form restores submitted birth details", () => {
   assert.match(html, /value="10:00"/);
   assert.match(html, /value="etna-oh"/);
   assert.match(html, /Ohio, United States/);
+  const rejected = renderToStaticMarkup(createElement(LaganPersonalForm, {
+    lang: "en",
+    year: 2083,
+    month: 10,
+    values: { pasniPlaceQuery: "Kathmandu valley" },
+  }));
+  assert.match(rejected, /value="Kathmandu valley"/);
+  assert.match(rejected, /name="pasniPlaceQuery" value="Kathmandu valley"/);
   assert.match(html, /value="girl"/);
   assert.match(html, /name="chudaPregnant"/);
   assert.match(html, /checked/);
@@ -123,7 +152,7 @@ test("a personalized month with no remaining dates still explains the empty list
     createElement(LaganMonth, {
       lang: "en",
       place: placeById("etna-oh"),
-      day: bsToAd(2083, 9, 1),
+      day: "2027-01-14",
       personal: { pasni: { ...child, sex: "girl" } },
     }),
   );

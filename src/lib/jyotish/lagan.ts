@@ -127,6 +127,48 @@ export function laganForMonth(day: string, place: Place, kind: LaganKind) {
 
 export type MuhuratGrade = "shubham" | "madhyam" | "kanishtham";
 
+const GRADE_RANK: Record<MuhuratGrade, number> = { shubham: 3, madhyam: 2, kanishtham: 1 };
+
+function clockMinutes(clock: string) {
+  const [hour, minute] = clock.split(":").map(Number);
+  return hour * 60 + minute;
+}
+
+function practicalHour(row: MuhuratRow) {
+  const start = clockMinutes(row.start);
+  if (start >= 6 * 60 && start < 18 * 60) return 2;
+  if (start >= 5 * 60 && start < 6 * 60) return 1;
+  return 0;
+}
+
+function windowMinutes(row: MuhuratRow) {
+  const start = Date.parse(row.startAt);
+  const end = Date.parse(row.endAt);
+  if (Number.isFinite(start) && Number.isFinite(end) && end > start) return (end - start) / 60000;
+  const startClock = clockMinutes(row.start);
+  const endClock = clockMinutes(row.end);
+  return endClock >= startClock ? endClock - startClock : endClock + 24 * 60 - startClock;
+}
+
+function betterWindow(candidate: MuhuratRow, current: MuhuratRow) {
+  const grade = GRADE_RANK[candidate.grade] - GRADE_RANK[current.grade];
+  if (grade !== 0) return grade > 0;
+  const hour = practicalHour(candidate) - practicalHour(current);
+  if (hour !== 0) return hour > 0;
+  const length = windowMinutes(candidate) - windowMinutes(current);
+  if (length !== 0) return length > 0;
+  return candidate.start < current.start;
+}
+
+export function bestMuhuratPerDay(rows: MuhuratRow[]) {
+  const best = new Map<string, MuhuratRow>();
+  for (const row of rows) {
+    const current = best.get(row.ad);
+    if (!current || betterWindow(row, current)) best.set(row.ad, row);
+  }
+  return rows.filter((row) => best.get(row.ad) === row);
+}
+
 export type MuhuratRow = {
   ad: string;
   bsMonth: number;
@@ -264,24 +306,40 @@ function emptyMonthReason(days: LaganDay[], kind: LaganKind, day: string) {
   };
 }
 
-export function monthMuhurat(day: string, place: Place): MonthMuhurat {
+function adMonthDays(day: string) {
+  const year = Number(day.slice(0, 4));
+  const month = Number(day.slice(5, 7));
+  const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const prefix = day.slice(0, 7);
+  return Array.from({ length }, (_, index) => `${prefix}-${String(index + 1).padStart(2, "0")}`).filter((cursor) => {
+    try {
+      adToBs(cursor);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+export function monthMuhurat(day: string, place: Place, calendar: "bs" | "ad" = "bs"): MonthMuhurat {
   const bs = adToBs(day);
-  const key = `${place.id}:${bs.year}:${bs.month}`;
+  const key = `${place.id}:${calendar}:${calendar === "ad" ? day.slice(0, 7) : `${bs.year}:${bs.month}`}`;
   const cached = monthMuhuratCache.get(key);
   const selectedBibaha = laganForDay(day, place, "bibaha");
   const selectedBratabandha = laganForDay(day, place, "bratabandha");
   if (cached) return { ...cached, selectedBibaha, selectedBratabandha };
 
-  const length = bsMonthLength(bs.year, bs.month);
-  const first = bsToAd(bs.year, bs.month, 1);
-  const last = bsToAd(bs.year, bs.month, length);
+  const adDays = calendar === "ad" ? adMonthDays(day) : null;
+  const length = adDays ? adDays.length : bsMonthLength(bs.year, bs.month);
+  const first = adDays ? adDays[0] : bsToAd(bs.year, bs.month, 1);
+  const last = adDays ? adDays[adDays.length - 1] : bsToAd(bs.year, bs.month, length);
   const bibahaDays: LaganDay[] = [];
   const bratabandhaDays: LaganDay[] = [];
   const bibaha: MuhuratRow[] = [];
   const bratabandha: MuhuratRow[] = [];
   let adhika = false;
   for (let index = 0; index < length; index += 1) {
-    const cursor = bsToAd(bs.year, bs.month, index + 1);
+    const cursor = adDays ? adDays[index] : bsToAd(bs.year, bs.month, index + 1);
     if (isAdhikaMasa(place, cursor)) adhika = true;
     const bibahaDay = laganForDay(cursor, place, "bibaha");
     const brataDay = laganForDay(cursor, place, "bratabandha");

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -7,9 +6,27 @@ import { getPlace } from "@/lib/place";
 import { DEFAULT_PLACE_ID, placeLabel } from "@/lib/places";
 import { currentRashifalDay, ensureRecentDays, getDayWithEntries, listPublishedDays } from "@/lib/rashifal";
 import { namaksharInNepali } from "@/lib/jyotish/constants";
+import { RASHI_COLOR } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
+import { PageBanner } from "@/components/PageBanner";
+import { formatGregorian } from "@/lib/patro-day";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Daily rashifal" };
+const ELEMENT: Record<string, string> = {
+  mesh: "fire", singh: "fire", dhanu: "fire",
+  vrishabh: "earth", kanya: "earth", makar: "earth",
+  mithun: "air", tula: "air", kumbh: "air",
+  kark: "water", vrishchik: "water", meen: "water",
+};
+const SWATCH: Record<string, string> = {
+  red: "#b91c1c", white: "#f8fafc", green: "#15803d", silver: "#94a3b8", saffron: "#d96b16",
+  cream: "#f3e0b5", pink: "#db2777", maroon: "#9b1c31", yellow: "#eab308", blue: "#1d4ed8",
+  grey: "#6b7280", gold: "#c9972c",
+};
+
+export function generateMetadata() {
+  return pageMetadata("/rashifal");
+}
 
 export default async function RashifalPage() {
   const lang = await getLang();
@@ -32,10 +49,9 @@ export default async function RashifalPage() {
 
   return (
     <section className="shell py-12">
-      <h1 className="font-serif text-5xl text-indigo">{t(lang, "rashifalTitle")}</h1>
-      <p className="mt-4 max-w-3xl text-lg leading-8 text-muted">{t(lang, "rashifalLead")}</p>
+      <PageBanner title={t(lang, "rashifalTitle")} lead={t(lang, "rashifalLead")} />
       <p className="mt-3 text-sm text-muted">
-        {today} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
+        {lang === "ne" ? today : formatGregorian(today)} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
       </p>
       <p className="mt-1 text-sm text-muted">
         {t(lang, "rashifalRollover")} · {place.timeZone}
@@ -45,12 +61,19 @@ export default async function RashifalPage() {
         <div className="mt-8 grid gap-4">
           {record.entries.map((entry) => {
             const rashi = RASHIS.find((item) => item.id === entry.rashi);
+            const color = RASHI_COLOR[RASHIS.findIndex((item) => item.id === entry.rashi)] ?? RASHI_COLOR[0];
             return (
-              <article key={entry.rashi} className="card p-5" id={entry.rashi}>
+              <article key={entry.rashi} className={`card rashi-card rashi-${ELEMENT[entry.rashi] ?? "fire"} p-5`} id={entry.rashi}>
                 <h2 className="font-serif text-3xl text-indigo">
-                  <span aria-hidden="true">{rashi?.symbol} </span>
+                  <span className="rashi-symbol" aria-hidden="true">{rashi?.symbol}</span>
                   {rashi?.roman} · {rashi?.ne} · {rashi?.en}
                 </h2>
+                {record.day.source === "generated" ? (
+                  <p className="lucky-pill">
+                    <span className="lucky-swatch" style={{ background: SWATCH[color.en] ?? "#c9972c" }} />
+                    {lang === "ne" ? `शुभ रङ ${color.ne}` : `Lucky colour ${color.en}`}
+                  </p>
+                ) : null}
                 {entry.namakshar ? (
                   <p className="mt-2 text-sm text-muted">
                     {t(lang, "namakshar")}: {lang === "ne" ? namaksharInNepali(entry.namakshar) : entry.namakshar}
@@ -82,7 +105,7 @@ export default async function RashifalPage() {
           {archive.map((item) => (
             <li key={item.day}>
               <Link className="card block p-4 no-underline" href={`/rashifal/${item.day}`}>
-                <span className="font-semibold text-indigo">{item.day}</span>
+                <span className="font-semibold text-indigo">{lang === "ne" ? item.day : formatGregorian(item.day)}</span>
                 <span className="mt-1 block text-sm text-muted">{t(lang, "readDay")}</span>
               </Link>
             </li>

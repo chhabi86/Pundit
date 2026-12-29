@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { messages } from "@/lib/i18n";
 import { placeById, placeLabel } from "@/lib/places";
@@ -41,7 +41,7 @@ type Match = {
   bride: Person;
 };
 
-export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
+export function MatchForm({ lang, placeId, defaultDate, defaultTime }: { lang: Lang; placeId: string; defaultDate: string; defaultTime: string }) {
   const m = messages(lang);
   const [result, setResult] = useState<Match | null>(null);
   const [error, setError] = useState("");
@@ -90,11 +90,11 @@ export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
             <legend className="font-semibold text-indigo">{m.groom}</legend>
             <div className="field">
               <label htmlFor="groom_date">{m.birthDate}</label>
-              <input id="groom_date" name="groom_date" type="date" required />
+              <input id="groom_date" name="groom_date" type="date" required defaultValue={defaultDate} />
             </div>
             <div className="field">
               <label htmlFor="groom_time">{m.birthTime}</label>
-              <input id="groom_time" name="groom_time" type="time" defaultValue="12:00" />
+              <input id="groom_time" name="groom_time" type="time" defaultValue={defaultTime} />
             </div>
             <BirthPlaceFields lang={lang} placeId={placeId} prefix="groom" />
           </fieldset>
@@ -102,11 +102,11 @@ export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
             <legend className="font-semibold text-indigo">{m.bride}</legend>
             <div className="field">
               <label htmlFor="bride_date">{m.birthDate}</label>
-              <input id="bride_date" name="bride_date" type="date" required />
+              <input id="bride_date" name="bride_date" type="date" required defaultValue={defaultDate} />
             </div>
             <div className="field">
               <label htmlFor="bride_time">{m.birthTime}</label>
-              <input id="bride_time" name="bride_time" type="time" defaultValue="12:00" />
+              <input id="bride_time" name="bride_time" type="time" defaultValue={defaultTime} />
             </div>
             <BirthPlaceFields lang={lang} placeId={placeId} prefix="bride" />
           </fieldset>
@@ -128,6 +128,9 @@ export function MatchForm({ lang, placeId }: { lang: Lang; placeId: string }) {
           <h2 className="mt-2 font-serif text-3xl text-indigo">
             {m.totalScore}: {result.total} / {result.max}
           </h2>
+          <div className="match-score" aria-hidden="true">
+            <span style={{ width: `${Math.max(0, Math.min(100, (result.total / result.max) * 100))}%` }} />
+          </div>
           <p className="mt-3 leading-7">{ne ? result.explanationNe : result.explanationEn}</p>
           {result.remedyEn ? (
             <p className="mt-3 leading-7">

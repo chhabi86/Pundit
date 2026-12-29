@@ -33,11 +33,11 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function BirthFields({ prefix, lang, title, values, places }: { prefix: string; lang: Lang; title: string; values: FormValues; places: BirthPlace[] }) {
+function BirthFields({ prefix, lang, title, values, places, defaultDate, defaultTime }: { prefix: string; lang: Lang; title: string; values: FormValues; places: BirthPlace[]; defaultDate: string; defaultTime: string }) {
   const ne = lang === "ne";
   const initialPlace = places.find((place) => place.id === (values[`${prefix}Place`] ?? ""));
   const [placeId, setPlaceId] = useState(initialPlace?.id ?? "");
-  const [query, setQuery] = useState(initialPlace?.label ?? "");
+  const [query, setQuery] = useState(initialPlace?.label ?? values[`${prefix}PlaceQuery`] ?? "");
   const [open, setOpen] = useState(false);
   const [lat, setLat] = useState(values[`${prefix}Lat`] || (initialPlace ? String(initialPlace.latitude) : ""));
   const [lon, setLon] = useState(values[`${prefix}Lon`] || (initialPlace ? String(initialPlace.longitude) : ""));
@@ -62,10 +62,10 @@ function BirthFields({ prefix, lang, title, values, places }: { prefix: string; 
       <legend>{title}</legend>
       <div className="lagan-birth-grid">
         <Field label={ne ? "जन्म मिति" : "Birth date"}>
-          <input type="date" name={`${prefix}Date`} defaultValue={values[`${prefix}Date`] ?? ""} />
+          <input type="date" name={`${prefix}Date`} defaultValue={values[`${prefix}Date`] || defaultDate} />
         </Field>
         <Field label={ne ? "जन्म समय" : "Birth time"}>
-          <input type="time" name={`${prefix}Time`} defaultValue={values[`${prefix}Time`] ?? ""} />
+          <input type="time" name={`${prefix}Time`} defaultValue={values[`${prefix}Time`] || defaultTime} />
         </Field>
         <div
           className="lagan-field lagan-place-field"
@@ -75,6 +75,7 @@ function BirthFields({ prefix, lang, title, values, places }: { prefix: string; 
         >
           <span id={`${prefix}-place-label`}>{ne ? "जन्म स्थान" : "Birth place"}</span>
           <input type="hidden" name={`${prefix}Place`} value={placeId} />
+          <input type="hidden" name={`${prefix}PlaceQuery`} value={placeId ? "" : query.trim()} />
           <input
             role="combobox"
             aria-labelledby={`${prefix}-place-label`}
@@ -156,12 +157,16 @@ export function LaganPersonalForm({
   month,
   day,
   values = {},
+  defaultDate = "",
+  defaultTime = "",
 }: {
   lang: Lang;
   year: number;
   month: number;
   day?: string;
   values?: FormValues;
+  defaultDate?: string;
+  defaultTime?: string;
 }) {
   const ne = lang === "ne";
   const places = useMemo(() => placesFor(lang), [lang]);
@@ -169,24 +174,41 @@ export function LaganPersonalForm({
   const [eldest, setEldest] = useState(values.chudaEldest === "1");
   const [brideFirst, setBrideFirst] = useState(values.brideFirst === "1");
   const [groomFirst, setGroomFirst] = useState(values.groomFirst === "1");
-  const clearHref = `/lagan?bsYear=${year}&bsMonth=${month}${day ? `&day=${day}` : ""}`;
+  const clearHref = ne ? `/lagan?bsYear=${year}&bsMonth=${month}${day ? `&day=${day}` : ""}` : `/lagan?adYear=${year}&adMonth=${month}${day ? `&day=${day}` : ""}`;
   const actions = (
     <div className="lagan-personal-actions">
       <button className="btn btn-primary" type="submit">{ne ? "व्यक्तिगत साइत बनाउनुहोस्" : "Generate personalized sait"}</button>
       <a className="btn btn-ghost" href={clearHref}>{ne ? "खाली गर्नुहोस्" : "Clear"}</a>
     </div>
   );
-  const birthKeys = (prefix: string) => [`${prefix}Date`, `${prefix}Time`, `${prefix}Place`, `${prefix}Lat`, `${prefix}Lon`, `${prefix}Tz`];
+  const birthKeys = (prefix: string) => [`${prefix}Date`, `${prefix}Time`, `${prefix}Place`, `${prefix}PlaceQuery`, `${prefix}Lat`, `${prefix}Lon`, `${prefix}Tz`];
 
   return (
-    <form className="lagan-personal" method="get" action="/lagan">
-      <input type="hidden" name="bsYear" value={year} />
-      <input type="hidden" name="bsMonth" value={month} />
+    <form
+      className="lagan-personal"
+      method="get"
+      action="/lagan"
+      onSubmit={(event) => {
+        const form = event.currentTarget;
+        for (const prefix of ["pasni", "chuda", "owner", "brata", "bride", "groom"]) {
+          const place = form.elements.namedItem(`${prefix}Place`) as HTMLInputElement | null;
+          const query = form.elements.namedItem(`${prefix}PlaceQuery`) as HTMLInputElement | null;
+          const lat = form.elements.namedItem(`${prefix}Lat`) as HTMLInputElement | null;
+          if (place?.value || query?.value || lat?.value) continue;
+          const dateInput = form.elements.namedItem(`${prefix}Date`) as HTMLInputElement | null;
+          const timeInput = form.elements.namedItem(`${prefix}Time`) as HTMLInputElement | null;
+          if (dateInput) dateInput.value = "";
+          if (timeInput) timeInput.value = "";
+        }
+      }}
+    >
+      <input type="hidden" name={ne ? "bsYear" : "adYear"} value={year} />
+      <input type="hidden" name={ne ? "bsMonth" : "adMonth"} value={month} />
       {day ? <input type="hidden" name="day" value={day} /> : null}
       <p className="lagan-personal-lead">{ne ? "पारिवारिक विवरण ऐच्छिक हो। दिएपछि सोही साइतका मिति व्यक्तिगत नियमले फेरि बन्छन्।" : "Family details are optional. When given, that muhurta's dates are rebuilt with the personal rules."}</p>
 
       <Card title={ne ? "पास्नी विवरण" : "Pasni details"} open={filled(values, birthKeys("pasni")) || values.pasniSex === "girl"} actions={actions}>
-        <BirthFields prefix="pasni" lang={lang} title={ne ? "बालक" : "Child"} values={values} places={places} />
+        <BirthFields prefix="pasni" lang={lang} title={ne ? "बालक" : "Child"} values={values} places={places} defaultDate={defaultDate} defaultTime={defaultTime} />
         <div className="lagan-birth-grid">
           <Field label={ne ? "लिङ्ग" : "Sex"}>
             <select name="pasniSex" defaultValue={values.pasniSex === "girl" ? "girl" : "boy"}>
@@ -198,7 +220,7 @@ export function LaganPersonalForm({
       </Card>
 
       <Card title={ne ? "चूडाकर्म विवरण" : "Chudakarma details"} open={filled(values, [...birthKeys("chuda"), "chudaPregnant", "chudaPregMonth", "chudaEldest"])} actions={actions}>
-        <BirthFields prefix="chuda" lang={lang} title={ne ? "बालक" : "Child"} values={values} places={places} />
+        <BirthFields prefix="chuda" lang={lang} title={ne ? "बालक" : "Child"} values={values} places={places} defaultDate={defaultDate} defaultTime={defaultTime} />
         <div className="lagan-toggle-row">
           <Toggle name="chudaPregnant" label={ne ? "आमा अहिले गर्भवती" : "Mother is pregnant now"} checked={pregnant} onChange={setPregnant} />
           <Toggle name="chudaEldest" label={ne ? "जेठो छोरा" : "Eldest son"} checked={eldest} onChange={setEldest} />
@@ -236,19 +258,19 @@ export function LaganPersonalForm({
             </select>
           </Field>
         </div>
-        <BirthFields prefix="owner" lang={lang} title={ne ? "घरधनी" : "Owner"} values={values} places={places} />
+        <BirthFields prefix="owner" lang={lang} title={ne ? "घरधनी" : "Owner"} values={values} places={places} defaultDate={defaultDate} defaultTime={defaultTime} />
       </Card>
 
       <Card title={ne ? "व्रतबन्ध विवरण" : "Bratabandha details"} open={filled(values, birthKeys("brata"))} actions={actions}>
-        <BirthFields prefix="brata" lang={lang} title={ne ? "बालक" : "Boy"} values={values} places={places} />
+        <BirthFields prefix="brata" lang={lang} title={ne ? "बालक" : "Boy"} values={values} places={places} defaultDate={defaultDate} defaultTime={defaultTime} />
       </Card>
 
       <Card title={ne ? "विवाह विवरण" : "Bibaha details"} open={filled(values, [...birthKeys("bride"), ...birthKeys("groom"), "brideFirst", "groomFirst"])} actions={actions}>
-        <BirthFields prefix="bride" lang={lang} title={ne ? "दुलही" : "Bride"} values={values} places={places} />
+        <BirthFields prefix="bride" lang={lang} title={ne ? "दुलही" : "Bride"} values={values} places={places} defaultDate={defaultDate} defaultTime={defaultTime} />
         <div className="lagan-toggle-row">
           <Toggle name="brideFirst" label={ne ? "दुलही जेठी सन्तान" : "Bride is the first-born"} checked={brideFirst} onChange={setBrideFirst} />
         </div>
-        <BirthFields prefix="groom" lang={lang} title={ne ? "दुलहा" : "Groom"} values={values} places={places} />
+        <BirthFields prefix="groom" lang={lang} title={ne ? "दुलहा" : "Groom"} values={values} places={places} defaultDate={defaultDate} defaultTime={defaultTime} />
         <div className="lagan-toggle-row">
           <Toggle name="groomFirst" label={ne ? "दुलहा जेठो सन्तान" : "Groom is the first-born"} checked={groomFirst} onChange={setGroomFirst} />
         </div>

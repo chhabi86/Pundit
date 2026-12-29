@@ -1,11 +1,21 @@
+import React from "react";
 import Link from "next/link";
 import { PanchangCard } from "@/components/PanchangCard";
+import { PatroDayScroll } from "@/components/PatroDayScroll";
 import { PatroJump } from "@/components/PatroJump";
 import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
 import { panchangForDay } from "@/lib/jyotish/panchang";
+import { patroDayExtras } from "@/lib/jyotish/patro-day-details";
+import { localClock, windowsForDay } from "@/lib/jyotish/muhurta-bhaskar";
+import { isAdhikaMasa } from "@/lib/jyotish/lagan";
+import { saitWindowsForDay } from "@/lib/jyotish/jyotih-sara-sait";
+import { eclipseBadge, eclipseContactLabel, eclipseDurationLabel, eclipseOnDay, eclipseTitle, eclipsesForMonth } from "@/lib/jyotish/eclipse";
+import { panchakDateLabel, panchakDurationLabel, panchakEndLine, panchakForMonth, panchakStartLine } from "@/lib/jyotish/panchak";
+import { rohiniDateLabel, rohiniDurationLabel, rohiniEntryLine, suryaNakshatraBadge, suryaNakshatraForMonth, suryaNakshatraTitle } from "@/lib/jyotish/rohini-surya";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
-import { BS_MONTHS_EN, BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
+import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
+import { AD_TABLE_END, AD_TABLE_START, adMonthDays, gregorianMonthName, selectedPatroDate } from "@/lib/patro-day";
 import { weekdayIndex } from "@/lib/localtime";
 import { placeLabel, type Place } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -51,49 +61,154 @@ export function PatroCalendar({
   collapsible?: boolean;
 }) {
   const bs = adToBs(day);
-  const length = bsMonthLength(bs.year, bs.month);
-  const firstAd = bsToAd(bs.year, bs.month, 1);
-  const lastAd = bsToAd(bs.year, bs.month, length);
+  const english = lang === "en";
+  const adYear = Number(day.slice(0, 4));
+  const adMonth = Number(day.slice(5, 7));
+  const englishDays = english ? adMonthDays(adYear, adMonth) : [];
+  const length = english ? englishDays.length : bsMonthLength(bs.year, bs.month);
+  const firstAd = english ? englishDays[0] : bsToAd(bs.year, bs.month, 1);
+  const lastAd = english ? englishDays[englishDays.length - 1] : bsToAd(bs.year, bs.month, length);
   const pad = weekdayIndex(firstAd);
   const selected = panchangForDay(day, place);
-  const prev = bs.month === 1 ? { year: bs.year - 1, month: 12 } : { year: bs.year, month: bs.month - 1 };
-  const next = bs.month === 12 ? { year: bs.year + 1, month: 1 } : { year: bs.year, month: bs.month + 1 };
-  const monthName = lang === "ne" ? BS_MONTHS_NE[bs.month - 1] : BS_MONTHS_EN[bs.month - 1];
+  const prevMonthDays = english
+    ? adMonthDays(adMonth === 1 ? adYear - 1 : adYear, adMonth === 1 ? 12 : adMonth - 1)
+    : [];
+  const nextMonthDays = english
+    ? adMonthDays(adMonth === 12 ? adYear + 1 : adYear, adMonth === 12 ? 1 : adMonth + 1)
+    : [];
+  const prev = english
+    ? { ad: prevMonthDays[0] ?? "" }
+    : bs.year === BS_START_YEAR && bs.month === 1
+      ? { ad: "" }
+      : { ad: bsToAd(bs.month === 1 ? bs.year - 1 : bs.year, bs.month === 1 ? 12 : bs.month - 1, 1) };
+  const next = english
+    ? { ad: nextMonthDays[0] ?? "" }
+    : bs.year === BS_END_YEAR && bs.month === 12
+      ? { ad: "" }
+      : { ad: bsToAd(bs.month === 12 ? bs.year + 1 : bs.year, bs.month === 12 ? 1 : bs.month + 1, 1) };
+  const monthName = english ? gregorianMonthName(day) : BS_MONTHS_NE[bs.month - 1];
   const todayKey = today ?? day;
+  const suryaWindows = suryaNakshatraForMonth(firstAd, lastAd, place);
+  const panchakWindows = panchakForMonth(firstAd, lastAd, place);
+  const eclipseWindows = eclipsesForMonth(firstAd, lastAd, place);
+  const selectedEclipses = eclipseOnDay(eclipseWindows, day);
+  const selectedPanchak = panchakWindows.filter((window) => day === window.startDay || day === window.endDay);
+  const extras = patroDayExtras(day, place, selected);
+  const adhika = isAdhikaMasa(place, day);
+  const sait = [
 
+        ...(["bibaha", "bratabandha"] as const).flatMap((kind) =>
+          windowsForDay(day, place, kind, adhika).windows.map((window) => {
+            const start = localClock(window.start, place.timeZone);
+            const end = localClock(window.end, place.timeZone);
+            const name = kind === "bibaha" ? (lang === "ne" ? "विवाह" : "Bibaha") : lang === "ne" ? "व्रतबन्ध" : "Bratabandha";
+            return `${name} ${start}–${end}`;
+          }),
+        ),
+        ...(["griha", "pasni", "chuda"] as const).flatMap((kind) =>
+          saitWindowsForDay(day, place, kind).map((window) => {
+            const start = localClock(window.start, place.timeZone);
+            const end = localClock(window.end, place.timeZone);
+            const name = kind === "griha" ? (lang === "ne" ? "गृहप्रवेश" : "Griha Pravesh") : kind === "pasni" ? (lang === "ne" ? "पास्नी" : "Pasni") : lang === "ne" ? "चूडाकर्म" : "Chhewar";
+            return `${name} ${start}–${end}`;
+          }),
+        ),
+      ];
+  const selectedSurya = suryaWindows.filter((window) => {
+    if (window.startDay === day) return true;
+    if (day > window.startDay && day < window.endDay) return true;
+    return day === window.endDay && !suryaWindows.some((other) => other.startDay === day);
+  });
+
+  const showPanchang = basePath !== "/patro";
+  const selectedDate = selectedPatroDate(day, lang, selected.bsNe, selected.varaNe, weekdayIndex(day));
   const dayHref = (ad: string, open = false) =>
-    `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`;
+    basePath === "/patro"
+      ? `${basePath}?day=${ad}#patro-day-details`
+      : showPanchang
+        ? `${basePath}?day=${ad}${open ? "&open=1" : ""}${open ? "#patro-details" : ""}`
+        : `${basePath}?day=${ad}`;
 
   return (
-    <section className={sidebar ? "patro-sidebar" : "shell py-8"}>
-      <SunriseGrahas panchang={selected} lang={lang} compact={sidebar} />
+    <section className={sidebar ? "patro-sidebar" : basePath === "/patro" ? "patro-page shell py-3" : "shell py-8"}>
+      {basePath === "/patro" ? null : <SunriseGrahas panchang={selected} lang={lang} compact={sidebar} />}
       <div className={sidebar ? "card p-3" : undefined}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className={`font-serif text-indigo ${sidebar ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">{t(lang, "patroLead")}</p>
+          <h2 className={`font-serif text-indigo ${sidebar || basePath === "/patro" ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
+          <p className="mt-1 text-sm leading-5 text-muted">{t(lang, "patroLead")}</p>
           <p className="mt-1 text-sm text-muted">
             {placeLabel(place, lang)} · {place.timeZone}
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <PatroJump lang={lang} year={bs.year} month={bs.month} basePath={basePath} startYear={BS_START_YEAR} endYear={BS_END_YEAR} />
-          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(bsToAd(prev.year, prev.month, 1))}>
+          <PatroJump lang={lang} year={english ? adYear : bs.year} month={english ? adMonth : bs.month} basePath={basePath} startYear={english ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={english ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} />
+          {prev.ad ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
             {t(lang, "prevMonth")}
-          </Link>
-          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(bsToAd(next.year, next.month, 1))}>
+          </Link> : null}
+          {next.ad ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(next.ad)}>
             {t(lang, "nextMonth")}
-          </Link>
+          </Link> : null}
         </div>
       </div>
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <h3 className={`font-serif text-indigo ${sidebar ? "text-2xl" : "text-3xl"}`}>
-          {monthName} {digits(bs.year, lang)}
+      <div className="patro-month-banner mt-4">
+        <p className="patro-selected-date font-serif text-xl leading-7">{selectedDate}</p>
+        <p className="patro-selected-detail">
+          {lang === "ne" ? selected.tithiNe : selected.tithiEn}
+          {(lang === "ne" ? selected.festivalsNe : selected.festivalsEn).length
+            ? ` · ${(lang === "ne" ? selected.festivalsNe : selected.festivalsEn).join(", ")}`
+            : ""}
+          {selectedEclipses.map((window) => ` · ${eclipseTitle(window, lang)}`).join("")}
+        </p>
+        <div className="mt-1 flex items-end justify-between gap-3">
+        <h3 className={`font-serif ${sidebar ? "text-2xl" : "text-3xl"}`}>
+          {english ? monthName : `${monthName} ${digits(bs.year, lang)}`}
         </h3>
         <p className="text-sm text-muted">
-          {firstAd} – {lastAd}
+          {english ? `${firstAd} – ${lastAd}` : `${digits(firstAd, lang)} – ${digits(lastAd, lang)}`}
         </p>
+        </div>
       </div>
+      {suryaWindows.length || panchakWindows.length || eclipseWindows.length ? (
+        <div className="patro-notice-table-wrap mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={lang === "ne" ? "सूर्य गोचर, पञ्चक र ग्रहण" : "Transit, Panchak, and eclipse"}>
+          <table className="patro-notice-table">
+            <thead>
+              <tr>
+                <th>{lang === "ne" ? "सूर्य गोचर / पञ्चक / ग्रहण" : "Transit / Panchak / Eclipse"}</th>
+                <th>{lang === "ne" ? "प्रवेश / आरम्भ" : "Start"}</th>
+                <th>{lang === "ne" ? "निर्गमन / समाप्त" : "End"}</th>
+                <th>{lang === "ne" ? "अवधि" : "Duration"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {suryaWindows.map((window) => (
+                <tr key={`surya-${window.startUtc.toISOString()}`}>
+                  <td>{suryaNakshatraTitle(window.index, lang)}</td>
+                  <td>{rohiniDateLabel(window.startDay, lang)} · {digits(window.startClock, lang)}</td>
+                  <td>{rohiniDateLabel(window.endDay, lang)} · {digits(window.endClock, lang)}</td>
+                  <td>{rohiniDurationLabel(window, lang)}</td>
+                </tr>
+              ))}
+              {panchakWindows.map((window) => (
+                <tr key={`panchak-${window.startUtc.toISOString()}`}>
+                  <td>{lang === "ne" ? "पञ्चक" : "Panchak"}</td>
+                  <td>{panchakDateLabel(window.startDay, lang)} · {digits(window.startClock, lang)}</td>
+                  <td>{panchakDateLabel(window.endDay, lang)} · {digits(window.endClock, lang)}</td>
+                  <td>{panchakDurationLabel(window, lang)}</td>
+                </tr>
+              ))}
+              {eclipseWindows.map((window) => (
+                <tr key={`eclipse-${window.body}-${window.peakUtc.toISOString()}`}>
+                  <td>{eclipseTitle(window, lang)}</td>
+                  <td>{eclipseContactLabel(window, false, lang)}</td>
+                  <td>{eclipseContactLabel(window, true, lang)}</td>
+                  <td>{eclipseDurationLabel(window, lang)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
       <div className="patro-grid mt-3 grid grid-cols-7 gap-1 text-center">
         {(lang === "ne" ? ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map(
           (name, index) => (
@@ -107,39 +222,95 @@ export function PatroCalendar({
         ))}
         {Array.from({ length }).map((_, index) => {
           const gate = index + 1;
-          const ad = bsToAd(bs.year, bs.month, gate);
+          const ad = english ? englishDays[index] : bsToAd(bs.year, bs.month, gate);
           const info = panchangForDay(ad, place);
           const selectedDay = ad === day;
           const isToday = ad === todayKey;
           const saturday = weekdayIndex(ad) === 6;
+          const suryaEntry = suryaWindows.find((window) => window.startDay === ad);
+          const panchakStart = panchakWindows.find((window) => window.startDay === ad);
+          const panchakEnd = panchakWindows.find((window) => window.endDay === ad);
+          const dayEclipses = eclipseOnDay(eclipseWindows, ad);
           const badgeFull = lang === "ne" ? info.festivalBadgeNe : info.festivalBadgeEn;
           const badge = lang === "ne" ? badgeFull : (SHORT_BADGE[badgeFull] ?? badgeFull);
+          const eventBadge = panchakStart
+            ? (lang === "ne" ? "पञ्चकारम्भ" : "Panchak")
+            : panchakEnd
+              ? (lang === "ne" ? "पञ्चक समाप्त" : "Panchak end")
+              : "";
+          const suryaBadge = suryaEntry ? suryaNakshatraBadge(suryaEntry.index, lang) : "";
+          const eclipseBadgeText = dayEclipses.map((window) => eclipseBadge(window, lang)).join(" · ");
           const festivals = lang === "ne" ? info.festivalsNe : info.festivalsEn;
+          const rohiniTitle = suryaEntry ? ` · ${rohiniEntryLine(suryaEntry, lang)}` : "";
+          const panchakTitle = `${panchakStart ? ` · ${panchakStartLine(panchakStart, lang)}` : ""}${panchakEnd ? ` · ${panchakEndLine(panchakEnd, lang)}` : ""}`;
+          const eclipseTitleText = dayEclipses.map((window) => ` · ${eclipseTitle(window, lang)}`).join("");
           const tithiFull = lang === "ne" ? info.tithiNe : info.tithiEn;
+          const badgeEn = info.festivalBadgeEn;
+          const mark = badgeEn === "Ekadashi" || badgeEn === "Ekad."
+            ? "patro-mark-ekadashi"
+            : badgeEn === "Purnima"
+              ? "patro-mark-purnima"
+              : badgeEn === "Amavasya" || badgeEn === "Aunsi"
+                ? "patro-mark-amavasya"
+                : festivals.length || suryaEntry || panchakStart || panchakEnd || dayEclipses.length
+                  ? "patro-mark-festival"
+                  : "";
           return (
             <Link
               key={ad}
               href={dayHref(ad, true)}
-              title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}`}
+              title={`${tithiFull}${festivals.length ? ` · ${festivals.join(", ")}` : ""}${rohiniTitle}${panchakTitle}${eclipseTitleText}`}
               aria-current={selectedDay ? "date" : undefined}
-              className={`patro-cell rounded-lg border px-0.5 py-1 no-underline ${selectedDay ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"} ${isToday ? "patro-day-today" : ""} ${saturday && !selectedDay ? "patro-day-sat" : ""}`}
+              className={`patro-cell rounded-lg border px-0.5 py-1 no-underline ${selectedDay ? "patro-day-active border-indigo bg-indigo" : "border-line bg-card text-ink"} ${isToday ? "patro-day-today" : ""} ${saturday && !selectedDay ? "patro-day-sat" : ""} ${!selectedDay ? mark : ""}`}
             >
-              <span className="block font-serif text-lg leading-none">{digits(gate, lang)}</span>
-              <span className="mt-0.5 block text-[0.62rem] leading-3 opacity-75">{digits(ad.slice(8), lang)}</span>
+              <span className="block font-serif text-lg leading-none">{digits(english ? Number(ad.slice(8)) : gate, lang)}</span>
+              {english ? null : <span className="mt-0.5 block text-[0.62rem] leading-3 opacity-75">{digits(ad.slice(8), lang)}</span>}
               <span className="patro-badge mt-1 block text-[0.58rem] leading-3">{badge}</span>
+              {eventBadge ? <span className="patro-badge mt-0.5 block text-[0.58rem] leading-3">{eventBadge}</span> : null}
+              {suryaBadge ? <span className="patro-badge mt-0.5 block text-[0.58rem] leading-3">{suryaBadge}</span> : null}
+              {eclipseBadgeText ? <span className="patro-badge mt-0.5 block text-[0.58rem] leading-3">{eclipseBadgeText}</span> : null}
               {isToday ? <span className="sr-only">{t(lang, "todayMark")}</span> : null}
             </Link>
           );
         })}
       </div>
-      <PanchangCard
-        panchang={selected}
-        lang={lang}
-        placeName={placeLabel(place, lang)}
-        collapsible={collapsible}
-        compact={sidebar}
-        defaultOpen={detailsOpen}
-      />
+      {basePath === "/patro" ? (
+        <div id="patro-day-details" className="patro-day-details">
+          <PatroDayScroll day={day} />
+          <PanchangCard
+            panchang={selected}
+            lang={lang}
+            placeName={placeLabel(place, lang)}
+            surya={selectedSurya}
+            panchak={selectedPanchak}
+            extras={extras}
+            sait={sait}
+            showGrahas={false}
+          />
+          {selectedEclipses.length ? (
+            <ul className="mt-3 grid gap-1 text-sm">
+              {selectedEclipses.map((window) => (
+                <li key={`${window.body}-${window.peakUtc.toISOString()}`}>{eclipseTitle(window, lang)}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+      {basePath === "/patro" ? <SunriseGrahas panchang={selected} lang={lang} compact /> : null}
+      {showPanchang ? (
+        <PanchangCard
+          panchang={selected}
+          lang={lang}
+          placeName={placeLabel(place, lang)}
+          collapsible={collapsible}
+          compact={sidebar}
+          defaultOpen={detailsOpen}
+          surya={selectedSurya}
+          panchak={selectedPanchak}
+          extras={extras}
+          sait={sait}
+        />
+      ) : null}
       </div>
     </section>
   );

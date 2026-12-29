@@ -31,6 +31,7 @@ import {
 } from "./ephemeris";
 import { adToBs, formatBs, nepalSambat, purnimantaMonthAt, shakaDate } from "./sambat";
 import { festivalsForDay } from "./festivals";
+import { observancesOnDay, patroFestivalNames } from "./major-festivals";
 
 export type GhadiPala = { ghadi: number; pala: number };
 
@@ -214,6 +215,13 @@ export function panchangForDay(day: string, place: Place): Panchang {
     tithiShortEn: TITHI_EN[tithi],
     tithiShortNe: TITHI_NE[tithi],
   });
+  const owned = patroFestivalNames();
+  feast.en = feast.en.filter((name) => !owned.some(([en]) => en === name));
+  feast.ne = feast.ne.filter((name) => !owned.some(([, ne]) => ne === name));
+  for (const [en, ne] of observancesOnDay(place, day)) {
+    if (!feast.en.includes(en)) feast.en.push(en);
+    if (!feast.ne.includes(ne)) feast.ne.push(ne);
+  }
   const moonrise = moonriseAt(place, day);
   const moonset = moonsetAt(place, day);
   const positions = grahaPositions(sunrise);

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import type { Lang } from "@/lib/site";
 import { messages } from "@/lib/i18n";
 
-export function QuestionForm({ lang }: { lang: Lang }) {
+export function QuestionForm({ lang, defaultDate, defaultTime }: { lang: Lang; defaultDate: string; defaultTime: string }) {
   const m = messages(lang);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
@@ -68,13 +68,13 @@ export function QuestionForm({ lang }: { lang: Lang }) {
           <label htmlFor="birth_date">
             {m.birthDate} <span className="hint">({m.optional})</span>
           </label>
-          <input id="birth_date" name="birth_date" type="date" />
+          <input id="birth_date" name="birth_date" type="date" defaultValue={defaultDate} />
         </div>
         <div className="field">
           <label htmlFor="birth_time">
             {m.birthTime} <span className="hint">({m.optional})</span>
           </label>
-          <input id="birth_time" name="birth_time" type="time" />
+          <input id="birth_time" name="birth_time" type="time" defaultValue={defaultTime} />
         </div>
         <div className="field">
           <label htmlFor="birth_place">

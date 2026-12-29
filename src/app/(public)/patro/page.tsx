@@ -1,16 +1,18 @@
-import type { Metadata } from "next";
 import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { getPlace } from "@/lib/place";
 import { patroDayFromParams } from "@/lib/patro-day";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Nepali Patro" };
+export function generateMetadata() {
+  return pageMetadata("/patro");
+}
 
 export default async function PatroPage({
   searchParams,
 }: {
-  searchParams: Promise<{ day?: string; open?: string; bsYear?: string; bsMonth?: string }>;
+  searchParams: Promise<{ day?: string; open?: string; bsYear?: string; bsMonth?: string; adYear?: string; adMonth?: string }>;
 }) {
   const lang = await getLang();
   const place = await getPlace();

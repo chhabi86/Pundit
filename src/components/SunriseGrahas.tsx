@@ -1,3 +1,4 @@
+import React from "react";
 import { t } from "@/lib/i18n";
 import type { Panchang } from "@/lib/jyotish/panchang";
 import type { Lang } from "@/lib/site";

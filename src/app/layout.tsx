@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Noto_Sans_Devanagari, Source_Sans_3 } from "next/font/google";
 import { getLang } from "@/lib/lang";
-import { SITE_NAME } from "@/lib/site";
+import { brandName, pageCopy, websiteJsonLd } from "@/lib/seo";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sans = Source_Sans_3({
@@ -20,22 +21,33 @@ const nepali = Noto_Sans_Devanagari({
   variable: "--font-ne",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: `${SITE_NAME} · Vedic astrology by Chhabi Sharma`,
-    template: `%s · ${SITE_NAME}`,
-  },
-  description:
-    "BajgainJotish connects visitors with a local Jyotish or pandit, shows nearby Hindu temples, and publishes the Nepali patro and daily rashifal. Ask a question or book an in-person or online visit.",
-  applicationName: SITE_NAME,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const home = pageCopy("/", lang);
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: home.title,
+      template: "%s",
+    },
+    description: home.description,
+    applicationName: SITE_NAME,
+    openGraph: {
+      siteName: brandName(lang),
+      title: home.title,
+      description: home.description,
+      locale: lang === "ne" ? "ne_NP" : "en_US",
+      type: "website",
+    },
+  };
+}
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = await getLang();
   return (
     <html lang={lang} data-scroll-behavior="smooth">
       <head>
-        <meta property="og:title" content="BajgainJotish" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }} />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />

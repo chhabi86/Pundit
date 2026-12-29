@@ -1,6 +1,8 @@
 import { GRAHA_EN, NAKSHATRAS, PADA_SYLLABLES, PADA_SYLLABLES_NE, nakshatraIndex, padaIndex } from "./constants";
 import { vimshottari } from "./dasha";
-import { grahaPositions, lagnaSidereal, lahiriAyanamsa } from "./ephemeris";
+import { grahaPositions, lagnaSidereal, lahiriAyanamsa, sunriseAt } from "./ephemeris";
+import { dayLagnaTable, jyotihSaraLagna, lagnaBoundary, type LagnaWorking } from "./jyotih-sara-lagna";
+import { addDays, localToUtc as zonedLocalToUtc } from "../localtime";
 import { RASHIS } from "../rashis";
 import type { Place } from "../places";
 import { buildSaralReport } from "./saral-kundli";
@@ -24,9 +26,12 @@ export function localToUtc(date: string, time: string, utcOffsetMinutes: number)
 }
 
 export function computeKundli(input: BirthInput) {
-  const when = localToUtc(input.date, input.time, input.utcOffsetMinutes);
+  const when = input.place
+    ? zonedLocalToUtc(input.date, input.time, input.place.timeZone)
+    : localToUtc(input.date, input.time, input.utcOffsetMinutes);
   if (Number.isNaN(when.getTime())) throw new Error("Invalid birth moment");
-  const lagna = lagnaSidereal(when, input.latitude, input.longitude);
+  const working: LagnaWorking | null = input.place ? jyotihSaraLagna(when, input.place, input.date) : null;
+  const lagna = working ? working.lagna : lagnaSidereal(when, input.latitude, input.longitude);
   const lagnaRashi = Math.floor(lagna / 30);
   const positions = grahaPositions(when).map((graha) => ({
     ...graha,
@@ -74,6 +79,10 @@ export function computeKundli(input: BirthInput) {
     lagna,
     lagnaRashi: RASHIS[lagnaRashi],
     lagnaDegree: lagna % 30,
+    exactLagna: working?.exactLagna ?? lagna,
+    lagnaWorking: working,
+    lagnaBoundary: working && input.place ? lagnaBoundary(when, input.place, lagna) : null,
+    lagnaTable: working && input.place ? dayLagnaTable(input.place, when < sunriseAt(input.place, input.date) ? addDays(input.date, -1) : input.date, when) : [],
     moonNakshatra: NAKSHATRAS[nak],
     moonPada: pada + 1,
     moonSyllable: PADA_SYLLABLES[nak][pada],
