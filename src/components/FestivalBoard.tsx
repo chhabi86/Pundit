@@ -13,10 +13,10 @@ export type FestivalView = FestivalOccurrence & {
 };
 
 function TimingDetails({ timing, lang }: { timing: FestivalTiming; lang: Lang }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
   return (
     <details className="festival-details">
-      <summary>{ne ? "पञ्चाङ्ग र साइत" : "Panchang and sait"}</summary>
+      <summary>{lang === "hi" ? "पंचांग और साइत" : ne ? "पञ्चाङ्ग र साइत" : "Panchang and sait"}</summary>
       <p>{timing.sunrise}</p>
       <p>{ne ? "तिथि" : "Tithi"}: {timing.tithi}</p>
       <p>{ne ? "नक्षत्र" : "Nakshatra"}: {timing.nakshatra}</p>
@@ -41,7 +41,7 @@ export function FestivalBoard({
   placeLabel: string;
   yearLabel: string;
 }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
   const [majorOnly, setMajorOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [month, setMonth] = useState("all");

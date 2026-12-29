@@ -208,7 +208,7 @@ export function BookingForm({
           >
             {countries.map((item) => (
               <option key={item} value={item}>
-                {lang === "ne" ? PLACES.find((place) => place.country === item)?.countryNe : item}
+                {lang === "en" ? item : PLACES.find((place) => place.country === item)?.countryNe}
               </option>
             ))}
           </select>
@@ -218,7 +218,7 @@ export function BookingForm({
           <select id="book_city" value={cityId} onChange={(event) => setCityId(event.target.value)}>
             {cities.map((place) => (
               <option key={place.id} value={place.id}>
-                {lang === "ne" ? place.cityNe : place.city}
+                {lang === "en" ? place.city : place.cityNe}
               </option>
             ))}
           </select>

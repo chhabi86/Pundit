@@ -23,7 +23,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function KundliReport({ report, lang }: { report: Report; lang: Lang }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
   const num = (value: string | number) => (ne ? neDigits(value) : String(value));
   const today = new Date().toISOString().slice(0, 10);
   return (

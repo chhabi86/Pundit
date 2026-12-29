@@ -53,7 +53,8 @@ export function majorityBsYear(days: string[]) {
   return bestYear;
 }
 
-export function lohoBannerLabel(bsYear: number, lang: "en" | "ne") {
+export function lohoBannerLabel(bsYear: number, lang: "en" | "ne" | "hi") {
   const animal = lohoForBsYear(bsYear);
+  if (lang === "hi") return `लोहो: ${animal.ne}`;
   return lang === "ne" ? `लोहो: ${animal.ne}` : `Loho: ${animal.en} (${animal.ne})`;
 }

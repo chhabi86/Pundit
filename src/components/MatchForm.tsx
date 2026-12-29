@@ -80,7 +80,7 @@ export function MatchForm({ lang, placeId, defaultDate, defaultTime }: { lang: L
     setResult(payload);
   }
 
-  const ne = lang === "ne";
+  const ne = lang !== "en";
 
   return (
     <div className="grid gap-6">

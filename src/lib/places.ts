@@ -2748,8 +2748,28 @@ export function placeById(id: string | undefined | null): Place {
   return PLACES.find((place) => place.id === resolved) ?? PLACES[0];
 }
 
-export function placeLabel(place: Place, lang: "en" | "ne"): string {
-  return lang === "ne" ? `${place.cityNe}, ${place.countryNe}` : `${place.city}, ${place.country}`;
+const COUNTRY_HI: Record<string, string> = {
+  "United States": "संयुक्त राज्य अमेरिका",
+  India: "भारत",
+  Nepal: "नेपाल",
+  Bhutan: "भूटान",
+  Bangladesh: "बांग्लादेश",
+  Pakistan: "पाकिस्तान",
+  Indonesia: "इंडोनेशिया",
+  "Sri Lanka": "श्रीलंका",
+  Malaysia: "मलेशिया",
+  "United Kingdom": "यूनाइटेड किंगडम",
+  "United Arab Emirates": "संयुक्त अरब अमीरात",
+  Australia: "ऑस्ट्रेलिया",
+  Canada: "कनाडा",
+  Denmark: "डेनमार्क",
+  "New Zealand": "न्यूज़ीलैंड",
+};
+
+export function placeLabel(place: Place, lang: "en" | "ne" | "hi"): string {
+  if (lang === "ne") return `${place.cityNe}, ${place.countryNe}`;
+  if (lang === "hi") return `${place.cityNe}, ${COUNTRY_HI[place.country] ?? place.countryNe}`;
+  return `${place.city}, ${place.country}`;
 }
 
 function distanceKm(latitude: number, longitude: number, place: Place) {

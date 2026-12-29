@@ -15,23 +15,37 @@ export default async function PrivacyPage() {
   const lang = await getLang();
   const profile = await getProfile();
   const ne = lang === "ne";
-  const updated = digits("29 December 2026", ne);
+  const hi = lang === "hi";
+  const updated = digits("29 December 2026", ne || hi);
   const email = profile.email || "ask@mandavpanchang.com";
   const phone = profile.phone || "+1 214-828-7716";
 
   return (
     <section className="shell py-12">
       <PageBanner
-        title={ne ? "गोपनीयता नीति" : "Privacy Policy"}
+        title={hi ? "गोपनीयता नीति" : ne ? "गोपनीयता नीति" : "Privacy Policy"}
         lead={
-          ne
+          hi
+            ? "यह नीति माण्डव पंचांग की वेबसाइट और मोबाइल ऐप पर लागू होती है।"
+            : ne
             ? "यो नीति माण्डव पञ्चाङ्गको वेबसाइट र मोबाइल एपमा लागू हुन्छ।"
             : "This policy applies to the Mandav Panchang website and the iPhone and Android apps."
         }
       />
       <article className="card mt-8 max-w-3xl p-6 leading-8">
-        <p className="text-sm text-muted">{ne ? `अद्यावधिक: ${digits("2026-12-29", true)}` : `Updated: ${updated}`}</p>
-        {ne ? (
+        <p className="text-sm text-muted">{hi ? `अपडेट: ${digits("2026-12-29", true)}` : ne ? `अद्यावधिक: ${digits("2026-12-29", true)}` : `Updated: ${updated}`}</p>
+        {hi ? (
+          <>
+            <h2 className="mt-6 font-serif text-2xl text-indigo">हम कौन हैं</h2>
+            <p className="mt-2">माण्डव पंचांग पंचांग, राशिफल, लग्न, कुंडली और स्थानीय ज्योतिष सेवा देता है। संपर्क: {email}, {digits(phone, true)}।</p>
+            <h2 className="mt-6 font-serif text-2xl text-indigo">वेबसाइट क्या रखती है</h2>
+            <p className="mt-2">भाषा और स्थान की पसंद कुकी में रहती है। प्रश्न, बुकिंग, पंजीकरण या कुंडली फ़ॉर्म में भेजा नाम, जन्म विवरण और संपर्क सेवा देने के लिए उपयोग होता है। ये विवरण बेचे नहीं जाते।</p>
+            <h2 className="mt-6 font-serif text-2xl text-indigo">मोबाइल ऐप</h2>
+            <p className="mt-2">ऐप mandavpanchang.com खोलता है। स्थान की अनुमति दें तो पंचांग और लग्न के लिए निकटतम सूचीबद्ध स्थान चुना जाता है। स्थान सर्वर पर अलग इतिहास के रूप में नहीं रखा जाता। राशिफल सूचना फ़ोन पर ही तय होती है। साझा बटन आपके चुने पृष्ठ का लिंक भेजता है।</p>
+            <h2 className="mt-6 font-serif text-2xl text-indigo">आपके अधिकार</h2>
+            <p className="mt-2">स्थान या सूचना की अनुमति फ़ोन की सेटिंग से बंद की जा सकती है। भेजा विवरण देखने या मिटाने के लिए {email} पर लिखें।</p>
+          </>
+        ) : ne ? (
           <>
             <h2 className="mt-6 font-serif text-2xl text-indigo">हामी को हौं</h2>
             <p className="mt-2">माण्डव पञ्चाङ्गले नेपाली पात्रो, राशिफल, लगन, कुण्डली र स्थानीय ज्योतिष सेवा दिन्छ। सम्पर्क: {email}, {digits(phone, true)}।</p>

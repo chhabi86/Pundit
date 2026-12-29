@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { pageUrl, SITE_NAME, SITE_NAME_NE, type Lang } from "@/lib/site";
+import { brandName, langUrl, SITE_NAME_HI, SITE_NAME_NE, type Lang } from "@/lib/site";
 
 type Copy = { title: string; description: string };
 
-const PAGES: Record<string, Record<Lang, Copy>> = {
+const PAGES: Record<string, Record<"en" | "ne", Copy>> = {
   "/": {
     en: {
       title: "Mandav Panchang – Nepali Patro, Rashifal, Lagan & Kundli",
@@ -246,29 +246,63 @@ const PAGES: Record<string, Record<Lang, Copy>> = {
   },
 };
 
+const PAGES_HI: Record<string, Copy> = {
+  "/": { title: "माण्डव पंचांग – पंचांग, राशिफल, लग्न और कुंडली", description: "माण्डव पंचांग — ज्योतिष, पंडित और पुरोहित, मंदिर, पंचांग और दैनिक राशिफल।" },
+  "/patro": { title: "पंचांग (विक्रम संवत्) – माण्डव पंचांग", description: "माण्डव पंचांग में विक्रम संवत्, तिथि, नक्षत्र, सूर्योदय, पर्व और चुने स्थान का दैनिक पंचांग देखें।" },
+  "/rashifal": { title: "आज का राशिफल – माण्डव पंचांग", description: "माण्डव पंचांग के आज के राशिफल में बारहों राशियों का दैनिक फल, रंग और चुने स्थान की टिप्पणी पढ़ें।" },
+  "/lagan": { title: "लग्न और साइत – माण्डव पंचांग", description: "माण्डव पंचांग में मुहूर्त-भास्कर और ज्योतिःसार के अनुसार इस महीने के लग्न और साइत देखें।" },
+  "/kundli": { title: "कुंडली और चीना – माण्डव पंचांग", description: "माण्डव पंचांग जन्म तिथि, समय और स्थान से लग्न, ग्रह स्थिति और दशा सहित कुंडली और पारंपरिक चीना निकालता है।" },
+  "/matching": { title: "कुंडली मिलान – माण्डव पंचांग", description: "माण्डव पंचांग ज्योतिःसार गुण मिलान से दो कुंडलियाँ मिलाता है, दोष और कुल अंक सहित।" },
+  "/festivals": { title: "पर्व – माण्डव पंचांग", description: "माण्डव पंचांग में वर्ष के पर्व, स्थानीय तिथि, तिथि का समय और चुने स्थान का साइत देखें।" },
+  "/ekadashi": { title: "एकादशी तिथि और पारण – माण्डव पंचांग", description: "माण्डव पंचांग में चुने स्थान के स्थानीय सूर्योदय से विक्रम संवत् की एकादशी, घड़ी-पल, दशमी वेध और पारण देखें।" },
+  "/temples": { title: "पास के हिंदू मंदिर – माण्डव पंचांग", description: "माण्डव पंचांग चुने राज्य या प्रांत के पास वास्तविक हिंदू मंदिर, पता, दूरी और नक्शे के साथ खोजता है।" },
+  "/pandits": { title: "पंडित सूची – माण्डव पंचांग", description: "माण्डव पंचांग में स्वीकृत पंडित देखें, और कर्म के लिए स्थानीय पंडित मिलाया जा सकता है।" },
+  "/pandits/book": { title: "पंडित बुक करें – माण्डव पंचांग", description: "माण्डव पंचांग से कर्म के लिए स्वीकृत पंडित, स्थान, तिथि और उपलब्ध समय चुनकर बुक करें।" },
+  "/pandits/join": { title: "पंडित पंजीकरण – माण्डव पंचांग", description: "माण्डव पंचांग में पंडित पंजीकरण भेजें। समीक्षा के बाद ही प्रोफ़ाइल सार्वजनिक सूची में दिखती है।" },
+  "/jyotish": { title: "ज्योतिष सूची – माण्डव पंचांग", description: "माण्डव पंचांग में स्वीकृत ज्योतिष देखें, और व्यक्तिगत या ऑनलाइन बैठक के लिए स्थानीय ज्योतिष मिलाया जा सकता है।" },
+  "/jyotish/join": { title: "ज्योतिष पंजीकरण – माण्डव पंचांग", description: "माण्डव पंचांग में ज्योतिष पंजीकरण भेजें। समीक्षा के बाद ही प्रोफ़ाइल सार्वजनिक सूची में दिखती है।" },
+  "/register": { title: "पंडित, ज्योतिष और मंदिर पंजीकरण – माण्डव पंचांग", description: "माण्डव पंचांग में पंडित, ज्योतिष और मंदिर दर्ज हो सकते हैं। स्वीकृत प्रोफ़ाइल खोज में पहले दिखती है।" },
+  "/register/pandit": { title: "पंडित पंजीकरण – माण्डव पंचांग", description: "माण्डव पंचांग के पंडित पंजीकरण में कर्म, संपर्क और सेवा क्षेत्र भेजा जाता है।" },
+  "/register/jyotish": { title: "ज्योतिष पंजीकरण – माण्डव पंचांग", description: "माण्डव पंचांग के ज्योतिष पंजीकरण में सेवा, संपर्क और सेवा क्षेत्र भेजा जाता है।" },
+  "/register/temple": { title: "मंदिर पंजीकरण – माण्डव पंचांग", description: "माण्डव पंचांग के मंदिर पंजीकरण में पता, संपर्क और पूजा भेजी जाती है।" },
+  "/ask": { title: "प्रश्न पूछें – माण्डव पंचांग", description: "माण्डव पंचांग में ज्योतिष को प्रश्न भेजें। जन्म तिथि, समय और स्थान वैकल्पिक हैं।" },
+  "/book": { title: "ज्योतिष बुक करें – माण्डव पंचांग", description: "माण्डव पंचांग से व्यक्तिगत या ऑनलाइन बैठक के लिए स्थानीय ज्योतिष बुक करें, और कुंडली के लिए जन्म विवरण दें।" },
+  "/privacy": { title: "गोपनीयता नीति – माण्डव पंचांग", description: "माण्डव पंचांग की वेबसाइट और मोबाइल ऐप की गोपनीयता नीति: स्थान, सूचना और संपर्क विवरण।" },
+  "/about": { title: "परिचय – माण्डव पंचांग", description: "माण्डव पंचांग का परिचय: पंचांग, राशिफल, कुंडली और स्थानीय ज्योतिष सेवा।" },
+  "/services": { title: "सेवाएँ – माण्डव पंचांग", description: "माण्डव पंचांग की सेवाओं में पंचांग, राशिफल, कुंडली, मिलान, प्रश्न और ज्योतिष या पंडित बुकिंग है।" },
+  "/contact": { title: "संपर्क – माण्डव पंचांग", description: "प्रश्न पूछने, बैठक बुक करने या ज्योतिष सेवा से संपर्क के लिए माण्डव पंचांग का संपर्क पृष्ठ उपयोग करें।" },
+};
+
 export function pageCopy(path: string, lang: Lang): Copy {
+  if (lang === "hi") return PAGES_HI[path] ?? PAGES_HI["/"];
   return PAGES[path]?.[lang] ?? PAGES["/"][lang];
 }
 
-export function brandName(lang: Lang) {
-  return lang === "ne" ? SITE_NAME_NE : SITE_NAME;
-}
+export { brandName };
 
 export async function pageMetadata(path: string, copy?: Copy): Promise<Metadata> {
   const { getLang } = await import("@/lib/lang");
   const lang = await getLang();
   const text = copy ?? pageCopy(path, lang);
-  const url = pageUrl(path);
+  const url = langUrl(path, lang);
   return {
     title: { absolute: text.title },
     description: text.description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: {
+        en: langUrl(path, "en"),
+        ne: langUrl(path, "ne"),
+        hi: langUrl(path, "hi"),
+        "x-default": langUrl(path, "en"),
+      },
+    },
     openGraph: {
       title: text.title,
       description: text.description,
       url,
       siteName: brandName(lang),
-      locale: lang === "ne" ? "ne_NP" : "en_US",
+      locale: lang === "hi" ? "hi_IN" : lang === "ne" ? "ne_NP" : "en_US",
       type: "website",
     },
   };
@@ -279,7 +313,7 @@ export function websiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Mandav Panchang",
-    alternateName: SITE_NAME_NE,
+    alternateName: [SITE_NAME_NE, SITE_NAME_HI],
     url: "https://mandavpanchang.com",
   };
 }

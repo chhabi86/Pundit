@@ -78,7 +78,7 @@ function VineBorder({ side }: { side: "left" | "right" }) {
 }
 
 function LotusChart({ title, houses, lang }: { title: string; houses: China["lagnaChart"]; lang: Lang }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
   return (
     <div className="china-chart">
       <p className="china-chart-title">{title}</p>
@@ -170,7 +170,8 @@ export function ChinaScroll({
   sample?: boolean;
   printId?: string;
 }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
+  const hi = lang === "hi";
   const nameLine = childName.trim()
     ? `${ne ? china.syllable : china.syllableEn} ${childName.trim()}`
     : ne
@@ -184,7 +185,7 @@ export function ChinaScroll({
       <VineBorder side="right" />
       {sample ? (
         <p className="china-sample-banner">
-          {ne ? "परम्परागत नेपाली चिनाको नमुना" : "Sample Traditional Nepali Cheena Layout"}
+          {hi ? "पारंपरिक चीना का नमूना" : ne ? "परम्परागत नेपाली चिनाको नमुना" : "Sample Traditional Nepali Cheena Layout"}
         </p>
       ) : null}
       <header className="china-lotus">
@@ -204,8 +205,8 @@ export function ChinaScroll({
             <p>श्री शालिवाहनीय नृपवर शाके <b>{china.shaka}</b> श्री विक्रमादित्य राजेण श्री संवत् <b>{china.bsYear}</b> साल्</p>
             <p>सौरमास <b>{china.bsMonth}</b> दिनगता <b>{china.bsDay}</b> गते <b>{china.vara}</b> वासरे</p>
             <p>(रात्रौ गत घटी <b>{china.ratrau ? `${china.ratrau.ghati} पला ${china.ratrau.pala}` : "—"}</b>) प्रातोदया इष्टकाल घटी <b>{china.pratodaya.ghati}</b> पला <b>{china.pratodaya.pala}</b></p>
-            {china.dayBirth ? null : <p>रातीको जन्ममा रात्री गत घडी र दिनमान <b>{china.dinaman}</b> जोडेर प्रातोदया बन्छ।</p>}
-            <p><b>{china.dayBirth ? "दिनको" : "राती"}</b> <b>{china.clock}</b> बजे</p>
+            {china.dayBirth ? null : <p>{hi ? "रात के जन्म में रात्रि गत घड़ी और दिनमान" : "रातीको जन्ममा रात्री गत घडी र दिनमान"} <b>{china.dinaman}</b> {hi ? "जोड़कर प्रातोदय बनता है।" : "जोडेर प्रातोदया बन्छ।"}</p>}
+            <p><b>{hi ? (china.dayBirth ? "दिन" : "रात") : china.dayBirth ? "दिनको" : "राती"}</b> <b>{china.clock}</b> {hi ? "बजे" : "बजे"}</p>
             <p>लग्ने <b>{china.lagna}</b> अंशके <b>{china.lagnaDegree}</b> नवांशके <b>{china.navamsha}</b> द्रेष्काणे <b>{china.drekkana}</b> होरा <b>{china.hora}</b></p>
             <p>चान्द्रमास <b>{china.lunarMonth}</b> <b>{china.paksha}</b> पक्षे तिथौ <b>{china.tithi}</b> घटी <b>{neDigits(china.tithiEnd.ghati)}</b> पला <b>{neDigits(String(china.tithiEnd.pala).padStart(2, "0"))}</b> <b>{china.tithiChoice === "para" ? "पर" : "तस्य"}</b></p>
             <p>नक्षत्रे <b>{china.nakshatra}</b> घटी <b>{neDigits(china.nakshatraEnd.ghati)}</b> पला <b>{neDigits(String(china.nakshatraEnd.pala).padStart(2, "0"))}</b> <b>{china.nakChoice === "para" ? "पर" : "तस्य"}</b></p>

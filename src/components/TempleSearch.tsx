@@ -85,7 +85,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
           >
             {countries.map((item) => (
               <option key={item} value={item}>
-                {lang === "ne" ? PLACES.find((place) => place.country === item)?.countryNe : item}
+                {lang === "en" ? item : PLACES.find((place) => place.country === item)?.countryNe}
               </option>
             ))}
           </select>
@@ -102,7 +102,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
           >
             {cities.map((place) => (
               <option key={place.id} value={place.id}>
-                {lang === "ne" ? place.cityNe : place.city}
+                {lang === "en" ? place.city : place.cityNe}
               </option>
             ))}
           </select>
@@ -135,7 +135,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
         </div>
       ) : null}
       <p>
-        <Link className="btn btn-ghost" href="/register/temple">{lang === "ne" ? "मन्दिर दर्ता" : "Register a temple"}</Link>
+        <Link className="btn btn-ghost" href="/register/temple">{lang === "hi" ? "मंदिर पंजीकरण" : lang === "ne" ? "मन्दिर दर्ता" : "Register a temple"}</Link>
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {result?.temples.map((temple) => (

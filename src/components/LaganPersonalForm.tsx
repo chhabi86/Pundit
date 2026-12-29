@@ -34,7 +34,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function BirthFields({ prefix, lang, title, values, places, defaultDate, defaultTime }: { prefix: string; lang: Lang; title: string; values: FormValues; places: BirthPlace[]; defaultDate: string; defaultTime: string }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
   const initialPlace = places.find((place) => place.id === (values[`${prefix}Place`] ?? ""));
   const [placeId, setPlaceId] = useState(initialPlace?.id ?? "");
   const [query, setQuery] = useState(initialPlace?.label ?? values[`${prefix}PlaceQuery`] ?? "");
@@ -168,7 +168,7 @@ export function LaganPersonalForm({
   defaultDate?: string;
   defaultTime?: string;
 }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
   const places = useMemo(() => placesFor(lang), [lang]);
   const [pregnant, setPregnant] = useState(values.chudaPregnant === "1");
   const [eldest, setEldest] = useState(values.chudaEldest === "1");
@@ -177,8 +177,8 @@ export function LaganPersonalForm({
   const clearHref = ne ? `/lagan?bsYear=${year}&bsMonth=${month}${day ? `&day=${day}` : ""}` : `/lagan?adYear=${year}&adMonth=${month}${day ? `&day=${day}` : ""}`;
   const actions = (
     <div className="lagan-personal-actions">
-      <button className="btn btn-primary" type="submit">{ne ? "व्यक्तिगत साइत बनाउनुहोस्" : "Generate personalized sait"}</button>
-      <a className="btn btn-ghost" href={clearHref}>{ne ? "खाली गर्नुहोस्" : "Clear"}</a>
+      <button className="btn btn-primary" type="submit">{lang === "hi" ? "व्यक्तिगत साइत बनाएँ" : ne ? "व्यक्तिगत साइत बनाउनुहोस्" : "Generate personalized sait"}</button>
+      <a className="btn btn-ghost" href={clearHref}>{lang === "hi" ? "साफ़ करें" : ne ? "खाली गर्नुहोस्" : "Clear"}</a>
     </div>
   );
   const birthKeys = (prefix: string) => [`${prefix}Date`, `${prefix}Time`, `${prefix}Place`, `${prefix}PlaceQuery`, `${prefix}Lat`, `${prefix}Lon`, `${prefix}Tz`];

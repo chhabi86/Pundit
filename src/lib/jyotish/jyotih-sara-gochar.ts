@@ -219,7 +219,7 @@ export function phalaPortion(planet: GocharPlanet, degree: number) {
   };
 }
 
-export function partName(part: "adi" | "madhya" | "antya", lang: "en" | "ne") {
+export function partName(part: "adi" | "madhya" | "antya", lang: "en" | "ne" | "hi") {
   if (lang === "ne") return part === "adi" ? "आदि" : part === "madhya" ? "मध्य" : "अन्त्य";
   return part === "adi" ? "first third" : part === "madhya" ? "middle third" : "last third";
 }

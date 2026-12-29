@@ -5,7 +5,7 @@ import { sunriseAt, sunsetAt, sunMoonSidereal } from "./ephemeris";
 import { isAdhikaMasa } from "./lagan";
 import { BS_END_YEAR, BS_START_YEAR } from "./bs-calendar";
 import { AD_TABLE_END, AD_TABLE_START, formatGregorian } from "../patro-day";
-import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd, purnimantaMonthAt } from "./sambat";
+import { BS_MONTHS_HI, BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd, purnimantaMonthAt } from "./sambat";
 
 export type FestivalRule = "udaya" | "nishita" | "pradosh" | "sankranti" | "solar" | "lhosar";
 
@@ -36,6 +36,7 @@ const LUNAR_EN = ["Chaitra", "Vaishakha", "Jyeshtha", "Ashadha", "Shravana", "Bh
 const LUNAR_NE = ["चैत्र", "वैशाख", "ज्येष्ठ", "आषाढ", "श्रावण", "भाद्रपद", "आश्विन", "कार्तिक", "मार्गशीर्ष", "पौष", "माघ", "फाल्गुन"];
 const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const WEEKDAYS_NE = ["आइतबार", "सोमबार", "मङ्गलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
+const WEEKDAYS_HI = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const LUNAR: LunarRule[] = [
@@ -180,10 +181,10 @@ function inRange(day: string, start: string, end: string) {
   return day >= start && day <= end;
 }
 
-function lunarLabel(rule: LunarRule, lang: "en" | "ne") {
+function lunarLabel(rule: LunarRule, lang: "en" | "ne" | "hi") {
   const monthIndex = LUNAR_EN.indexOf(rule.month);
-  const tithi = lang === "ne" ? TITHI_NE[rule.tithi] : TITHI_EN[rule.tithi];
-  const month = lang === "ne" ? LUNAR_NE[monthIndex] : rule.month;
+  const tithi = lang === "en" ? TITHI_EN[rule.tithi] : TITHI_NE[rule.tithi];
+  const month = lang === "en" ? rule.month : LUNAR_NE[monthIndex];
   return `${month} ${tithi}`;
 }
 
@@ -287,8 +288,8 @@ function clampTableDay(day: string) {
   return day;
 }
 
-export function festivalYearBounds(lang: "en" | "ne", params: { bsYear?: string; adYear?: string }, today: string) {
-  if (lang === "ne") {
+export function festivalYearBounds(lang: "en" | "ne" | "hi", params: { bsYear?: string; adYear?: string }, today: string) {
+  if (lang === "ne" || lang === "hi") {
     const fallback = adToBs(clampTableDay(today)).year;
     const requested = Number(params.bsYear);
     const fromAd = Number(params.adYear);
@@ -449,19 +450,20 @@ export function festivalsForYear(place: Place, start: string, end: string) {
   return remember(yearCache, key, rows);
 }
 
-export function festivalDateLabel(day: string, lang: "en" | "ne") {
+export function festivalDateLabel(day: string, lang: "en" | "ne" | "hi") {
   const weekday = weekdayIndex(day);
   if (lang === "en") return `${WEEKDAYS_EN[weekday]}, ${formatGregorian(day)}`;
   const bs = adToBs(day);
   const neNum = (value: string | number) => String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
+  if (lang === "hi") return `${neNum(bs.year)} ${BS_MONTHS_HI[bs.month - 1]} ${neNum(bs.day)}, ${WEEKDAYS_HI[weekday]} · ${neNum(formatGregorian(day))}`;
   return `${neNum(bs.year)} ${BS_MONTHS_NE[bs.month - 1]} ${neNum(bs.day)} गते, ${WEEKDAYS_NE[weekday]} · ${neNum(formatGregorian(day))}`;
 }
 
-export function festivalMonthLabel(day: string, lang: "en" | "ne") {
+export function festivalMonthLabel(day: string, lang: "en" | "ne" | "hi") {
   if (lang === "en") return `${MONTHS_EN[Number(day.slice(5, 7)) - 1]} ${day.slice(0, 4)}`;
   const bs = adToBs(day);
   const neNum = (value: number) => String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
-  return `${BS_MONTHS_NE[bs.month - 1]} ${neNum(bs.year)}`;
+  return `${lang === "hi" ? BS_MONTHS_HI[bs.month - 1] : BS_MONTHS_NE[bs.month - 1]} ${neNum(bs.year)}`;
 }
 
 export function majorFestivals(rows: FestivalOccurrence[]) {

@@ -100,7 +100,7 @@ export function KundliForm({
   defaultTime: string;
 }) {
   const m = messages(lang);
-  const ne = lang === "ne";
+  const ne = lang !== "en";
   const [chart, setChart] = useState<(Chart & { calculatedFor?: string | null }) | null>(null);
   const [error, setError] = useState("");
   const [calculatedFor, setCalculatedFor] = useState("");

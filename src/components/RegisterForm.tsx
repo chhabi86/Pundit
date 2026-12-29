@@ -6,7 +6,8 @@ import { countriesInOrder, PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
 export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyotish" | "temple" }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
+  const hi = lang === "hi";
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [country, setCountry] = useState("United States");
@@ -37,7 +38,7 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
       email: form.get("email"),
       whatsapp: form.get("whatsapp"),
       country: form.get("country"),
-      region: place ? (lang === "ne" ? place.cityNe : place.city) : form.get("region"),
+      region: place ? (lang === "en" ? place.city : place.cityNe) : form.get("region"),
       city: form.get("city"),
       place_id: form.get("place_id"),
       address: form.get("address"),
@@ -67,7 +68,7 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
     const result = (await response.json().catch(() => ({}))) as { error?: string };
     if (!response.ok) {
       setStatus("error");
-      setError(result.error || (ne ? "दर्ता पठाउन सकिएन।" : "The registration could not be sent."));
+      setError(result.error || (hi ? "पंजीकरण नहीं भेजा जा सका।" : ne ? "दर्ता पठाउन सकिएन।" : "The registration could not be sent."));
       return;
     }
     setStatus("done");
@@ -76,9 +77,11 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
   if (status === "done") {
     return (
       <div className="card p-6" role="status">
-        <h2 className="font-serif text-3xl text-indigo">{ne ? "दर्ता प्राप्त भयो" : "Registration received"}</h2>
+        <h2 className="font-serif text-3xl text-indigo">{hi ? "पंजीकरण मिल गया" : ne ? "दर्ता प्राप्त भयो" : "Registration received"}</h2>
         <p className="mt-3 leading-7">
-          {ne
+          {hi
+            ? "धन्यवाद। प्रोफ़ाइल स्वीकृति की प्रतीक्षा में है और स्वीकृति तक सार्वजनिक सूची में नहीं दिखती।"
+            : ne
             ? "धन्यवाद। प्रोफाइल स्वीकृतिको प्रतीक्षामा छ र स्वीकृत नभएसम्म सार्वजनिक सूचीमा देखिँदैन।"
             : "Thank you. The profile is pending approval and stays hidden until it is approved."}
         </p>
@@ -248,7 +251,7 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
           <label htmlFor="place_id">{ne ? "राज्य / प्रदेश" : "State / province"}</label>
           <select id="place_id" name="place_id" defaultValue={regions[0]?.id ?? ""}>
             {regions.map((place) => (
-              <option key={place.id} value={place.id}>{lang === "ne" ? place.cityNe : place.city}</option>
+              <option key={place.id} value={place.id}>{lang === "en" ? place.city : place.cityNe}</option>
             ))}
           </select>
         </div>

@@ -15,26 +15,26 @@ export default async function PublicLayout({ children }: { children: React.React
   await ensureRecentDays().catch(() => undefined);
   const profile = await getProfile();
   const nav = [
-    { href: "/", ne: t("ne", "navHome"), en: "Home" },
-    { href: "/patro", ne: t("ne", "navPatro"), en: "Nepali Patro" },
-    { href: "/lagan", ne: "लगन र साइत", en: "Lagan & Sait" },
-    { href: "/festivals", ne: "चाडपर्व", en: "Festivals" },
-    { href: "/ekadashi", ne: "एकादशी", en: "Ekadashi" },
-    { href: "/about", ne: t("ne", "navAbout"), en: "About" },
-    { href: "/services", ne: t("ne", "navServices"), en: "Services" },
-    { href: "/rashifal", ne: t("ne", "navRashifal"), en: "Daily Rashifal" },
-    { href: "/kundli", ne: t("ne", "navKundli"), en: "Kundli" },
-    { href: "/matching", ne: t("ne", "navMatch"), en: "Matching" },
-    { href: "/ask", ne: t("ne", "navAsk"), en: "Ask a Question" },
-    { href: "/jyotish", ne: t("ne", "navJyotish"), en: "Jyotish" },
-    { href: "/pandits", ne: t("ne", "navPandits"), en: "Pandits" },
-    { href: "/temples", ne: t("ne", "navTemples"), en: "Temples" },
-    { href: "/book", ne: t("ne", "navBook"), en: "Book Appointment" },
-    { href: "/contact", ne: t("ne", "navContact"), en: "Contact" },
+    { href: "/", ne: t("ne", "navHome"), en: "Home", hi: t("hi", "navHome") },
+    { href: "/patro", ne: t("ne", "navPatro"), en: "Nepali Patro", hi: t("hi", "navPatro") },
+    { href: "/lagan", ne: "लगन र साइत", en: "Lagan & Sait", hi: "लग्न और साइत" },
+    { href: "/festivals", ne: "चाडपर्व", en: "Festivals", hi: "पर्व" },
+    { href: "/ekadashi", ne: "एकादशी", en: "Ekadashi", hi: "एकादशी" },
+    { href: "/about", ne: t("ne", "navAbout"), en: "About", hi: t("hi", "navAbout") },
+    { href: "/services", ne: t("ne", "navServices"), en: "Services", hi: t("hi", "navServices") },
+    { href: "/rashifal", ne: t("ne", "navRashifal"), en: "Daily Rashifal", hi: t("hi", "navRashifal") },
+    { href: "/kundli", ne: t("ne", "navKundli"), en: "Kundli", hi: t("hi", "navKundli") },
+    { href: "/matching", ne: t("ne", "navMatch"), en: "Matching", hi: t("hi", "navMatch") },
+    { href: "/ask", ne: t("ne", "navAsk"), en: "Ask a Question", hi: t("hi", "navAsk") },
+    { href: "/jyotish", ne: t("ne", "navJyotish"), en: "Jyotish", hi: t("hi", "navJyotish") },
+    { href: "/pandits", ne: t("ne", "navPandits"), en: "Pandits", hi: t("hi", "navPandits") },
+    { href: "/temples", ne: t("ne", "navTemples"), en: "Temples", hi: t("hi", "navTemples") },
+    { href: "/book", ne: t("ne", "navBook"), en: "Book Appointment", hi: t("hi", "navBook") },
+    { href: "/contact", ne: t("ne", "navContact"), en: "Contact", hi: t("hi", "navContact") },
   ];
 
   return (
-    <div lang={lang} className={lang === "ne" ? "lang-ne" : undefined}>
+    <div lang={lang} className={lang === "ne" ? "lang-ne" : lang === "hi" ? "lang-hi" : undefined}>
       <a className="skip-link" href="#content">
         {t(lang, "skip")}
       </a>
@@ -44,6 +44,7 @@ export default async function PublicLayout({ children }: { children: React.React
         language={t(lang, "language")}
         english={t(lang, "english")}
         nepali={t(lang, "nepali")}
+        hindi="हिन्दी"
         placeId={place.id}
         placeLabel={t(lang, "placeLabel")}
       />

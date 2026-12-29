@@ -5,6 +5,7 @@ import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getProfile } from "@/lib/profile";
 import { pageMetadata } from "@/lib/seo";
+import { brandName } from "@/lib/site";
 
 export function generateMetadata() {
   return pageMetadata("/contact");
@@ -17,7 +18,7 @@ export default async function ContactPage() {
     <section className="shell py-12">
       <PageBanner title={t(lang, "contactTitle")} lead={t(lang, "contactLead")} />
       <div className="card mt-8 max-w-xl p-6 leading-8">
-        <p className="font-serif text-3xl text-indigo">{lang === "ne" ? "माण्डव पञ्चाङ्ग" : "Mandav Panchang"}</p>
+        <p className="font-serif text-3xl text-indigo">{brandName(lang)}</p>
         <p>
           <strong>{t(lang, "phoneLabel")}:</strong> <ContactLink kind="phone" value={profile.phone} />
         </p>
@@ -25,7 +26,7 @@ export default async function ContactPage() {
           <strong>{t(lang, "emailLabel")}:</strong> <ContactLink kind="email" value={profile.email} />
         </p>
         <p>
-          <strong>{t(lang, "addressLabel")}:</strong> {lang === "ne" ? profile.address_ne : profile.address_en}
+          <strong>{t(lang, "addressLabel")}:</strong> {lang === "en" ? profile.address_en : profile.address_ne}
         </p>
       </div>
       <div className="mt-6 flex flex-wrap gap-3">

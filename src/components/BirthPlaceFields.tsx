@@ -47,7 +47,7 @@ export function BirthPlaceFields({
             const sample = PLACES.find((place) => place.country === item);
             return (
               <option key={item} value={item}>
-                {lang === "ne" ? sample?.countryNe : item}
+                {lang === "en" ? item : sample?.countryNe}
               </option>
             );
           })}
@@ -67,7 +67,7 @@ export function BirthPlaceFields({
         >
           {places.map((place) => (
             <option key={place.id} value={place.id}>
-              {lang === "ne" ? place.cityNe : place.city}
+              {lang === "en" ? place.city : place.cityNe}
             </option>
           ))}
         </select>

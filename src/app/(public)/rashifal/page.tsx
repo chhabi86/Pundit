@@ -47,12 +47,15 @@ export default async function RashifalPage() {
   }
   const archive = place.id === DEFAULT_PLACE_ID ? (await listPublishedDays(21)).filter((item) => item.day < today) : [];
   const published = record?.day.status === "published";
+  const hindiByRashi = new Map(
+    lang === "hi" ? computeDayRashifal(today, place).entries.map((entry) => [entry.rashi, entry.body_hi]) : [],
+  );
 
   return (
     <section className="shell py-12">
       <PageBanner title={t(lang, "rashifalTitle")} lead={t(lang, "rashifalLead")} />
       <p className="mt-3 text-sm text-muted">
-        {lang === "ne" ? neDigits(today) : formatGregorian(today)} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
+        {lang === "en" ? formatGregorian(today) : neDigits(today)} · {placeLabel(place, lang)} · {published ? (record?.day.source === "generated" ? t(lang, "rashifalGenerated") : t(lang, "rashifalEdited")) : t(lang, "rashifalPending")}
       </p>
       <p className="mt-1 text-sm text-muted">
         {t(lang, "rashifalRollover")} · {place.timeZone}
@@ -72,15 +75,15 @@ export default async function RashifalPage() {
                 {record.day.source === "generated" ? (
                   <p className="lucky-pill">
                     <span className="lucky-swatch" style={{ background: SWATCH[color.en] ?? "#c9972c" }} />
-                    {lang === "ne" ? `शुभ रङ ${color.ne}` : `Lucky colour ${color.en}`}
+                    {lang === "hi" ? `शुभ रंग ${color.hi}` : lang === "ne" ? `शुभ रङ ${color.ne}` : `Lucky colour ${color.en}`}
                   </p>
                 ) : null}
                 {entry.namakshar ? (
                   <p className="mt-2 text-sm text-muted">
-                    {t(lang, "namakshar")}: {lang === "ne" ? namaksharInNepali(entry.namakshar) : entry.namakshar}
+                    {t(lang, "namakshar")}: {lang === "en" ? entry.namakshar : namaksharInNepali(entry.namakshar)}
                   </p>
                 ) : null}
-                <p className="mt-3 leading-8">{lang === "ne" ? entry.body_ne : entry.body_en}</p>
+                <p className="mt-3 leading-8">{lang === "hi" ? (hindiByRashi.get(entry.rashi) ?? entry.body_ne) : lang === "ne" ? entry.body_ne : entry.body_en}</p>
                 {(lang === "ne" ? entry.basis_ne : entry.basis_en) ? (
                   <details className="mt-3">
                     <summary className="cursor-pointer text-sm font-semibold text-indigo">{t(lang, "basisTitle")}</summary>
@@ -101,7 +104,7 @@ export default async function RashifalPage() {
           {archive.map((item) => (
             <li key={item.day}>
               <Link className="card block p-4 no-underline" href={`/rashifal/${item.day}`}>
-                <span className="font-semibold text-indigo">{lang === "ne" ? neDigits(item.day) : formatGregorian(item.day)}</span>
+                <span className="font-semibold text-indigo">{lang === "en" ? formatGregorian(item.day) : neDigits(item.day)}</span>
                 <span className="mt-1 block text-sm text-muted">{t(lang, "readDay")}</span>
               </Link>
             </li>

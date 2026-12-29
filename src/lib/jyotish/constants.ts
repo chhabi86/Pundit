@@ -243,6 +243,7 @@ export const KARANA_MOVABLE_NE = ["बव", "बालव", "कौलव", "त
 
 export const VARA_EN = ["Ravivar", "Somvar", "Mangalvar", "Budhavar", "Guruvar", "Shukravar", "Shanivar"];
 export const VARA_NE = ["आइतबार", "सोमबार", "मंगलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"];
+export const VARA_HI = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 
 export const GRAHA_EN: Record<string, string> = {
   surya: "Sun",

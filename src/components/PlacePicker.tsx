@@ -49,7 +49,7 @@ export function PlacePicker({
           const sample = PLACES.find((place) => place.country === country);
           return (
             <option key={country} value={country}>
-              {lang === "ne" ? sample?.countryNe : country}
+              {lang === "en" ? country : sample?.countryNe}
             </option>
           );
         })}
@@ -64,7 +64,7 @@ export function PlacePicker({
       >
         {divisions.map((place) => (
           <option key={place.id} value={place.id}>
-            {lang === "ne" ? place.cityNe : place.city}
+            {lang === "en" ? place.city : place.cityNe}
           </option>
         ))}
       </select>

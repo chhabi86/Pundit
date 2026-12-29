@@ -48,7 +48,9 @@ body {
   font-family: var(--font-sans), "Segoe UI", sans-serif;
 }
 
-body.lang-ne {
+body.lang-ne,
+.lang-ne,
+.lang-hi {
   font-family: var(--font-ne), var(--font-sans), sans-serif;
 }
 

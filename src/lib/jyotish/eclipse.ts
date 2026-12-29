@@ -198,9 +198,9 @@ const KIND_EN: Record<EclipseKindName, string> = {
   penumbral: "Penumbral",
 };
 
-export function eclipseTitle(window: EclipseWindow, lang: "en" | "ne") {
-  if (lang === "ne") {
-    const name = window.body === "solar" ? "सूर्यग्रहण" : "चन्द्रग्रहण";
+export function eclipseTitle(window: EclipseWindow, lang: "en" | "ne" | "hi") {
+  if (lang === "ne" || lang === "hi") {
+    const name = window.body === "solar" ? "सूर्यग्रहण" : lang === "hi" ? "चंद्रग्रहण" : "चन्द्रग्रहण";
     const seen = window.visibleLocally ? "दृश्य" : "अदृश्य";
     return `${name} · ${KIND_NE[window.kind]} · ${seen}`;
   }
@@ -209,34 +209,36 @@ export function eclipseTitle(window: EclipseWindow, lang: "en" | "ne") {
   return `${name} · ${KIND_EN[window.kind]} · ${seen}`;
 }
 
-export function eclipseBadge(window: EclipseWindow, lang: "en" | "ne") {
-  if (lang === "ne") return window.body === "solar" ? "सूर्यग्रहण" : "चन्द्रग्रहण";
+export function eclipseBadge(window: EclipseWindow, lang: "en" | "ne" | "hi") {
+  if (lang === "ne" || lang === "hi") return window.body === "solar" ? "सूर्यग्रहण" : lang === "hi" ? "चंद्रग्रहण" : "चन्द्रग्रहण";
   return window.body === "solar" ? "Solar Eclipse" : "Lunar Eclipse";
 }
 
-export function eclipseDateLabel(day: string, lang: "en" | "ne") {
+export function eclipseDateLabel(day: string, lang: "en" | "ne" | "hi") {
   return rohiniDateLabel(day, lang);
 }
 
-export function eclipseBoundNote(window: EclipseWindow, lang: "en" | "ne") {
-  if (window.bounds === "global") return lang === "ne" ? "अनुमानित विश्वव्यापी" : "Estimated global";
-  if (window.bounds === "unavailable") return lang === "ne" ? "समय उपलब्ध छैन" : "Timings unavailable";
+export function eclipseBoundNote(window: EclipseWindow, lang: "en" | "ne" | "hi") {
+  if (window.bounds === "global") return lang === "hi" ? "अनुमानित वैश्विक" : lang === "ne" ? "अनुमानित विश्वव्यापी" : "Estimated global";
+  if (window.bounds === "unavailable") return lang === "hi" ? "समय उपलब्ध नहीं" : lang === "ne" ? "समय उपलब्ध छैन" : "Timings unavailable";
   return "";
 }
 
-export function eclipseContactLabel(window: EclipseWindow, end: boolean, lang: "en" | "ne") {
+export function eclipseContactLabel(window: EclipseWindow, end: boolean, lang: "en" | "ne" | "hi") {
   if (window.bounds === "unavailable") return eclipseBoundNote(window, lang);
   const note = eclipseBoundNote(window, lang);
   const day = eclipseDateLabel(end ? window.endDay : window.startDay, lang);
   const clock = end ? window.endClock : window.startClock;
-  const digits = lang === "ne" ? clock.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : clock;
+  const digits = lang === "en" ? clock : clock.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
   return note ? `${note} · ${day} · ${digits}` : `${day} · ${digits}`;
 }
 
-export function eclipseDurationLabel(window: EclipseWindow, lang: "en" | "ne") {
+export function eclipseDurationLabel(window: EclipseWindow, lang: "en" | "ne" | "hi") {
   if (window.bounds === "unavailable") return eclipseBoundNote(window, lang);
-  const digits = (value: number) => (lang === "ne" ? String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : String(value));
-  const span = lang === "ne"
+  const digits = (value: number) => (lang === "en" ? String(value) : String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]));
+  const span = lang === "hi"
+    ? `${digits(window.days)} दिन ${digits(window.hours)} घंटे ${digits(window.minutes)} मिनट`
+    : lang === "ne"
     ? `${digits(window.days)} दिन ${digits(window.hours)} घण्टा ${digits(window.minutes)} मिनेट`
     : `${window.days} days ${window.hours} hours ${window.minutes} minutes`;
   const note = eclipseBoundNote(window, lang);

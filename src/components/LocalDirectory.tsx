@@ -112,7 +112,7 @@ export function LocalDirectory({
           >
             {countries.map((item) => (
               <option key={item} value={item}>
-                {lang === "ne" ? PLACES.find((place) => place.country === item)?.countryNe : item}
+                {lang === "en" ? item : PLACES.find((place) => place.country === item)?.countryNe}
               </option>
             ))}
           </select>
@@ -129,13 +129,13 @@ export function LocalDirectory({
           >
             {cities.map((place) => (
               <option key={place.id} value={place.id}>
-                {lang === "ne" ? place.cityNe : place.city}
+                {lang === "en" ? place.city : place.cityNe}
               </option>
             ))}
           </select>
         </div>
         <div className="field md:col-span-2">
-          <label htmlFor={`${kind}_filter`}>{kind === "pandit" ? (lang === "ne" ? "कर्मकाण्ड" : "Ritual") : lang === "ne" ? "सेवा" : "Service"}</label>
+          <label htmlFor={`${kind}_filter`}>{kind === "pandit" ? (lang === "hi" ? "कर्म" : lang === "ne" ? "कर्मकाण्ड" : "Ritual") : lang === "hi" ? "सेवा" : lang === "ne" ? "सेवा" : "Service"}</label>
           <select
             id={`${kind}_filter`}
             value={filter}
@@ -144,9 +144,9 @@ export function LocalDirectory({
               void runSearch(cityId, query, event.target.value);
             }}
           >
-            <option value="any">{lang === "ne" ? "सबै" : "Any"}</option>
+            <option value="any">{lang === "hi" ? "सभी" : lang === "ne" ? "सबै" : "Any"}</option>
             {(kind === "pandit" ? RITUAL_OPTIONS : SERVICE_OPTIONS).map(([key, en, nepali]) => (
-              <option key={key} value={key}>{lang === "ne" ? nepali : en}</option>
+              <option key={key} value={key}>{lang === "en" ? en : nepali}</option>
             ))}
           </select>
         </div>
@@ -227,7 +227,7 @@ export function LocalDirectory({
             {kind === "pandit" ? m.requestPanditMatch : m.requestJyotishMatch}
           </Link>
           <Link className="btn btn-ghost" href={kind === "pandit" ? "/register/pandit" : "/register/jyotish"}>
-            {kind === "pandit" ? (lang === "ne" ? "पण्डित दर्ता" : "Register as a pandit") : lang === "ne" ? "ज्योतिष दर्ता" : "Register as a Jyotish"}
+            {kind === "pandit" ? (lang === "hi" ? "पंडित पंजीकरण" : lang === "ne" ? "पण्डित दर्ता" : "Register as a pandit") : lang === "hi" ? "ज्योतिष पंजीकरण" : lang === "ne" ? "ज्योतिष दर्ता" : "Register as a Jyotish"}
           </Link>
         </div>
       </div>

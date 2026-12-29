@@ -355,8 +355,24 @@ export function neDigits(value: string | number) {
   return String(value).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]);
 }
 
-export function formatBs(bs: BsDate, lang: "en" | "ne"): string {
+export const BS_MONTHS_HI = [
+  "बैसाख",
+  "जेठ",
+  "आषाढ़",
+  "सावन",
+  "भादों",
+  "आश्विन",
+  "कार्तिक",
+  "अगहन",
+  "पूस",
+  "माघ",
+  "फाल्गुन",
+  "चैत्र",
+];
+
+export function formatBs(bs: BsDate, lang: "en" | "ne" | "hi"): string {
   if (lang === "ne") return `${neDigits(bs.year)} ${BS_MONTHS_NE[bs.month - 1]} ${neDigits(bs.day)} गते`;
+  if (lang === "hi") return `${neDigits(bs.year)} ${BS_MONTHS_HI[bs.month - 1]} ${neDigits(bs.day)}`;
   return `${bs.day} ${BS_MONTHS_EN[bs.month - 1]} ${bs.year}`;
 }
 

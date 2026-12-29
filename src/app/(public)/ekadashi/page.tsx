@@ -23,17 +23,20 @@ export default async function EkadashiPage({ searchParams }: { searchParams: Pro
   const params = await searchParams;
   const bounds = ekadashiYearBounds(params, vedicDay(place));
   const rows = ekadashiForYear(place, bounds.start, bounds.end);
-  const ne = lang === "ne";
+  const ne = lang !== "en";
+  const hi = lang === "hi";
   const years = Array.from({ length: BS_END_YEAR - BS_START_YEAR + 1 }, (_, index) => BS_START_YEAR + index);
   const ghadi = (ghadiValue: number, pala: number) =>
-    ne ? `${neNum(ghadiValue)} घडी ${neNum(pala)} पला` : `${ghadiValue} ghadi ${pala} pala`;
+    hi ? `${neNum(ghadiValue)} घड़ी ${neNum(pala)} पल` : ne ? `${neNum(ghadiValue)} घडी ${neNum(pala)} पला` : `${ghadiValue} ghadi ${pala} pala`;
 
   return (
     <section className="shell py-8">
       <PageBanner
-        title={ne ? "एकादशी" : "Ekadashi"}
+        title="एकादशी"
         lead={
-          ne
+          hi
+            ? "चुने स्थान के स्थानीय सूर्योदय से इस विक्रम संवत् की एकादशी, घड़ी-पल और पारण।"
+            : ne
             ? "छानिएको स्थानको स्थानीय सूर्योदयबाट यस विक्रम संवत् का एकादशी, घडी-पला र पारण।"
             : "Ekadashi dates for the selected place, with ghadi-pala from local sunrise and the Parana window."
         }

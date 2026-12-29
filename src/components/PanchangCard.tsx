@@ -6,6 +6,7 @@ import { formatGregorian } from "@/lib/patro-day";
 import { panchakEndLine, panchakNoticeLines, panchakStartLine, type PanchakWindow } from "@/lib/jyotish/panchak";
 import { rohiniEntryLine, rohiniNoticeLines, type SuryaNakshatraWindow } from "@/lib/jyotish/rohini-surya";
 import type { PatroDayExtras } from "@/lib/jyotish/patro-day-details";
+import { VARA_HI } from "@/lib/jyotish/constants";
 
 export function PanchangCard({
   panchang,
@@ -32,15 +33,20 @@ export function PanchangCard({
   sait?: string[];
   showGrahas?: boolean;
 }) {
-  const ne = lang === "ne";
+  const ne = lang !== "en";
+  const hi = lang === "hi";
   const neText = (value: string) => (ne ? value.replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : value);
-  const ghadi = (value: string) => neText(ne ? value.replace("ghadi", "घडी").replace("pala", "पला") : value);
-  const dinaman = ne ? panchang.dinaman.replace(" h ", " घण्टा ").replace(" min", " मिनेट") : panchang.dinaman;
+  const ghadi = (value: string) => neText(ne ? value.replace("ghadi", hi ? "घड़ी" : "घडी").replace("pala", hi ? "पल" : "पला") : value);
+  const dinaman = hi
+    ? panchang.dinaman.replace(" h ", " घंटे ").replace(" min", " मिनट")
+    : ne
+      ? panchang.dinaman.replace(" h ", " घण्टा ").replace(" min", " मिनेट")
+      : panchang.dinaman;
   const festivals = ne ? panchang.festivalsNe : panchang.festivalsEn;
   const rows: [string, string][] = [
     [t(lang, "bsDate"), ne ? panchang.bsNe : panchang.bsEn],
     [t(lang, "adDate"), ne ? panchang.day : formatGregorian(panchang.day)],
-    [t(lang, "vara"), ne ? panchang.varaNe : panchang.varaEn],
+    [t(lang, "vara"), hi ? (VARA_HI[["Ravivar", "Somvar", "Mangalvar", "Budhavar", "Guruvar", "Shukravar", "Shanivar"].indexOf(panchang.varaEn)] ?? panchang.varaNe) : ne ? panchang.varaNe : panchang.varaEn],
     [t(lang, "nepalSambat"), ne ? panchang.nepalSambatNe : panchang.nepalSambatEn],
     [t(lang, "shaka"), ne ? panchang.shakaNe : panchang.shakaEn],
     [t(lang, "lunarMonth"), `${ne ? panchang.lunarMonthNe : panchang.lunarMonthEn} · ${ne ? "पूर्णिमान्त" : "Purnimanta"}`],

@@ -211,14 +211,14 @@ export function suryaNakshatraForMonth(firstAd: string, lastAd: string, place: P
     .filter((window) => window.startDay <= lastAd && window.endDay >= firstAd);
 }
 
-export function suryaNakshatraTitle(index: number, lang: "en" | "ne") {
-  if (lang === "ne") return SURYA_NAKSHATRA_NE[index];
+export function suryaNakshatraTitle(index: number, lang: "en" | "ne" | "hi") {
+  if (lang === "ne" || lang === "hi") return SURYA_NAKSHATRA_NE[index];
   const name = SURYA_NAKSHATRA_EN[index];
   return index === 3 ? `Sun in ${name} Nakshatra (Rohinyam Suryah)` : `Sun in ${name} Nakshatra`;
 }
 
-export function suryaNakshatraBadge(index: number, lang: "en" | "ne") {
-  if (lang === "ne") return `${NAKSHATRAS[index].ne} सूर्य`;
+export function suryaNakshatraBadge(index: number, lang: "en" | "ne" | "hi") {
+  if (lang === "ne" || lang === "hi") return `${NAKSHATRAS[index].ne} सूर्य`;
   return index === 3 ? "Rohini Sun" : `${SURYA_NAKSHATRA_EN[index]} Sun`;
 }
 
@@ -239,23 +239,27 @@ export function rohiniSuryaForMonth(firstAd: string, lastAd: string, place: Plac
   return suryaNakshatraForMonth(firstAd, lastAd, place).find((window) => window.index === 3) ?? null;
 }
 
-export function rohiniDurationLabel(window: SuryaNakshatraWindow, lang: "en" | "ne") {
+export function rohiniDurationLabel(window: SuryaNakshatraWindow, lang: "en" | "ne" | "hi") {
+  if (lang === "hi") {
+    return `${digits(window.days, true)} दिन ${digits(window.hours, true)} घंटे ${digits(window.minutes, true)} मिनट`;
+  }
   if (lang === "ne") {
     return `${digits(window.days, true)} दिन ${digits(window.hours, true)} घण्टा ${digits(window.minutes, true)} मिनेट`;
   }
   return `${window.days} days ${window.hours} hours ${window.minutes} minutes`;
 }
 
-export function rohiniDateLabel(day: string, lang: "en" | "ne") {
+export function rohiniDateLabel(day: string, lang: "en" | "ne" | "hi") {
   if (lang === "en" || !adDaySupported(day)) {
     const gregorian = formatGregorian(day);
-    return lang === "ne" ? `${gregorian} ईस्वी` : gregorian;
+    if (lang !== "en") return `${gregorian.replace(/\d/g, (digit) => NE_DIGITS[Number(digit)])} ईस्वी`;
+    return gregorian;
   }
-  return formatBs(adToBs(day), "ne").replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]);
+  return formatBs(adToBs(day), lang === "hi" ? "hi" : "ne").replace(/\d/g, (digit) => NE_DIGITS[Number(digit)]);
 }
 
-export function rohiniEntryLine(window: SuryaNakshatraWindow, lang: "en" | "ne") {
-  if (lang === "ne") {
+export function rohiniEntryLine(window: SuryaNakshatraWindow, lang: "en" | "ne" | "hi") {
+  if (lang === "ne" || lang === "hi") {
     return `${SURYA_NAKSHATRA_NE[window.index]} ${digits(window.startClock, true)} बजे`;
   }
   const name = SURYA_NAKSHATRA_EN[window.index];
@@ -263,10 +267,18 @@ export function rohiniEntryLine(window: SuryaNakshatraWindow, lang: "en" | "ne")
   return `Sun enters ${name} Nakshatra${rohini} — ${window.startClock}`;
 }
 
-export function rohiniNoticeLines(window: SuryaNakshatraWindow, lang: "en" | "ne") {
-  const start = `${rohiniDateLabel(window.startDay, lang)} · ${lang === "ne" ? digits(window.startClock, true) : window.startClock}`;
-  const end = `${rohiniDateLabel(window.endDay, lang)} · ${lang === "ne" ? digits(window.endClock, true) : window.endClock}`;
+export function rohiniNoticeLines(window: SuryaNakshatraWindow, lang: "en" | "ne" | "hi") {
+  const start = `${rohiniDateLabel(window.startDay, lang)} · ${lang === "en" ? window.startClock : digits(window.startClock, true)}`;
+  const end = `${rohiniDateLabel(window.endDay, lang)} · ${lang === "en" ? window.endClock : digits(window.endClock, true)}`;
   const duration = rohiniDurationLabel(window, lang);
+  if (lang === "hi") {
+    return {
+      title: SURYA_NAKSHATRA_NE[window.index],
+      start: `प्रवेश: ${start}`,
+      end: `निकास: ${end}`,
+      duration: `अवधि: ${duration}`,
+    };
+  }
   if (lang === "ne") {
     return {
       title: SURYA_NAKSHATRA_NE[window.index],
