@@ -1,10 +1,10 @@
-import { addDays, localDate, weekdayIndex } from "../localtime";
+import { addDays, localDate, localTime, weekdayIndex } from "../localtime";
 import type { Place } from "../places";
 import { NAKSHATRAS, TITHI_EN, TITHI_NE, YOGA_EN, nakshatraIndex, norm360, rashiIndex } from "./constants";
 import { lagnaSidereal, sunriseAt, sunsetAt, sunMoonSidereal } from "./ephemeris";
 import type { FestivalOccurrence } from "./major-festivals";
 import { bhadraBlocked } from "./muhurta-bhaskar";
-import { ghadiPala } from "./panchang";
+import { ghadiPala, sunriseTithiEnd } from "./panchang";
 import { purnimantaMonthAt } from "./sambat";
 
 export type FestivalTiming = {
@@ -16,6 +16,7 @@ export type FestivalTiming = {
   sait: string;
   windows: string[];
   note: string;
+  tithiSpan: string;
 };
 
 const LUNAR_NE: Record<string, string> = {
@@ -62,6 +63,71 @@ function ghadiText(sunrise: Date, event: Date, lang: "en" | "ne") {
   const value = ghadiPala(sunrise, event);
   if (lang === "ne") return `${neDigits(value.ghadi)} घटी ${neDigits(String(value.pala).padStart(2, "0"))} पला`;
   return `${value.ghadi} ghadi ${String(value.pala).padStart(2, "0")} pala`;
+}
+
+function patroGhadi(sunrise: Date, event: Date, lang: "en" | "ne") {
+  const value = ghadiPala(sunrise, event);
+  if (lang === "ne") return `${neDigits(value.ghadi)} घडी ${neDigits(value.pala)} पला`;
+  return `${value.ghadi} ghadi ${value.pala} pala`;
+}
+
+function findTithiEdge(from: Date, tithi: number, forward: boolean) {
+  const step = (forward ? 1 : -1) * 20 * 60 * 1000;
+  let cursor = from.getTime();
+  const limit = from.getTime() + (forward ? 1 : -1) * 3 * 24 * 60 * 60 * 1000;
+  while ((forward ? cursor < limit : cursor > limit) && tithiIndex(new Date(cursor)) === tithi) cursor += step;
+  let lo = forward ? cursor - step : cursor;
+  let hi = forward ? cursor : cursor - step;
+  if (!forward) {
+    lo = cursor;
+    hi = cursor - step;
+  }
+  for (let i = 0; i < 28; i += 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (tithiIndex(new Date(mid)) === tithi) {
+      if (forward) lo = mid;
+      else hi = mid;
+    } else if (forward) hi = mid;
+    else lo = mid;
+  }
+  return new Date(forward ? hi : lo);
+}
+
+function tithiSpanLine(place: Place, festival: FestivalOccurrence, lang: "en" | "ne") {
+  const sunriseInfo = sunriseTithiEnd(festival.day, place);
+  const nextDay = addDays(festival.day, 1);
+  const nextSunrise = sunriseAt(place, nextDay);
+  const target = festival.tithi ?? sunriseInfo.tithi;
+  const name = lang === "ne" ? TITHI_NE[target] : TITHI_EN[target];
+  const clock = (event: Date) => {
+    const time = localTime(event, place.timeZone);
+    return lang === "ne" ? neDigits(time) : time;
+  };
+  const atSunrise = sunriseInfo.tithi === target;
+  const start = atSunrise ? sunriseInfo.sunrise : findTithiEdge(sunriseInfo.sunrise, target, true);
+  const end = atSunrise ? sunriseInfo.end : findTithiEdge(start, target, true);
+  const parts: string[] = [];
+  if (!atSunrise) {
+    parts.push(lang === "ne" ? `${name} सुरु ${patroGhadi(sunriseInfo.sunrise, start, lang)}` : `${name} starts ${patroGhadi(sunriseInfo.sunrise, start, lang)}`);
+  }
+  if (end.getTime() > nextSunrise.getTime() && tithiIndex(nextSunrise) === target) {
+    const nextEnd = sunriseTithiEnd(nextDay, place);
+    const nextSpan = patroGhadi(nextEnd.sunrise, nextEnd.end, lang);
+    parts.push(
+      lang === "ne"
+        ? `${name} दिनभर, भोलिपल्ट ${nextSpan} सम्म (${clock(nextEnd.end)})`
+        : `${name} full day, then ${nextSpan} after next sunrise (${clock(nextEnd.end)})`,
+    );
+  } else {
+    const span = patroGhadi(sunriseInfo.sunrise, end, lang);
+    const kshaya = !atSunrise && end.getTime() < nextSunrise.getTime();
+    parts.push(
+      lang === "ne"
+        ? `${name} ${span} सम्म (${clock(end)})${kshaya ? " · क्षय" : ""}`
+        : `${name} until ${span} (${clock(end)})${kshaya ? " · kshaya" : ""}`,
+    );
+  }
+  return parts.join(" · ");
 }
 
 function tithiIndex(date: Date) {
@@ -207,6 +273,7 @@ export function festivalTiming(place: Place, festival: FestivalOccurrence, lang:
     sait: "",
     windows: [],
     note: "",
+    tithiSpan: tithiSpanLine(place, festival, lang),
   };
 
   const rahuPart = dayPart(sunrise, sunset, RAHU[weekdayIndex(festival.day)] - 1, 8);
