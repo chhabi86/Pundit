@@ -2752,6 +2752,29 @@ export function placeLabel(place: Place, lang: "en" | "ne"): string {
   return lang === "ne" ? `${place.cityNe}, ${place.countryNe}` : `${place.city}, ${place.country}`;
 }
 
+function distanceKm(latitude: number, longitude: number, place: Place) {
+  const toRad = (value: number) => (value * Math.PI) / 180;
+  const dLat = toRad(place.latitude - latitude);
+  const dLon = toRad(place.longitude - longitude);
+  const lat1 = toRad(latitude);
+  const lat2 = toRad(place.latitude);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function nearestPlace(latitude: number, longitude: number): Place {
+  let best = PLACES[0];
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const place of PLACES) {
+    const distance = distanceKm(latitude, longitude, place);
+    if (distance < bestDistance) {
+      best = place;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 export function countriesInOrder(): string[] {
   return [...new Set(PLACES.map((place) => place.country))];
 }

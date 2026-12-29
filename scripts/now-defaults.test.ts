@@ -59,7 +59,7 @@ test("kundli, matching, ask, and lagan forms show the current date and time as v
 });
 
 test("public page titles and descriptions name the brand in both languages", () => {
-  const paths = ["/", "/patro", "/rashifal", "/lagan", "/kundli", "/matching", "/festivals", "/ekadashi", "/temples", "/pandits", "/pandits/book", "/pandits/join", "/jyotish", "/jyotish/join", "/ask", "/book", "/about", "/services", "/contact"];
+    const paths = ["/", "/patro", "/rashifal", "/lagan", "/kundli", "/matching", "/festivals", "/ekadashi", "/temples", "/pandits", "/pandits/book", "/pandits/join", "/jyotish", "/jyotish/join", "/ask", "/book", "/about", "/privacy", "/services", "/contact"];
   for (const path of paths) {
     const en = pageCopy(path, "en");
     const ne = pageCopy(path, "ne");
