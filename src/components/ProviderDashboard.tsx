@@ -21,7 +21,7 @@ export function ProviderDashboard({
   templates,
 }: {
   lang: Lang;
-  listing: { id: string; kind: string; full_name: string; bio: string; languages: string; fee_range: string | null; timings: string | null; brings_samagri: boolean; samagri_price: string; samagri_currency: string; samagri_note: string };
+  listing: { id: string; kind: string; full_name: string; bio: string; languages: string; fee_range: string | null; timings: string | null; brings_samagri: boolean; samagri_price: string; samagri_currency: string; samagri_note: string; offers_online: boolean };
   ritualItems: RitualItem[];
   ritualPrices: RitualPrice[];
   offerings: Offering[];
@@ -50,6 +50,7 @@ export function ProviderDashboard({
               languages: String(data.get("languages") ?? ""),
               fee_range: String(data.get("fee_range") ?? ""),
               timings: String(data.get("timings") ?? ""),
+              offers_online: data.get("offers_online") === "on",
               brings_samagri: data.get("brings_samagri") === "on",
               samagri_price: String(data.get("samagri_price") ?? ""),
               samagri_currency: String(data.get("samagri_currency") ?? "USD"),
@@ -62,6 +63,10 @@ export function ProviderDashboard({
         <input name="languages" defaultValue={listing.languages} />
         <input name="fee_range" defaultValue={listing.fee_range ?? ""} placeholder={hi ? "शुल्क" : ne ? "शुल्क" : "Fee"} />
         <input name="timings" defaultValue={listing.timings ?? ""} placeholder={hi ? "समय" : ne ? "समय" : "Timings"} />
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="offers_online" defaultChecked={listing.offers_online} />
+          {hi ? "वर्चुअल / ऑनलाइन सेवा उपलब्ध" : ne ? "भर्चुअल / अनलाइन सेवा उपलब्ध" : "Virtual / online services available"}
+        </label>
         {listing.kind !== "temple" ? (
           <>
             <label className="flex items-center gap-2">

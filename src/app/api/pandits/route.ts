@@ -21,9 +21,15 @@ export async function GET(request: Request) {
   }
   const legacyRitual = ritual === "bratabandha" ? "bratabandha" : ritual === "bibaha" ? "wedding" : ritual === "griha-pravesh" ? "griha-pravesh" : ritual === "shraddha" ? "shraddha" : ritual === "satyanarayan" ? "satyanarayan" : RITUALS.includes(ritual as (typeof RITUALS)[number]) ? ritual : "any";
   const result = await listApprovedPandits(placeId, mode, legacyRitual);
-  const registered = await listApprovedListings({ placeId, role: "pandit", ritual });
+  const registered = await listApprovedListings({
+    placeId,
+    role: "pandit",
+    ritual,
+    query: url.searchParams.get("q") ?? "",
+    lang: url.searchParams.get("lang") === "ne" || url.searchParams.get("lang") === "hi" ? (url.searchParams.get("lang") as "ne" | "hi") : "en",
+  });
   return NextResponse.json(
-    { scope: result.scope, profiles: result.profiles.map(publicPandit), registered },
+    { scope: result.scope, profiles: result.profiles.map(publicPandit), registered: registered.nearby, virtual: registered.virtual },
     { headers: { "cache-control": "no-store" } },
   );
 }

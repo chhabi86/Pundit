@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   await sql(
     `update directory_listings set
-      bio = $2, languages = $3, fee_range = $4, timings = $5, brings_samagri = $6, samagri_price = $7, samagri_currency = $8, updated_at = now()
+      bio = $2, languages = $3, fee_range = $4, timings = $5, brings_samagri = $6, samagri_price = $7, samagri_currency = $8, offers_online = $9, updated_at = now()
      where id = $1`,
     [
       session.listing.id,
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
       Boolean(body.brings_samagri),
       clean(body.samagri_price, 20),
       clean(body.samagri_currency, 8) || "USD",
+      body.offers_online === true || body.offers_online === "yes" || body.offers_online === "on",
     ],
   );
   return NextResponse.json({ ok: true });

@@ -49,6 +49,10 @@ export type DirectoryListing = {
   hold_note?: string;
   held_at?: string | null;
   decided_by?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  distance_km?: number | null;
+  distance_label?: string | null;
 };
 
 const COLUMNS = `id, kind, roles, status, full_name, photo_url, gender, birth_date, age, languages, gotra,
@@ -181,23 +185,78 @@ function hasKey(list: string, key: string) {
   return list.split(",").map((item) => item.trim()).includes(key);
 }
 
+export async function geocodeListing(id: string) {
+  const { geocodeQuery, listingGeocodeQuery } = await import("@/lib/geocode");
+  const rows = await sql<{ id: string; address: string; city: string; region: string; country: string }>(
+    "select id, address, city, region, country from directory_listings where id = $1",
+    [id],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  const point = await geocodeQuery(listingGeocodeQuery(row));
+  if (!point) return null;
+  await sql("update directory_listings set latitude = $2, longitude = $3 where id = $1", [id, point.latitude, point.longitude]);
+  return point;
+}
+
 export async function listApprovedListings(options: {
   placeId: string;
   role?: "pandit" | "jyotish" | "temple";
   ritual?: string;
   service?: string;
+  query?: string;
+  lang?: "en" | "ne" | "hi";
 }) {
+  const { geocodeQuery } = await import("@/lib/geocode");
+  const { formatProviderDistance, listingSearchBucket } = await import("@/lib/provider-distance");
   const place = placeById(options.placeId);
-  const rows = await sql<DirectoryListing>(`select ${COLUMNS} from directory_listings where status = 'approved' and consent_public = true`);
-  const filtered = rows.filter((row) => {
-    if (options.role === "temple") return row.kind === "temple";
-    if (row.kind !== "practitioner") return false;
-    if (options.role && !row.roles.split(",").includes(options.role)) return false;
-    if (options.ritual && !hasKey(row.rituals, options.ritual) && !(options.ritual === "other" && row.rituals_other)) return false;
-    if (options.service && !hasKey(row.services, options.service) && !(options.service === "other" && row.services_other)) return false;
-    return true;
+  const areaQuery = options.query?.trim() ?? "";
+  const lang = options.lang ?? "en";
+  const point = areaQuery
+    ? await geocodeQuery(`${areaQuery}, ${place.city}, ${place.country}`)
+    : { latitude: place.latitude, longitude: place.longitude };
+  const rows = await sql<DirectoryListing>(
+    `select ${COLUMNS}, latitude, longitude from directory_listings where status = 'approved' and consent_public = true`,
+  );
+  const nearby: (DirectoryListing & { distance_km: number | null; distance_label: string | null })[] = [];
+  const virtual: (DirectoryListing & { distance_km: number | null; distance_label: string | null })[] = [];
+  for (const row of rows) {
+    if (options.role === "temple" ? row.kind !== "temple" : row.kind !== "practitioner") continue;
+    if (row.kind === "practitioner" && options.role && !row.roles.split(",").includes(options.role)) continue;
+    if (options.ritual && !hasKey(row.rituals, options.ritual) && !(options.ritual === "other" && row.rituals_other)) continue;
+    if (options.service && !hasKey(row.services, options.service) && !(options.service === "other" && row.services_other)) continue;
+    if (row.latitude == null || row.longitude == null) {
+      const located = await geocodeListing(row.id);
+      if (located) {
+        row.latitude = located.latitude;
+        row.longitude = located.longitude;
+      }
+    }
+    const result = listingSearchBucket(row, {
+      country: place.country,
+      state: place.city,
+      areaQuery,
+      point,
+    });
+    if (result.bucket === "none") continue;
+    const listed = {
+      ...row,
+      distance_km: result.distanceKm,
+      distance_label: result.distanceKm == null ? null : formatProviderDistance(result.distanceKm, place.country, lang),
+    };
+    if (result.bucket === "nearby") nearby.push(listed);
+    else virtual.push(listed);
+  }
+  const byDistance = (a: { distance_km: number | null; full_name: string }, b: { distance_km: number | null; full_name: string }) =>
+    (a.distance_km ?? 99999) - (b.distance_km ?? 99999) || a.full_name.localeCompare(b.full_name);
+  nearby.sort(byDistance);
+  virtual.sort(byDistance);
+  const present = (row: DirectoryListing & { distance_km: number | null; distance_label: string | null }) => ({
+    ...publicListing(row),
+    distance_km: row.distance_km,
+    distance_label: row.distance_label,
   });
-  return sortListings(filtered, place).map(publicListing);
+  return { nearby: nearby.map(present), virtual: virtual.map(present) };
 }
 
 export async function getApprovedListing(id: string) {

@@ -17,9 +17,14 @@ export async function GET(request: Request) {
   }
   await recordSubmission(ipHash, "place-search");
   const result = await searchLiveTemples(placeId, query);
-  const registered = await listApprovedListings({ placeId, role: "temple" });
+  const registered = await listApprovedListings({
+    placeId,
+    role: "temple",
+    query,
+    lang: url.searchParams.get("lang") === "ne" || url.searchParams.get("lang") === "hi" ? (url.searchParams.get("lang") as "ne" | "hi") : "en",
+  });
   return NextResponse.json(
-    { scope: result.temples.length > 0 ? "nearby" : "none", source: result.source, label: result.label, temples: result.temples, registered },
+    { scope: result.temples.length > 0 ? "nearby" : "none", source: result.source, label: result.label, temples: result.temples, registered: registered.nearby, virtual: registered.virtual },
     { headers: { "cache-control": "no-store" } },
   );
 }
