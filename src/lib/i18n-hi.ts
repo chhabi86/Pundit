@@ -295,6 +295,7 @@ export const hi: Record<MessageKey, string> = {
   premiumAskCode: "कोड पाने के लिए ईमेल या फ़ोन लिखें।",
   premiumContact: "ईमेल या फ़ोन",
   premiumSendCode: "कोड भेजें",
+  premiumOneTime: "एक बार की पहुँच",
   premiumEmailSent: "कोड के लिए ईमेल देखें।",
   premiumPhoneSent: "कोड जल्द भेजा जाएगा।",
   premiumEnterCode: "कोड लिखें",

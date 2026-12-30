@@ -76,7 +76,7 @@ export function PremiumAccessForm({
       <p className="leading-7">{reason}</p>
       <div className="flex flex-wrap gap-2">
         <button className="btn" type="button" aria-pressed={purpose === "access"} onClick={() => { setPurpose("access"); setSent(null); }}>
-          {m.premiumSendCode}
+          {m.premiumOneTime}
         </button>
         <button className="btn" type="button" aria-pressed={purpose === "premier"} onClick={() => { setPurpose("premier"); setSent(null); }}>
           {m.premiumPremier}
