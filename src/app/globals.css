@@ -481,6 +481,11 @@ a { color: inherit; }
   font-size: 0.92rem;
 }
 .china-lines b { color: #9e2a2b; font-weight: 700; }
+.china-num {
+  color: #9e2a2b;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
 .china-rule { border-top: 3px double #9e2a2b; margin: 0.7rem 0; }
 .china-graha { overflow-x: auto; max-width: 100%; }
 .china-graha table { width: 100%; border-collapse: collapse; text-align: center; font-size: 0.78rem; }

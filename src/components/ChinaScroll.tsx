@@ -1,6 +1,6 @@
 "use client";
 
-import React, { type ReactNode } from "react";
+import React, { Fragment, cloneElement, isValidElement, type ReactNode } from "react";
 import type { buildChina } from "@/lib/jyotish/china";
 import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { PremiumPrintSignature } from "@/components/PremiumPrintSignature";
@@ -12,6 +12,7 @@ import {
   cheenaTithiLine,
   cheenaYogaLine,
 } from "@/lib/jyotish/cheena-lines";
+import { splitCheenaNumbers } from "@/lib/jyotish/cheena-numbers";
 import { neDigits } from "@/lib/jyotish/sambat";
 import type { Lang } from "@/lib/site";
 
@@ -31,6 +32,36 @@ const EN_GRAHA_LABEL: Record<string, string> = {
 
 function enGraha(shortEn: string) {
   return EN_GRAHA_LABEL[shortEn] ?? shortEn;
+}
+
+function paintCheenaNumbers(node: ReactNode): ReactNode {
+  if (node == null || typeof node === "boolean") return node;
+  if (typeof node === "string" || typeof node === "number") {
+    const parts = splitCheenaNumbers(String(node));
+    if (parts.length === 1 && !parts[0].number) return parts[0].text;
+    return parts.map((part, index) =>
+      part.number ? (
+        <span className="china-num" key={index}>
+          {part.text}
+        </span>
+      ) : (
+        part.text
+      ),
+    );
+  }
+  if (Array.isArray(node)) {
+    return node.map((child, index) => <Fragment key={index}>{paintCheenaNumbers(child)}</Fragment>);
+  }
+  if (isValidElement(node)) {
+    const child = (node.props as { children?: ReactNode }).children;
+    if (child == null) return node;
+    return cloneElement(node, undefined, paintCheenaNumbers(child));
+  }
+  return node;
+}
+
+function CheenaNumbers({ children }: { children: ReactNode }) {
+  return <>{paintCheenaNumbers(children)}</>;
 }
 
 const HOUSE_POS = [
@@ -133,15 +164,15 @@ function DashaTable({
   return (
     <div className="china-dasha">
       <p className="china-dasha-sub">{title}</p>
-      {note ? <p className="china-dasha-note">{note}</p> : null}
+      {note ? <p className="china-dasha-note"><CheenaNumbers>{note}</CheenaNumbers></p> : null}
       <div className="china-dasha-scroll">
         <table>
           <tbody>
             {labels.map((label, row) => (
               <tr key={`${title}-${label || "lords"}`}>
-                <th>{label}</th>
+                <th><CheenaNumbers>{label}</CheenaNumbers></th>
                 {columns.map((column, index) => (
-                  <td key={`${title}-${row}-${index}`}>{column[row]}</td>
+                  <td key={`${title}-${row}-${index}`}><CheenaNumbers>{column[row]}</CheenaNumbers></td>
                 ))}
               </tr>
             ))}
@@ -212,6 +243,7 @@ export function ChinaScroll({
           : "After bowing to Ganesha, this birth record is written on the traditional Cheena scroll."}
       </p>
       <div className="china-lines">
+        <CheenaNumbers>
         {ne ? (
           <>
             <p>श्री शालिवाहनीय नृपवर शाके <b>{china.shaka}</b> श्री विक्रमादित्य राजेण श्री संवत् <b>{china.bsYear}</b> साल्</p>
@@ -253,6 +285,7 @@ export function ChinaScroll({
             <p>Namakshar / Name <b>{nameLine}</b></p>
           </>
         )}
+        </CheenaNumbers>
       </div>
       <div className="china-rule" />
       <h3>{ne ? "ग्रह स्पष्ट" : "Graha Spashta"}</h3>
@@ -274,25 +307,25 @@ export function ChinaScroll({
             <tr>
               <th scope="row">{ne ? "गत राशि" : "Gata Rashi"}</th>
               {china.grahas.map((graha) => (
-                <td key={`${graha.id}-rashi`}>{ne ? graha.rashi : graha.rashiEn}</td>
+                <td key={`${graha.id}-rashi`}><CheenaNumbers>{ne ? graha.rashi : graha.rashiEn}</CheenaNumbers></td>
               ))}
             </tr>
             <tr>
               <th scope="row">{ne ? "अंश" : "Amsha"}</th>
               {china.grahas.map((graha) => (
-                <td key={`${graha.id}-amsha`}>{ne ? graha.degree : graha.degreeEn}</td>
+                <td key={`${graha.id}-amsha`}><CheenaNumbers>{ne ? graha.degree : graha.degreeEn}</CheenaNumbers></td>
               ))}
             </tr>
             <tr>
               <th scope="row">{ne ? "कला" : "Kala"}</th>
               {china.grahas.map((graha) => (
-                <td key={`${graha.id}-kala`}>{ne ? graha.minute : graha.minuteEn}</td>
+                <td key={`${graha.id}-kala`}><CheenaNumbers>{ne ? graha.minute : graha.minuteEn}</CheenaNumbers></td>
               ))}
             </tr>
             <tr>
               <th scope="row">{ne ? "विकला" : "Vikala"}</th>
               {china.grahas.map((graha) => (
-                <td key={`${graha.id}-vikala`}>{ne ? graha.second : graha.secondEn}</td>
+                <td key={`${graha.id}-vikala`}><CheenaNumbers>{ne ? graha.second : graha.secondEn}</CheenaNumbers></td>
               ))}
             </tr>
           </tbody>
