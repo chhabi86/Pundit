@@ -15,7 +15,7 @@ import { eclipseBadge, eclipseContactLabel, eclipseDurationLabel, eclipseOnDay, 
 import { panchakDateLabel, panchakDurationLabel, panchakEndLine, panchakForMonth, panchakStartLine } from "@/lib/jyotish/panchak";
 import { rohiniDateLabel, rohiniDurationLabel, rohiniEntryLine, suryaNakshatraBadge, suryaNakshatraForMonth, suryaNakshatraTitle } from "@/lib/jyotish/rohini-surya";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
-import { lohoBannerLabel, majorityBsYear } from "@/lib/jyotish/loho";
+import { lohoBannerLabel, lohoYearForDay, majorityBsYear } from "@/lib/jyotish/loho";
 import { BS_MONTHS_NE, adToBs, bsMonthLength, bsToAd } from "@/lib/jyotish/sambat";
 import { AD_TABLE_END, AD_TABLE_START, adMonthDays, gregorianMonthName, selectedPatroDate } from "@/lib/patro-day";
 import { weekdayIndex } from "@/lib/localtime";
@@ -89,7 +89,7 @@ export function PatroCalendar({
       ? { ad: "" }
       : { ad: bsToAd(bs.month === 12 ? bs.year + 1 : bs.year, bs.month === 12 ? 1 : bs.month + 1, 1) };
   const monthName = english ? gregorianMonthName(day) : BS_MONTHS_NE[bs.month - 1];
-  const lohoYear = english ? majorityBsYear(englishDays.length ? englishDays : [day]) : bs.year;
+  const lohoYear = english ? majorityBsYear(englishDays.length ? englishDays : [day]) : lohoYearForDay(day);
   const todayKey = today ?? day;
   const suryaWindows = suryaNakshatraForMonth(firstAd, lastAd, place);
   const panchakWindows = panchakForMonth(firstAd, lastAd, place);
