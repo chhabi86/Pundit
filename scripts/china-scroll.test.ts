@@ -96,7 +96,7 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(nepali, /ग्रह स्पष्ट/);
   assert.match(nepali, /होरा कुण्डली/);
   assert.match(nepali, /द्रेष्काण कुण्डली/);
-  assert.match(nepali, /अंश कुण्डली/);
+  assert.doesNotMatch(nepali, /अंश कुण्डली/);
   assert.match(nepali, /नवांश कुण्डली/);
   assert.match(english, /Shri Ganeshaya Namah/);
   assert.match(english.replace(/<[^>]+>/g, ""), /April 14, 1994/);
