@@ -37,6 +37,8 @@ test("public listings hide phone and email unless the registrant allowed them", 
   const visible = publicListing(row);
   assert.equal(visible.phone, null);
   assert.equal(visible.email, "pandit@example.com");
+  assert.equal("birth_date" in visible, false);
+  assert.equal("age" in visible, false);
 });
 
 test("registered profiles sort the selected city ahead of the rest of the country", () => {
