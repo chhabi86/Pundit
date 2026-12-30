@@ -963,6 +963,10 @@ a { color: inherit; }
 .directory-map-compact { min-height: 14rem; }
 .profile-map { display: grid; gap: 0.6rem; padding: 0 1.2rem 1.2rem; }
 .profile-map h2 { margin: 0; font-family: var(--font-serif), serif; font-size: 1.35rem; color: var(--indigo); }
+.owner-edit { display: grid; gap: 0.8rem; }
+.owner-edit-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; position: sticky; top: 0.5rem; z-index: 5; padding: 0.6rem; border-radius: 1rem; background: #fff8ee; border: 1px solid var(--line); }
+.owner-inline-edit { margin: 0; color: var(--saffron); font-size: 0.86rem; font-weight: 700; }
+.listing-owner-actions { grid-column: 1 / -1; }
 @media (min-width: 900px) {
   .directory-split { grid-template-columns: minmax(0, 1fr) minmax(18rem, 1fr); align-items: start; }
 }

@@ -52,6 +52,16 @@ function cookieFrom(header: string | null, name: string) {
   return "";
 }
 
+export function publicListingPath(listing: { id: string; kind: string; roles: string }) {
+  if (listing.kind === "temple") return `/temples/${listing.id}`;
+  if (listing.roles.split(",").includes("pandit")) return `/pandits/${listing.id}`;
+  return `/jyotish/${listing.id}`;
+}
+
+export function ownsListing(session: ProviderSession | null, listingId: string) {
+  return Boolean(session && session.listing.id === listingId);
+}
+
 export function contactMatchesListing(listing: { email: string | null; phone: string | null }, raw: string) {
   const parsed = normalizeContact(raw);
   if (!parsed) return false;

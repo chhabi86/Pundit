@@ -3,7 +3,7 @@ import { sql } from "@/lib/db";
 import { pageDigits, sampleImageFor } from "@/lib/sample-images";
 import type { Lang } from "@/lib/site";
 
-export async function ListingOfferings({ listingId, lang, temple }: { listingId: string; lang: Lang; temple: boolean }) {
+export async function ListingOfferings({ listingId, lang, temple, owner = false }: { listingId: string; lang: Lang; temple: boolean; owner?: boolean }) {
   const offerings = await sql<{
     id: string;
     title: string;
@@ -12,14 +12,24 @@ export async function ListingOfferings({ listingId, lang, temple }: { listingId:
     price_amount: string;
     currency: string;
     delivery_time: string;
-  }>("select id, title, description, kind, price_amount, currency, delivery_time from provider_offerings where listing_id = $1 and status = 'approved' order by created_at desc", [listingId]).catch(() => []);
+    status: string;
+  }>(
+    owner
+      ? "select id, title, description, kind, price_amount, currency, delivery_time, status from provider_offerings where listing_id = $1 and status <> 'rejected' order by created_at desc"
+      : "select id, title, description, kind, price_amount, currency, delivery_time, status from provider_offerings where listing_id = $1 and status = 'approved' order by created_at desc",
+    [listingId],
+  ).catch(() => []);
   const images = await sql<{ id: string; offering_id: string | null }>(
-    "select id, offering_id from provider_images where listing_id = $1 and status = 'approved'",
+    owner
+      ? "select id, offering_id from provider_images where listing_id = $1 and status <> 'rejected'"
+      : "select id, offering_id from provider_images where listing_id = $1 and status = 'approved'",
     [listingId],
   ).catch(() => []);
   const pujas = temple
-    ? await sql<{ id: string; name: string; cost: string; currency: string; duration: string; notes: string }>(
-        "select id, name, cost, currency, duration, notes from temple_pujas where listing_id = $1 and status = 'approved' order by name",
+    ? await sql<{ id: string; name: string; cost: string; currency: string; duration: string; notes: string; status: string }>(
+        owner
+          ? "select id, name, cost, currency, duration, notes, status from temple_pujas where listing_id = $1 and status <> 'rejected' order by name"
+          : "select id, name, cost, currency, duration, notes, status from temple_pujas where listing_id = $1 and status = 'approved' order by name",
         [listingId],
       ).catch(() => [])
     : [];
@@ -30,6 +40,11 @@ export async function ListingOfferings({ listingId, lang, temple }: { listingId:
 
   return (
     <div id="offerings" className="listing-grid">
+      {owner ? (
+        <p className="owner-inline-edit listing-owner-actions">
+          {tx("Edit", "सम्पादन", "संपादित करें")} · {tx("+ Add listing", "+ सूची थप्नुहोस्", "+ सूची जोड़ें")}
+        </p>
+      ) : null}
       {offerings.map((item) => {
         const photo = images.find((image) => image.offering_id === item.id);
         const src = photo ? `/api/provider/images/${photo.id}` : sampleImageFor(item.kind, `${item.title} ${item.description}`);
@@ -42,6 +57,7 @@ export async function ListingOfferings({ listingId, lang, temple }: { listingId:
             </div>
             <div className="listing-card-body">
               <h2 className="font-serif text-2xl text-indigo">{item.title}</h2>
+              {owner && item.status !== "approved" ? <p className="text-sm">{tx("Live in about a minute", "करिब एक मिनेटमा लाइभ", "लगभग एक मिनट में लाइव")}</p> : null}
               {item.description ? <p className="listing-card-copy">{item.description}</p> : null}
               <p className="listing-card-meta">
                 {pageDigits(item.price_amount, lang)} {item.currency}

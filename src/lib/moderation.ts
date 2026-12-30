@@ -319,6 +319,18 @@ export async function decideModeration(input: {
         input.decidedBy,
       ]);
     }
+    if (input.type === "provider_image" && status === "approved") {
+      const image = await sql<{ listing_id: string; offering_id: string | null }>(
+        "select listing_id, offering_id from provider_images where id = $1",
+        [input.id],
+      );
+      if (image[0] && !image[0].offering_id) {
+        await sql("update directory_listings set photo_url = $2, updated_at = now() where id = $1", [
+          image[0].listing_id,
+          `/api/provider/images/${input.id}`,
+        ]);
+      }
+    }
   }
 
   return readModerationItem(input.type, input.id);

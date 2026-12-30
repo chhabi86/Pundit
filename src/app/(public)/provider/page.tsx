@@ -50,6 +50,7 @@ export default async function ProviderPage() {
         listing={{
           id: listing.id,
           kind: listing.kind,
+          roles: listing.roles,
           full_name: listing.full_name,
           bio: listing.bio,
           languages: listing.languages,

@@ -18,10 +18,12 @@ export async function RitualCharges({
   listing,
   lang,
   showSamagri,
+  owner = false,
 }: {
   listing: PublicListing;
   lang: Lang;
   showSamagri: boolean;
+  owner?: boolean;
 }) {
   const hi = lang === "hi";
   const ne = lang === "ne";
@@ -46,7 +48,7 @@ export async function RitualCharges({
     })),
     ...(listing.services_other ? [{ kind: "service", key: "other", label: listing.services_other }] : []),
   ];
-  if (items.length === 0) return null;
+  if (items.length === 0 && !owner) return null;
 
   const open = tx("As you wish", "इच्छानुसार", "इच्छानुसार");
   const money = (amount: string, currency: string) => (amount ? `${pageDigits(amount, lang)} ${currency || "USD"}` : open);
@@ -54,6 +56,7 @@ export async function RitualCharges({
   return (
     <section className="card ritual-charges p-5">
       <h2 className="font-serif text-3xl text-indigo">{tx("Rituals & dakshina", "कर्म र दक्षिणा", "कर्म और दक्षिणा")}</h2>
+      {owner ? <p className="owner-inline-edit">{tx("Edit", "सम्पादन", "संपादित करें")}</p> : null}
       <div className={`ritual-charge-head ${showSamagri ? "has-samagri" : ""}`}>
         <span>{tx("Ritual", "कर्म", "कर्म")}</span>
         <span>{tx("Dakshina", "दक्षिणा", "दक्षिणा")}</span>

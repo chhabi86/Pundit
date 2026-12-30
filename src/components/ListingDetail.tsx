@@ -53,10 +53,12 @@ export function ListingDetail({
   listing,
   lang,
   samagri,
+  owner = false,
 }: {
   listing: PublicListing;
   lang: Lang;
   samagri?: { brings_samagri: boolean; samagri_price: string; samagri_currency: string; samagri_note?: string } | null;
+  owner?: boolean;
 }) {
   const hi = lang === "hi";
   const ne = lang === "ne";
@@ -88,6 +90,7 @@ export function ListingDetail({
     <article className="card provider-side-card">
       <div className="provider-hero">
         <p className="verified-ribbon">{tx("Registered with Mandav Panchang", "माण्डव पञ्चाङ्गमा दर्ता", "माण्डव पंचांग में पंजीकृत")}</p>
+        {owner ? <p className="owner-inline-edit">{tx("Edit", "सम्पादन", "संपादित करें")}</p> : null}
         {listing.photo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={listing.photo_url} alt="" className="provider-avatar" />

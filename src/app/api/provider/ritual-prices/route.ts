@@ -7,11 +7,15 @@ export async function POST(request: Request) {
   const session = await getProviderSession(request);
   if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const body = (await request.json().catch(() => ({}))) as {
+    listing_id?: unknown;
     prices?: unknown;
     package_price?: unknown;
     package_currency?: unknown;
     package_note?: unknown;
   };
+  if (typeof body.listing_id === "string" && body.listing_id && body.listing_id !== session.listing.id) {
+    return NextResponse.json({ error: "You can only edit your own page" }, { status: 403 });
+  }
   const rows = Array.isArray(body.prices) ? body.prices : [];
   const allowed = new Set([
     ...session.listing.rituals.split(",").filter(Boolean).map((key) => `ritual:${key}`),
