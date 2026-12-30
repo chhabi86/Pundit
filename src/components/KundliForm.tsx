@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { ChinaScroll } from "@/components/ChinaScroll";
 import { KundliReport } from "@/components/KundliReport";
+import { PremiumAccessForm } from "@/components/PremiumAccessForm";
 import { messages } from "@/lib/i18n";
+import type { PremiumFeature } from "@/lib/premium";
 import { nowInZone } from "@/lib/localtime";
 import { placeById, placeLabel } from "@/lib/places";
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
@@ -92,15 +95,25 @@ export function KundliForm({
   sampleChina,
   defaultDate,
   defaultTime,
+  premium = { gating: false, features: [], unlocked: false, signedPrint: false },
 }: {
   lang: Lang;
   placeId: string;
   sampleChina: China | null;
   defaultDate: string;
   defaultTime: string;
+  premium?: { gating: boolean; features: PremiumFeature[]; unlocked: boolean; signedPrint: boolean };
 }) {
   const m = messages(lang);
   const ne = lang !== "en";
+  const [unlocked, setUnlocked] = useState(premium.unlocked);
+  const [gate, setGate] = useState<"print" | "detail" | null>(null);
+  const detailLocked = premium.gating && premium.features.includes("kundli_detail") && !unlocked;
+  const printLocked =
+    premium.gating &&
+    !unlocked &&
+    (premium.features.includes("page_print") || premium.features.includes("cheena_print") || premium.features.includes("kundli_print"));
+  const signedPrint = premium.gating && unlocked;
   const [chart, setChart] = useState<(Chart & { calculatedFor?: string | null }) | null>(null);
   const [error, setError] = useState("");
   const [calculatedFor, setCalculatedFor] = useState("");
@@ -169,8 +182,21 @@ export function KundliForm({
   }
 
   function printCheena() {
+    if (printLocked) {
+      setGate("print");
+      return;
+    }
     setView("cheena");
     window.setTimeout(() => window.print(), 40);
+  }
+
+  function openReport() {
+    if (detailLocked) {
+      setGate("detail");
+      setView("report");
+      return;
+    }
+    setView("report");
   }
 
   return (
@@ -234,7 +260,7 @@ export function KundliForm({
         </p>
       ) : null}
 
-      {chart?.lagnaTable?.length ? (
+      {chart?.lagnaTable?.length && !detailLocked ? (
         <details className="card p-4">
           <summary className="cursor-pointer font-serif text-2xl text-indigo">{ne ? "लग्न सारिणी" : "Lagna table"}</summary>
           <div className="mt-3 overflow-x-auto">
@@ -260,7 +286,7 @@ export function KundliForm({
         </details>
       ) : null}
 
-      {chart?.lagnaWorking ? (
+      {chart?.lagnaWorking && !detailLocked ? (
         <details className="card p-4">
           <summary className="cursor-pointer font-serif text-2xl text-indigo">
             {ne ? "ज्योतिःसार लग्न साधन" : "Jyotih Sara lagna working"}
@@ -292,7 +318,7 @@ export function KundliForm({
               <button className="btn" type="button" aria-pressed={view === "cheena"} onClick={() => setView("cheena")}>
                 {ne ? "परम्परागत चिना" : "Traditional Cheena"}
               </button>
-              <button className="btn" type="button" aria-pressed={view === "report"} onClick={() => setView("report")}>
+              <button className="btn" type="button" aria-pressed={view === "report"} onClick={openReport}>
                 {ne ? "कुण्डली विवरण" : "Kundli report"}
               </button>
             </div>
@@ -308,12 +334,25 @@ export function KundliForm({
               motherName={names.mother}
               lang={lang}
               printId="china-scroll"
+              signed={signedPrint}
             />
           </div>
         </div>
       ) : null}
 
-      {chart && view === "report" ? (
+      {gate ? (
+        <PremiumAccessForm
+          lang={lang}
+          reason={gate === "print" ? m.premiumPrintNeed : m.premiumDetailNeed}
+          onUnlocked={() => {
+            setUnlocked(true);
+            setGate(null);
+            window.location.reload();
+          }}
+        />
+      ) : null}
+
+      {chart && view === "report" && !detailLocked ? (
         <section className="card p-6">
           <p className="text-sm text-muted">
             {m.calculatedFor}: {calculatedFor || chart.calculatedFor}
@@ -374,7 +413,8 @@ export function KundliForm({
           </p>
         </section>
       ) : null}
-      {chart?.saral && view === "report" ? <KundliReport report={chart.saral} lang={lang} /> : null}
+      {chart?.saral && view === "report" && !detailLocked ? <KundliReport report={chart.saral} lang={lang} /> : null}
+      {chart ? <ApprovalBanner lang={lang} placement="results" /> : null}
     </div>
   );
 }

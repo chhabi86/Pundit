@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { namaksharInNepali } from "@/lib/jyotish/constants";
@@ -113,6 +114,7 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
           );
         })}
       </div>
+      <ApprovalBanner lang={lang} placement="results" />
     </section>
   );
 }

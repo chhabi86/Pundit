@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { birthPlaceFromId } from "@/lib/birth-place";
 import { computeKundli } from "@/lib/jyotish/chart";
+import { featureGated, getPremiumViewer } from "@/lib/premium";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { isDate, isTime } from "@/lib/validate";
 
@@ -39,6 +40,19 @@ export async function POST(request: Request) {
   try {
     const chart = computeKundli({ date, time, latitude, longitude, utcOffsetMinutes, place: fromPlace?.place });
     await recordSubmission(ipHash, "kundli");
+    const viewer = await getPremiumViewer(request);
+    if (featureGated(viewer, "kundli_detail") && !viewer.unlocked) {
+      return NextResponse.json({
+        ...chart,
+        saral: null,
+        positions: [],
+        dasha: null,
+        lagnaTable: [],
+        lagnaWorking: null,
+        detailLocked: true,
+        calculatedFor: fromPlace?.label ?? null,
+      });
+    }
     return NextResponse.json({ ...chart, calculatedFor: fromPlace?.label ?? null });
   } catch {
     return NextResponse.json({ error: "The chart could not be calculated" }, { status: 400 });

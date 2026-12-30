@@ -1,3 +1,4 @@
+import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { LaganMonth } from "@/components/LaganMonth";
 import { LaganPersonalForm } from "@/components/LaganPersonalForm";
 import { birthChart, birthDetailsSubmitted, readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
@@ -78,6 +79,7 @@ export default async function LaganPage({
       <div className="mt-6">
         <LaganMonth lang={lang} place={place} day={day} personal={personal} invalidPersonal={invalidPersonal} />
       </div>
+      <ApprovalBanner lang={lang} placement="results" />
     </div>
   );
 }

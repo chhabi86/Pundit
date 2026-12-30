@@ -2,6 +2,8 @@
 
 import React, { type ReactNode } from "react";
 import type { buildChina } from "@/lib/jyotish/china";
+import { ApprovalBanner } from "@/components/ApprovalBanner";
+import { PremiumPrintSignature } from "@/components/PremiumPrintSignature";
 import { neDigits } from "@/lib/jyotish/sambat";
 import type { Lang } from "@/lib/site";
 
@@ -161,6 +163,7 @@ export function ChinaScroll({
   lang,
   sample = false,
   printId,
+  signed = false,
 }: {
   china: China;
   childName: string;
@@ -169,6 +172,7 @@ export function ChinaScroll({
   lang: Lang;
   sample?: boolean;
   printId?: string;
+  signed?: boolean;
 }) {
   const ne = lang !== "en";
   const hi = lang === "hi";
@@ -353,6 +357,8 @@ export function ChinaScroll({
           )}
         />
       </DashaSection>
+      {sample ? null : <ApprovalBanner lang={lang} placement="print" />}
+      <PremiumPrintSignature lang={lang} show={signed && !sample} />
     </article>
   );
 }
