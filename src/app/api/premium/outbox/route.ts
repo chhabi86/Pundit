@@ -9,7 +9,7 @@ async function denied() {
 
 export async function GET(request: Request) {
   if (!(await workerAuthorized(request))) return denied();
-  const { devMailRecipient } = await import("@/lib/deployment");
+  const { devMailRecipient, devMailSubject } = await import("@/lib/deployment");
   const rows = await listEmailOutbox();
   const mail = await listMailOutbox();
   const codeKind = (purpose: string) =>
@@ -18,12 +18,14 @@ export async function GET(request: Request) {
         id: row.id,
         to: await devMailRecipient(row.contact),
         from: "ask@mandavpanchang.com",
-        subject:
+        subject: await devMailSubject(
+          row.contact,
           row.purpose === "premier"
             ? "Your Mandav Panchang Premier code"
             : row.purpose === "provider"
               ? "Your Mandav Panchang provider code"
               : "Your Mandav Panchang access code",
+        ),
         text:
           row.purpose === "premier"
             ? `Your Premier sign-in code is ${row.delivery_code}. Enter it on the site to sign in.`
@@ -38,7 +40,7 @@ export async function GET(request: Request) {
         id: row.id,
         to: await devMailRecipient(row.contact),
         from: "ask@mandavpanchang.com",
-        subject: row.subject,
+        subject: await devMailSubject(row.contact, row.subject),
         text: row.body,
         code: "",
         purpose: row.kind,

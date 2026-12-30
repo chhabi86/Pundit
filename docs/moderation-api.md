@@ -222,7 +222,7 @@ The admin pages show `Held by auto-review: <note>` on held items, and a small li
 
 When a new item enters the moderation queue, the server posts a ping. This covers a provider sign-up, an offering, an image, a temple puja, and a `premium_request`. The ping is sent once per item. It does not delay or fail the visitor's submission.
 
-The default URL is `https://api2.cursor.sh/automations/webhook/2c709354-e841-518b-a832-96831389ed30`. Set `MODERATION_WEBHOOK_URL` to override it.
+The ping is sent only when `MODERATION_WEBHOOK_URL` is set. The URL is an app secret. It is not stored in the repository.
 
 ```json
 {
