@@ -75,7 +75,7 @@ function popupHtml(marker: MapMarker, lang: Lang) {
   const action = marker.href
     ? `<a href="${escapeHtml(marker.href)}">${escapeHtml(copy.viewProfile)}</a>`
     : marker.directionsUrl
-      ? `<a href="${escapeHtml(marker.directionsUrl)}" rel="noreferrer">${escapeHtml(copy.directions)}</a>`
+      ? `<a href="${escapeHtml(marker.directionsUrl)}" rel="noreferrer" target="_blank">${escapeHtml(copy.directions)}</a>`
       : "";
   return `<strong>${escapeHtml(marker.name)}</strong><br>${escapeHtml(marker.typeLabel)}${marker.distanceLabel ? `<br>${escapeHtml(marker.distanceLabel)}` : ""}${marker.address ? `<br>${escapeHtml(marker.address)}` : ""}${action ? `<br>${action}` : ""}`;
 }
