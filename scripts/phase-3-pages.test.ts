@@ -19,7 +19,7 @@ test("Patro keeps the grid and adds legend, Today, agenda, and keyboard movement
   assert.match(calendar, /विक्रम संवत् \(BS\)/);
   assert.match(calendar, /Gregorian calendar \(AD\)/);
   assert.match(calendar, /PanchangCard/);
-  assert.match(calendar, /ApprovalBanner/);
+  assert.doesNotMatch(calendar, /ApprovalBanner/);
 });
 
 test("Lagan shows the place time zone and keeps the ceremony lists", () => {
@@ -43,7 +43,11 @@ test("Festivals and Ekadashi share the event-list styling", () => {
   assert.doesNotMatch(css, /\.home-today/);
 });
 
-test("approval line stays as it is on production", () => {
+test("approval line shows Jyotishi Harisaran Bajgai and the portrait", () => {
   const banner = readFileSync(new URL("../src/components/ApprovalBanner.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(banner, /jyotishi-hari-sharma/);
+  const signature = readFileSync(new URL("../src/lib/premium-signature.ts", import.meta.url), "utf8");
+  assert.match(banner, /jyotishi-harisaran-bajgai/);
+  assert.match(signature, /Jyotishi Harisaran Bajgai/);
+  assert.doesNotMatch(banner, /Hari Sharma/);
+  assert.doesNotMatch(signature, /Hari Sharma/);
 });
