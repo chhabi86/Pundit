@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { notifyModerationPending } from "@/lib/moderation-webhook";
 import { sql } from "@/lib/db";
 import { getProviderSession } from "@/lib/provider";
 import { clean, cleanMultiline } from "@/lib/validate";
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
        where id = $1 and listing_id = $2`,
       [id, session.listing.id, title, description, kind, price, currency, delivery],
     );
+    after(() => notifyModerationPending("provider_offering", id));
     return NextResponse.json({ ok: true, id });
   }
   const created = randomUUID();
@@ -31,5 +33,6 @@ export async function POST(request: Request) {
      values ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')`,
     [created, session.listing.id, title, description, kind, price, currency, delivery],
   );
+  after(() => notifyModerationPending("provider_offering", created));
   return NextResponse.json({ ok: true, id: created });
 }

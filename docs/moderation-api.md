@@ -214,3 +214,28 @@ The response returns the updated item:
 Unknown ids return `404`. A bad body returns `400`.
 
 The admin pages show `Held by auto-review: <note>` on held items, and a small line saying whether the owner or auto-review decided the item.
+
+## Review ping
+
+When a new item enters the moderation queue, the server posts a ping. This covers a provider sign-up, an offering, an image, a temple puja, and a `premium_request`. The ping is sent once per item. It does not delay or fail the visitor's submission.
+
+The default URL is `https://api2.cursor.sh/automations/webhook/2c709354-e841-518b-a832-96831389ed30`. Set `MODERATION_WEBHOOK_URL` to override it.
+
+```json
+{
+  "event": "moderation.pending",
+  "type": "provider_image",
+  "id": "…",
+  "created_at": "2026-12-30T14:00:00.000Z"
+}
+```
+
+`type` is `registration`, `provider_offering`, `provider_image`, `temple_puja`, or `premium_request`. The body has no name, email, phone, or other personal details.
+
+The request uses `Content-Type: application/json` and:
+
+```http
+X-Mandav-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256>
+```
+
+`v1` is HMAC-SHA256 of `<t>.<raw JSON body>`, keyed with `MANDAV_WORKER_SECRET`. The server waits up to 3 seconds, retries once, and logs only the HTTP status code. After a ping, call `GET /api/moderation/pending` for the full item.

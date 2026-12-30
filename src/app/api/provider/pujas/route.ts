@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { notifyModerationPending } from "@/lib/moderation-webhook";
 import { sql } from "@/lib/db";
 import { getProviderSession } from "@/lib/provider";
 import { clean, cleanMultiline } from "@/lib/validate";
@@ -18,5 +19,6 @@ export async function POST(request: Request) {
      values ($1, $2, $3, $4, $5, $6, $7, 'pending')`,
     [id, session.listing.id, name, cost, clean(body.currency, 8) || "USD", clean(body.duration, 80), cleanMultiline(body.notes, 500)],
   );
+  after(() => notifyModerationPending("temple_puja", id));
   return NextResponse.json({ ok: true, id });
 }

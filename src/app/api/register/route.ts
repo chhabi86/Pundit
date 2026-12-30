@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { notifyModerationPending } from "@/lib/moderation-webhook";
 import { apiError, langFrom } from "@/lib/api-messages";
 import { parseListing, type ListingKind } from "@/lib/directory-listings";
 import { sql } from "@/lib/db";
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
     ],
   );
   await recordSubmission(ipHash, "register");
+  after(() => notifyModerationPending("registration", id));
   return NextResponse.json({
     ok: true,
     kind: "register",
