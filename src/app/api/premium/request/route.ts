@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { notifyModerationPending } from "@/lib/moderation-webhook";
+import { queueRegistrationReceived } from "@/lib/registration-mail";
 import { apiError, langFrom } from "@/lib/api-messages";
 import { t } from "@/lib/i18n";
 import {
@@ -33,10 +34,11 @@ export async function POST(request: Request) {
     const { sql } = await import("@/lib/db");
     const requestId = randomUUID();
     await sql(
-      `insert into premium_access_requests (id, name, contact, contact_kind, note, status)
-       values ($1, $2, $3, $4, $5, 'pending')`,
-      [requestId, clean(body.name, 120), parsed.contact, parsed.kind, clean(body.note, 500) || clean(body.reason, 500)],
+      `insert into premium_access_requests (id, name, contact, contact_kind, note, status, preferred_lang)
+       values ($1, $2, $3, $4, $5, 'pending', $6)`,
+      [requestId, clean(body.name, 120), parsed.contact, parsed.kind, clean(body.note, 500) || clean(body.reason, 500), lang],
     );
+    if (parsed.kind === "email") await queueRegistrationReceived(parsed.contact, lang, true);
     after(() => notifyModerationPending("premium_request", requestId));
     return NextResponse.json({
       ok: true,

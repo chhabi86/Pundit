@@ -307,6 +307,10 @@ export async function decideModeration(input: {
        where id = $1`,
       [input.id, status, input.decidedBy],
     );
+    if (input.type === "registration" && status === "approved" && existing[0].status !== "approved") {
+      const { queueProfileApproved } = await import("@/lib/registration-mail");
+      await queueProfileApproved(input.id);
+    }
     if (input.type === "provider_offering" && status === "approved") {
       await sql("update provider_images set status = 'approved', decided_by = $2, decided_at = now() where offering_id = $1 and status = 'pending'", [
         input.id,

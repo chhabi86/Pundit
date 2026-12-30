@@ -46,7 +46,7 @@ export async function PATCH(request: Request) {
      where id = $1`,
     [
       id,
-      status,
+      status === "approved" || status === "rejected" ? "" : status,
       fullName,
       bio,
       clean(body.phone, 24) || null,

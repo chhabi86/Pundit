@@ -4,6 +4,7 @@ import { notifyModerationPending } from "@/lib/moderation-webhook";
 import { apiError, langFrom } from "@/lib/api-messages";
 import { parseListing, type ListingKind } from "@/lib/directory-listings";
 import { sql } from "@/lib/db";
+import { queueRegistrationReceived } from "@/lib/registration-mail";
 import { clientIp, hashIp, honeypotFilled, rateLimited, recordSubmission } from "@/lib/spam";
 
 export async function POST(request: Request) {
@@ -28,18 +29,19 @@ export async function POST(request: Request) {
       id, kind, roles, status, full_name, photo_url, gender, birth_date, age, languages, gotra, experience_years,
       education, bio, phone, email, whatsapp, country, region, city, place_id, address, service_radius_km,
       offers_online, fee_range, rituals, rituals_other, services, services_other, deity, website, contact_person,
-      timings, show_phone, show_email, show_whatsapp, consent_public
+      timings, show_phone, show_email, show_whatsapp, consent_public, preferred_lang
     ) values (
-      $1,$2,$3,'pending',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36
+      $1,$2,$3,'pending',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37
     )`,
     [
       id, row.kind, row.roles, row.full_name, row.photo_url, row.gender, row.birth_date, row.age, row.languages, row.gotra,
       row.experience_years, row.education, row.bio, row.phone, row.email, row.whatsapp, row.country, row.region, row.city,
       row.place_id, row.address, row.service_radius_km, row.offers_online, row.fee_range, row.rituals, row.rituals_other,
       row.services, row.services_other, row.deity, row.website, row.contact_person, row.timings, row.show_phone, row.show_email,
-      row.show_whatsapp, row.consent_public,
+      row.show_whatsapp, row.consent_public, lang,
     ],
   );
+  await queueRegistrationReceived(row.email, lang);
   await recordSubmission(ipHash, "register");
   after(() => notifyModerationPending("registration", id));
   return NextResponse.json({

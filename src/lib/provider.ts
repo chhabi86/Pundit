@@ -16,6 +16,13 @@ const LISTING_COLUMNS = `id, kind, roles, status, full_name, photo_url, gender, 
   deity, website, contact_person, timings, show_phone, show_email, show_whatsapp, consent_public,
   brings_samagri, samagri_price, samagri_currency`;
 
+export async function listingForContact(contact: string) {
+  const rows = await sql<DirectoryListing & { brings_samagri: boolean; samagri_price: string; samagri_currency: string }>(
+    `select ${LISTING_COLUMNS} from directory_listings order by updated_at desc`,
+  );
+  return rows.find((row) => contactMatchesListing(row, contact)) ?? null;
+}
+
 export async function approvedListingForContact(contact: string) {
   const rows = await sql<DirectoryListing & { brings_samagri: boolean; samagri_price: string; samagri_currency: string }>(
     `select ${LISTING_COLUMNS} from directory_listings

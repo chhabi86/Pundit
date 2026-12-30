@@ -8,6 +8,7 @@ export function ProviderSignIn({ lang }: { lang: Lang }) {
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
+  const [registerLink, setRegisterLink] = useState(false);
   const ne = lang === "ne";
   const hi = lang === "hi";
 
@@ -19,9 +20,11 @@ export function ProviderSignIn({ lang }: { lang: Lang }) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ contact, lang, company_website: String(data.get("company_website") ?? "") }),
     });
-    const payload = (await response.json().catch(() => ({}))) as { error?: string; channel?: string };
-    if (!response.ok) {
-      setMessage(payload.error || (hi ? "कोड पठाउन सकिएन।" : ne ? "कोड पठाउन सकिएन।" : "The code could not be sent."));
+    const payload = (await response.json().catch(() => ({}))) as { error?: string; channel?: string; sent?: boolean; register?: string };
+    setRegisterLink(Boolean(payload.register));
+    if (!response.ok || payload.sent !== true) {
+      setSent(false);
+      setMessage(payload.error || (hi ? "कोड नहीं भेजा गया।" : ne ? "कोड पठाइएन।" : "No code was sent."));
       return;
     }
     setSent(true);
@@ -49,6 +52,7 @@ export function ProviderSignIn({ lang }: { lang: Lang }) {
     <div className="card grid max-w-xl gap-4 p-6">
       <h1 className="font-serif text-4xl text-indigo">{hi ? "प्रदाता प्रवेश" : ne ? "प्रदायक प्रवेश" : "Provider sign-in"}</h1>
       <p>{hi ? "पंजीकृत ईमेल या फ़ोन लिखें।" : ne ? "दर्ता भएको इमेल वा फोन लेख्नुहोस्।" : "Enter the email or phone you registered with."}</p>
+      <p className="text-sm text-muted">{hi ? "ईमेल सबसे तेज़ है। फ़ोन कोड आने में अधिक समय लग सकता है।" : ne ? "इमेल सबैभन्दा छिटो हुन्छ। फोन कोड आउन बढी समय लाग्न सक्छ।" : "Email is fastest. Phone codes may take longer."}</p>
       <form className="grid gap-3" onSubmit={send}>
         <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
         <div className="field">
@@ -68,6 +72,7 @@ export function ProviderSignIn({ lang }: { lang: Lang }) {
         </form>
       ) : null}
       {message ? <p role="status">{message}</p> : null}
+      {registerLink ? <p><a className="btn btn-ghost w-fit" href="/register">{hi ? "पंजीकरण करें" : ne ? "दर्ता गर्नुहोस्" : "Register"}</a></p> : null}
     </div>
   );
 }
