@@ -1,0 +1,82 @@
+/* Mandav Panchang design tokens. Phase 1 source of truth.
+   Public pages still read the legacy aliases below. Those aliases keep the
+   current colours until Phase 2, so this file does not restyle the live site. */
+
+:root {
+  --mp-midnight: #1c2541;
+  --mp-maroon: #861f36;
+  --mp-gold: #b89552;
+  --mp-ivory: #faf7f0;
+  --mp-porcelain: #ffffff;
+  --mp-charcoal: #292d32;
+
+  --mp-text: var(--mp-charcoal);
+  --mp-text-muted: #4e5560;
+  --mp-border: #e4ddd0;
+  --mp-focus: var(--mp-maroon);
+  --mp-danger: var(--mp-maroon);
+  --mp-success: #1f6b4a;
+
+  --mp-font-heading: var(--font-serif), "Palatino Linotype", serif;
+  --mp-font-body: var(--font-sans), "Segoe UI", sans-serif;
+  --mp-font-devanagari: var(--font-ne), var(--font-sans), sans-serif;
+
+  --mp-home-h1: 3.25rem;
+  --mp-page-h1: 2.375rem;
+  --mp-h2: 1.875rem;
+  --mp-h3: 1.375rem;
+  --mp-body: 1rem;
+  --mp-nav: 1rem;
+  --mp-label: 0.9375rem;
+
+  --mp-space-4: 4px;
+  --mp-space-8: 8px;
+  --mp-space-12: 12px;
+  --mp-space-16: 16px;
+  --mp-space-24: 24px;
+  --mp-space-32: 32px;
+  --mp-space-48: 48px;
+  --mp-space-64: 64px;
+
+  --mp-radius-sm: 4px;
+  --mp-radius-md: 8px;
+  --mp-radius-lg: 12px;
+
+  --mp-shadow-sm: 0 1px 2px rgba(28, 37, 65, 0.06);
+  --mp-shadow-md: 0 8px 20px rgba(28, 37, 65, 0.08);
+
+  --mp-bp-360: 360px;
+  --mp-bp-390: 390px;
+  --mp-bp-768: 768px;
+  --mp-bp-1024: 1024px;
+  --mp-bp-1280: 1280px;
+  --mp-bp-1440: 1440px;
+  --mp-max-width: 1280px;
+
+  /* Legacy aliases. Values stay the current public-site colours in Phase 1. */
+  --ink: #24160f;
+  --muted: #5c4336;
+  --paper: #fff6ea;
+  --card: #fffdf8;
+  --line: #e4c48a;
+  --indigo: #1e2952;
+  --indigo-2: #1d3557;
+  --gold: #c9972c;
+  --gold-2: #fde68a;
+  --saffron: #9a3412;
+  --saffron-deep: #9a3412;
+  --crimson: #9b1c31;
+  --teal: #0f766e;
+  --ok: #0f766e;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --mp-home-h1: 2.25rem;
+    --mp-page-h1: 1.875rem;
+    --mp-h2: 1.5rem;
+    --mp-h3: 1.25rem;
+    --mp-nav: 0.9375rem;
+    --mp-label: 0.875rem;
+  }
+}
