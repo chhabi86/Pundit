@@ -1,21 +1,9 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-:root {
-  --ink: #24160f;
-  --muted: #5c4336;
-  --paper: #fff6ea;
-  --card: #fffdf8;
-  --line: #e4c48a;
-  --indigo: #1e2952;
-  --indigo-2: #1d3557;
-  --gold: #c9972c;
-  --gold-2: #fde68a;
-  --saffron: #9a3412;
-  --saffron-deep: #9a3412;
-  --crimson: #9b1c31;
-  --teal: #0f766e;
-  --ok: #0f766e;
-}
+.dev-banner { margin: 0; padding: 0.55rem 1rem; background: #7a1f1f; color: #fff8ee; text-align: center; font-weight: 700; letter-spacing: 0.04em; }
+
+/* Legacy colour aliases live in tokens.css and keep the current public look. */
 
 @theme inline {
   --color-ink: var(--ink);

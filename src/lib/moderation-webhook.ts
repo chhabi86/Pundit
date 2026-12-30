@@ -1,9 +1,6 @@
 import { createHmac } from "node:crypto";
 import { workerSecret } from "@/lib/premium";
 
-export const DEFAULT_MODERATION_WEBHOOK_URL =
-  "https://api2.cursor.sh/automations/webhook/2c709354-e841-518b-a832-96831389ed30";
-
 export type ModerationPingType =
   | "registration"
   | "provider_offering"
@@ -12,7 +9,7 @@ export type ModerationPingType =
   | "premium_request";
 
 export function moderationWebhookUrl() {
-  return process.env.MODERATION_WEBHOOK_URL?.trim() || DEFAULT_MODERATION_WEBHOOK_URL;
+  return process.env.MODERATION_WEBHOOK_URL?.trim() || "";
 }
 
 export function signModerationBody(secret: string, rawBody: string, timestamp: number) {
@@ -35,8 +32,11 @@ async function postOnce(url: string, rawBody: string, signature: string) {
 }
 
 export async function notifyModerationPending(type: ModerationPingType, id: string, createdAt = new Date().toISOString()) {
-  const secret = workerSecret();
-  if (!secret || !id) return;
+  const { isDevSite } = await import("@/lib/deployment");
+  if (await isDevSite()) return;
+  const secret = await workerSecret();
+  const url = moderationWebhookUrl();
+  if (!secret || !id || !url) return;
   const rawBody = JSON.stringify({
     event: "moderation.pending",
     type,
@@ -45,7 +45,6 @@ export async function notifyModerationPending(type: ModerationPingType, id: stri
   });
   const timestamp = Math.floor(Date.now() / 1000);
   const signature = signModerationBody(secret, rawBody, timestamp);
-  const url = moderationWebhookUrl();
   try {
     const ok = await postOnce(url, rawBody, signature);
     if (!ok) await postOnce(url, rawBody, signature);

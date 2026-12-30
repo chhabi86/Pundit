@@ -11,7 +11,7 @@ import { clean, cleanMultiline } from "@/lib/validate";
 const DECISIONS = new Set(["approve", "reject", "hold"]);
 
 export async function POST(request: Request) {
-  if (!moderationAuthorized(request)) {
+  if (!(await moderationAuthorized(request))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;

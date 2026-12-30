@@ -1,0 +1,4798 @@
+{
+  "ekadashi": [
+    {
+      "bsYear": 2083,
+      "placeId": "etna-oh",
+      "rows": [
+        {
+          "dashamiVedha": false,
+          "day": "2026-04-27",
+          "endClock": "27/04/2026, 08:46",
+          "endGhadi": 5,
+          "endPala": 25,
+          "kind": "sarvesham",
+          "nameEn": "Mohini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-04-28",
+          "paranaEndClock": "28/04/2026, 09:22",
+          "paranaStartClock": "28/04/2026, 06:34",
+          "startClock": "26/04/2026, 08:37",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": true,
+          "day": "2026-05-12",
+          "endClock": "13/05/2026, 04:00",
+          "endGhadi": 54,
+          "endPala": 13,
+          "kind": "smarta",
+          "nameEn": "Apara Ekadashi Vratam smartanam",
+          "paranaDay": "2026-05-13",
+          "paranaEndClock": "14/05/2026, 01:50",
+          "paranaStartClock": "13/05/2026, 09:27",
+          "startClock": "12/05/2026, 05:22",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-05-13",
+          "endClock": "13/05/2026, 04:00",
+          "endGhadi": 54,
+          "endPala": 13,
+          "kind": "vaishnava",
+          "nameEn": "Apara Ekadashi Vratam vaishnavanam",
+          "paranaDay": "2026-05-14",
+          "paranaEndClock": "14/05/2026, 23:01",
+          "paranaStartClock": "14/05/2026, 06:16",
+          "startClock": "12/05/2026, 05:22",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-05-26",
+          "endClock": "26/05/2026, 20:52",
+          "endGhadi": 36,
+          "endPala": 51,
+          "kind": "sarvesham",
+          "nameEn": "Padmini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-05-27",
+          "paranaEndClock": "27/05/2026, 22:27",
+          "paranaStartClock": "27/05/2026, 06:06",
+          "startClock": "25/05/2026, 19:41",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-06-11",
+          "endClock": "11/06/2026, 13:06",
+          "endGhadi": 17,
+          "endPala": 41,
+          "kind": "sarvesham",
+          "nameEn": "Parama Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-06-12",
+          "paranaEndClock": "12/06/2026, 10:07",
+          "paranaStartClock": "12/06/2026, 06:01",
+          "startClock": "10/06/2026, 15:28",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-06-25",
+          "endClock": "25/06/2026, 10:39",
+          "endGhadi": 11,
+          "endPala": 30,
+          "kind": "sarvesham",
+          "nameEn": "Nirjala Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-06-26",
+          "paranaEndClock": "26/06/2026, 12:52",
+          "paranaStartClock": "26/06/2026, 06:04",
+          "startClock": "24/06/2026, 08:42",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-07-10",
+          "endClock": "10/07/2026, 19:53",
+          "endGhadi": 34,
+          "endPala": 14,
+          "kind": "sarvesham",
+          "nameEn": "Yogini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-07-11",
+          "paranaEndClock": "11/07/2026, 16:34",
+          "paranaStartClock": "11/07/2026, 06:12",
+          "startClock": "09/07/2026, 22:46",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-07-24",
+          "endClock": "25/07/2026, 02:04",
+          "endGhadi": 49,
+          "endPala": 15,
+          "kind": "sarvesham",
+          "nameEn": "Harishayani Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-07-25",
+          "paranaEndClock": "26/07/2026, 04:28",
+          "paranaStartClock": "25/07/2026, 08:40",
+          "startClock": "23/07/2026, 23:43",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-08-08",
+          "endClock": "09/08/2026, 01:35",
+          "endGhadi": 47,
+          "endPala": 28,
+          "kind": "sarvesham",
+          "nameEn": "Kamika Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-08-09",
+          "paranaEndClock": "09/08/2026, 22:31",
+          "paranaStartClock": "09/08/2026, 06:49",
+          "startClock": "08/08/2026, 04:29",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-08-23",
+          "endClock": "23/08/2026, 18:49",
+          "endGhadi": 29,
+          "endPala": 56,
+          "kind": "sarvesham",
+          "nameEn": "Putrada Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-08-24",
+          "paranaEndClock": "24/08/2026, 20:51",
+          "paranaStartClock": "24/08/2026, 06:51",
+          "startClock": "22/08/2026, 16:30",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-09-07",
+          "endClock": "07/09/2026, 07:34",
+          "endGhadi": 1,
+          "endPala": 14,
+          "kind": "sarvesham",
+          "nameEn": "Aja Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-09-07",
+          "paranaEndClock": "08/09/2026, 05:13",
+          "paranaStartClock": "07/09/2026, 12:59",
+          "startClock": "06/09/2026, 09:59",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-09-22",
+          "endClock": "22/09/2026, 12:13",
+          "endGhadi": 12,
+          "endPala": 17,
+          "kind": "sarvesham",
+          "nameEn": "Hariparivartini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-09-23",
+          "paranaEndClock": "23/09/2026, 13:20",
+          "paranaStartClock": "23/09/2026, 07:19",
+          "startClock": "21/09/2026, 10:31",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-10-06",
+          "endClock": "06/10/2026, 15:04",
+          "endGhadi": 18,
+          "endPala": 51,
+          "kind": "sarvesham",
+          "nameEn": "Indira Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-10-07",
+          "paranaEndClock": "07/10/2026, 13:46",
+          "paranaStartClock": "07/10/2026, 07:33",
+          "startClock": "05/10/2026, 16:37",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-10-21",
+          "endClock": "22/10/2026, 05:18",
+          "endGhadi": 53,
+          "endPala": 46,
+          "kind": "sarvesham",
+          "nameEn": "Papankusha Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-10-22",
+          "paranaEndClock": "23/10/2026, 05:06",
+          "paranaStartClock": "22/10/2026, 11:15",
+          "startClock": "21/10/2026, 04:42",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-11-04",
+          "endClock": "05/11/2026, 00:05",
+          "endGhadi": 42,
+          "endPala": 36,
+          "kind": "sarvesham",
+          "nameEn": "Rama Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-11-05",
+          "paranaEndClock": "06/11/2026, 00:00",
+          "paranaStartClock": "05/11/2026, 07:04",
+          "startClock": "04/11/2026, 00:33",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-11-20",
+          "endClock": "20/11/2026, 20:01",
+          "endGhadi": 31,
+          "endPala": 39,
+          "kind": "sarvesham",
+          "nameEn": "Haribodhini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-11-21",
+          "paranaEndClock": "21/11/2026, 18:26",
+          "paranaStartClock": "21/11/2026, 07:23",
+          "startClock": "19/11/2026, 20:46",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-12-04",
+          "endClock": "04/12/2026, 13:15",
+          "endGhadi": 14,
+          "endPala": 6,
+          "kind": "sarvesham",
+          "nameEn": "Utpattika Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-12-05",
+          "paranaEndClock": "05/12/2026, 14:22",
+          "paranaStartClock": "05/12/2026, 07:37",
+          "startClock": "03/12/2026, 12:33",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-12-20",
+          "endClock": "20/12/2026, 09:44",
+          "endGhadi": 4,
+          "endPala": 50,
+          "kind": "sarvesham",
+          "nameEn": "Mokshada Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-12-20",
+          "paranaEndClock": "21/12/2026, 07:06",
+          "paranaStartClock": "20/12/2026, 15:05",
+          "startClock": "19/12/2026, 11:39",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-01-02",
+          "endClock": "03/01/2027, 05:38",
+          "endGhadi": 54,
+          "endPala": 24,
+          "kind": "sarvesham",
+          "nameEn": "Saphala Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-01-03",
+          "paranaEndClock": "04/01/2027, 07:46",
+          "paranaStartClock": "03/01/2027, 12:10",
+          "startClock": "02/01/2027, 03:54",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-01-18",
+          "endClock": "18/01/2027, 21:19",
+          "endGhadi": 33,
+          "endPala": 45,
+          "kind": "sarvesham",
+          "nameEn": "Pausha Putrada Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-01-19",
+          "paranaEndClock": "19/01/2027, 18:11",
+          "paranaStartClock": "19/01/2027, 07:49",
+          "startClock": "17/01/2027, 23:57",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-02-01",
+          "endClock": "02/02/2027, 00:40",
+          "endGhadi": 42,
+          "endPala": 32,
+          "kind": "sarvesham",
+          "nameEn": "Shattila Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-02-02",
+          "paranaEndClock": "03/02/2027, 03:20",
+          "paranaStartClock": "02/02/2027, 07:38",
+          "startClock": "31/01/2027, 22:11",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-02-17",
+          "endClock": "17/02/2027, 07:02",
+          "endGhadi": 59,
+          "endPala": 8,
+          "kind": "sarvesham",
+          "nameEn": "Jaya Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-02-18",
+          "paranaEndClock": "19/02/2027, 00:44",
+          "paranaStartClock": "18/02/2027, 07:20",
+          "startClock": "16/02/2027, 09:49",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-03-03",
+          "endClock": "03/03/2027, 20:54",
+          "endGhadi": 34,
+          "endPala": 42,
+          "kind": "sarvesham",
+          "nameEn": "Vijaya Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-03-04",
+          "paranaEndClock": "04/03/2027, 23:24",
+          "paranaStartClock": "04/03/2027, 07:00",
+          "startClock": "02/03/2027, 18:14",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-03-18",
+          "endClock": "18/03/2027, 16:21",
+          "endGhadi": 21,
+          "endPala": 49,
+          "kind": "sarvesham",
+          "nameEn": "Amalaki Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-03-19",
+          "paranaEndClock": "19/03/2027, 13:47",
+          "paranaStartClock": "19/03/2027, 07:36",
+          "startClock": "17/03/2027, 18:51",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-04-02",
+          "endClock": "02/04/2027, 17:22",
+          "endGhadi": 25,
+          "endPala": 21,
+          "kind": "sarvesham",
+          "nameEn": "Papamochani Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-04-03",
+          "paranaEndClock": "03/04/2027, 18:56",
+          "paranaStartClock": "03/04/2027, 07:12",
+          "startClock": "01/04/2027, 15:15",
+          "startGhadi": 0,
+          "startPala": 0
+        }
+      ]
+    },
+    {
+      "bsYear": 2083,
+      "placeId": "np-bagmati",
+      "rows": [
+        {
+          "dashamiVedha": false,
+          "day": "2026-04-27",
+          "endClock": "27/04/2026, 18:31",
+          "endGhadi": 32,
+          "endPala": 34,
+          "kind": "sarvesham",
+          "nameEn": "Mohini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-04-28",
+          "paranaEndClock": "28/04/2026, 19:07",
+          "paranaStartClock": "28/04/2026, 05:28",
+          "startClock": "26/04/2026, 18:22",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-05-13",
+          "endClock": "13/05/2026, 13:45",
+          "endGhadi": 21,
+          "endPala": 8,
+          "kind": "sarvesham",
+          "nameEn": "Apara Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-05-14",
+          "paranaEndClock": "14/05/2026, 11:35",
+          "paranaStartClock": "14/05/2026, 05:17",
+          "startClock": "12/05/2026, 15:07",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-05-27",
+          "endClock": "27/05/2026, 06:37",
+          "endGhadi": 3,
+          "endPala": 34,
+          "kind": "sarvesham",
+          "nameEn": "Padmini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-05-28",
+          "paranaEndClock": "28/05/2026, 08:12",
+          "paranaStartClock": "28/05/2026, 05:11",
+          "startClock": "26/05/2026, 05:26",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-06-11",
+          "endClock": "11/06/2026, 22:51",
+          "endGhadi": 44,
+          "endPala": 15,
+          "kind": "sarvesham",
+          "nameEn": "Parama Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-06-12",
+          "paranaEndClock": "12/06/2026, 19:52",
+          "paranaStartClock": "12/06/2026, 05:09",
+          "startClock": "11/06/2026, 01:13",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-06-25",
+          "endClock": "25/06/2026, 20:24",
+          "endGhadi": 38,
+          "endPala": 3,
+          "kind": "sarvesham",
+          "nameEn": "Nirjala Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-06-26",
+          "paranaEndClock": "26/06/2026, 22:37",
+          "paranaStartClock": "26/06/2026, 05:11",
+          "startClock": "24/06/2026, 18:27",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-07-11",
+          "endClock": "11/07/2026, 05:38",
+          "endGhadi": 0,
+          "endPala": 51,
+          "kind": "sarvesham",
+          "nameEn": "Yogini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-07-11",
+          "paranaEndClock": "12/07/2026, 02:19",
+          "paranaStartClock": "11/07/2026, 10:48",
+          "startClock": "10/07/2026, 08:31",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-07-25",
+          "endClock": "25/07/2026, 11:49",
+          "endGhadi": 16,
+          "endPala": 2,
+          "kind": "sarvesham",
+          "nameEn": "Harishayani Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-07-26",
+          "paranaEndClock": "26/07/2026, 14:13",
+          "paranaStartClock": "26/07/2026, 05:25",
+          "startClock": "24/07/2026, 09:28",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-08-09",
+          "endClock": "09/08/2026, 11:20",
+          "endGhadi": 14,
+          "endPala": 29,
+          "kind": "sarvesham",
+          "nameEn": "Kamika Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-08-10",
+          "paranaEndClock": "10/08/2026, 08:16",
+          "paranaStartClock": "10/08/2026, 05:33",
+          "startClock": "08/08/2026, 14:14",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-08-23",
+          "endClock": "24/08/2026, 04:34",
+          "endGhadi": 57,
+          "endPala": 16,
+          "kind": "sarvesham",
+          "nameEn": "Putrada Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-08-24",
+          "paranaEndClock": "25/08/2026, 06:36",
+          "paranaStartClock": "24/08/2026, 11:04",
+          "startClock": "23/08/2026, 02:15",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-09-07",
+          "endClock": "07/09/2026, 17:19",
+          "endGhadi": 28,
+          "endPala": 52,
+          "kind": "sarvesham",
+          "nameEn": "Aja Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-09-08",
+          "paranaEndClock": "08/09/2026, 14:58",
+          "paranaStartClock": "08/09/2026, 05:47",
+          "startClock": "06/09/2026, 19:44",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-09-22",
+          "endClock": "22/09/2026, 21:58",
+          "endGhadi": 40,
+          "endPala": 13,
+          "kind": "sarvesham",
+          "nameEn": "Hariparivartini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-09-23",
+          "paranaEndClock": "23/09/2026, 23:05",
+          "paranaStartClock": "23/09/2026, 05:53",
+          "startClock": "21/09/2026, 20:16",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-10-06",
+          "endClock": "07/10/2026, 00:49",
+          "endGhadi": 47,
+          "endPala": 4,
+          "kind": "sarvesham",
+          "nameEn": "Indira Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-10-07",
+          "paranaEndClock": "07/10/2026, 23:31",
+          "paranaStartClock": "07/10/2026, 06:30",
+          "startClock": "06/10/2026, 02:22",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-10-22",
+          "endClock": "22/10/2026, 15:03",
+          "endGhadi": 22,
+          "endPala": 16,
+          "kind": "sarvesham",
+          "nameEn": "Papankusha Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-10-23",
+          "paranaEndClock": "23/10/2026, 14:51",
+          "paranaStartClock": "23/10/2026, 06:09",
+          "startClock": "21/10/2026, 14:27",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-11-05",
+          "endClock": "05/11/2026, 10:50",
+          "endGhadi": 11,
+          "endPala": 22,
+          "kind": "sarvesham",
+          "nameEn": "Rama Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-11-06",
+          "paranaEndClock": "06/11/2026, 10:45",
+          "paranaStartClock": "06/11/2026, 06:18",
+          "startClock": "04/11/2026, 11:18",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-11-21",
+          "endClock": "21/11/2026, 06:46",
+          "endGhadi": 0,
+          "endPala": 42,
+          "kind": "sarvesham",
+          "nameEn": "Haribodhini Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-11-21",
+          "paranaEndClock": "22/11/2026, 05:11",
+          "paranaStartClock": "21/11/2026, 12:23",
+          "startClock": "20/11/2026, 07:31",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-12-04",
+          "endClock": "05/12/2026, 00:00",
+          "endGhadi": 43,
+          "endPala": 20,
+          "kind": "sarvesham",
+          "nameEn": "Utpattika Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-12-05",
+          "paranaEndClock": "06/12/2026, 01:07",
+          "paranaStartClock": "05/12/2026, 06:40",
+          "startClock": "03/12/2026, 23:18",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2026-12-20",
+          "endClock": "20/12/2026, 20:29",
+          "endGhadi": 34,
+          "endPala": 9,
+          "kind": "sarvesham",
+          "nameEn": "Mokshada Ekadashi Vratam sarvesham",
+          "paranaDay": "2026-12-21",
+          "paranaEndClock": "21/12/2026, 17:51",
+          "paranaStartClock": "21/12/2026, 06:50",
+          "startClock": "19/12/2026, 22:24",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-01-03",
+          "endClock": "03/01/2027, 16:23",
+          "endGhadi": 23,
+          "endPala": 40,
+          "kind": "sarvesham",
+          "nameEn": "Saphala Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-01-04",
+          "paranaEndClock": "04/01/2027, 18:31",
+          "paranaStartClock": "04/01/2027, 06:55",
+          "startClock": "02/01/2027, 14:39",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-01-19",
+          "endClock": "19/01/2027, 08:04",
+          "endGhadi": 2,
+          "endPala": 52,
+          "kind": "sarvesham",
+          "nameEn": "Pausha Putrada Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-01-19",
+          "paranaEndClock": "20/01/2027, 04:56",
+          "paranaStartClock": "19/01/2027, 13:17",
+          "startClock": "18/01/2027, 10:42",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-02-02",
+          "endClock": "02/02/2027, 11:25",
+          "endGhadi": 11,
+          "endPala": 26,
+          "kind": "sarvesham",
+          "nameEn": "Shattila Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-02-03",
+          "paranaEndClock": "03/02/2027, 14:05",
+          "paranaStartClock": "03/02/2027, 06:50",
+          "startClock": "01/02/2027, 08:56",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-02-17",
+          "endClock": "17/02/2027, 17:47",
+          "endGhadi": 27,
+          "endPala": 46,
+          "kind": "sarvesham",
+          "nameEn": "Jaya Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-02-18",
+          "paranaEndClock": "18/02/2027, 14:43",
+          "paranaStartClock": "18/02/2027, 06:39",
+          "startClock": "16/02/2027, 20:34",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": true,
+          "day": "2027-03-03",
+          "endClock": "04/03/2027, 07:39",
+          "endGhadi": 62,
+          "endPala": 59,
+          "kind": "smarta",
+          "nameEn": "Vijaya Ekadashi Vratam smartanam",
+          "paranaDay": "2027-03-05",
+          "paranaEndClock": "05/03/2027, 10:09",
+          "paranaStartClock": "05/03/2027, 06:25",
+          "startClock": "03/03/2027, 04:59",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-03-04",
+          "endClock": "04/03/2027, 07:39",
+          "endGhadi": 3,
+          "endPala": 1,
+          "kind": "vaishnava",
+          "nameEn": "Vijaya Ekadashi Vratam vaishnavanam",
+          "paranaDay": "2027-03-05",
+          "paranaEndClock": "05/03/2027, 10:09",
+          "paranaStartClock": "05/03/2027, 06:25",
+          "startClock": "03/03/2027, 04:59",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": true,
+          "day": "2027-03-18",
+          "endClock": "19/03/2027, 02:06",
+          "endGhadi": 49,
+          "endPala": 46,
+          "kind": "smarta",
+          "nameEn": "Amalaki Ekadashi Vratam smartanam",
+          "paranaDay": "2027-03-19",
+          "paranaEndClock": "19/03/2027, 23:32",
+          "paranaStartClock": "19/03/2027, 07:28",
+          "startClock": "18/03/2027, 04:36",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-03-19",
+          "endClock": "19/03/2027, 02:06",
+          "endGhadi": 49,
+          "endPala": 46,
+          "kind": "vaishnava",
+          "nameEn": "Amalaki Ekadashi Vratam vaishnavanam",
+          "paranaDay": "2027-03-20",
+          "paranaEndClock": "20/03/2027, 21:00",
+          "paranaStartClock": "20/03/2027, 06:09",
+          "startClock": "18/03/2027, 04:36",
+          "startGhadi": 0,
+          "startPala": 0
+        },
+        {
+          "dashamiVedha": false,
+          "day": "2027-04-02",
+          "endClock": "03/04/2027, 03:07",
+          "endGhadi": 53,
+          "endPala": 0,
+          "kind": "sarvesham",
+          "nameEn": "Papamochani Ekadashi Vratam sarvesham",
+          "paranaDay": "2027-04-03",
+          "paranaEndClock": "04/04/2027, 04:41",
+          "paranaStartClock": "03/04/2027, 09:31",
+          "startClock": "02/04/2027, 01:00",
+          "startGhadi": 0,
+          "startPala": 0
+        }
+      ]
+    }
+  ],
+  "festivals": [
+    {
+      "placeId": "etna-oh",
+      "rows": [
+        {
+          "day": "2026-01-02",
+          "id": "swasthani-start",
+          "nameEn": "Swasthani Vrata begins",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-01-14",
+          "id": "maghe",
+          "nameEn": "Maghe Sankranti",
+          "rule": "sankranti"
+        },
+        {
+          "day": "2026-01-19",
+          "id": "sonam",
+          "nameEn": "Sonam Lhosar",
+          "rule": "lhosar"
+        },
+        {
+          "day": "2026-01-23",
+          "id": "basanta",
+          "nameEn": "Basanta Panchami / Saraswati Puja",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-02-01",
+          "id": "swasthani-end",
+          "nameEn": "Swasthani Vrata ends",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-02-15",
+          "id": "shivaratri",
+          "nameEn": "Maha Shivaratri",
+          "rule": "nishita"
+        },
+        {
+          "day": "2026-02-17",
+          "id": "gyalpo",
+          "nameEn": "Gyalpo Lhosar",
+          "rule": "lhosar"
+        },
+        {
+          "day": "2026-03-02",
+          "id": "holi",
+          "nameEn": "Holi / Fagu Purnima",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-03-19",
+          "id": "samvatsara",
+          "nameEn": "Hindu New Year (Chaitra Shukla Pratipada)",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-03-21",
+          "id": "matsya",
+          "nameEn": "Matsya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-03-26",
+          "id": "ram-navami",
+          "nameEn": "Rama Navami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-03-30",
+          "id": "mahavir",
+          "nameEn": "Mahavir Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-01",
+          "id": "hanuman",
+          "nameEn": "Hanuman Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-14",
+          "id": "baisakh",
+          "nameEn": "Baisakh Sankranti / Nepali New Year",
+          "rule": "sankranti"
+        },
+        {
+          "day": "2026-04-17",
+          "id": "mata-tirtha",
+          "nameEn": "Mata Tirtha Aunsi (Mother's Day)",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-19",
+          "id": "akshaya",
+          "nameEn": "Akshaya Tritiya",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-19",
+          "id": "parashuram",
+          "nameEn": "Parashuram Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-21",
+          "id": "shankara",
+          "nameEn": "Shankaracharya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-30",
+          "id": "narasimha",
+          "nameEn": "Narasimha Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-05-01",
+          "id": "buddha",
+          "nameEn": "Chandi Purnima / Buddha Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-05-01",
+          "id": "kurma",
+          "nameEn": "Kurma Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-05-02",
+          "id": "narada",
+          "nameEn": "Narada Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-05-16",
+          "id": "vat-savitri",
+          "nameEn": "Vat Savitri / Shani Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-06-25",
+          "id": "gayatri",
+          "nameEn": "Gayatri Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-06-29",
+          "id": "kabir",
+          "nameEn": "Kabir Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-07-13",
+          "id": "bhanu",
+          "nameEn": "Bhanu Jayanti",
+          "rule": "solar"
+        },
+        {
+          "day": "2026-07-29",
+          "id": "guru-purnima",
+          "nameEn": "Vyasa Puja / Guru Purnima",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-17",
+          "id": "nag-panchami",
+          "nameEn": "Nag Panchami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-18",
+          "id": "kalki",
+          "nameEn": "Kalki Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-27",
+          "id": "balaram",
+          "nameEn": "Balaram Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-27",
+          "id": "hayagriva",
+          "nameEn": "Hayagriva Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-27",
+          "id": "janai",
+          "nameEn": "Janai Purnima / Raksha Bandhan",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-28",
+          "id": "gai-jatra",
+          "nameEn": "Gai Jatra",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-03",
+          "id": "janmashtami-smarta",
+          "nameEn": "Krishna Janmashtami (Smarta)",
+          "rule": "nishita"
+        },
+        {
+          "day": "2026-09-03",
+          "id": "janmashtami-vaishnava",
+          "nameEn": "Krishna Janmashtami (Vaishnava)",
+          "rule": "nishita"
+        },
+        {
+          "day": "2026-09-10",
+          "id": "kushe",
+          "nameEn": "Kushe Aunsi (Father's Day)",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-13",
+          "id": "teej",
+          "nameEn": "Haritalika Teej",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-13",
+          "id": "varaha",
+          "nameEn": "Varaha Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-14",
+          "id": "ganesh",
+          "nameEn": "Ganesh Chaturthi",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-15",
+          "id": "rishi",
+          "nameEn": "Rishi Panchami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-16",
+          "id": "vishwakarma",
+          "nameEn": "Vishwakarma Puja",
+          "rule": "sankranti"
+        },
+        {
+          "day": "2026-09-23",
+          "id": "vamana",
+          "nameEn": "Vamana Dwadashi",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-25",
+          "id": "ananta",
+          "nameEn": "Ananta Chaturdashi",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-27",
+          "id": "shraddha-start",
+          "nameEn": "Shraddha begins",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-10",
+          "id": "pitri",
+          "nameEn": "Pitri Visarjan (Shraddha ends)",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-11",
+          "id": "ghatasthapana",
+          "nameEn": "Ghatasthapana",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-17",
+          "id": "fulpati",
+          "nameEn": "Fulpati",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-18",
+          "id": "maha-ashtami",
+          "nameEn": "Maha Ashtami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-19",
+          "id": "maha-navami",
+          "nameEn": "Maha Navami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-20",
+          "id": "dashami",
+          "nameEn": "Vijaya Dashami / Madhvacharya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-25",
+          "id": "kojagrat",
+          "nameEn": "Kojagrat Purnima / Valmiki Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-06",
+          "id": "kag",
+          "nameEn": "Dhanteras / Kag Tihar",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-07",
+          "id": "kukur",
+          "nameEn": "Narak Chaturdashi / Kukur Tihar",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-08",
+          "id": "laxmi",
+          "nameEn": "Laxmi Puja (Deepawali)",
+          "rule": "pradosh"
+        },
+        {
+          "day": "2026-11-09",
+          "id": "govardhan",
+          "nameEn": "Govardhan Puja / Gai Puja",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-10",
+          "id": "bhai",
+          "nameEn": "Bhai Tika",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-15",
+          "id": "chhath",
+          "nameEn": "Chhath Parva",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-17",
+          "id": "gopashtami",
+          "nameEn": "Gopashtami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-18",
+          "id": "kushmanda",
+          "nameEn": "Kushmanda Navami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-24",
+          "id": "nanak",
+          "nameEn": "Guru Nanak Jayanti / Nimbarkacharya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-07",
+          "id": "bala",
+          "nameEn": "Balachaturdashi",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-13",
+          "id": "vivaha",
+          "nameEn": "Vivaha Panchami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-20",
+          "id": "gita",
+          "nameEn": "Gita Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-23",
+          "id": "datta",
+          "nameEn": "Dattatreya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-30",
+          "id": "tamu",
+          "nameEn": "Tamu Lhosar",
+          "rule": "lhosar"
+        }
+      ],
+      "year": 2026
+    },
+    {
+      "placeId": "np-bagmati",
+      "rows": [
+        {
+          "day": "2026-01-03",
+          "id": "swasthani-start",
+          "nameEn": "Swasthani Vrata begins",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-01-14",
+          "id": "maghe",
+          "nameEn": "Maghe Sankranti",
+          "rule": "sankranti"
+        },
+        {
+          "day": "2026-01-19",
+          "id": "sonam",
+          "nameEn": "Sonam Lhosar",
+          "rule": "lhosar"
+        },
+        {
+          "day": "2026-01-23",
+          "id": "basanta",
+          "nameEn": "Basanta Panchami / Saraswati Puja",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-02-01",
+          "id": "swasthani-end",
+          "nameEn": "Swasthani Vrata ends",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-02-15",
+          "id": "shivaratri",
+          "nameEn": "Maha Shivaratri",
+          "rule": "nishita"
+        },
+        {
+          "day": "2026-02-18",
+          "id": "gyalpo",
+          "nameEn": "Gyalpo Lhosar",
+          "rule": "lhosar"
+        },
+        {
+          "day": "2026-03-03",
+          "id": "holi",
+          "nameEn": "Holi / Fagu Purnima",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-03-19",
+          "id": "samvatsara",
+          "nameEn": "Hindu New Year (Chaitra Shukla Pratipada)",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-03-21",
+          "id": "matsya",
+          "nameEn": "Matsya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-03-27",
+          "id": "ram-navami",
+          "nameEn": "Rama Navami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-03-31",
+          "id": "mahavir",
+          "nameEn": "Mahavir Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-02",
+          "id": "hanuman",
+          "nameEn": "Hanuman Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-14",
+          "id": "baisakh",
+          "nameEn": "Baisakh Sankranti / Nepali New Year",
+          "rule": "sankranti"
+        },
+        {
+          "day": "2026-04-17",
+          "id": "mata-tirtha",
+          "nameEn": "Mata Tirtha Aunsi (Mother's Day)",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-20",
+          "id": "akshaya",
+          "nameEn": "Akshaya Tritiya",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-20",
+          "id": "parashuram",
+          "nameEn": "Parashuram Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-21",
+          "id": "shankara",
+          "nameEn": "Shankaracharya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-04-30",
+          "id": "narasimha",
+          "nameEn": "Narasimha Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-05-01",
+          "id": "buddha",
+          "nameEn": "Chandi Purnima / Buddha Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-05-01",
+          "id": "kurma",
+          "nameEn": "Kurma Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-05-02",
+          "id": "narada",
+          "nameEn": "Narada Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-05-16",
+          "id": "vat-savitri",
+          "nameEn": "Vat Savitri / Shani Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-06-25",
+          "id": "gayatri",
+          "nameEn": "Gayatri Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-06-29",
+          "id": "kabir",
+          "nameEn": "Kabir Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-07-13",
+          "id": "bhanu",
+          "nameEn": "Bhanu Jayanti",
+          "rule": "solar"
+        },
+        {
+          "day": "2026-07-29",
+          "id": "guru-purnima",
+          "nameEn": "Vyasa Puja / Guru Purnima",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-17",
+          "id": "nag-panchami",
+          "nameEn": "Nag Panchami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-18",
+          "id": "kalki",
+          "nameEn": "Kalki Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-28",
+          "id": "balaram",
+          "nameEn": "Balaram Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-28",
+          "id": "hayagriva",
+          "nameEn": "Hayagriva Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-28",
+          "id": "janai",
+          "nameEn": "Janai Purnima / Raksha Bandhan",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-08-29",
+          "id": "gai-jatra",
+          "nameEn": "Gai Jatra",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-04",
+          "id": "janmashtami-smarta",
+          "nameEn": "Krishna Janmashtami (Smarta)",
+          "rule": "nishita"
+        },
+        {
+          "day": "2026-09-04",
+          "id": "janmashtami-vaishnava",
+          "nameEn": "Krishna Janmashtami (Vaishnava)",
+          "rule": "nishita"
+        },
+        {
+          "day": "2026-09-11",
+          "id": "kushe",
+          "nameEn": "Kushe Aunsi (Father's Day)",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-14",
+          "id": "teej",
+          "nameEn": "Haritalika Teej",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-14",
+          "id": "varaha",
+          "nameEn": "Varaha Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-15",
+          "id": "ganesh",
+          "nameEn": "Ganesh Chaturthi",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-16",
+          "id": "rishi",
+          "nameEn": "Rishi Panchami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-17",
+          "id": "vishwakarma",
+          "nameEn": "Vishwakarma Puja",
+          "rule": "sankranti"
+        },
+        {
+          "day": "2026-09-23",
+          "id": "vamana",
+          "nameEn": "Vamana Dwadashi",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-25",
+          "id": "ananta",
+          "nameEn": "Ananta Chaturdashi",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-09-27",
+          "id": "shraddha-start",
+          "nameEn": "Shraddha begins",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-10",
+          "id": "pitri",
+          "nameEn": "Pitri Visarjan (Shraddha ends)",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-11",
+          "id": "ghatasthapana",
+          "nameEn": "Ghatasthapana",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-18",
+          "id": "fulpati",
+          "nameEn": "Fulpati",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-19",
+          "id": "maha-ashtami",
+          "nameEn": "Maha Ashtami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-20",
+          "id": "maha-navami",
+          "nameEn": "Maha Navami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-21",
+          "id": "dashami",
+          "nameEn": "Vijaya Dashami / Madhvacharya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-10-25",
+          "id": "kojagrat",
+          "nameEn": "Kojagrat Purnima / Valmiki Jayanti",
+          "rule": "nishita"
+        },
+        {
+          "day": "2026-11-07",
+          "id": "kag",
+          "nameEn": "Dhanteras / Kag Tihar",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-08",
+          "id": "laxmi",
+          "nameEn": "Laxmi Puja (Deepawali)",
+          "rule": "pradosh"
+        },
+        {
+          "day": "2026-11-08",
+          "id": "kukur",
+          "nameEn": "Narak Chaturdashi / Kukur Tihar",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-10",
+          "id": "govardhan",
+          "nameEn": "Govardhan Puja / Gai Puja",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-11",
+          "id": "bhai",
+          "nameEn": "Bhai Tika",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-15",
+          "id": "chhath",
+          "nameEn": "Chhath Parva",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-17",
+          "id": "gopashtami",
+          "nameEn": "Gopashtami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-18",
+          "id": "kushmanda",
+          "nameEn": "Kushmanda Navami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-11-24",
+          "id": "nanak",
+          "nameEn": "Guru Nanak Jayanti / Nimbarkacharya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-07",
+          "id": "bala",
+          "nameEn": "Balachaturdashi",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-14",
+          "id": "vivaha",
+          "nameEn": "Vivaha Panchami",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-20",
+          "id": "gita",
+          "nameEn": "Gita Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-24",
+          "id": "datta",
+          "nameEn": "Dattatreya Jayanti",
+          "rule": "udaya"
+        },
+        {
+          "day": "2026-12-30",
+          "id": "tamu",
+          "nameEn": "Tamu Lhosar",
+          "rule": "lhosar"
+        }
+      ],
+      "year": 2026
+    }
+  ],
+  "kundli": [
+    {
+      "ayanamsa": 23.7809,
+      "china": {
+        "dayBirth": true,
+        "lagnaDegreeEn": "15°11′",
+        "lagnaEn": "Aries",
+        "nakshatra": {
+          "en": "Krittika",
+          "lord": "surya",
+          "ne": "कृत्तिका"
+        }
+      },
+      "dashaBalanceYears": 3.2655,
+      "dashaLord": "surya",
+      "houseSystem": "whole-sign",
+      "id": "sample-bagmati",
+      "input": {
+        "date": "1994-04-14",
+        "placeId": "np-bagmati",
+        "time": "06:30",
+        "utcOffsetMinutes": 345
+      },
+      "lagnaDegree": 15.1764,
+      "lagnaRashi": "Aries",
+      "moonNakshatra": {
+        "en": "Krittika",
+        "lord": "surya",
+        "ne": "कृत्तिका"
+      },
+      "moonPada": 2,
+      "positions": [
+        {
+          "degree": 0.0709,
+          "house": 1,
+          "id": "surya",
+          "rashi": 0
+        },
+        {
+          "degree": 2.7433,
+          "house": 2,
+          "id": "chandra",
+          "rashi": 1
+        },
+        {
+          "degree": 5.6591,
+          "house": 12,
+          "id": "mangal",
+          "rashi": 11
+        },
+        {
+          "degree": 13.6648,
+          "house": 12,
+          "id": "budha",
+          "rashi": 11
+        },
+        {
+          "degree": 18.0234,
+          "house": 7,
+          "id": "guru",
+          "rashi": 6
+        },
+        {
+          "degree": 21.2588,
+          "house": 1,
+          "id": "shukra",
+          "rashi": 0
+        },
+        {
+          "degree": 14.887,
+          "house": 11,
+          "id": "shani",
+          "rashi": 10
+        },
+        {
+          "degree": 1.8559,
+          "house": 8,
+          "id": "rahu",
+          "rashi": 7
+        },
+        {
+          "degree": 1.8559,
+          "house": 2,
+          "id": "ketu",
+          "rashi": 1
+        }
+      ]
+    },
+    {
+      "ayanamsa": 24.2331,
+      "china": {
+        "dayBirth": true,
+        "lagnaDegreeEn": "21°08′",
+        "lagnaEn": "Capricorn",
+        "nakshatra": {
+          "en": "Mrigashira",
+          "lord": "mangal",
+          "ne": "मृगशिरा"
+        }
+      },
+      "dashaBalanceYears": 0.3273,
+      "dashaLord": "mangal",
+      "houseSystem": "whole-sign",
+      "id": "lancaster-boundary",
+      "input": {
+        "date": "2026-10-02",
+        "placeId": "us-pa",
+        "time": "16:22",
+        "utcOffsetMinutes": -240
+      },
+      "lagnaDegree": 21.1393,
+      "lagnaRashi": "Capricorn",
+      "moonNakshatra": {
+        "en": "Mrigashira",
+        "lord": "mangal",
+        "ne": "मृगशिरा"
+      },
+      "moonPada": 4,
+      "positions": [
+        {
+          "degree": 15.423,
+          "house": 9,
+          "id": "surya",
+          "rashi": 5
+        },
+        {
+          "degree": 6.0433,
+          "house": 6,
+          "id": "chandra",
+          "rashi": 2
+        },
+        {
+          "degree": 8.5292,
+          "house": 7,
+          "id": "mangal",
+          "rashi": 3
+        },
+        {
+          "degree": 8.8579,
+          "house": 10,
+          "id": "budha",
+          "rashi": 6
+        },
+        {
+          "degree": 25.6863,
+          "house": 7,
+          "id": "guru",
+          "rashi": 3
+        },
+        {
+          "degree": 14.2496,
+          "house": 10,
+          "id": "shukra",
+          "rashi": 6
+        },
+        {
+          "degree": 17.1974,
+          "house": 3,
+          "id": "shani",
+          "rashi": 11
+        },
+        {
+          "degree": 3.3818,
+          "house": 2,
+          "id": "rahu",
+          "rashi": 10
+        },
+        {
+          "degree": 3.3818,
+          "house": 8,
+          "id": "ketu",
+          "rashi": 4
+        }
+      ]
+    },
+    {
+      "ayanamsa": 24.2286,
+      "china": {
+        "dayBirth": false,
+        "lagnaDegreeEn": "25°02′",
+        "lagnaEn": "Capricorn",
+        "nakshatra": {
+          "en": "Mrigashira",
+          "lord": "mangal",
+          "ne": "मृगशिरा"
+        }
+      },
+      "dashaBalanceYears": 3.1144,
+      "dashaLord": "mangal",
+      "houseSystem": "whole-sign",
+      "id": "after-midnight",
+      "input": {
+        "date": "2026-06-15",
+        "placeId": "etna-oh",
+        "time": "00:20",
+        "utcOffsetMinutes": -240
+      },
+      "lagnaDegree": 25.0365,
+      "lagnaRashi": "Capricorn",
+      "moonNakshatra": {
+        "en": "Mrigashira",
+        "lord": "mangal",
+        "ne": "मृगशिरा"
+      },
+      "moonPada": 3,
+      "positions": [
+        {
+          "degree": 29.8782,
+          "house": 5,
+          "id": "surya",
+          "rashi": 1
+        },
+        {
+          "degree": 0.7345,
+          "house": 6,
+          "id": "chandra",
+          "rashi": 2
+        },
+        {
+          "degree": 25.948,
+          "house": 4,
+          "id": "mangal",
+          "rashi": 0
+        },
+        {
+          "degree": 24.3597,
+          "house": 6,
+          "id": "budha",
+          "rashi": 2
+        },
+        {
+          "degree": 2.623,
+          "house": 7,
+          "id": "guru",
+          "rashi": 3
+        },
+        {
+          "degree": 7.7863,
+          "house": 7,
+          "id": "shukra",
+          "rashi": 3
+        },
+        {
+          "degree": 19.0867,
+          "house": 3,
+          "id": "shani",
+          "rashi": 11
+        },
+        {
+          "degree": 9.1936,
+          "house": 2,
+          "id": "rahu",
+          "rashi": 10
+        },
+        {
+          "degree": 9.1936,
+          "house": 8,
+          "id": "ketu",
+          "rashi": 4
+        }
+      ]
+    },
+    {
+      "ayanamsa": 24.2247,
+      "china": {
+        "dayBirth": false,
+        "lagnaDegreeEn": "0°15′",
+        "lagnaEn": "Sagittarius",
+        "nakshatra": {
+          "en": "Swati",
+          "lord": "rahu",
+          "ne": "स्वाती"
+        }
+      },
+      "dashaBalanceYears": 0.3598,
+      "dashaLord": "rahu",
+      "houseSystem": "whole-sign",
+      "id": "dst-spring",
+      "input": {
+        "date": "2026-03-08",
+        "placeId": "etna-oh",
+        "time": "03:30",
+        "utcOffsetMinutes": -240
+      },
+      "lagnaDegree": 0.2471,
+      "lagnaRashi": "Sagittarius",
+      "moonNakshatra": {
+        "en": "Swati",
+        "lord": "rahu",
+        "ne": "स्वाती"
+      },
+      "moonPada": 4,
+      "positions": [
+        {
+          "degree": 23.5073,
+          "house": 3,
+          "id": "surya",
+          "rashi": 10
+        },
+        {
+          "degree": 19.7335,
+          "house": 11,
+          "id": "chandra",
+          "rashi": 6
+        },
+        {
+          "degree": 10.2805,
+          "house": 3,
+          "id": "mangal",
+          "rashi": 10
+        },
+        {
+          "degree": 21.7915,
+          "house": 3,
+          "id": "budha",
+          "rashi": 10
+        },
+        {
+          "degree": 20.8751,
+          "house": 7,
+          "id": "guru",
+          "rashi": 2
+        },
+        {
+          "degree": 8.0946,
+          "house": 4,
+          "id": "shukra",
+          "rashi": 11
+        },
+        {
+          "degree": 8.3797,
+          "house": 4,
+          "id": "shani",
+          "rashi": 11
+        },
+        {
+          "degree": 14.433,
+          "house": 3,
+          "id": "rahu",
+          "rashi": 10
+        },
+        {
+          "degree": 14.433,
+          "house": 9,
+          "id": "ketu",
+          "rashi": 4
+        }
+      ]
+    },
+    {
+      "ayanamsa": 24.2286,
+      "china": {
+        "dayBirth": true,
+        "lagnaDegreeEn": "29°30′",
+        "lagnaEn": "Gemini",
+        "nakshatra": {
+          "en": "Mrigashira",
+          "lord": "mangal",
+          "ne": "मृगशिरा"
+        }
+      },
+      "dashaBalanceYears": 4.9009,
+      "dashaLord": "mangal",
+      "houseSystem": "whole-sign",
+      "id": "sydney",
+      "input": {
+        "date": "2026-06-15",
+        "placeId": "au-nsw",
+        "time": "09:00",
+        "utcOffsetMinutes": 600
+      },
+      "lagnaDegree": 29.5078,
+      "lagnaRashi": "Gemini",
+      "moonNakshatra": {
+        "en": "Mrigashira",
+        "lord": "mangal",
+        "ne": "मृगशिरा"
+      },
+      "moonPada": 2,
+      "positions": [
+        {
+          "degree": 29.6659,
+          "house": 12,
+          "id": "surya",
+          "rashi": 1
+        },
+        {
+          "degree": 27.3316,
+          "house": 12,
+          "id": "chandra",
+          "rashi": 1
+        },
+        {
+          "degree": 25.7862,
+          "house": 11,
+          "id": "mangal",
+          "rashi": 0
+        },
+        {
+          "degree": 24.1362,
+          "house": 1,
+          "id": "budha",
+          "rashi": 2
+        },
+        {
+          "degree": 2.5779,
+          "house": 2,
+          "id": "guru",
+          "rashi": 3
+        },
+        {
+          "degree": 7.5279,
+          "house": 2,
+          "id": "shukra",
+          "rashi": 3
+        },
+        {
+          "degree": 19.072,
+          "house": 10,
+          "id": "shani",
+          "rashi": 11
+        },
+        {
+          "degree": 9.2054,
+          "house": 9,
+          "id": "rahu",
+          "rashi": 10
+        },
+        {
+          "degree": 9.2054,
+          "house": 3,
+          "id": "ketu",
+          "rashi": 4
+        }
+      ]
+    }
+  ],
+  "lagan": {
+    "day": "2026-02-15",
+    "general": {
+      "bibaha": [
+        {
+          "ad": "2026-02-19",
+          "end": "12:42",
+          "grade": "madhyam",
+          "lagna": 2,
+          "start": "10:53"
+        },
+        {
+          "ad": "2026-02-20",
+          "end": "12:38",
+          "grade": "shubham",
+          "lagna": 2,
+          "start": "10:49"
+        },
+        {
+          "ad": "2026-02-24",
+          "end": "06:41",
+          "grade": "shubham",
+          "lagna": 10,
+          "start": "05:10"
+        },
+        {
+          "ad": "2026-02-25",
+          "end": "10:29",
+          "grade": "shubham",
+          "lagna": 1,
+          "start": "09:06"
+        },
+        {
+          "ad": "2026-02-25",
+          "end": "00:40",
+          "grade": "shubham",
+          "lagna": 7,
+          "start": "22:08"
+        },
+        {
+          "ad": "2026-03-07",
+          "end": "13:57",
+          "grade": "madhyam",
+          "lagna": 3,
+          "start": "11:39"
+        }
+      ],
+      "bratabandha": [
+        {
+          "ad": "2026-02-18",
+          "end": "12:46",
+          "grade": "madhyam",
+          "lagna": 2,
+          "start": "10:57"
+        },
+        {
+          "ad": "2026-02-19",
+          "end": "12:42",
+          "grade": "madhyam",
+          "lagna": 2,
+          "start": "10:53"
+        },
+        {
+          "ad": "2026-02-26",
+          "end": "12:14",
+          "grade": "shubham",
+          "lagna": 2,
+          "start": "10:25"
+        },
+        {
+          "ad": "2026-02-26",
+          "end": "13:51",
+          "grade": "shubham",
+          "lagna": 3,
+          "start": "12:14"
+        },
+        {
+          "ad": "2026-02-27",
+          "end": "12:03",
+          "grade": "shubham",
+          "lagna": 2,
+          "start": "10:22"
+        },
+        {
+          "ad": "2026-02-27",
+          "end": "13:51",
+          "grade": "madhyam",
+          "lagna": 3,
+          "start": "12:10"
+        },
+        {
+          "ad": "2026-03-04",
+          "end": "11:51",
+          "grade": "madhyam",
+          "lagna": 2,
+          "start": "10:02"
+        },
+        {
+          "ad": "2026-03-04",
+          "end": "13:51",
+          "grade": "madhyam",
+          "lagna": 3,
+          "start": "11:51"
+        },
+        {
+          "ad": "2026-03-05",
+          "end": "11:47",
+          "grade": "shubham",
+          "lagna": 2,
+          "start": "09:58"
+        },
+        {
+          "ad": "2026-03-05",
+          "end": "13:51",
+          "grade": "shubham",
+          "lagna": 3,
+          "start": "11:47"
+        }
+      ],
+      "chuda": [
+        {
+          "ad": "2026-03-05",
+          "end": "14:05",
+          "grade": "shubham",
+          "lagna": 3,
+          "start": "11:47"
+        }
+      ],
+      "griha": [
+        {
+          "ad": "2026-02-14",
+          "end": "08:39",
+          "grade": "madhyam",
+          "lagna": 11,
+          "start": "07:46"
+        }
+      ]
+    },
+    "pasni": [
+      {
+        "ad": "2027-01-15",
+        "end": "14:28",
+        "grade": "madhyam",
+        "lagna": 2,
+        "start": "13:13"
+      },
+      {
+        "ad": "2027-01-20",
+        "end": "14:49",
+        "grade": "madhyam",
+        "lagna": 2,
+        "start": "12:53"
+      }
+    ],
+    "pasniDay": "2027-01-15",
+    "pasniPlaceId": "np-bagmati",
+    "personal": {
+      "birth": {
+        "date": "2026-06-15",
+        "placeId": "np-bagmati",
+        "time": "10:00"
+      },
+      "chuda": [
+        {
+          "ad": "2026-03-05",
+          "fail": "Before birth",
+          "start": "11:47"
+        }
+      ],
+      "pasni": [
+        {
+          "ad": "2027-01-15",
+          "fail": "Pasni month",
+          "start": "13:13"
+        },
+        {
+          "ad": "2027-01-20",
+          "fail": "Pasni month",
+          "start": "12:53"
+        }
+      ]
+    },
+    "placeId": "etna-oh"
+  },
+  "matching": [
+    {
+      "bride": {
+        "date": "1996-08-02",
+        "time": "11:15",
+        "utcOffsetMinutes": -240
+      },
+      "groom": {
+        "date": "1994-04-14",
+        "time": "06:30",
+        "utcOffsetMinutes": 345
+      },
+      "id": "sample-pair",
+      "parihar": false,
+      "parts": [
+        {
+          "key": "Varna",
+          "max": 1,
+          "raw": 0,
+          "score": 1
+        },
+        {
+          "key": "Vashya",
+          "max": 2,
+          "raw": 1,
+          "score": 1
+        },
+        {
+          "key": "Tara",
+          "max": 3,
+          "raw": 1.5,
+          "score": 1.5
+        },
+        {
+          "key": "Yoni",
+          "max": 4,
+          "raw": 1,
+          "score": 1
+        },
+        {
+          "key": "Graha Maitri",
+          "max": 5,
+          "raw": 0,
+          "score": 0
+        },
+        {
+          "key": "Gana",
+          "max": 6,
+          "raw": 0,
+          "score": 0
+        },
+        {
+          "key": "Bhakoota",
+          "max": 7,
+          "raw": 7,
+          "score": 7
+        },
+        {
+          "key": "Nadi",
+          "max": 8,
+          "raw": 8,
+          "score": 8
+        }
+      ],
+      "rawTotal": 18.5,
+      "total": 19.5,
+      "verdict": "mismatch"
+    },
+    {
+      "bride": {
+        "date": "2026-06-15",
+        "time": "18:30",
+        "utcOffsetMinutes": -240
+      },
+      "groom": {
+        "date": "2026-06-15",
+        "time": "08:00",
+        "utcOffsetMinutes": -240
+      },
+      "id": "same-day",
+      "parihar": false,
+      "parts": [
+        {
+          "key": "Varna",
+          "max": 1,
+          "raw": 1,
+          "score": 1
+        },
+        {
+          "key": "Vashya",
+          "max": 2,
+          "raw": 2,
+          "score": 2
+        },
+        {
+          "key": "Tara",
+          "max": 3,
+          "raw": 3,
+          "score": 3
+        },
+        {
+          "key": "Yoni",
+          "max": 4,
+          "raw": 2,
+          "score": 2
+        },
+        {
+          "key": "Graha Maitri",
+          "max": 5,
+          "raw": 5,
+          "score": 5
+        },
+        {
+          "key": "Gana",
+          "max": 6,
+          "raw": 6,
+          "score": 6
+        },
+        {
+          "key": "Bhakoota",
+          "max": 7,
+          "raw": 5,
+          "score": 5
+        },
+        {
+          "key": "Nadi",
+          "max": 8,
+          "raw": 8,
+          "score": 8
+        }
+      ],
+      "rawTotal": 32,
+      "total": 32,
+      "verdict": "match"
+    },
+    {
+      "bride": {
+        "date": "1994-04-14",
+        "time": "06:30",
+        "utcOffsetMinutes": 345
+      },
+      "groom": {
+        "date": "2026-03-08",
+        "time": "03:30",
+        "utcOffsetMinutes": -240
+      },
+      "id": "dst-pair",
+      "parihar": false,
+      "parts": [
+        {
+          "key": "Varna",
+          "max": 1,
+          "raw": 0,
+          "score": 1
+        },
+        {
+          "key": "Vashya",
+          "max": 2,
+          "raw": 1,
+          "score": 1
+        },
+        {
+          "key": "Tara",
+          "max": 3,
+          "raw": 1.5,
+          "score": 3
+        },
+        {
+          "key": "Yoni",
+          "max": 4,
+          "raw": 3,
+          "score": 3
+        },
+        {
+          "key": "Graha Maitri",
+          "max": 5,
+          "raw": 5,
+          "score": 5
+        },
+        {
+          "key": "Gana",
+          "max": 6,
+          "raw": 1,
+          "score": 6
+        },
+        {
+          "key": "Bhakoota",
+          "max": 7,
+          "raw": 4,
+          "score": 7
+        },
+        {
+          "key": "Nadi",
+          "max": 8,
+          "raw": 0,
+          "score": 0
+        }
+      ],
+      "rawTotal": 15.5,
+      "total": 26,
+      "verdict": "mismatch"
+    }
+  ],
+  "months": {
+    "ad": {
+      "days": [
+        {
+          "day": "2026-06-01",
+          "festivalBadgeEn": "Pratipada",
+          "tithiEn": "Krishna Pratipada"
+        },
+        {
+          "day": "2026-06-02",
+          "festivalBadgeEn": "Dwitiya",
+          "tithiEn": "Krishna Dwitiya"
+        },
+        {
+          "day": "2026-06-03",
+          "festivalBadgeEn": "Tritiya",
+          "tithiEn": "Krishna Tritiya"
+        },
+        {
+          "day": "2026-06-04",
+          "festivalBadgeEn": "Chaturthi",
+          "tithiEn": "Krishna Chaturthi"
+        },
+        {
+          "day": "2026-06-05",
+          "festivalBadgeEn": "Panchami",
+          "tithiEn": "Krishna Panchami"
+        },
+        {
+          "day": "2026-06-06",
+          "festivalBadgeEn": "Shashthi",
+          "tithiEn": "Krishna Shashthi"
+        },
+        {
+          "day": "2026-06-07",
+          "festivalBadgeEn": "Saptami",
+          "tithiEn": "Krishna Saptami"
+        },
+        {
+          "day": "2026-06-08",
+          "festivalBadgeEn": "Ashtami",
+          "tithiEn": "Krishna Ashtami"
+        },
+        {
+          "day": "2026-06-09",
+          "festivalBadgeEn": "Navami",
+          "tithiEn": "Krishna Navami"
+        },
+        {
+          "day": "2026-06-10",
+          "festivalBadgeEn": "Dashami",
+          "tithiEn": "Krishna Dashami"
+        },
+        {
+          "day": "2026-06-11",
+          "festivalBadgeEn": "Ekadashi",
+          "tithiEn": "Krishna Ekadashi"
+        },
+        {
+          "day": "2026-06-12",
+          "festivalBadgeEn": "Dwadashi",
+          "tithiEn": "Krishna Dwadashi"
+        },
+        {
+          "day": "2026-06-13",
+          "festivalBadgeEn": "Trayodashi",
+          "tithiEn": "Krishna Trayodashi"
+        },
+        {
+          "day": "2026-06-14",
+          "festivalBadgeEn": "Aunsi",
+          "tithiEn": "Krishna Amavasya"
+        },
+        {
+          "day": "2026-06-15",
+          "festivalBadgeEn": "Pratipada",
+          "tithiEn": "Shukla Pratipada"
+        },
+        {
+          "day": "2026-06-16",
+          "festivalBadgeEn": "Dwitiya",
+          "tithiEn": "Shukla Dwitiya"
+        },
+        {
+          "day": "2026-06-17",
+          "festivalBadgeEn": "Tritiya",
+          "tithiEn": "Shukla Tritiya"
+        },
+        {
+          "day": "2026-06-18",
+          "festivalBadgeEn": "Chaturthi",
+          "tithiEn": "Shukla Chaturthi"
+        },
+        {
+          "day": "2026-06-19",
+          "festivalBadgeEn": "Panchami",
+          "tithiEn": "Shukla Panchami"
+        },
+        {
+          "day": "2026-06-20",
+          "festivalBadgeEn": "Shashthi",
+          "tithiEn": "Shukla Shashthi"
+        },
+        {
+          "day": "2026-06-21",
+          "festivalBadgeEn": "Ashtami",
+          "tithiEn": "Shukla Ashtami"
+        },
+        {
+          "day": "2026-06-22",
+          "festivalBadgeEn": "Ashtami",
+          "tithiEn": "Shukla Ashtami"
+        },
+        {
+          "day": "2026-06-23",
+          "festivalBadgeEn": "Navami",
+          "tithiEn": "Shukla Navami"
+        },
+        {
+          "day": "2026-06-24",
+          "festivalBadgeEn": "Dashami",
+          "tithiEn": "Shukla Dashami"
+        },
+        {
+          "day": "2026-06-25",
+          "festivalBadgeEn": "Ekadashi",
+          "tithiEn": "Shukla Ekadashi"
+        },
+        {
+          "day": "2026-06-26",
+          "festivalBadgeEn": "Dwadashi",
+          "tithiEn": "Shukla Dwadashi"
+        },
+        {
+          "day": "2026-06-27",
+          "festivalBadgeEn": "Trayodashi",
+          "tithiEn": "Shukla Trayodashi"
+        },
+        {
+          "day": "2026-06-28",
+          "festivalBadgeEn": "Chaturdashi",
+          "tithiEn": "Shukla Chaturdashi"
+        },
+        {
+          "day": "2026-06-29",
+          "festivalBadgeEn": "Purnima",
+          "tithiEn": "Shukla Purnima"
+        },
+        {
+          "day": "2026-06-30",
+          "festivalBadgeEn": "Pratipada",
+          "tithiEn": "Krishna Pratipada"
+        }
+      ],
+      "month": 6,
+      "placeId": "etna-oh",
+      "year": 2026
+    },
+    "bs": {
+      "days": [
+        {
+          "day": "2026-06-15",
+          "festivalBadgeEn": "Pratipada",
+          "tithiEn": "Shukla Pratipada"
+        },
+        {
+          "day": "2026-06-16",
+          "festivalBadgeEn": "Dwitiya",
+          "tithiEn": "Shukla Dwitiya"
+        },
+        {
+          "day": "2026-06-17",
+          "festivalBadgeEn": "Tritiya",
+          "tithiEn": "Shukla Tritiya"
+        },
+        {
+          "day": "2026-06-18",
+          "festivalBadgeEn": "Chaturthi",
+          "tithiEn": "Shukla Chaturthi"
+        },
+        {
+          "day": "2026-06-19",
+          "festivalBadgeEn": "Panchami",
+          "tithiEn": "Shukla Panchami"
+        },
+        {
+          "day": "2026-06-20",
+          "festivalBadgeEn": "Shashthi",
+          "tithiEn": "Shukla Shashthi"
+        },
+        {
+          "day": "2026-06-21",
+          "festivalBadgeEn": "Ashtami",
+          "tithiEn": "Shukla Ashtami"
+        },
+        {
+          "day": "2026-06-22",
+          "festivalBadgeEn": "Ashtami",
+          "tithiEn": "Shukla Ashtami"
+        },
+        {
+          "day": "2026-06-23",
+          "festivalBadgeEn": "Navami",
+          "tithiEn": "Shukla Navami"
+        },
+        {
+          "day": "2026-06-24",
+          "festivalBadgeEn": "Dashami",
+          "tithiEn": "Shukla Dashami"
+        },
+        {
+          "day": "2026-06-25",
+          "festivalBadgeEn": "Ekadashi",
+          "tithiEn": "Shukla Ekadashi"
+        },
+        {
+          "day": "2026-06-26",
+          "festivalBadgeEn": "Dwadashi",
+          "tithiEn": "Shukla Dwadashi"
+        },
+        {
+          "day": "2026-06-27",
+          "festivalBadgeEn": "Trayodashi",
+          "tithiEn": "Shukla Trayodashi"
+        },
+        {
+          "day": "2026-06-28",
+          "festivalBadgeEn": "Chaturdashi",
+          "tithiEn": "Shukla Chaturdashi"
+        },
+        {
+          "day": "2026-06-29",
+          "festivalBadgeEn": "Purnima",
+          "tithiEn": "Shukla Purnima"
+        },
+        {
+          "day": "2026-06-30",
+          "festivalBadgeEn": "Pratipada",
+          "tithiEn": "Krishna Pratipada"
+        },
+        {
+          "day": "2026-07-01",
+          "festivalBadgeEn": "Dwitiya",
+          "tithiEn": "Krishna Dwitiya"
+        },
+        {
+          "day": "2026-07-02",
+          "festivalBadgeEn": "Tritiya",
+          "tithiEn": "Krishna Tritiya"
+        },
+        {
+          "day": "2026-07-03",
+          "festivalBadgeEn": "Chaturthi",
+          "tithiEn": "Krishna Chaturthi"
+        },
+        {
+          "day": "2026-07-04",
+          "festivalBadgeEn": "Panchami",
+          "tithiEn": "Krishna Panchami"
+        },
+        {
+          "day": "2026-07-05",
+          "festivalBadgeEn": "Shashthi",
+          "tithiEn": "Krishna Shashthi"
+        },
+        {
+          "day": "2026-07-06",
+          "festivalBadgeEn": "Saptami",
+          "tithiEn": "Krishna Saptami"
+        },
+        {
+          "day": "2026-07-07",
+          "festivalBadgeEn": "Ashtami",
+          "tithiEn": "Krishna Ashtami"
+        },
+        {
+          "day": "2026-07-08",
+          "festivalBadgeEn": "Navami",
+          "tithiEn": "Krishna Navami"
+        },
+        {
+          "day": "2026-07-09",
+          "festivalBadgeEn": "Dashami",
+          "tithiEn": "Krishna Dashami"
+        },
+        {
+          "day": "2026-07-10",
+          "festivalBadgeEn": "Ekadashi",
+          "tithiEn": "Krishna Ekadashi"
+        },
+        {
+          "day": "2026-07-11",
+          "festivalBadgeEn": "Dwadashi",
+          "tithiEn": "Krishna Dwadashi"
+        },
+        {
+          "day": "2026-07-12",
+          "festivalBadgeEn": "Trayodashi",
+          "tithiEn": "Krishna Trayodashi"
+        },
+        {
+          "day": "2026-07-13",
+          "festivalBadgeEn": "Shivaratri",
+          "tithiEn": "Krishna Chaturdashi"
+        },
+        {
+          "day": "2026-07-14",
+          "festivalBadgeEn": "Pratipada",
+          "tithiEn": "Shukla Pratipada"
+        },
+        {
+          "day": "2026-07-15",
+          "festivalBadgeEn": "Dwitiya",
+          "tithiEn": "Shukla Dwitiya"
+        },
+        {
+          "day": "2026-07-16",
+          "festivalBadgeEn": "Sankranti",
+          "tithiEn": "Shukla Tritiya"
+        }
+      ],
+      "month": 3,
+      "placeId": "etna-oh",
+      "year": 2083
+    }
+  },
+  "offsets": [
+    {
+      "date": "2026-03-08",
+      "minutes": -300,
+      "placeId": "etna-oh",
+      "time": "01:30"
+    },
+    {
+      "date": "2026-03-08",
+      "minutes": -240,
+      "placeId": "etna-oh",
+      "time": "03:30"
+    },
+    {
+      "date": "2026-11-01",
+      "minutes": -240,
+      "placeId": "etna-oh",
+      "time": "01:30"
+    },
+    {
+      "date": "2006-03-20",
+      "minutes": -300,
+      "placeId": "etna-oh",
+      "time": "12:00"
+    },
+    {
+      "date": "2007-03-20",
+      "minutes": -240,
+      "placeId": "etna-oh",
+      "time": "12:00"
+    },
+    {
+      "date": "1994-04-14",
+      "minutes": 345,
+      "placeId": "np-bagmati",
+      "time": "06:30"
+    }
+  ],
+  "panchang": [
+    {
+      "bs": {
+        "day": 1,
+        "month": 3,
+        "year": 2083
+      },
+      "day": "2026-06-15",
+      "eclipses": [],
+      "festivalBadgeEn": "Pratipada",
+      "festivalsEn": [],
+      "grahas": [
+        {
+          "degree": 0.11,
+          "id": "surya",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 4.37,
+          "id": "chandra",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 26.12,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 24.6,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 2.67,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 8.06,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.1,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.18,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.18,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Kimstughna",
+      "label": "normal",
+      "nakshatraEn": "Mrigashira",
+      "nakshatraEndsGhadi": "9 ghadi 2 pala",
+      "pakshaEn": "Shukla",
+      "panchak": false,
+      "placeId": "etna-oh",
+      "sankrantiEn": "",
+      "sunrise": "15/06/2026, 06:01",
+      "sunset": "15/06/2026, 21:01",
+      "timeZone": "America/New_York",
+      "tithiEn": "Shukla Pratipada",
+      "tithiEndsGhadi": "32 ghadi 28 pala",
+      "yogaEn": "Ganda"
+    },
+    {
+      "bs": {
+        "day": 1,
+        "month": 3,
+        "year": 2083
+      },
+      "day": "2026-06-15",
+      "eclipses": [],
+      "festivalBadgeEn": "Aunsi",
+      "festivalsEn": [
+        "Amavasya",
+        "Mithun Sankranti"
+      ],
+      "grahas": [
+        {
+          "degree": 29.68,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 27.59,
+          "id": "chandra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 25.8,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 24.15,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 2.58,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 7.55,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.07,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.2,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.2,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Naga",
+      "label": "normal",
+      "nakshatraEn": "Mrigashira",
+      "nakshatraEndsGhadi": "35 ghadi 35 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "np-bagmati",
+      "sankrantiEn": "Mithun Sankranti · 15/06/2026, 13:08",
+      "sunrise": "15/06/2026, 05:09",
+      "sunset": "15/06/2026, 19:01",
+      "timeZone": "Asia/Kathmandu",
+      "tithiEn": "Krishna Amavasya",
+      "tithiEndsGhadi": "8 ghadi 43 pala",
+      "yogaEn": "Shula"
+    },
+    {
+      "bs": {
+        "day": 1,
+        "month": 3,
+        "year": 2083
+      },
+      "day": "2026-06-15",
+      "eclipses": [],
+      "festivalBadgeEn": "Aunsi",
+      "festivalsEn": [
+        "Amavasya",
+        "Mithun Sankranti"
+      ],
+      "grahas": [
+        {
+          "degree": 29.59,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 26.04,
+          "id": "chandra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 25.72,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 24.05,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 2.56,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 7.43,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.07,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.21,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.21,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Naga",
+      "label": "normal",
+      "nakshatraEn": "Mrigashira",
+      "nakshatraEndsGhadi": "41 ghadi 40 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "au-nsw",
+      "sankrantiEn": "Mithun Sankranti · 15/06/2026, 17:23",
+      "sunrise": "15/06/2026, 06:58",
+      "sunset": "15/06/2026, 16:52",
+      "timeZone": "Australia/Sydney",
+      "tithiEn": "Krishna Amavasya",
+      "tithiEndsGhadi": "14 ghadi 49 pala",
+      "yogaEn": "Shula"
+    },
+    {
+      "bs": {
+        "day": 29,
+        "month": 9,
+        "year": 2082
+      },
+      "day": "2026-01-13",
+      "eclipses": [],
+      "festivalBadgeEn": "Ekadashi",
+      "festivalsEn": [
+        "Shattila Ekadashi Vrata",
+        "Maghe Sankranti"
+      ],
+      "grahas": [
+        {
+          "degree": 29.12,
+          "id": "surya",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 0.5,
+          "id": "chandra",
+          "rashiEn": "Scorpio",
+          "retrograde": false
+        },
+        {
+          "degree": 28.12,
+          "id": "mangal",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 24.04,
+          "id": "budha",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 25.46,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": true
+        },
+        {
+          "degree": 0.75,
+          "id": "shukra",
+          "rashiEn": "Capricorn",
+          "retrograde": false
+        },
+        {
+          "degree": 2.79,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 17.28,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 17.28,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Bava",
+      "label": "sankranti",
+      "nakshatraEn": "Vishakha",
+      "nakshatraEndsGhadi": "14 ghadi 22 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "etna-oh",
+      "sankrantiEn": "Maghe Sankranti · 14/01/2026, 04:37",
+      "sunrise": "13/01/2026, 07:51",
+      "sunset": "13/01/2026, 17:28",
+      "timeZone": "America/New_York",
+      "tithiEn": "Krishna Ekadashi",
+      "tithiEndsGhadi": "58 ghadi 49 pala",
+      "yogaEn": "Shula"
+    },
+    {
+      "bs": {
+        "day": 29,
+        "month": 9,
+        "year": 2082
+      },
+      "day": "2026-01-13",
+      "eclipses": [],
+      "festivalBadgeEn": "Dashami",
+      "festivalsEn": [],
+      "grahas": [
+        {
+          "degree": 28.62,
+          "id": "surya",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 24.74,
+          "id": "chandra",
+          "rashiEn": "Libra",
+          "retrograde": false
+        },
+        {
+          "degree": 27.75,
+          "id": "mangal",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 23.26,
+          "id": "budha",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 25.52,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": true
+        },
+        {
+          "degree": 0.14,
+          "id": "shukra",
+          "rashiEn": "Capricorn",
+          "retrograde": false
+        },
+        {
+          "degree": 2.75,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 17.31,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 17.31,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Vishti",
+      "label": "sankranti",
+      "nakshatraEn": "Vishakha",
+      "nakshatraEndsGhadi": "43 ghadi 32 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "np-bagmati",
+      "sankrantiEn": "",
+      "sunrise": "13/01/2026, 06:56",
+      "sunset": "13/01/2026, 17:30",
+      "timeZone": "Asia/Kathmandu",
+      "tithiEn": "Krishna Dashami",
+      "tithiEndsGhadi": "21 ghadi 31 pala",
+      "yogaEn": "Shula"
+    },
+    {
+      "bs": {
+        "day": 29,
+        "month": 9,
+        "year": 2082
+      },
+      "day": "2026-01-13",
+      "eclipses": [],
+      "festivalBadgeEn": "Dashami",
+      "festivalsEn": [],
+      "grahas": [
+        {
+          "degree": 28.36,
+          "id": "surya",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 21.66,
+          "id": "chandra",
+          "rashiEn": "Libra",
+          "retrograde": false
+        },
+        {
+          "degree": 27.55,
+          "id": "mangal",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 22.85,
+          "id": "budha",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 25.56,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": true
+        },
+        {
+          "degree": 29.82,
+          "id": "shukra",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 2.73,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 17.32,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 17.32,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Vanija",
+      "label": "sankranti",
+      "nakshatraEn": "Vishakha",
+      "nakshatraEndsGhadi": "59 ghadi 7 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "au-nsw",
+      "sankrantiEn": "",
+      "sunrise": "13/01/2026, 05:57",
+      "sunset": "13/01/2026, 20:09",
+      "timeZone": "Australia/Sydney",
+      "tithiEn": "Krishna Dashami",
+      "tithiEndsGhadi": "37 ghadi 6 pala",
+      "yogaEn": "Shula"
+    },
+    {
+      "bs": {
+        "day": 28,
+        "month": 2,
+        "year": 2083
+      },
+      "day": "2026-06-11",
+      "eclipses": [],
+      "festivalBadgeEn": "Ekadashi",
+      "festivalsEn": [
+        "Apara Ekadashi Vrata"
+      ],
+      "grahas": [
+        {
+          "degree": 26.28,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 4.31,
+          "id": "chandra",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 23.2,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 20.21,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 1.86,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 3.4,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 18.83,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.39,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.39,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Balava",
+      "label": "ekadashi",
+      "nakshatraEn": "Ashwini",
+      "nakshatraEndsGhadi": "37 ghadi 22 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "etna-oh",
+      "sankrantiEn": "",
+      "sunrise": "11/06/2026, 06:01",
+      "sunset": "11/06/2026, 20:59",
+      "timeZone": "America/New_York",
+      "tithiEn": "Krishna Ekadashi",
+      "tithiEndsGhadi": "17 ghadi 41 pala",
+      "yogaEn": "Shobhana"
+    },
+    {
+      "bs": {
+        "day": 28,
+        "month": 2,
+        "year": 2083
+      },
+      "day": "2026-06-11",
+      "eclipses": [],
+      "festivalBadgeEn": "Ekadashi",
+      "festivalsEn": [
+        "Apara Ekadashi Vrata"
+      ],
+      "grahas": [
+        {
+          "degree": 25.86,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 28.01,
+          "id": "chandra",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 22.88,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 19.67,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 1.78,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 2.89,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 18.8,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.42,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.42,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Bava",
+      "label": "ekadashi",
+      "nakshatraEn": "Revati",
+      "nakshatraEndsGhadi": "8 ghadi 25 pala",
+      "pakshaEn": "Krishna",
+      "panchak": true,
+      "placeId": "np-bagmati",
+      "sankrantiEn": "",
+      "sunrise": "11/06/2026, 05:09",
+      "sunset": "11/06/2026, 18:59",
+      "timeZone": "Asia/Kathmandu",
+      "tithiEn": "Krishna Ekadashi",
+      "tithiEndsGhadi": "44 ghadi 15 pala",
+      "yogaEn": "Shobhana"
+    },
+    {
+      "bs": {
+        "day": 28,
+        "month": 2,
+        "year": 2083
+      },
+      "day": "2026-06-11",
+      "eclipses": [],
+      "festivalBadgeEn": "Ekadashi",
+      "festivalsEn": [
+        "Apara Ekadashi Vrata"
+      ],
+      "grahas": [
+        {
+          "degree": 25.76,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 26.56,
+          "id": "chandra",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 22.8,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 19.54,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 1.76,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 2.77,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 18.79,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.42,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.42,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Bava",
+      "label": "ekadashi",
+      "nakshatraEn": "Revati",
+      "nakshatraEndsGhadi": "14 ghadi 34 pala",
+      "pakshaEn": "Krishna",
+      "panchak": true,
+      "placeId": "au-nsw",
+      "sankrantiEn": "",
+      "sunrise": "11/06/2026, 06:56",
+      "sunset": "11/06/2026, 16:52",
+      "timeZone": "Australia/Sydney",
+      "tithiEn": "Krishna Ekadashi",
+      "tithiEndsGhadi": "50 ghadi 25 pala",
+      "yogaEn": "Saubhagya"
+    },
+    {
+      "bs": {
+        "day": 15,
+        "month": 3,
+        "year": 2083
+      },
+      "day": "2026-06-29",
+      "eclipses": [],
+      "festivalBadgeEn": "Purnima",
+      "festivalsEn": [
+        "Purnima"
+      ],
+      "grahas": [
+        {
+          "degree": 13.47,
+          "id": "surya",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 7.15,
+          "id": "chandra",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 6.2,
+          "id": "mangal",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 2.02,
+          "id": "budha",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 5.59,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 24.17,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.88,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 8.44,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 8.44,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Vishti",
+      "label": "purnima",
+      "nakshatraEn": "Mula",
+      "nakshatraEndsGhadi": "31 ghadi 11 pala",
+      "pakshaEn": "Shukla",
+      "panchak": false,
+      "placeId": "etna-oh",
+      "sankrantiEn": "",
+      "sunrise": "29/06/2026, 06:05",
+      "sunset": "29/06/2026, 21:03",
+      "timeZone": "America/New_York",
+      "tithiEn": "Shukla Purnima",
+      "tithiEndsGhadi": "34 ghadi 38 pala",
+      "yogaEn": "Brahma"
+    },
+    {
+      "bs": {
+        "day": 15,
+        "month": 3,
+        "year": 2083
+      },
+      "day": "2026-06-29",
+      "eclipses": [],
+      "festivalBadgeEn": "Purnima",
+      "festivalsEn": [
+        "Purnima"
+      ],
+      "grahas": [
+        {
+          "degree": 13.05,
+          "id": "surya",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 1.89,
+          "id": "chandra",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 5.89,
+          "id": "mangal",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 2.01,
+          "id": "budha",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 5.5,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 23.67,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.86,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 8.46,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 8.46,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Vishti",
+      "label": "purnima",
+      "nakshatraEn": "Mula",
+      "nakshatraEndsGhadi": "57 ghadi 45 pala",
+      "pakshaEn": "Shukla",
+      "panchak": false,
+      "placeId": "np-bagmati",
+      "sankrantiEn": "",
+      "sunrise": "29/06/2026, 05:12",
+      "sunset": "29/06/2026, 19:03",
+      "timeZone": "Asia/Kathmandu",
+      "tithiEn": "Shukla Purnima",
+      "tithiEndsGhadi": "61 ghadi 12 pala",
+      "yogaEn": "Shukla"
+    },
+    {
+      "bs": {
+        "day": 15,
+        "month": 3,
+        "year": 2083
+      },
+      "day": "2026-06-29",
+      "eclipses": [],
+      "festivalBadgeEn": "Chaturdashi",
+      "festivalsEn": [],
+      "grahas": [
+        {
+          "degree": 12.95,
+          "id": "surya",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 0.68,
+          "id": "chandra",
+          "rashiEn": "Sagittarius",
+          "retrograde": false
+        },
+        {
+          "degree": 5.82,
+          "id": "mangal",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 2,
+          "id": "budha",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 5.48,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 23.55,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.86,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 8.47,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 8.47,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Vanija",
+      "label": "purnima",
+      "nakshatraEn": "Mula",
+      "nakshatraEndsGhadi": "63 ghadi 52 pala",
+      "pakshaEn": "Shukla",
+      "panchak": false,
+      "placeId": "au-nsw",
+      "sankrantiEn": "",
+      "sunrise": "29/06/2026, 07:01",
+      "sunset": "29/06/2026, 16:56",
+      "timeZone": "Australia/Sydney",
+      "tithiEn": "Shukla Chaturdashi",
+      "tithiEndsGhadi": "1 ghadi 29 pala",
+      "yogaEn": "Shukla"
+    },
+    {
+      "bs": {
+        "day": 31,
+        "month": 2,
+        "year": 2083
+      },
+      "day": "2026-06-14",
+      "eclipses": [],
+      "festivalBadgeEn": "Aunsi",
+      "festivalsEn": [
+        "Amavasya",
+        "Mithun Sankranti"
+      ],
+      "grahas": [
+        {
+          "degree": 29.15,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 19.06,
+          "id": "chandra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 25.39,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 23.58,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 2.47,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 6.9,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.04,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.23,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.23,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Chatushpada",
+      "label": "amavasya",
+      "nakshatraEn": "Rohini",
+      "nakshatraEndsGhadi": "16 ghadi 45 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "etna-oh",
+      "sankrantiEn": "Mithun Sankranti · 15/06/2026, 03:23",
+      "sunrise": "14/06/2026, 06:01",
+      "sunset": "14/06/2026, 21:00",
+      "timeZone": "America/New_York",
+      "tithiEn": "Krishna Amavasya",
+      "tithiEndsGhadi": "42 ghadi 10 pala",
+      "yogaEn": "Shula"
+    },
+    {
+      "bs": {
+        "day": 31,
+        "month": 2,
+        "year": 2083
+      },
+      "day": "2026-06-14",
+      "eclipses": [],
+      "festivalBadgeEn": "Shivaratri",
+      "festivalsEn": [
+        "Masik Shivaratri"
+      ],
+      "grahas": [
+        {
+          "degree": 28.73,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 12.3,
+          "id": "chandra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 25.07,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 23.11,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 2.38,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 6.38,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.01,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.26,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.26,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Shakuni",
+      "label": "amavasya",
+      "nakshatraEn": "Rohini",
+      "nakshatraEndsGhadi": "43 ghadi 19 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "np-bagmati",
+      "sankrantiEn": "",
+      "sunrise": "14/06/2026, 05:09",
+      "sunset": "14/06/2026, 19:00",
+      "timeZone": "Asia/Kathmandu",
+      "tithiEn": "Krishna Chaturdashi",
+      "tithiEndsGhadi": "18 ghadi 34 pala",
+      "yogaEn": "Dhriti"
+    },
+    {
+      "bs": {
+        "day": 31,
+        "month": 2,
+        "year": 2083
+      },
+      "day": "2026-06-14",
+      "eclipses": [],
+      "festivalBadgeEn": "Shivaratri",
+      "festivalsEn": [
+        "Masik Shivaratri"
+      ],
+      "grahas": [
+        {
+          "degree": 28.63,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 10.75,
+          "id": "chandra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 25,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 23,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 2.36,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 6.27,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.26,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.26,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Shakuni",
+      "label": "amavasya",
+      "nakshatraEn": "Rohini",
+      "nakshatraEndsGhadi": "49 ghadi 25 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "au-nsw",
+      "sankrantiEn": "",
+      "sunrise": "14/06/2026, 06:57",
+      "sunset": "14/06/2026, 16:52",
+      "timeZone": "Australia/Sydney",
+      "tithiEn": "Krishna Chaturdashi",
+      "tithiEndsGhadi": "24 ghadi 40 pala",
+      "yogaEn": "Dhriti"
+    },
+    {
+      "bs": {
+        "day": 27,
+        "month": 1,
+        "year": 2083
+      },
+      "day": "2026-05-10",
+      "eclipses": [],
+      "festivalBadgeEn": "Navami",
+      "festivalsEn": [],
+      "grahas": [
+        {
+          "degree": 25.55,
+          "id": "surya",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 1.91,
+          "id": "chandra",
+          "rashiEn": "Aquarius",
+          "retrograde": false
+        },
+        {
+          "degree": 29.34,
+          "id": "mangal",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 20.6,
+          "id": "budha",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 26.09,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 25.44,
+          "id": "shukra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 15.95,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 11.09,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 11.09,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Taitila",
+      "label": "panchak",
+      "nakshatraEn": "Dhanishta",
+      "nakshatraEndsGhadi": "22 ghadi 28 pala",
+      "pakshaEn": "Krishna",
+      "panchak": true,
+      "placeId": "etna-oh",
+      "sankrantiEn": "",
+      "sunrise": "10/05/2026, 06:20",
+      "sunset": "10/05/2026, 20:34",
+      "timeZone": "America/New_York",
+      "tithiEn": "Krishna Navami",
+      "tithiEndsGhadi": "58 ghadi 55 pala",
+      "yogaEn": "Brahma"
+    },
+    {
+      "bs": {
+        "day": 27,
+        "month": 1,
+        "year": 2083
+      },
+      "day": "2026-05-10",
+      "eclipses": [],
+      "festivalBadgeEn": "Ashtami",
+      "festivalsEn": [
+        "Krishna Ashtami"
+      ],
+      "grahas": [
+        {
+          "degree": 25.12,
+          "id": "surya",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 26.27,
+          "id": "chandra",
+          "rashiEn": "Capricorn",
+          "retrograde": false
+        },
+        {
+          "degree": 29,
+          "id": "mangal",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 19.65,
+          "id": "budha",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 26.02,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 24.9,
+          "id": "shukra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 15.9,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 11.11,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 11.11,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Kaulava",
+      "label": "panchak",
+      "nakshatraEn": "Dhanishta",
+      "nakshatraEndsGhadi": "49 ghadi 23 pala",
+      "pakshaEn": "Krishna",
+      "panchak": true,
+      "placeId": "np-bagmati",
+      "sankrantiEn": "",
+      "sunrise": "10/05/2026, 05:19",
+      "sunset": "10/05/2026, 18:43",
+      "timeZone": "Asia/Kathmandu",
+      "tithiEn": "Krishna Ashtami",
+      "tithiEndsGhadi": "25 ghadi 5 pala",
+      "yogaEn": "Brahma"
+    },
+    {
+      "bs": {
+        "day": 27,
+        "month": 1,
+        "year": 2083
+      },
+      "day": "2026-05-10",
+      "eclipses": [],
+      "festivalBadgeEn": "Ashtami",
+      "festivalsEn": [
+        "Krishna Ashtami"
+      ],
+      "grahas": [
+        {
+          "degree": 25,
+          "id": "surya",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 24.73,
+          "id": "chandra",
+          "rashiEn": "Capricorn",
+          "retrograde": false
+        },
+        {
+          "degree": 28.91,
+          "id": "mangal",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 19.39,
+          "id": "budha",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 26,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 24.75,
+          "id": "shukra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 15.89,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 11.12,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 11.12,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Balava",
+      "label": "panchak",
+      "nakshatraEn": "Dhanishta",
+      "nakshatraEndsGhadi": "56 ghadi 49 pala",
+      "pakshaEn": "Krishna",
+      "panchak": true,
+      "placeId": "au-nsw",
+      "sankrantiEn": "",
+      "sunrise": "10/05/2026, 06:36",
+      "sunset": "10/05/2026, 17:06",
+      "timeZone": "Australia/Sydney",
+      "tithiEn": "Krishna Ashtami",
+      "tithiEndsGhadi": "32 ghadi 31 pala",
+      "yogaEn": "Shukla"
+    },
+    {
+      "bs": {
+        "day": 19,
+        "month": 11,
+        "year": 2082
+      },
+      "day": "2026-03-03",
+      "eclipses": [
+        {
+          "body": "lunar",
+          "kind": "total",
+          "peakDay": "2026-03-03"
+        }
+      ],
+      "festivalBadgeEn": "Pratipada",
+      "festivalsEn": [],
+      "grahas": [
+        {
+          "degree": 18.69,
+          "id": "surya",
+          "rashiEn": "Aquarius",
+          "retrograde": false
+        },
+        {
+          "degree": 18.89,
+          "id": "chandra",
+          "rashiEn": "Leo",
+          "retrograde": false
+        },
+        {
+          "degree": 6.49,
+          "id": "mangal",
+          "rashiEn": "Aquarius",
+          "retrograde": false
+        },
+        {
+          "degree": 26.25,
+          "id": "budha",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 20.96,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": true
+        },
+        {
+          "degree": 2.11,
+          "id": "shukra",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 7.8,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 14.69,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 14.69,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Balava",
+      "label": "eclipse",
+      "nakshatraEn": "Purva Phalguni",
+      "nakshatraEndsGhadi": "35 ghadi 19 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "etna-oh",
+      "sankrantiEn": "",
+      "sunrise": "03/03/2026, 07:01",
+      "sunset": "03/03/2026, 18:25",
+      "timeZone": "America/New_York",
+      "tithiEn": "Krishna Pratipada",
+      "tithiEndsGhadi": "58 ghadi 15 pala",
+      "yogaEn": "Dhriti"
+    },
+    {
+      "bs": {
+        "day": 19,
+        "month": 11,
+        "year": 2082
+      },
+      "day": "2026-03-03",
+      "eclipses": [
+        {
+          "body": "lunar",
+          "kind": "total",
+          "peakDay": "2026-03-03"
+        }
+      ],
+      "festivalBadgeEn": "Purnima",
+      "festivalsEn": [
+        "Purnima",
+        "Holi"
+      ],
+      "grahas": [
+        {
+          "degree": 18.22,
+          "id": "surya",
+          "rashiEn": "Aquarius",
+          "retrograde": false
+        },
+        {
+          "degree": 12.6,
+          "id": "chandra",
+          "rashiEn": "Leo",
+          "retrograde": false
+        },
+        {
+          "degree": 6.12,
+          "id": "mangal",
+          "rashiEn": "Aquarius",
+          "retrograde": false
+        },
+        {
+          "degree": 26.6,
+          "id": "budha",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 20.97,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": true
+        },
+        {
+          "degree": 1.52,
+          "id": "shukra",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 7.74,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 14.71,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 14.71,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Bava",
+      "label": "eclipse",
+      "nakshatraEn": "Magha",
+      "nakshatraEndsGhadi": "3 ghadi 17 pala",
+      "pakshaEn": "Shukla",
+      "panchak": false,
+      "placeId": "np-bagmati",
+      "sankrantiEn": "",
+      "sunrise": "03/03/2026, 06:27",
+      "sunset": "03/03/2026, 18:06",
+      "timeZone": "Asia/Kathmandu",
+      "tithiEn": "Shukla Purnima",
+      "tithiEndsGhadi": "27 ghadi 18 pala",
+      "yogaEn": "Sukarma"
+    },
+    {
+      "bs": {
+        "day": 19,
+        "month": 11,
+        "year": 2082
+      },
+      "day": "2026-03-03",
+      "eclipses": [
+        {
+          "body": "lunar",
+          "kind": "total",
+          "peakDay": "2026-03-03"
+        }
+      ],
+      "festivalBadgeEn": "Purnima",
+      "festivalsEn": [
+        "Purnima",
+        "Holi"
+      ],
+      "grahas": [
+        {
+          "degree": 18.01,
+          "id": "surya",
+          "rashiEn": "Aquarius",
+          "retrograde": false
+        },
+        {
+          "degree": 9.81,
+          "id": "chandra",
+          "rashiEn": "Leo",
+          "retrograde": false
+        },
+        {
+          "degree": 5.96,
+          "id": "mangal",
+          "rashiEn": "Aquarius",
+          "retrograde": false
+        },
+        {
+          "degree": 26.74,
+          "id": "budha",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 20.98,
+          "id": "guru",
+          "rashiEn": "Gemini",
+          "retrograde": true
+        },
+        {
+          "degree": 1.26,
+          "id": "shukra",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 7.72,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 14.72,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 14.72,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Vishti",
+      "label": "eclipse",
+      "nakshatraEn": "Magha",
+      "nakshatraEndsGhadi": "15 ghadi 43 pala",
+      "pakshaEn": "Shukla",
+      "panchak": false,
+      "placeId": "au-nsw",
+      "sankrantiEn": "",
+      "sunrise": "03/03/2026, 06:44",
+      "sunset": "03/03/2026, 19:29",
+      "timeZone": "Australia/Sydney",
+      "tithiEn": "Shukla Purnima",
+      "tithiEndsGhadi": "39 ghadi 43 pala",
+      "yogaEn": "Sukarma"
+    }
+  ],
+  "places": [
+    {
+      "id": "etna-oh",
+      "latitude": 39.966687,
+      "longitude": -82.734094,
+      "timeZone": "America/New_York"
+    },
+    {
+      "id": "np-bagmati",
+      "latitude": 27.4287,
+      "longitude": 85.0322,
+      "timeZone": "Asia/Kathmandu"
+    },
+    {
+      "id": "au-nsw",
+      "latitude": -33.8688,
+      "longitude": 151.2093,
+      "timeZone": "Australia/Sydney"
+    }
+  ],
+  "rashifal": {
+    "day": "2026-06-15",
+    "entries": [
+      {
+        "luckyColor": "red",
+        "luckyNumber": 5,
+        "namakshar": "Chu, Che, Cho, La, Li, Lu, Le, Lo, A",
+        "rashi": "mesh"
+      },
+      {
+        "luckyColor": "white",
+        "luckyNumber": 6,
+        "namakshar": "I, U, E, O, Va, Vi, Vu, Ve, Vo",
+        "rashi": "vrishabh"
+      },
+      {
+        "luckyColor": "green",
+        "luckyNumber": 7,
+        "namakshar": "Ka, Ki, Ku, Gha, Ng, Chha, Ke, Ko, Ha",
+        "rashi": "mithun"
+      },
+      {
+        "luckyColor": "silver",
+        "luckyNumber": 8,
+        "namakshar": "Hi, Hu, He, Ho, Da, Di, Du, De, Do",
+        "rashi": "kark"
+      },
+      {
+        "luckyColor": "saffron",
+        "luckyNumber": 9,
+        "namakshar": "Ma, Mi, Mu, Me, Mo, Ta, Ti, Tu, Te",
+        "rashi": "singh"
+      },
+      {
+        "luckyColor": "cream",
+        "luckyNumber": 1,
+        "namakshar": "To, Pa, Pi, Pu, Sha, Na, Tha, Pe, Po",
+        "rashi": "kanya"
+      },
+      {
+        "luckyColor": "pink",
+        "luckyNumber": 2,
+        "namakshar": "Ra, Ri, Ru, Re, Ro, Ta, Ti, Tu, Te",
+        "rashi": "tula"
+      },
+      {
+        "luckyColor": "maroon",
+        "luckyNumber": 3,
+        "namakshar": "To, Na, Ni, Nu, Ne, No, Ya, Yi, Yu",
+        "rashi": "vrishchik"
+      },
+      {
+        "luckyColor": "yellow",
+        "luckyNumber": 4,
+        "namakshar": "Ye, Yo, Bha, Bhi, Bhu, Dha, Pha, Dha, Bhe",
+        "rashi": "dhanu"
+      },
+      {
+        "luckyColor": "blue",
+        "luckyNumber": 5,
+        "namakshar": "Bho, Ja, Ji, Khi, Khu, Khe, Kho, Ga, Gi",
+        "rashi": "makar"
+      },
+      {
+        "luckyColor": "grey",
+        "luckyNumber": 6,
+        "namakshar": "Gu, Ge, Go, Sa, Si, Su, Se, So, Da",
+        "rashi": "kumbh"
+      },
+      {
+        "luckyColor": "gold",
+        "luckyNumber": 7,
+        "namakshar": "Di, Du, Tha, Jha, Tra, De, Do, Cha, Chi",
+        "rashi": "meen"
+      }
+    ],
+    "placeId": "etna-oh",
+    "sources": [
+      "generated",
+      "edited",
+      "written"
+    ]
+  },
+  "rounding": {
+    "ayanamsa": 4,
+    "dashaBalanceYears": 4,
+    "grahaDegree": 4,
+    "lagnaDegree": 4,
+    "panchangDegree": 2
+  },
+  "sameDate": {
+    "day": "2026-06-15",
+    "etna": {
+      "bs": {
+        "day": 1,
+        "month": 3,
+        "year": 2083
+      },
+      "day": "2026-06-15",
+      "eclipses": [],
+      "festivalBadgeEn": "Pratipada",
+      "festivalsEn": [],
+      "grahas": [
+        {
+          "degree": 0.11,
+          "id": "surya",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 4.37,
+          "id": "chandra",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 26.12,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 24.6,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 2.67,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 8.06,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.1,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.18,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.18,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Kimstughna",
+      "nakshatraEn": "Mrigashira",
+      "nakshatraEndsGhadi": "9 ghadi 2 pala",
+      "pakshaEn": "Shukla",
+      "panchak": false,
+      "placeId": "etna-oh",
+      "sankrantiEn": "",
+      "sunrise": "15/06/2026, 06:01",
+      "sunset": "15/06/2026, 21:01",
+      "timeZone": "America/New_York",
+      "tithiEn": "Shukla Pratipada",
+      "tithiEndsGhadi": "32 ghadi 28 pala",
+      "yogaEn": "Ganda"
+    },
+    "kathmandu": {
+      "bs": {
+        "day": 1,
+        "month": 3,
+        "year": 2083
+      },
+      "day": "2026-06-15",
+      "eclipses": [],
+      "festivalBadgeEn": "Aunsi",
+      "festivalsEn": [
+        "Amavasya",
+        "Mithun Sankranti"
+      ],
+      "grahas": [
+        {
+          "degree": 29.68,
+          "id": "surya",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 27.59,
+          "id": "chandra",
+          "rashiEn": "Taurus",
+          "retrograde": false
+        },
+        {
+          "degree": 25.8,
+          "id": "mangal",
+          "rashiEn": "Aries",
+          "retrograde": false
+        },
+        {
+          "degree": 24.15,
+          "id": "budha",
+          "rashiEn": "Gemini",
+          "retrograde": false
+        },
+        {
+          "degree": 2.58,
+          "id": "guru",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 7.55,
+          "id": "shukra",
+          "rashiEn": "Cancer",
+          "retrograde": false
+        },
+        {
+          "degree": 19.07,
+          "id": "shani",
+          "rashiEn": "Pisces",
+          "retrograde": false
+        },
+        {
+          "degree": 9.2,
+          "id": "rahu",
+          "rashiEn": "Aquarius",
+          "retrograde": true
+        },
+        {
+          "degree": 9.2,
+          "id": "ketu",
+          "rashiEn": "Leo",
+          "retrograde": true
+        }
+      ],
+      "karanaEn": "Naga",
+      "nakshatraEn": "Mrigashira",
+      "nakshatraEndsGhadi": "35 ghadi 35 pala",
+      "pakshaEn": "Krishna",
+      "panchak": false,
+      "placeId": "np-bagmati",
+      "sankrantiEn": "Mithun Sankranti · 15/06/2026, 13:08",
+      "sunrise": "15/06/2026, 05:09",
+      "sunset": "15/06/2026, 19:01",
+      "timeZone": "Asia/Kathmandu",
+      "tithiEn": "Krishna Amavasya",
+      "tithiEndsGhadi": "8 ghadi 43 pala",
+      "yogaEn": "Shula"
+    }
+  },
+  "unusedSydney": "au-nsw",
+  "version": 1
+}
