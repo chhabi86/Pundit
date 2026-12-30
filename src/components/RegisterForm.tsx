@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CheckboxGroup } from "@/components/CheckboxGroup";
 import { RITUAL_OPTIONS, SERVICE_OPTIONS, labelFor } from "@/lib/directory-options";
 import { countriesInOrder, PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -91,6 +92,9 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
   }
 
   const practitioner = kind !== "temple";
+  const selectAllLabel = tx("Select all", "सबै छान्नुहोस्", "सभी चुनें");
+  const ritualOptions = RITUAL_OPTIONS.map(([key]) => ({ key, label: labelFor(RITUAL_OPTIONS, key, lang) }));
+  const serviceOptions = SERVICE_OPTIONS.map(([key]) => ({ key, label: labelFor(SERVICE_OPTIONS, key, lang) }));
 
   return (
     <form className="card grid gap-4 p-6" onSubmit={onSubmit}>
@@ -166,46 +170,34 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
         </fieldset>
       ) : null}
       {practitioner || kind === "temple" ? (
-        <fieldset className="grid gap-2">
-          <legend className="font-semibold">{kind === "jyotish" ? tx("Services", "सेवा", "सेवाएँ") : tx("Rituals and pujas", "कर्मकाण्ड / पूजा", "कर्म / पूजा")}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {(kind === "jyotish" ? SERVICE_OPTIONS : RITUAL_OPTIONS).map(([key]) => (
-              <label key={key} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name={kind === "jyotish" ? "services" : "rituals"} value={key} />
-                {labelFor(kind === "jyotish" ? SERVICE_OPTIONS : RITUAL_OPTIONS, key, lang)}
-              </label>
-            ))}
-          </div>
-          <input name={kind === "jyotish" ? "services_other" : "rituals_other"} maxLength={160} placeholder={tx("Other", "अन्य", "अन्य")} />
-        </fieldset>
+        <CheckboxGroup
+          legend={kind === "jyotish" ? tx("Services", "सेवा", "सेवाएँ") : tx("Rituals and pujas", "कर्मकाण्ड / पूजा", "कर्म / पूजा")}
+          name={kind === "jyotish" ? "services" : "rituals"}
+          options={kind === "jyotish" ? serviceOptions : ritualOptions}
+          otherName={kind === "jyotish" ? "services_other" : "rituals_other"}
+          otherPlaceholder={tx("Other", "अन्य", "अन्य")}
+          selectAllLabel={selectAllLabel}
+        />
       ) : null}
       {kind === "pandit" ? (
-        <fieldset className="grid gap-2">
-          <legend className="font-semibold">{tx("Jyotish services, if also a Jyotish", "ज्योतिष सेवा (यदि ज्योतिषी पनि हो)", "ज्योतिष सेवाएँ, यदि ज्योतिष भी हैं")}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {SERVICE_OPTIONS.map(([key]) => (
-              <label key={key} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="services" value={key} />
-                {labelFor(SERVICE_OPTIONS, key, lang)}
-              </label>
-            ))}
-          </div>
-          <input name="services_other" maxLength={160} placeholder={tx("Other service", "अन्य सेवा", "अन्य सेवा")} />
-        </fieldset>
+        <CheckboxGroup
+          legend={tx("Jyotish services, if also a Jyotish", "ज्योतिष सेवा (यदि ज्योतिषी पनि हो)", "ज्योतिष सेवाएँ, यदि ज्योतिष भी हैं")}
+          name="services"
+          options={serviceOptions}
+          otherName="services_other"
+          otherPlaceholder={tx("Other service", "अन्य सेवा", "अन्य सेवा")}
+          selectAllLabel={selectAllLabel}
+        />
       ) : null}
       {kind === "jyotish" ? (
-        <fieldset className="grid gap-2">
-          <legend className="font-semibold">{tx("Rituals, if also a pandit", "कर्मकाण्ड (यदि पण्डित पनि हो)", "कर्म, यदि पंडित भी हैं")}</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {RITUAL_OPTIONS.map(([key]) => (
-              <label key={key} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="rituals" value={key} />
-                {labelFor(RITUAL_OPTIONS, key, lang)}
-              </label>
-            ))}
-          </div>
-          <input name="rituals_other" maxLength={160} placeholder={tx("Other ritual", "अन्य कर्मकाण्ड", "अन्य कर्म")} />
-        </fieldset>
+        <CheckboxGroup
+          legend={tx("Rituals, if also a pandit", "कर्मकाण्ड (यदि पण्डित पनि हो)", "कर्म, यदि पंडित भी हैं")}
+          name="rituals"
+          options={ritualOptions}
+          otherName="rituals_other"
+          otherPlaceholder={tx("Other ritual", "अन्य कर्मकाण्ड", "अन्य कर्म")}
+          selectAllLabel={selectAllLabel}
+        />
       ) : null}
       <div className="grid gap-4 md:grid-cols-2">
         <div className="field">
