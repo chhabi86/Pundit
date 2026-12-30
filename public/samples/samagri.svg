@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Puja samagri">
+  <rect width="640" height="420" fill="#f6efe4"/>
+  <ellipse cx="320" cy="330" rx="170" ry="28" fill="#e7d3b4"/>
+  <path d="M190 300c10-90 70-150 130-150s120 60 130 150z" fill="#9b1c31"/>
+  <path d="M220 300c8-70 52-118 100-118s92 48 100 118z" fill="#c2410c"/>
+  <circle cx="320" cy="168" r="28" fill="#f0b429"/>
+  <rect x="292" y="196" width="56" height="18" rx="8" fill="#f6efe4"/>
+  <circle cx="250" cy="250" r="16" fill="#f0b429"/>
+  <circle cx="390" cy="250" r="16" fill="#f0b429"/>
+  <circle cx="320" cy="268" r="18" fill="#fff7e8"/>
+</svg>

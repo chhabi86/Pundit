@@ -1,6 +1,7 @@
 import { ProviderDashboard } from "@/components/ProviderDashboard";
 import { ProviderSignIn } from "@/components/ProviderSignIn";
 import { sql } from "@/lib/db";
+import { labelFor, RITUAL_OPTIONS, SERVICE_OPTIONS } from "@/lib/directory-options";
 import { getLang } from "@/lib/lang";
 import { getProviderSession } from "@/lib/provider";
 import type { DocTemplate } from "@/lib/provider-docs";
@@ -15,7 +16,18 @@ export default async function ProviderPage() {
       </section>
     );
   }
-  const listing = session.listing as typeof session.listing & { brings_samagri?: boolean; samagri_price?: string; samagri_currency?: string };
+  const listing = session.listing as typeof session.listing & { brings_samagri?: boolean; samagri_price?: string; samagri_currency?: string; samagri_note?: string };
+  const ritualItems = [
+    ...listing.rituals.split(",").filter(Boolean).map((key) => ({ item_kind: "ritual", item_key: key, label: labelFor(RITUAL_OPTIONS, key, lang) })),
+    ...(listing.rituals_other ? [{ item_kind: "ritual", item_key: "other", label: listing.rituals_other }] : []),
+    ...listing.services.split(",").filter(Boolean).map((key) => ({ item_kind: "service", item_key: key, label: labelFor(SERVICE_OPTIONS, key, lang) })),
+    ...(listing.services_other ? [{ item_kind: "service", item_key: "other", label: listing.services_other }] : []),
+  ];
+  const ritualPrices = await sql<{ item_kind: string; item_key: string; price: string; currency: string; note: string; samagri_price: string; samagri_currency: string }>(
+    "select item_kind, item_key, price, currency, note, samagri_price, samagri_currency from provider_ritual_prices where listing_id = $1",
+    [listing.id],
+  ).catch(() => []);
+  const samagriNote = await sql<{ samagri_note: string }>("select samagri_note from directory_listings where id = $1", [listing.id]).catch(() => []);
   const offerings = await sql<{ id: string; title: string; kind: string; price_amount: string; currency: string; delivery_time: string; status: string }>(
     "select id, title, kind, price_amount, currency, delivery_time, status from provider_offerings where listing_id = $1 order by created_at desc",
     [listing.id],
@@ -46,7 +58,10 @@ export default async function ProviderPage() {
           brings_samagri: Boolean(listing.brings_samagri),
           samagri_price: listing.samagri_price ?? "",
           samagri_currency: listing.samagri_currency ?? "USD",
+          samagri_note: samagriNote[0]?.samagri_note ?? "",
         }}
+        ritualItems={ritualItems}
+        ritualPrices={ritualPrices}
         offerings={offerings}
         pujas={pujas}
         orders={orders}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Havan">
+  <rect width="640" height="420" fill="#f6efe4"/>
+  <path d="M180 300h280l-36-70H216z" fill="#9a3412"/>
+  <path d="M230 230h180l-24-40H254z" fill="#7f1528"/>
+  <path d="M320 86c28 36 46 62 28 104-10 22-46 22-56 0-18-42 0-68 28-104z" fill="#c2410c"/>
+  <path d="M320 128c14 20 22 36 12 58-6 12-24 12-30 0-10-22-2-38 18-58z" fill="#f0b429"/>
+  <rect x="168" y="300" width="304" height="22" rx="8" fill="#5c2a16"/>
+</svg>

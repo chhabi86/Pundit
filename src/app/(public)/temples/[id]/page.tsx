@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-import { ListingDetail } from "@/components/ListingDetail";
-import { ListingOfferings } from "@/components/ListingOfferings";
+import { ProviderProfile } from "@/components/ProviderProfile";
 import { getApprovedListing } from "@/lib/directory-listings";
 import { getLang } from "@/lib/lang";
 import { pageMetadata } from "@/lib/seo";
@@ -21,8 +20,7 @@ export default async function TempleProfilePage({ params }: { params: Promise<{ 
   if (!listing || listing.kind !== "temple") notFound();
   return (
     <section className="shell py-12">
-      <ListingDetail listing={listing} lang={await getLang()} />
-      <ListingOfferings listingId={listing.id} lang={await getLang()} temple />
+      <ProviderProfile listing={listing} lang={await getLang()} temple />
     </section>
   );
 }

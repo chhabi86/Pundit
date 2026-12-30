@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Puja service">
+  <rect width="640" height="420" fill="#f6efe4"/>
+  <rect x="150" y="250" width="340" height="28" rx="8" fill="#9a3412"/>
+  <path d="M210 250c0-70 40-120 110-120s110 50 110 120" fill="none" stroke="#9b1c31" stroke-width="16"/>
+  <circle cx="320" cy="168" r="26" fill="#f0b429"/>
+  <path d="M320 92c16 22 16 40 0 58-16-18-16-36 0-58z" fill="#c2410c"/>
+  <rect x="292" y="278" width="56" height="54" rx="8" fill="#7f1528"/>
+  <circle cx="250" cy="214" r="12" fill="#f0b429"/>
+  <circle cx="390" cy="214" r="12" fill="#f0b429"/>
+</svg>
