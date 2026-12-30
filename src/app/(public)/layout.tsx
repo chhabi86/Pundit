@@ -42,8 +42,6 @@ export default async function PublicLayout({ children }: { children: React.React
         placeId={place.id}
         placeLabel={t(lang, "placeLabel")}
         timeZoneLabel={lang === "hi" ? "समय क्षेत्र" : lang === "ne" ? "समय क्षेत्र" : "Time zone"}
-        menuLabel={t(lang, "menu")}
-        closeMenuLabel={t(lang, "closeMenu")}
         accountLabel={lang === "hi" ? "खाता" : lang === "ne" ? "खाता" : "Account"}
       />
       <NativeBridge lang={lang} />

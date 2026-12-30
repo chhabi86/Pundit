@@ -79,7 +79,8 @@ test("the header keeps the production Register button", () => {
   assert.match(header, /Pandit · Jyotish · Temple/);
   assert.match(header, /पण्डित · ज्योतिषी · मन्दिर/);
   assert.match(header, /पंडित · ज्योतिष · मंदिर/);
-  assert.match(header, /site-drawer-register/);
+  assert.match(header, /mobile-nav/);
+  assert.doesNotMatch(header, /site-drawer/);
 });
 
 test("language and place cookies keep their names", () => {
