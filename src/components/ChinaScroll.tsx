@@ -118,7 +118,27 @@ function VineBorder({ side }: { side: "left" | "right" }) {
   );
 }
 
-function LotusChart({ title, houses, lang }: { title: string; houses: China["lagnaChart"]; lang: Lang }) {
+function ChartText({ text, x, y, size }: { text: string; x: number; y: number; size: number }) {
+  return (
+    <text x={x} y={y} textAnchor="middle" fontSize={size} fill="#1c1712">
+      {splitCheenaNumbers(text).map((part, index) => (
+        <tspan key={`${text}-${index}`} fill={part.number ? "#9e2a2b" : "#1c1712"}>
+          {part.text}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+function LotusChart({
+  title,
+  houses,
+  lang,
+}: {
+  title: string;
+  houses: China["lagnaChart"] | China["amshaChart"];
+  lang: Lang;
+}) {
   const ne = lang !== "en";
   return (
     <div className="china-chart">
@@ -134,14 +154,18 @@ function LotusChart({ title, houses, lang }: { title: string; houses: China["lag
         <path d="M4 100 C38 68 66 68 100 100 C66 132 38 132 4 100 Z" fill="none" stroke="#1f6f78" strokeWidth="1.15" />
         {houses.map((house, index) => {
           const [x, y] = HOUSE_POS[index];
+          const planets = ne ? house.planets : house.planetsEn;
+          const stack = ("stack" in house && house.stack) || planets.length > 2;
           return (
             <g key={`${title}-${index}`}>
               <text x={x} y={y - 10} textAnchor="middle" fontSize="8" fill="#9e2a2b">
                 {ne ? house.rashi : house.rashiNumber}
               </text>
-              <text x={x} y={y + 6} textAnchor="middle" fontSize="8" fill="#1c1712">
-                {(ne ? house.planets : house.planetsEn).join(" ")}
-              </text>
+              {stack
+                ? planets.map((planet, line) => (
+                    <ChartText key={`${title}-${index}-${line}`} text={planet} x={x} y={y - 2 + line * 6.2} size={planets.length > 5 ? 4.6 : 5.5} />
+                  ))
+                : <ChartText text={planets.join(" ")} x={x} y={y + 6} size={8} />}
             </g>
           );
         })}
@@ -335,6 +359,10 @@ export function ChinaScroll({
       <div className="china-charts">
         <LotusChart title={ne ? "लग्न" : "Lagna"} houses={china.lagnaChart} lang={lang} />
         <LotusChart title={ne ? "राशि" : "Rashi"} houses={china.moonChart} lang={lang} />
+        <LotusChart title={ne ? "होरा कुण्डली" : "Hora"} houses={china.horaChart} lang={lang} />
+        <LotusChart title={ne ? "द्रेष्काण कुण्डली" : "Drekkana"} houses={china.drekkanaChart} lang={lang} />
+        <LotusChart title={ne ? "अंश कुण्डली" : "Degree"} houses={china.amshaChart} lang={lang} />
+        <LotusChart title={ne ? "नवांश कुण्डली" : "Navamsha"} houses={china.navamshaChart} lang={lang} />
       </div>
       {ne ? null : (
         <p className="china-dasha-note">Merc Mercury · Jup Jupiter · Ven Venus · Sat Saturn</p>
