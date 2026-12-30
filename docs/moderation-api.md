@@ -193,6 +193,8 @@ A phone request fills `phone` and leaves `email` empty.
 
 Approve and reject do the same thing as the buttons on `/admin/providers` and `/admin/registrations`. Approving an offering also approves that offering's pending pictures. Hold leaves the item pending, stores the note, and sets `held_at`.
 
+Approving a registration also queues a `profile-approved` email when the listing has an email address.
+
 Approving a `premium_request` adds the contact as a Premier user, the same way as Add Premier on `/admin/premium`, and issues a Premier sign-in code. An email code waits in the existing outbox for the Worker. A phone code appears in the admin phone-request list so the owner can send it by hand. Reject and hold store the note. `/admin/premium` shows held and rejected Premier requests with that note.
 
 The response returns the updated item:

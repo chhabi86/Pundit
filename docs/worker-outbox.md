@@ -81,7 +81,8 @@ Success:
       "subject": "Your Mandav Panchang access code",
       "text": "Your access code is 123456. It is valid for 24 hours from when it was issued.",
       "code": "123456",
-      "purpose": "access"
+      "purpose": "access",
+      "kind": "access-code"
     }
   ]
 }
@@ -92,6 +93,16 @@ Success:
 - `access`: one-time premium code
 - `premier`: Premier sign-in code
 - `provider`: provider sign-in code
+
+`kind` is one of:
+
+- `access-code`
+- `premier-signin`
+- `provider-signin`
+- `registration-received`: confirmation after a provider registration or Premier access request
+- `profile-approved`: sent when a provider registration is approved
+
+Registration and approval emails have an empty `code`. Send `subject` and `text` as given. If the Worker sends only a whitelist of kinds, add `registration-received` and `profile-approved`.
 
 The response includes at most 20 items, oldest first. An item stays in this list until the Worker marks it sent, the visitor uses the code, or the code expires. Codes expire 24 hours after they are issued.
 
