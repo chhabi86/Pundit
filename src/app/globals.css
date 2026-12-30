@@ -784,6 +784,9 @@ a { color: inherit; }
 .site-header .shell {
   width: min(1280px, calc(100% - 1.25rem));
 }
+.site-header .register-cta { flex: 0 0 auto; }
+.site-header .register-cta-sub { white-space: nowrap; }
+.site-header .place-select { min-width: 9.75rem; }
 .site-header-bar {
   display: flex;
   align-items: center;
@@ -793,6 +796,10 @@ a { color: inherit; }
 .site-brand { margin-right: auto; min-width: 0; }
 .site-utility-desktop { display: none; min-width: 0; }
 .site-utility-desktop .site-utility { justify-content: flex-end; }
+.site-utility-mobile,
+.site-register-mobile { display: none; }
+.site-drawer-register { margin: 0 0 0.8rem; }
+.site-drawer-register .register-cta { width: 100%; justify-content: center; }
 .site-utility {
   display: flex;
   flex-wrap: wrap;
@@ -919,6 +926,21 @@ a { color: inherit; }
 @media (max-width: 1023px) {
   .site-header .site-menu-button { display: inline-flex; }
   .site-drawer-panel { width: 100%; }
+  .site-register-mobile { display: block; }
+  .site-utility-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.65rem;
+  }
+  .site-utility-mobile .place-picker { width: 100%; }
+  .site-utility-mobile .place-select {
+    flex: 1 1 9.5rem;
+    max-width: none;
+    min-width: 0;
+  }
+  .site-utility-mobile .place-zone { flex-basis: 100%; }
 }
 
 .patro-month-banner {

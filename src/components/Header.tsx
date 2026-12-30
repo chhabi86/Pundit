@@ -100,18 +100,31 @@ export function Header({
     };
   }, [drawerOpen]);
 
-  const utility = (
-    <div className="site-utility">
+  const registerLabel = lang === "hi" ? "पंजीकरण" : lang === "ne" ? "दर्ता गर्नुहोस्" : "Register";
+  const registerSub = lang === "hi" ? "पंडित · ज्योतिष · मंदिर" : lang === "ne" ? "पण्डित · ज्योतिषी · मन्दिर" : "Pandit · Jyotish · Temple";
+  const registerButton = (
+    <Link href="/register" className="register-cta no-underline">
+      <span className="register-cta-icon" aria-hidden="true">ॐ</span>
+      <span className="register-cta-copy">
+        <span className="register-cta-label">{registerLabel}</span>
+        <span className="register-cta-sub">{registerSub}</span>
+      </span>
+    </Link>
+  );
+  const placeAndLanguage = (
+    <>
       <PlacePicker lang={lang} placeId={placeId} label={placeLabel} timeZoneLabel={timeZoneLabel} />
       <LanguageSwitcher lang={lang} english={english} nepali={nepali} hindi={hindi} label={language} />
-      <nav className="site-account" aria-label={accountLabel}>
-        {ACCOUNT_LINKS.map((item) => (
-          <Link key={item.en} href={item.href} className="site-account-link no-underline">
-            <NavLabel lang={lang} text={item} />
-          </Link>
-        ))}
-      </nav>
-    </div>
+    </>
+  );
+  const account = (
+    <nav className="site-account" aria-label={accountLabel}>
+      {ACCOUNT_LINKS.map((item) => (
+        <Link key={item.en} href={item.href} className="site-account-link no-underline">
+          <NavLabel lang={lang} text={item} />
+        </Link>
+      ))}
+    </nav>
   );
 
   return (
@@ -121,7 +134,15 @@ export function Header({
         <Link href="/" className="site-brand no-underline" aria-label={brandName(lang)}>
           <Logo lang={lang} />
         </Link>
-        <div className="site-utility-desktop">{utility}</div>
+        <div className="site-utility-desktop">
+          <div className="site-utility">
+            <PlacePicker lang={lang} placeId={placeId} label={placeLabel} timeZoneLabel={timeZoneLabel} />
+            {registerButton}
+            <LanguageSwitcher lang={lang} english={english} nepali={nepali} hindi={hindi} label={language} />
+            {account}
+          </div>
+        </div>
+        <div className="site-register-mobile">{registerButton}</div>
         <button
           ref={menuButtonRef}
           type="button"
@@ -132,6 +153,9 @@ export function Header({
         >
           {drawerOpen ? closeMenuLabel : menuLabel}
         </button>
+      </div>
+      <div className="shell site-utility-mobile">
+        {placeAndLanguage}
       </div>
       <nav className="shell site-nav-desktop" aria-label="Primary">
         {PRIMARY_NAV.map((item) => {
@@ -158,7 +182,11 @@ export function Header({
                 {closeMenuLabel}
               </button>
             </div>
-            {utility}
+            <div className="site-drawer-register">{registerButton}</div>
+            <div className="site-utility">
+              {placeAndLanguage}
+              {account}
+            </div>
             <nav aria-label="Primary">
               {PRIMARY_NAV.map((item) => {
                 const active = isActive(pathname, item.href);

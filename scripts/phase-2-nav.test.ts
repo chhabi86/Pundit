@@ -72,6 +72,16 @@ test("breadcrumbs use the flat page name in three languages", () => {
   );
 });
 
+test("the header keeps the production Register button", () => {
+  const header = readFileSync(new URL("../src/components/Header.tsx", import.meta.url), "utf8");
+  assert.match(header, /href="\/register"/);
+  assert.match(header, /register-cta/);
+  assert.match(header, /Pandit · Jyotish · Temple/);
+  assert.match(header, /पण्डित · ज्योतिषी · मन्दिर/);
+  assert.match(header, /पंडित · ज्योतिष · मंदिर/);
+  assert.match(header, /site-drawer-register/);
+});
+
 test("language and place cookies keep their names", () => {
   assert.equal(LANG_COOKIE, "bajgain_lang");
   assert.equal(PLACE_COOKIE, "bajgain_place");
