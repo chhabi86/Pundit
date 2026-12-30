@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { PanchangCard } from "@/components/PanchangCard";
 import { PatroDayScroll } from "@/components/PatroDayScroll";
 import { PatroJump } from "@/components/PatroJump";
@@ -296,6 +297,7 @@ export function PatroCalendar({
               ))}
             </ul>
           ) : null}
+          <ApprovalBanner lang={lang} placement="results" />
         </div>
       ) : null}
       {showPanchang ? (
@@ -312,6 +314,7 @@ export function PatroCalendar({
           sait={sait}
         />
       ) : null}
+      {showPanchang && detailsOpen ? <ApprovalBanner lang={lang} placement="results" /> : null}
       </div>
     </section>
   );

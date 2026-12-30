@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { birthPlaceFromId } from "@/lib/birth-place";
 import { matchCharts, type BirthMoment } from "@/lib/jyotish/matching";
+import { featureGated, getPremiumViewer } from "@/lib/premium";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { isDate, isTime } from "@/lib/validate";
 
@@ -27,6 +28,18 @@ export async function POST(request: Request) {
   try {
     const result = matchCharts(groom, bride);
     await recordSubmission(ipHash, "matching");
+    const viewer = await getPremiumViewer(request);
+    if (featureGated(viewer, "guna_detail") && !viewer.unlocked) {
+      return NextResponse.json({
+        ...result,
+        parts: [],
+        explanationEn: "",
+        explanationNe: "",
+        remedyEn: null,
+        remedyNe: null,
+        detailLocked: true,
+      });
+    }
     return NextResponse.json(result);
   } catch {
     return NextResponse.json({ error: "The matching could not be calculated" }, { status: 400 });

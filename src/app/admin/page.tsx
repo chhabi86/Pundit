@@ -20,12 +20,19 @@ export default async function AdminHomePage() {
     "select status, source from rashifal_days where day = $1",
     [today],
   );
+  const phoneCodes = await sql<{ count: string }>(
+    "select count(*)::text as count from premium_phone_requests where status = 'new'",
+  ).catch(() => [{ count: "0" }]);
 
   return (
     <div>
       <h1 className="font-serif text-4xl text-indigo">{SITE_NAME} overview</h1>
       <p className="mt-2 text-muted">New questions, pending appointments, and today’s rashifal.</p>
       <div className="mt-6 grid gap-4 md:grid-cols-4">
+        <Link href="/admin/premium" className="card p-5 no-underline">
+          <p className="text-sm text-muted">Phone access codes</p>
+          <p className="mt-2 font-serif text-4xl text-indigo">{phoneCodes[0]?.count ?? "0"}</p>
+        </Link>
         <Link href="/admin/jyotish" className="card p-5 no-underline">
           <p className="text-sm text-muted">Pending Jyotish</p>
           <p className="mt-2 font-serif text-4xl text-indigo">{pendingJyotish[0]?.count ?? "0"}</p>

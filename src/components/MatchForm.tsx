@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
+import { PremiumAccessForm } from "@/components/PremiumAccessForm";
 import { messages } from "@/lib/i18n";
+import type { PremiumFeature } from "@/lib/premium";
 import { placeById, placeLabel } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
@@ -26,6 +29,7 @@ type Match = {
   explanationNe: string;
   remedyEn: string | null;
   remedyNe: string | null;
+  detailLocked?: boolean;
   parts: {
     key: string;
     keyNe: string;
@@ -41,8 +45,21 @@ type Match = {
   bride: Person;
 };
 
-export function MatchForm({ lang, placeId, defaultDate, defaultTime }: { lang: Lang; placeId: string; defaultDate: string; defaultTime: string }) {
+export function MatchForm({
+  lang,
+  placeId,
+  defaultDate,
+  defaultTime,
+  premium = { gating: false, features: [], unlocked: false },
+}: {
+  lang: Lang;
+  placeId: string;
+  defaultDate: string;
+  defaultTime: string;
+  premium?: { gating: boolean; features: PremiumFeature[]; unlocked: boolean };
+}) {
   const m = messages(lang);
+  const [unlocked, setUnlocked] = useState(premium.unlocked);
   const [result, setResult] = useState<Match | null>(null);
   const [error, setError] = useState("");
   const [calculatedPlaces, setCalculatedPlaces] = useState<{ groom: string; bride: string } | null>(null);
@@ -68,7 +85,7 @@ export function MatchForm({ lang, placeId, defaultDate, defaultTime }: { lang: L
       }),
     });
     const payload = (await response.json().catch(() => null)) as Match | null;
-    if (!response.ok || !payload || !payload.parts || !payload.verdict) {
+    if (!response.ok || !payload || !payload.verdict) {
       setResult(null);
       setError(m.errorGeneric);
       return;
@@ -131,6 +148,12 @@ export function MatchForm({ lang, placeId, defaultDate, defaultTime }: { lang: L
           <div className="match-score" aria-hidden="true">
             <span style={{ width: `${Math.max(0, Math.min(100, (result.total / result.max) * 100))}%` }} />
           </div>
+          {result.detailLocked || (premium.gating && premium.features.includes("guna_detail") && !unlocked) ? (
+            <div className="mt-4">
+              <PremiumAccessForm lang={lang} reason={m.premiumMatchNeed} onUnlocked={() => { setUnlocked(true); window.location.reload(); }} />
+            </div>
+          ) : (
+          <>
           <p className="mt-3 leading-7">{ne ? result.explanationNe : result.explanationEn}</p>
           {result.remedyEn ? (
             <p className="mt-3 leading-7">
@@ -170,8 +193,11 @@ export function MatchForm({ lang, placeId, defaultDate, defaultTime }: { lang: L
               </tbody>
             </table>
           </div>
+          </>
+          )}
         </section>
       ) : null}
+      {result ? <ApprovalBanner lang={lang} placement="results" /> : null}
     </div>
   );
 }

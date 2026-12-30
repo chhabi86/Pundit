@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { listEmailOutbox, markEmailDelivered, workerAuthorized, workerSecret } from "@/lib/premium";
+
+function denied() {
+  if (!workerSecret()) return NextResponse.json({ error: "Worker secret is not configured" }, { status: 503 });
+  return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+}
+
+export async function GET(request: Request) {
+  if (!workerAuthorized(request)) return denied();
+  const rows = await listEmailOutbox();
+  return NextResponse.json({
+    ok: true,
+    deliveries: rows.map((row) => ({
+      id: row.id,
+      to: row.contact,
+      from: "ask@mandavpanchang.com",
+      subject: row.purpose === "premier" ? "Your Mandav Panchang Premier code" : "Your Mandav Panchang access code",
+      text:
+        row.purpose === "premier"
+          ? `Your Premier sign-in code is ${row.delivery_code}. Enter it on the site to sign in.`
+          : `Your access code is ${row.delivery_code}. It is valid for 24 hours from when it was issued.`,
+      code: row.delivery_code,
+      purpose: row.purpose,
+    })),
+  });
+}
+
+export async function POST(request: Request) {
+  const raw = await request.text();
+  if (!workerAuthorized(request, raw)) return denied();
+  const body = (raw ? JSON.parse(raw) : {}) as { ids?: unknown };
+  const ids = Array.isArray(body.ids) ? body.ids.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length < 80) : [];
+  await markEmailDelivered(ids);
+  return NextResponse.json({ ok: true, delivered: ids.length });
+}

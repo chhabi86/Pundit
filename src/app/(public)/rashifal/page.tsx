@@ -8,6 +8,7 @@ import { currentRashifalDay, ensureRecentDays, getDayWithEntries, listPublishedD
 import { namaksharInNepali } from "@/lib/jyotish/constants";
 import { RASHI_COLOR } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
+import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { PageBanner } from "@/components/PageBanner";
 import { neDigits } from "@/lib/jyotish/sambat";
 import { formatGregorian } from "@/lib/patro-day";
@@ -111,6 +112,7 @@ export default async function RashifalPage() {
           ))}
         </ul>
       </div>
+      <ApprovalBanner lang={lang} placement="results" />
     </section>
   );
 }

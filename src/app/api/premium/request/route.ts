@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { apiError, langFrom } from "@/lib/api-messages";
+import { t } from "@/lib/i18n";
+import {
+  getPremiumConfig,
+  isPremierContact,
+  issuePremiumCode,
+  normalizeContact,
+  type PremiumPurpose,
+} from "@/lib/premium";
+import { clientIp, hashIp, honeypotFilled, rateLimited, recordSubmission } from "@/lib/spam";
+import { clean } from "@/lib/validate";
+
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const lang = langFrom(body.lang);
+  if (honeypotFilled(body.company_website)) {
+    return NextResponse.json({ ok: true, kind: "access-code", channel: "email" });
+  }
+
+  const parsed = normalizeContact(clean(body.contact, 160));
+  if (!parsed) return NextResponse.json({ error: t(lang, "premiumNeedContact") }, { status: 400 });
+
+  const purpose: PremiumPurpose = body.purpose === "premier" ? "premier" : "access";
+  const config = await getPremiumConfig();
+  if (!config.gating) {
+    return NextResponse.json({ error: t(lang, "premiumOff") }, { status: 400 });
+  }
+
+  if (purpose === "premier" && !(await isPremierContact(parsed.contact))) {
+    return NextResponse.json({ error: t(lang, "premiumNotPremier") }, { status: 400 });
+  }
+
+  const ipHash = hashIp(clientIp(request));
+  const contactHash = hashIp(parsed.contact);
+  if ((await rateLimited(ipHash, "premium-request", 5)) || (await rateLimited(contactHash, "premium-request-contact", 3))) {
+    return NextResponse.json({ error: apiError(lang, "errorRate") }, { status: 429 });
+  }
+
+  const issued = await issuePremiumCode({ contact: parsed.contact, kind: parsed.kind, purpose });
+  await recordSubmission(ipHash, "premium-request");
+  await recordSubmission(contactHash, "premium-request-contact");
+
+  const phone = parsed.kind === "phone";
+  const kind = phone ? (purpose === "premier" ? "premier-phone" : "access-phone") : purpose === "premier" ? "premier-signin" : "access-code";
+  return NextResponse.json({
+    ok: true,
+    kind,
+    id: issued.id,
+    channel: parsed.kind,
+    summary: {
+      name: "",
+      email: parsed.kind === "email" ? parsed.contact : "",
+      phone: phone ? parsed.contact : "",
+      subject: phone ? "Phone access code" : "Access code",
+      question: phone
+        ? `A visitor asked for a ${purpose === "premier" ? "Premier" : "one-time"} code by phone ${parsed.contact}. Open /admin/premium and send the code by hand. The code is not in this email.`
+        : "An email access code was requested.",
+      date: "",
+    },
+  });
+}

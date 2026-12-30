@@ -6,6 +6,8 @@ import { t } from "@/lib/i18n";
 import { nowInZone } from "@/lib/localtime";
 import { getPlace } from "@/lib/place";
 import { computeKundli } from "@/lib/jyotish/chart";
+import { getPremiumViewer } from "@/lib/premium";
+import { showPremiumPrintSignature } from "@/lib/premium-signature";
 import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata() {
@@ -37,11 +39,25 @@ export default async function KundliPage() {
   const place = await getPlace();
   const now = nowInZone(place.timeZone);
   const sample = sampleChina();
+  const viewer = await getPremiumViewer();
   return (
     <section className="shell py-12">
       <PageBanner title={t(lang, "kundliTitle")} lead={t(lang, "kundliLead")} />
       <div className="mt-8">
-        <KundliForm key={place.id} lang={lang} placeId={place.id} sampleChina={sample} defaultDate={now.date} defaultTime={now.time} />
+        <KundliForm
+          key={place.id}
+          lang={lang}
+          placeId={place.id}
+          sampleChina={sample}
+          defaultDate={now.date}
+          defaultTime={now.time}
+          premium={{
+            gating: viewer.gating,
+            features: viewer.features,
+            unlocked: viewer.unlocked,
+            signedPrint: showPremiumPrintSignature(viewer),
+          }}
+        />
       </div>
     </section>
   );
