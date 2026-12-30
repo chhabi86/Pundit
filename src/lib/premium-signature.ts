@@ -2,9 +2,9 @@ import type { Lang } from "./site";
 
 /** Print and download signature. Change the wording here only. */
 export const PREMIUM_PRINT_SIGNATURE: Record<Lang, string> = {
-  en: "All calculations and information shown here have been reviewed and approved by Jyotishi Hari Sharma.",
-  ne: "यहाँ देखाइएका सबै गणना र जानकारी ज्योतिषी हरि शर्माद्वारा जाँच गरी स्वीकृत गरिएका हुन्।",
-  hi: "यहाँ दी गई सभी गणनाएँ और जानकारी ज्योतिषी हरि शर्मा द्वारा जाँची और स्वीकृत की गई हैं।",
+  en: "All calculations and information shown here have been reviewed and approved by Jyotishi Harisaran Bajgai.",
+  ne: "यहाँ देखाइएका सबै गणना र जानकारी ज्योतिषी हरिशरण बजगाईद्वारा जाँच गरी स्वीकृत गरिएका हुन्।",
+  hi: "यहाँ दी गई सभी गणनाएँ और जानकारी ज्योतिषी हरिशरण बजगाई द्वारा जाँची और स्वीकृत की गई हैं।",
 };
 
 export function premiumPrintSignature(lang: Lang): string {
