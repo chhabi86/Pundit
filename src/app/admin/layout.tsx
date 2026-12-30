@@ -39,6 +39,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ["/admin/temples", "Temples"],
     ["/admin/registrations", "Registrations"],
     ["/admin/premium", "Premium"],
+    ["/admin/providers", "Providers"],
     ["/admin/rashifal", "Rashifal"],
     ["/admin/content", "Site content"],
     ["/admin/settings", "Settings"],

@@ -30,6 +30,9 @@ export default async function RegisterPage() {
           </Link>
         ))}
       </div>
+      <p className="mt-6">
+        <Link href="/provider">{hi ? "पहिले दर्ता भइसकेको छ? प्रदाता प्रवेश" : ne ? "पहिले दर्ता भइसकेको छ? प्रदायक प्रवेश" : "Already registered? Provider sign-in"}</Link>
+      </p>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ListingDetail } from "@/components/ListingDetail";
+import { ListingOfferings } from "@/components/ListingOfferings";
 import { getApprovedListing } from "@/lib/directory-listings";
 import { getLang } from "@/lib/lang";
 import { pageMetadata } from "@/lib/seo";
@@ -21,6 +22,7 @@ export default async function JyotishProfilePage({ params }: { params: Promise<{
   return (
     <section className="shell py-12">
       <ListingDetail listing={listing} lang={await getLang()} />
+      <ListingOfferings listingId={listing.id} lang={await getLang()} temple={false} />
     </section>
   );
 }

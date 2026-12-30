@@ -1,0 +1,22 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { sql } from "@/lib/db";
+import { getProviderSession } from "@/lib/provider";
+import { clean, cleanMultiline } from "@/lib/validate";
+
+export async function POST(request: Request) {
+  const session = await getProviderSession(request);
+  if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  if (session.listing.kind !== "temple") return NextResponse.json({ error: "Temple only" }, { status: 400 });
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const name = clean(body.name, 120);
+  const cost = clean(body.cost, 20);
+  if (!name || !cost) return NextResponse.json({ error: "Puja name and cost are required" }, { status: 400 });
+  const id = randomUUID();
+  await sql(
+    `insert into temple_pujas (id, listing_id, name, cost, currency, duration, notes, status)
+     values ($1, $2, $3, $4, $5, $6, $7, 'pending')`,
+    [id, session.listing.id, name, cost, clean(body.currency, 8) || "USD", clean(body.duration, 80), cleanMultiline(body.notes, 500)],
+  );
+  return NextResponse.json({ ok: true, id });
+}

@@ -1,0 +1,96 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+
+export function ProviderModeration({
+  offerings,
+  images,
+  pujas,
+  orders,
+  templates,
+}: {
+  offerings: { id: string; title: string; kind: string; status: string }[];
+  images: { id: string; status: string }[];
+  pujas: { id: string; name: string; cost: string; status: string }[];
+  orders: { id: string; name: string; email: string | null; phone: string | null; note: string; status: string }[];
+  templates: { id: string; slug: string; name_en: string; engine: string }[];
+}) {
+  const router = useRouter();
+  function update(kind: string, id: string, status: string) {
+    void fetch("/api/admin/provider", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kind, id, status }),
+    }).then(() => router.refresh());
+  }
+  return (
+    <div className="grid gap-6">
+      <section className="card grid gap-2 p-5">
+        <h2 className="font-serif text-2xl text-indigo">Listings</h2>
+        {offerings.map((item) => (
+          <p key={item.id} className="flex flex-wrap gap-2">
+            {item.title} · {item.kind} · {item.status}
+            <button className="btn" type="button" onClick={() => update("offering", item.id, "approved")}>Approve</button>
+            <button className="btn" type="button" onClick={() => update("offering", item.id, "rejected")}>Reject</button>
+          </p>
+        ))}
+      </section>
+      <section className="card grid gap-2 p-5">
+        <h2 className="font-serif text-2xl text-indigo">Pictures</h2>
+        {images.map((item) => (
+          <p key={item.id} className="flex flex-wrap items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/api/provider/images/${item.id}`} alt="" className="h-16 w-16 object-cover" />
+            {item.status}
+            <button className="btn" type="button" onClick={() => update("image", item.id, "approved")}>Approve</button>
+          </p>
+        ))}
+      </section>
+      <section className="card grid gap-2 p-5">
+        <h2 className="font-serif text-2xl text-indigo">Temple pujas</h2>
+        {pujas.map((item) => (
+          <p key={item.id} className="flex flex-wrap gap-2">
+            {item.name} · {item.cost} · {item.status}
+            <button className="btn" type="button" onClick={() => update("puja", item.id, "approved")}>Approve</button>
+          </p>
+        ))}
+      </section>
+      <section className="card grid gap-2 p-5">
+        <h2 className="font-serif text-2xl text-indigo">Orders</h2>
+        {orders.map((item) => <p key={item.id}>{item.name} · {item.email || item.phone} · {item.note}</p>)}
+      </section>
+      <form
+        className="card grid gap-3 p-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          void fetch("/api/admin/provider", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              kind: "template",
+              slug: String(data.get("slug") ?? ""),
+              name_en: String(data.get("name_en") ?? ""),
+              name_ne: String(data.get("name_ne") ?? ""),
+              name_hi: String(data.get("name_hi") ?? ""),
+              fields_json: String(data.get("fields_json") ?? "[]"),
+              layout_json: String(data.get("layout_json") ?? "{}"),
+              engine: String(data.get("engine") ?? "custom"),
+            }),
+          }).then(() => router.refresh());
+        }}
+      >
+        <h2 className="font-serif text-2xl text-indigo">Document templates</h2>
+        {templates.map((item) => <p key={item.id}>{item.name_en} · {item.slug} · {item.engine}</p>)}
+        <input name="slug" placeholder="slug" required />
+        <input name="name_en" placeholder="English name" required />
+        <input name="name_ne" placeholder="Nepali name" />
+        <input name="name_hi" placeholder="Hindi name" />
+        <input name="engine" defaultValue="custom" />
+        <textarea name="fields_json" defaultValue='[{"key":"name","label_en":"Name","label_ne":"नाम","label_hi":"नाम","type":"text"}]' />
+        <textarea name="layout_json" defaultValue='{"title_en":"Document","title_ne":"कागजात","title_hi":"दस्तावेज़","intro_en":"","intro_ne":"","intro_hi":""}' />
+        <button className="btn btn-primary w-fit" type="submit">Save template</button>
+      </form>
+    </div>
+  );
+}

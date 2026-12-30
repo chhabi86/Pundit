@@ -13,6 +13,10 @@ export async function PATCH(request: Request) {
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
   if (body.action === "delete") {
+    await sql("delete from provider_orders where listing_id = $1", [id]);
+    await sql("delete from provider_images where listing_id = $1", [id]);
+    await sql("delete from provider_offerings where listing_id = $1", [id]);
+    await sql("delete from temple_pujas where listing_id = $1", [id]);
     await sql("delete from directory_listings where id = $1", [id]);
     return NextResponse.json({ ok: true });
   }
