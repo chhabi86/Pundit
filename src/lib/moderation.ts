@@ -16,8 +16,8 @@ function safeEqual(left: string, right: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function moderationAuthorized(request: Request): boolean {
-  const secret = workerSecret();
+export async function moderationAuthorized(request: Request): Promise<boolean> {
+  const secret = await workerSecret();
   if (!secret) return false;
   const header = request.headers.get("authorization") ?? "";
   const bearer = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";

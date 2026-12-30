@@ -7,6 +7,10 @@ export function middleware(request: NextRequest) {
   const headers = new Headers(request.headers);
   if (isLang(requested)) headers.set("x-mandav-lang", requested);
   const response = NextResponse.next({ request: { headers } });
+  const host = request.headers.get("host") ?? "";
+  if (host.split(":")[0]?.toLowerCase() === "bajgain-jotish-dev.apps.grok.bot") {
+    response.headers.set("x-robots-tag", "noindex, nofollow");
+  }
   if (isLang(requested)) {
     response.cookies.set(LANG_COOKIE, requested, {
       path: "/",

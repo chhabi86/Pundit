@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Noto_Sans_Devanagari, Source_Sans_3 } from "next/font/google";
 import { getLang } from "@/lib/lang";
 import { brandName, pageCopy, websiteJsonLd } from "@/lib/seo";
+import { isDevSite } from "@/lib/deployment";
+import { ensureDevSeed } from "@/lib/dev-seed";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -24,7 +26,9 @@ const nepali = Noto_Sans_Devanagari({
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   const home = pageCopy("/", lang);
+  const dev = await isDevSite();
   return {
+    robots: dev ? { index: false, follow: false } : undefined,
     metadataBase: new URL(SITE_URL),
     title: {
       default: home.title,
@@ -44,6 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = await getLang();
+  await ensureDevSeed().catch(() => undefined);
   return (
     <html lang={lang} data-scroll-behavior="smooth">
       <head>
@@ -54,7 +59,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
       </head>
-      <body className={`${sans.variable} ${serif.variable} ${nepali.variable} antialiased`}>{children}</body>
+      <body className={`${sans.variable} ${serif.variable} ${nepali.variable} antialiased`}>
+        {(await isDevSite()) ? <p className="dev-banner">DEV / TEST SITE</p> : null}
+        {children}
+      </body>
     </html>
   );
 }

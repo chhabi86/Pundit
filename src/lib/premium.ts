@@ -85,8 +85,9 @@ export function premierExpiry(issuedAt: Date): Date {
   return new Date(issuedAt.getTime() + PREMIER_DAYS * 24 * 60 * 60 * 1000);
 }
 
-export function workerSecret(): string {
-  return process.env.MANDAV_WORKER_SECRET?.trim() ?? "";
+export async function workerSecret(): Promise<string> {
+  const { siteWorkerSecret } = await import("./deployment");
+  return siteWorkerSecret();
 }
 
 function safeEqual(left: string, right: string): boolean {
@@ -96,8 +97,8 @@ function safeEqual(left: string, right: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function workerAuthorized(request: Request, body = ""): boolean {
-  const secret = workerSecret();
+export async function workerAuthorized(request: Request, body = ""): Promise<boolean> {
+  const secret = await workerSecret();
   if (!secret) return false;
   const header = request.headers.get("authorization") ?? "";
   const bearer = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
