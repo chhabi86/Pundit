@@ -285,22 +285,29 @@ export async function pageMetadata(path: string, copy?: Copy): Promise<Metadata>
   const lang = await getLang();
   const text = copy ?? pageCopy(path, lang);
   const url = langUrl(path, lang);
+  const home = path === "/";
   return {
     title: { absolute: text.title },
     description: text.description,
-    alternates: {
-      canonical: url,
-      languages: {
-        en: langUrl(path, "en"),
-        ne: langUrl(path, "ne"),
-        hi: langUrl(path, "hi"),
-        "x-default": langUrl(path, "en"),
-      },
-    },
+    // Next.js drops the query string when a metadata URL path is "/", so the home
+    // page writes its own canonical and hreflang tags.
+    ...(home
+      ? {}
+      : {
+          alternates: {
+            canonical: url,
+            languages: {
+              en: langUrl(path, "en"),
+              ne: langUrl(path, "ne"),
+              hi: langUrl(path, "hi"),
+              "x-default": langUrl(path, "en"),
+            },
+          },
+        }),
     openGraph: {
       title: text.title,
       description: text.description,
-      url,
+      ...(home ? {} : { url }),
       siteName: brandName(lang),
       locale: lang === "hi" ? "hi_IN" : lang === "ne" ? "ne_NP" : "en_US",
       type: "website",

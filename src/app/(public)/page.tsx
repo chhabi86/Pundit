@@ -10,7 +10,7 @@ import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { currentRashifalDay, ensureToday, getDayWithEntries } from "@/lib/rashifal";
 import { RASHIS } from "@/lib/rashis";
 import { pageMetadata } from "@/lib/seo";
-import { brandName } from "@/lib/site";
+import { brandName, langUrl } from "@/lib/site";
 import { patroDayFromParams } from "@/lib/patro-day";
 
 export function generateMetadata() {
@@ -41,8 +41,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   }
   const published = rashifal?.day.status === "published";
 
+  const canonical = langUrl("/", lang);
   return (
     <>
+      <link rel="canonical" href={canonical} />
+      <link rel="alternate" hrefLang="en" href={langUrl("/", "en")} />
+      <link rel="alternate" hrefLang="ne" href={langUrl("/", "ne")} />
+      <link rel="alternate" hrefLang="hi" href={langUrl("/", "hi")} />
+      <link rel="alternate" hrefLang="x-default" href={langUrl("/", "en")} />
+      <meta property="og:url" content={canonical} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
