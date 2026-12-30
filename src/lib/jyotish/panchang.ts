@@ -164,11 +164,21 @@ export function sunriseTithiEnd(day: string, place: Place) {
   return { sunrise, tithi, end: findEnd(sunrise, tithiIndex) };
 }
 
+/** Split a pala count so pala stays 0–59 and any extra pala carries into ghadi. */
+export function ghadiPalaFromTotal(totalPala: number): GhadiPala {
+  const whole = Math.max(0, Math.floor(totalPala));
+  return { ghadi: Math.floor(whole / 60), pala: whole % 60 };
+}
+
+/** Round a fractional pala count, then carry, so a displayed pala is never 60. */
+export function roundedGhadiPala(totalPala: number): GhadiPala {
+  return ghadiPalaFromTotal(Math.round(Math.max(0, totalPala)));
+}
+
 /** One ghadi is 24 minutes and one pala is 24 seconds, counted from local sunrise. */
 export function ghadiPala(sunrise: Date, event: Date): GhadiPala {
   const seconds = Math.max(0, (event.getTime() - sunrise.getTime()) / 1000);
-  const totalPala = Math.floor(seconds / 24);
-  return { ghadi: Math.floor(totalPala / 60), pala: totalPala % 60 };
+  return ghadiPalaFromTotal(seconds / 24);
 }
 
 function ghadiLabel(sunrise: Date, event: Date): string {
