@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DirectoryMap } from "@/components/DirectoryMap";
-import { DirectoryViewToggle, readDirectoryView, writeDirectoryView } from "@/components/DirectoryViewToggle";
+import { DirectoryViewToggle, writeDirectoryView } from "@/components/DirectoryViewToggle";
 import { availableOnlineLabel, RegisteredCard } from "@/components/RegisteredCard";
 import { messages } from "@/lib/i18n";
 import type { PublicListing } from "@/lib/directory-listings";
@@ -14,7 +14,7 @@ import type { Lang } from "@/lib/site";
 
 type SearchResult = { source?: string; label?: string; temples: LiveTemple[]; registered?: PublicListing[]; virtual?: PublicListing[]; center?: { latitude: number; longitude: number } };
 
-export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string }) {
+export function TempleSearch({ lang, placeId, initialView = "list" }: { lang: Lang; placeId: string; initialView?: "list" | "map" }) {
   const m = messages(lang);
   const start = PLACES.find((place) => place.id === placeId) ?? PLACES[0];
   const [country, setCountry] = useState(start.country);
@@ -23,7 +23,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [result, setResult] = useState<SearchResult | null>(null);
-  const [view, setView] = useState<"list" | "map">("list");
+  const [view, setView] = useState<"list" | "map">(initialView);
   const [desktop, setDesktop] = useState(false);
   const requestId = useMemo(() => ({ current: 0 }), []);
   const countries = useMemo(() => countriesInOrder(), []);
@@ -62,7 +62,6 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
   }, [placeId]);
 
   useEffect(() => {
-    setView(readDirectoryView());
     const media = window.matchMedia("(min-width: 900px)");
     const sync = () => setDesktop(media.matches);
     sync();
@@ -90,7 +89,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
       id: temple.id,
       name: temple.name,
       kind: "osm" as const,
-      typeLabel: copy.osm,
+      typeLabel: temple.source === "osm" ? m.osmSource : m.verifiedFallback,
       latitude: temple.latitude,
       longitude: temple.longitude,
       distanceLabel: temple.distance_label,
@@ -98,7 +97,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
       directionsUrl: temple.mapsUrl || directionsUrl(temple.address),
     }));
     return [...registeredMarkers, ...osmMarkers];
-  }, [copy.osm, copy.registered, result]);
+  }, [copy.registered, m.osmSource, m.verifiedFallback, result]);
   const showList = view === "list" || desktop;
   const showMap = view === "map";
 
@@ -199,6 +198,40 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
                 </div>
               </div>
             ) : null}
+            <div className="grid gap-4">
+              {result?.temples.map((temple) => (
+                <article key={temple.id} className="card p-5">
+                  <h2 className="font-serif text-2xl text-indigo">{temple.name}</h2>
+                  <p className="mt-1 text-sm text-muted">
+                    {temple.city}, {temple.state}, {temple.country}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-gold">{temple.source === "osm" ? m.osmSource : m.verifiedFallback}</p>
+                  <p className="mt-3 leading-7">{temple.address}</p>
+                  <p className="mt-2 text-sm">
+                    {m.distance}: {temple.distance_label}
+                  </p>
+                  {temple.phone ? <p className="mt-1 text-sm">{temple.phone}</p> : null}
+                  {temple.hours ? (
+                    <p className="mt-1 text-sm">
+                      {m.openingHours}: {temple.hours}
+                    </p>
+                  ) : null}
+                  <p className="mt-2 flex flex-wrap gap-3 text-sm">
+                    {temple.website ? (
+                      <a href={temple.website} rel="noreferrer" target="_blank">
+                        {m.website}
+                      </a>
+                    ) : null}
+                    <a href={temple.mapsUrl} rel="noreferrer" target="_blank">
+                      {m.openMaps}
+                    </a>
+                    <a href={temple.osmUrl} rel="noreferrer" target="_blank">
+                      {m.viewOnMap}
+                    </a>
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
         ) : null}
         {showMap ? (
@@ -217,42 +250,6 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
       <p>
         <Link className="btn btn-ghost" href="/register/temple">{lang === "hi" ? "मंदिर पंजीकरण" : lang === "ne" ? "मन्दिर दर्ता" : "Register a temple"}</Link>
       </p>
-      {showList ? (
-      <div className="grid gap-4 md:grid-cols-2">
-        {result?.temples.map((temple) => (
-          <article key={temple.id} className="card p-5">
-            <h2 className="font-serif text-2xl text-indigo">{temple.name}</h2>
-            <p className="mt-1 text-sm text-muted">
-              {temple.city}, {temple.state}, {temple.country}
-            </p>
-            <p className="mt-1 text-sm font-semibold text-gold">{temple.source === "osm" ? m.osmSource : m.verifiedFallback}</p>
-            <p className="mt-3 leading-7">{temple.address}</p>
-            <p className="mt-2 text-sm">
-              {m.distance}: {temple.distance_label}
-            </p>
-            {temple.phone ? <p className="mt-1 text-sm">{temple.phone}</p> : null}
-            {temple.hours ? (
-              <p className="mt-1 text-sm">
-                {m.openingHours}: {temple.hours}
-              </p>
-            ) : null}
-            <p className="mt-2 flex flex-wrap gap-3 text-sm">
-              {temple.website ? (
-                <a href={temple.website} rel="noreferrer">
-                  {m.website}
-                </a>
-              ) : null}
-              <a href={temple.mapsUrl} rel="noreferrer">
-                {m.openMaps}
-              </a>
-              <a href={temple.osmUrl} rel="noreferrer">
-                {m.viewOnMap}
-              </a>
-            </p>
-          </article>
-        ))}
-      </div>
-      ) : null}
     </div>
   );
 }

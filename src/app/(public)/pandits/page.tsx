@@ -9,14 +9,15 @@ export function generateMetadata() {
   return pageMetadata("/pandits");
 }
 
-export default async function PanditsPage() {
+export default async function PanditsPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const lang = await getLang();
   const place = await getPlace();
+  const view = (await searchParams).view === "map" ? "map" : "list";
   return (
     <section className="shell py-12">
       <PageBanner title={t(lang, "panditTitle")} lead={t(lang, "panditLead")} />
       <div className="mt-6">
-        <LocalDirectory lang={lang} placeId={place.id} kind="pandit" />
+        <LocalDirectory lang={lang} placeId={place.id} kind="pandit" initialView={view} />
       </div>
     </section>
   );

@@ -969,6 +969,7 @@ a { color: inherit; }
 .listing-owner-actions { grid-column: 1 / -1; }
 @media (min-width: 900px) {
   .directory-split { grid-template-columns: minmax(0, 1fr) minmax(18rem, 1fr); align-items: start; }
+  .directory-split .directory-map { position: sticky; top: 0.75rem; }
 }
 .provider-avatar { width: 6.4rem; height: 6.4rem; border-radius: 999px; object-fit: cover; border: 3px solid #fff; box-shadow: 0 8px 18px rgba(90, 42, 16, 0.16); }
 .provider-avatar-initials { display: grid; place-items: center; background: #9b1c31; color: #fff8ee; font-family: var(--font-serif), serif; font-size: 1.8rem; font-weight: 700; }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { DirectoryMap } from "@/components/DirectoryMap";
-import { DirectoryViewToggle, readDirectoryView, writeDirectoryView } from "@/components/DirectoryViewToggle";
+import { DirectoryViewToggle, writeDirectoryView } from "@/components/DirectoryViewToggle";
 import { JyotishCard } from "@/components/JyotishCard";
 import { PanditCard } from "@/components/PanditCard";
 import { availableOnlineLabel, RegisteredCard } from "@/components/RegisteredCard";
@@ -21,10 +21,12 @@ export function LocalDirectory({
   lang,
   placeId,
   kind,
+  initialView = "list",
 }: {
   lang: Lang;
   placeId: string;
   kind: "jyotish" | "pandit";
+  initialView?: "list" | "map";
 }) {
   const m = messages(lang);
   const start = PLACES.find((place) => place.id === placeId) ?? PLACES[0];
@@ -40,7 +42,7 @@ export function LocalDirectory({
   const [registeredRows, setRegisteredRows] = useState<PublicListing[]>([]);
   const [virtualRows, setVirtualRows] = useState<PublicListing[]>([]);
   const [center, setCenter] = useState<{ latitude: number; longitude: number } | null>(null);
-  const [view, setView] = useState<"list" | "map">("list");
+  const [view, setView] = useState<"list" | "map">(initialView);
   const [desktop, setDesktop] = useState(false);
   const [filter, setFilter] = useState("any");
   const countries = useMemo(() => countriesInOrder(), []);
@@ -96,7 +98,6 @@ export function LocalDirectory({
   }, [placeId, kind]);
 
   useEffect(() => {
-    setView(readDirectoryView());
     const media = window.matchMedia("(min-width: 900px)");
     const sync = () => setDesktop(media.matches);
     sync();
@@ -126,7 +127,7 @@ export function LocalDirectory({
       id: temple.id,
       name: temple.name,
       kind: "osm" as const,
-      typeLabel: copy.osm,
+      typeLabel: temple.source === "osm" ? m.osmSource : m.verifiedFallback,
       latitude: temple.latitude,
       longitude: temple.longitude,
       distanceLabel: temple.distance_label,
@@ -134,7 +135,7 @@ export function LocalDirectory({
       directionsUrl: temple.mapsUrl || directionsUrl(temple.address),
     }));
     return [...registeredMarkers, ...osmMarkers];
-  }, [copy.osm, copy.registered, kind, registeredRows, temples]);
+  }, [copy.registered, kind, m.osmSource, m.verifiedFallback, registeredRows, temples]);
 
   const showList = view === "list" || desktop;
   const showMap = view === "map";
@@ -248,6 +249,50 @@ export function LocalDirectory({
                 </div>
               </div>
             ) : null}
+            {kind === "jyotish" ? (
+              <div className="grid gap-4">
+                {jyotish.map((profile) => (
+                  <JyotishCard key={profile.id} profile={profile} lang={lang} />
+                ))}
+              </div>
+            ) : (
+              <div className="grid gap-4">
+                {pandits.map((profile) => (
+                  <PanditCard key={profile.id} profile={profile} lang={lang} />
+                ))}
+              </div>
+            )}
+            {registered === 0 && !pending ? <p>{m.noRegisteredYet}</p> : null}
+            <div>
+              <h2 className="font-serif text-3xl text-indigo">{kind === "pandit" ? m.templePriest : m.localCenters}</h2>
+              <p className="mt-2 text-sm text-muted">{m.osmSource}</p>
+              <div className="mt-4 grid gap-4">
+                {temples.map((temple) => (
+                  <article key={temple.id} className="card p-5">
+                    <h3 className="font-serif text-2xl text-indigo">{temple.name}</h3>
+                    <p className="mt-1 text-sm font-semibold text-gold">{kind === "pandit" ? m.templePriest : m.localCenters}</p>
+                    <p className="mt-3 leading-7">{temple.address}</p>
+                    <p className="mt-2 text-sm">
+                      {m.distance}: {temple.distance_label}
+                    </p>
+                    {temple.phone ? <p className="mt-1 text-sm">{temple.phone}</p> : null}
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {temple.website ? (
+                        <a className="btn btn-ghost" href={temple.website} rel="noreferrer" target="_blank">
+                          {m.website}
+                        </a>
+                      ) : null}
+                      <Link
+                        className="btn btn-primary"
+                        href={kind === "pandit" ? `/pandits/book?match=1&place=${encodeURIComponent(cityId)}` : `/book?match=1&place=${encodeURIComponent(cityId)}`}
+                      >
+                        {kind === "pandit" ? m.requestPanditVia : m.requestJyotishMatch}
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         ) : null}
         {showMap ? (
@@ -263,55 +308,6 @@ export function LocalDirectory({
           />
         ) : null}
       </div>
-
-      {kind === "jyotish" ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {jyotish.map((profile) => (
-            <JyotishCard key={profile.id} profile={profile} lang={lang} />
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {pandits.map((profile) => (
-            <PanditCard key={profile.id} profile={profile} lang={lang} />
-          ))}
-        </div>
-      )}
-
-      {registered === 0 && !pending ? <p>{m.noRegisteredYet}</p> : null}
-
-      {showList ? (
-      <div>
-        <h2 className="font-serif text-3xl text-indigo">{kind === "pandit" ? m.templePriest : m.localCenters}</h2>
-        <p className="mt-2 text-sm text-muted">{m.osmSource}</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {temples.map((temple) => (
-            <article key={temple.id} className="card p-5">
-              <h3 className="font-serif text-2xl text-indigo">{temple.name}</h3>
-              <p className="mt-1 text-sm font-semibold text-gold">{kind === "pandit" ? m.templePriest : m.localCenters}</p>
-              <p className="mt-3 leading-7">{temple.address}</p>
-              <p className="mt-2 text-sm">
-                {m.distance}: {temple.distance_label}
-              </p>
-              {temple.phone ? <p className="mt-1 text-sm">{temple.phone}</p> : null}
-              <div className="mt-4 flex flex-wrap gap-2">
-                {temple.website ? (
-                  <a className="btn btn-ghost" href={temple.website} rel="noreferrer">
-                    {m.website}
-                  </a>
-                ) : null}
-                <Link
-                  className="btn btn-primary"
-                  href={kind === "pandit" ? `/pandits/book?match=1&place=${encodeURIComponent(cityId)}` : `/book?match=1&place=${encodeURIComponent(cityId)}`}
-                >
-                  {kind === "pandit" ? m.requestPanditVia : m.requestJyotishMatch}
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-      ) : null}
 
       <div className="card p-5">
         <h2 className="font-serif text-2xl text-indigo">{kind === "pandit" ? m.requestPanditMatch : m.requestJyotishMatch}</h2>

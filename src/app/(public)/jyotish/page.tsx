@@ -9,14 +9,15 @@ export function generateMetadata() {
   return pageMetadata("/jyotish");
 }
 
-export default async function JyotishDirectoryPage() {
+export default async function JyotishDirectoryPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const lang = await getLang();
   const place = await getPlace();
+  const view = (await searchParams).view === "map" ? "map" : "list";
   return (
     <section className="shell py-12">
       <PageBanner title={t(lang, "directoryTitle")} lead={t(lang, "directoryLead")} />
       <div className="mt-6">
-        <LocalDirectory lang={lang} placeId={place.id} kind="jyotish" />
+        <LocalDirectory lang={lang} placeId={place.id} kind="jyotish" initialView={view} />
       </div>
     </section>
   );
