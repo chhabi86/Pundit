@@ -28,7 +28,7 @@ The owner can view or rotate those values in Apps > App Secrets (https://cursor.
 - Every dev page shows a `DEV / TEST SITE` banner.
 - Dev sends `noindex, nofollow`, and `robots.txt` disallows the whole site.
 - The moderation webhook is not called from dev.
-- Outgoing dev email in the Worker outbox is addressed only to `chhabisharma02@gmail.com`.
+- Outgoing dev email in the Worker outbox is addressed only to `chhabisharma02@gmail.com`. The subject starts with the original recipient, for example `[DEV → andaniys@gmail.com]`.
 - Dev does not load a Web Analytics beacon.
 - `bajgain_place` and `bajgain_lang` stay the same cookie names.
 

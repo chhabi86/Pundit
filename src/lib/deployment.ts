@@ -35,3 +35,12 @@ export async function devMailRecipient(contact: string) {
   if (!(await isDevSite())) return contact;
   return contact.includes("@") ? DEV_MAIL_TO : contact;
 }
+
+export function formatDevMailSubject(original: string, subject: string, dev: boolean) {
+  if (!dev || !original.includes("@")) return subject;
+  return `[DEV → ${original}] ${subject}`;
+}
+
+export async function devMailSubject(original: string, subject: string) {
+  return formatDevMailSubject(original, subject, await isDevSite());
+}
