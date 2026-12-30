@@ -18,12 +18,14 @@ export function PremiumAccessAdmin({
   users,
   phones,
   emails,
+  requests,
 }: {
   gating: boolean;
   features: PremiumFeature[];
   users: { id: string; contact: string; contact_kind: string; note: string }[];
   phones: { id: string; phone: string; purpose: string; status: string; delivery_code: string | null; created_at: string }[];
   emails: { id: string; contact: string; purpose: string; delivery_code: string | null; created_at: string }[];
+  requests: { id: string; name: string; contact: string; contact_kind: string; note: string; status: string; hold_note: string; held_at: string | null; decided_by: string; created_at: string }[];
 }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
@@ -111,6 +113,22 @@ export function PremiumAccessAdmin({
               >
                 Revoke
               </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="card grid gap-3 p-5">
+        <h2 className="font-serif text-2xl text-indigo">Premier access requests</h2>
+        {requests.length === 0 ? <p className="text-muted">No Premier access requests.</p> : null}
+        <ul className="grid gap-2">
+          {requests.map((row) => (
+            <li key={row.id} className="border-b border-line py-2">
+              <p>{row.name || "No name"} · {row.contact} · {row.contact_kind} · {row.status}</p>
+              {row.note ? <p className="text-sm">{row.note}</p> : null}
+              {row.held_at ? <p className="text-sm">Held by auto-review: {row.hold_note}</p> : null}
+              {row.status === "rejected" && row.hold_note ? <p className="text-sm">Rejected: {row.hold_note}</p> : null}
+              {row.decided_by ? <p className="text-xs text-muted">Decided by {row.decided_by === "auto-review" ? "auto-review" : "owner"}</p> : null}
             </li>
           ))}
         </ul>

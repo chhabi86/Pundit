@@ -4,7 +4,7 @@ import { workerSecret } from "@/lib/premium";
 
 export const MODERATION_ORIGIN = "https://bajgain-jotish.apps.grok.bot";
 
-export const MODERATION_TYPES = ["registration", "provider_offering", "provider_image", "temple_puja"] as const;
+export const MODERATION_TYPES = ["registration", "provider_offering", "provider_image", "temple_puja", "premium_request"] as const;
 export type ModerationType = (typeof MODERATION_TYPES)[number];
 export type ModerationDecision = "approve" | "reject" | "hold";
 export type DecidedBy = "owner" | "auto-review";
@@ -152,7 +152,42 @@ export async function listPendingModeration() {
      order by p.created_at asc`,
   );
 
+  const premiumRequests = await sql<{
+    id: string;
+    name: string;
+    contact: string;
+    contact_kind: string;
+    note: string;
+    status: string;
+    created_at: string;
+    hold_note: string;
+    held_at: string | null;
+    decided_by: string;
+  }>(
+    `select id, name, contact, contact_kind, note, status, created_at::text as created_at,
+            hold_note, held_at::text as held_at, decided_by
+     from premium_access_requests
+     where status = 'pending'
+     order by created_at asc`,
+  );
+
   return {
+    premium_requests: premiumRequests.map((row) => ({
+      id: row.id,
+      type: "premium_request" as const,
+      name: row.name,
+      email: row.contact_kind === "email" ? row.contact : "",
+      phone: row.contact_kind === "phone" ? row.contact : "",
+      contact: row.contact,
+      reason: row.note,
+      note: row.held_at ? row.hold_note : row.note,
+      status: row.status,
+      created_at: row.created_at,
+      held: Boolean(row.held_at),
+      hold_note: row.held_at ? row.hold_note : "",
+      held_at: row.held_at,
+      decided_by: row.decided_by || null,
+    })),
     registrations: registrations.map((row) => ({
       id: row.id,
       type: registrationType(row.kind, row.roles),
@@ -236,7 +271,7 @@ export async function listPendingModeration() {
   };
 }
 
-const TABLES: Record<ModerationType, string> = {
+const TABLES: Record<Exclude<ModerationType, "premium_request">, string> = {
   registration: "directory_listings",
   provider_offering: "provider_offerings",
   provider_image: "provider_images",
@@ -250,7 +285,9 @@ export async function decideModeration(input: {
   note: string;
   decidedBy: DecidedBy;
 }) {
-  const table = TABLES[input.type];
+  if (input.type === "premium_request") return decidePremiumRequest(input);
+
+  const table = TABLES[input.type as Exclude<ModerationType, "premium_request">];
   const existing = await sql<{ id: string; status: string }>(`select id, status from ${table} where id = $1`, [input.id]);
   if (!existing[0]) return null;
 
@@ -281,6 +318,58 @@ export async function decideModeration(input: {
   return readModerationItem(input.type, input.id);
 }
 
+async function decidePremiumRequest(input: {
+  id: string;
+  decision: ModerationDecision;
+  note: string;
+  decidedBy: DecidedBy;
+}) {
+  const rows = await sql<{
+    id: string;
+    name: string;
+    contact: string;
+    contact_kind: "email" | "phone";
+    note: string;
+    status: string;
+  }>("select id, name, contact, contact_kind, note, status from premium_access_requests where id = $1", [input.id]);
+  const row = rows[0];
+  if (!row) return null;
+
+  if (input.decision === "hold") {
+    await sql(
+      `update premium_access_requests
+       set hold_note = $2, held_at = now(), decided_by = $3, decided_at = now()
+       where id = $1 and status = 'pending'`,
+      [input.id, input.note, input.decidedBy],
+    );
+  } else if (input.decision === "reject") {
+    await sql(
+      `update premium_access_requests
+       set status = 'rejected', hold_note = $2, held_at = null, decided_by = $3, decided_at = now()
+       where id = $1`,
+      [input.id, input.note, input.decidedBy],
+    );
+  } else {
+    const { randomUUID } = await import("node:crypto");
+    const { issuePremiumCode } = await import("@/lib/premium");
+    await sql(
+      `insert into premier_users (id, contact, contact_kind, note)
+       values ($1, $2, $3, $4)
+       on conflict (contact) do update set note = excluded.note`,
+      [randomUUID(), row.contact, row.contact_kind, row.note || input.note],
+    );
+    const issued = await issuePremiumCode({ contact: row.contact, kind: row.contact_kind, purpose: "premier" });
+    await sql(
+      `update premium_access_requests
+       set status = 'approved', hold_note = '', held_at = null, decided_by = $2, decided_at = now(), code_id = $3
+       where id = $1`,
+      [input.id, input.decidedBy, issued.id],
+    );
+  }
+
+  return readModerationItem("premium_request", input.id);
+}
+
 export async function readModerationItem(type: ModerationType, id: string) {
   const pending = await listPendingModeration();
   const groups = {
@@ -288,10 +377,49 @@ export async function readModerationItem(type: ModerationType, id: string) {
     provider_offering: pending.provider_offerings,
     provider_image: pending.provider_images,
     temple_puja: pending.temple_pujas,
+    premium_request: pending.premium_requests,
   };
   const open = groups[type].find((item) => item.id === id);
   if (open) return open;
 
+  if (type === "premium_request") {
+    const rows = await sql<{
+      id: string;
+      name: string;
+      contact: string;
+      contact_kind: string;
+      note: string;
+      status: string;
+      created_at: string;
+      hold_note: string;
+      held_at: string | null;
+      decided_by: string;
+      code_id: string | null;
+    }>(
+      `select id, name, contact, contact_kind, note, status, created_at::text as created_at,
+              hold_note, held_at::text as held_at, decided_by, code_id
+       from premium_access_requests where id = $1`,
+      [id],
+    );
+    const row = rows[0];
+    return row
+      ? {
+          id: row.id,
+          type: "premium_request",
+          name: row.name,
+          email: row.contact_kind === "email" ? row.contact : "",
+          phone: row.contact_kind === "phone" ? row.contact : "",
+          reason: row.note,
+          status: row.status,
+          created_at: row.created_at,
+          code_id: row.code_id,
+          held: Boolean(row.held_at),
+          note: row.held_at ? row.hold_note : row.note,
+          held_at: row.held_at,
+          decided_by: row.decided_by || null,
+        }
+      : null;
+  }
   if (type === "registration") {
     const rows = await sql<{ id: string; kind: string; roles: string; status: string; full_name: string; hold_note: string; held_at: string | null; decided_by: string }>(
       `select id, kind, roles, status, full_name, hold_note, held_at::text as held_at, decided_by from directory_listings where id = $1`,

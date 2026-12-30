@@ -25,6 +25,7 @@ Success:
 ```json
 {
   "ok": true,
+  "premium_requests": [],
   "registrations": [],
   "provider_offerings": [],
   "provider_images": [],
@@ -33,6 +34,31 @@ Success:
 ```
 
 Only items with `status` `pending` are returned. A held item stays in this list with `held: true` and the hold `note`.
+
+### premium_requests
+
+`type` is `premium_request`. These are Premier access requests from `POST /api/premium/request` when the contact is not already a Premier user.
+
+```json
+{
+  "id": "…",
+  "type": "premium_request",
+  "name": "Sita Sharma",
+  "email": "sita@example.com",
+  "phone": "",
+  "contact": "sita@example.com",
+  "reason": "I need the detailed kundli for a family reading.",
+  "note": "I need the detailed kundli for a family reading.",
+  "status": "pending",
+  "created_at": "2026-12-30 12:00:00+00",
+  "held": false,
+  "hold_note": "",
+  "held_at": null,
+  "decided_by": null
+}
+```
+
+A phone request fills `phone` and leaves `email` empty.
 
 ### registrations
 
@@ -161,10 +187,13 @@ Only items with `status` `pending` are returned. A held item stays in this list 
 - `provider_offering`
 - `provider_image`
 - `temple_puja`
+- `premium_request`
 
 `decision` is `approve`, `reject`, or `hold`. `note` is optional.
 
 Approve and reject do the same thing as the buttons on `/admin/providers` and `/admin/registrations`. Approving an offering also approves that offering's pending pictures. Hold leaves the item pending, stores the note, and sets `held_at`.
+
+Approving a `premium_request` adds the contact as a Premier user, the same way as Add Premier on `/admin/premium`, and issues a Premier sign-in code. An email code waits in the existing outbox for the Worker. A phone code appears in the admin phone-request list so the owner can send it by hand. Reject and hold store the note. `/admin/premium` shows held and rejected Premier requests with that note.
 
 The response returns the updated item:
 

@@ -23,9 +23,10 @@ test("moderation pending requires the worker bearer token", async () => {
     }),
   );
   assert.equal(allowed.status, 200);
-  const body = (await allowed.json()) as { ok?: boolean; registrations?: unknown[] };
+  const body = (await allowed.json()) as { ok?: boolean; registrations?: unknown[]; premium_requests?: unknown[] };
   assert.equal(body.ok, true);
   assert.equal(Array.isArray(body.registrations), true);
+  assert.equal(Array.isArray(body.premium_requests), true);
 });
 
 test("moderation decide returns 401 without the bearer token", async () => {
@@ -38,4 +39,13 @@ test("moderation decide returns 401 without the bearer token", async () => {
     }),
   );
   assert.equal(denied.status, 401);
+
+  const allowed = await decide(
+    new Request("http://localhost/api/moderation/decide", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${secret}` },
+      body: JSON.stringify({ type: "premium_request", id: "missing", decision: "hold" }),
+    }),
+  );
+  assert.equal(allowed.status, 404);
 });
