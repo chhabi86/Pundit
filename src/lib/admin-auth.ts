@@ -48,12 +48,13 @@ async function cookieValid(token: string | undefined): Promise<boolean> {
   return Number.isFinite(issued) && Date.now() - issued < 1000 * 60 * 60 * 24 * 14;
 }
 
-export function configuredAdminKey(): string {
-  return process.env.BAJGAIN_ADMIN_KEY?.trim() ?? "";
+export async function configuredAdminKey(): Promise<string> {
+  const { siteAdminKey } = await import("./deployment");
+  return siteAdminKey();
 }
 
-export function adminKeyMatches(candidate: string): boolean {
-  const expected = configuredAdminKey();
+export async function adminKeyMatches(candidate: string): Promise<boolean> {
+  const expected = await configuredAdminKey();
   if (!expected || !candidate) return false;
   const a = Buffer.from(candidate);
   const b = Buffer.from(expected);
@@ -85,7 +86,7 @@ export async function getAdminAccess(headerSource?: Headers): Promise<AdminAcces
   if (await cookieValid(store.get(ADMIN_COOKIE)?.value)) {
     return { ok: true, label: "Owner", simulated: false };
   }
-  if (configuredAdminKey()) return { ok: false, reason: "key" };
+  if (await configuredAdminKey()) return { ok: false, reason: "key" };
   return { ok: false, reason: "signin" };
 }
 

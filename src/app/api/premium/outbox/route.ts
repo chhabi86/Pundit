@@ -2,23 +2,21 @@ import { NextResponse } from "next/server";
 import { listEmailOutbox, markEmailDelivered, workerAuthorized, workerSecret } from "@/lib/premium";
 import { listMailOutbox, markMailDelivered } from "@/lib/registration-mail";
 
-function denied() {
-  if (!workerSecret()) return NextResponse.json({ error: "Worker secret is not configured" }, { status: 503 });
+async function denied() {
+  if (!(await workerSecret())) return NextResponse.json({ error: "Worker secret is not configured" }, { status: 503 });
   return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 }
 
 export async function GET(request: Request) {
-  if (!workerAuthorized(request)) return denied();
+  if (!(await workerAuthorized(request))) return denied();
+  const { devMailRecipient } = await import("@/lib/deployment");
   const rows = await listEmailOutbox();
   const mail = await listMailOutbox();
   const codeKind = (purpose: string) =>
     purpose === "premier" ? "premier-signin" : purpose === "provider" ? "provider-signin" : "access-code";
-  return NextResponse.json({
-    ok: true,
-    deliveries: [
-      ...rows.map((row) => ({
+  const codeDeliveries = await Promise.all(rows.map(async (row) => ({
         id: row.id,
-        to: row.contact,
+        to: await devMailRecipient(row.contact),
         from: "ask@mandavpanchang.com",
         subject:
           row.purpose === "premier"
@@ -35,24 +33,26 @@ export async function GET(request: Request) {
         code: row.delivery_code,
         purpose: row.purpose,
         kind: codeKind(row.purpose),
-      })),
-      ...mail.map((row) => ({
+      })));
+  const mailDeliveries = await Promise.all(mail.map(async (row) => ({
         id: row.id,
-        to: row.contact,
+        to: await devMailRecipient(row.contact),
         from: "ask@mandavpanchang.com",
         subject: row.subject,
         text: row.body,
         code: "",
         purpose: row.kind,
         kind: row.kind,
-      })),
-    ].slice(0, 20),
+      })));
+  return NextResponse.json({
+    ok: true,
+    deliveries: [...codeDeliveries, ...mailDeliveries].slice(0, 20),
   });
 }
 
 export async function POST(request: Request) {
   const raw = await request.text();
-  if (!workerAuthorized(request, raw)) return denied();
+  if (!(await workerAuthorized(request, raw))) return denied();
   const body = (raw ? JSON.parse(raw) : {}) as { ids?: unknown };
   const ids = Array.isArray(body.ids) ? body.ids.filter((id): id is string => typeof id === "string" && id.length > 0 && id.length < 80) : [];
   await markEmailDelivered(ids);

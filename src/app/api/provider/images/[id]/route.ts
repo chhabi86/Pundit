@@ -15,7 +15,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (row.status !== "approved") {
     const session = await getProviderSession(request);
     const admin = await getAdminAccess(request.headers);
-    if (!admin.ok && !moderationAuthorized(request) && session?.listing.id !== row.listing_id) {
+    if (!admin.ok && !(await moderationAuthorized(request)) && session?.listing.id !== row.listing_id) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
   }

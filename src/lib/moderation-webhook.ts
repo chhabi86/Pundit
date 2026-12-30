@@ -35,7 +35,9 @@ async function postOnce(url: string, rawBody: string, signature: string) {
 }
 
 export async function notifyModerationPending(type: ModerationPingType, id: string, createdAt = new Date().toISOString()) {
-  const secret = workerSecret();
+  const { isDevSite } = await import("@/lib/deployment");
+  if (await isDevSite()) return;
+  const secret = await workerSecret();
   if (!secret || !id) return;
   const rawBody = JSON.stringify({
     event: "moderation.pending",
