@@ -2,14 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { DirectoryMap } from "@/components/DirectoryMap";
+import { DirectoryViewToggle, readDirectoryView, writeDirectoryView } from "@/components/DirectoryViewToggle";
 import { availableOnlineLabel, RegisteredCard } from "@/components/RegisteredCard";
 import { messages } from "@/lib/i18n";
 import type { PublicListing } from "@/lib/directory-listings";
+import { directionsUrl, mapCopy, type MapMarker } from "@/lib/maps";
 import type { LiveTemple } from "@/lib/osm-temples";
 import { countriesInOrder, PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
-type SearchResult = { source?: string; label?: string; temples: LiveTemple[]; registered?: PublicListing[]; virtual?: PublicListing[] };
+type SearchResult = { source?: string; label?: string; temples: LiveTemple[]; registered?: PublicListing[]; virtual?: PublicListing[]; center?: { latitude: number; longitude: number } };
 
 export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string }) {
   const m = messages(lang);
@@ -20,6 +23,8 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [result, setResult] = useState<SearchResult | null>(null);
+  const [view, setView] = useState<"list" | "map">("list");
+  const [desktop, setDesktop] = useState(false);
   const requestId = useMemo(() => ({ current: 0 }), []);
   const countries = useMemo(() => countriesInOrder(), []);
   const cities = PLACES.filter((place) => place.country === country);
@@ -37,7 +42,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
         setResult({ temples: [] });
         return;
       }
-      setResult({ temples: payload.temples ?? [], source: payload.source, label: payload.label, registered: payload.registered ?? [], virtual: payload.virtual ?? [] });
+      setResult({ temples: payload.temples ?? [], source: payload.source, label: payload.label, registered: payload.registered ?? [], virtual: payload.virtual ?? [], center: payload.center });
     } catch {
       if (current !== requestId.current) return;
       setFailed(true);
@@ -55,6 +60,52 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
     // Search when the visitor's saved location changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placeId]);
+
+  useEffect(() => {
+    setView(readDirectoryView());
+    const media = window.matchMedia("(min-width: 900px)");
+    const sync = () => setDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  const copy = mapCopy(lang);
+  const markers = useMemo<MapMarker[]>(() => {
+    const registeredMarkers = (result?.registered ?? []).flatMap((listing) =>
+      listing.latitude != null && listing.longitude != null
+        ? [{
+            id: listing.id,
+            name: listing.full_name,
+            kind: "registered" as const,
+            typeLabel: copy.registered,
+            latitude: listing.latitude,
+            longitude: listing.longitude,
+            distanceLabel: listing.distance_label ?? "",
+            href: `/temples/${listing.id}`,
+          }]
+        : [],
+    );
+    const osmMarkers = (result?.temples ?? []).map((temple) => ({
+      id: temple.id,
+      name: temple.name,
+      kind: "osm" as const,
+      typeLabel: copy.osm,
+      latitude: temple.latitude,
+      longitude: temple.longitude,
+      distanceLabel: temple.distance_label,
+      address: temple.address,
+      directionsUrl: temple.mapsUrl || directionsUrl(temple.address),
+    }));
+    return [...registeredMarkers, ...osmMarkers];
+  }, [copy.osm, copy.registered, result]);
+  const showList = view === "list" || desktop;
+  const showMap = view === "map";
+
+  function changeView(next: "list" | "map") {
+    setView(next);
+    writeDirectoryView(next);
+  }
 
   return (
     <div className="grid gap-4">
@@ -127,26 +178,46 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
       {result?.label ? <p className="text-sm text-muted">{m.calculatedFor}: {result.label}</p> : null}
       {failed && !pending ? <p>{m.errorGeneric}</p> : null}
       {result && result.temples.length === 0 && !(result.registered?.length) && !(result.virtual?.length) && !pending && !failed ? <p>{m.noTemples}</p> : null}
-      {result?.registered?.length ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {result.registered.map((listing) => (
-            <RegisteredCard key={listing.id} listing={listing} lang={lang} href={`/temples/${listing.id}`} />
-          ))}
-        </div>
-      ) : null}
-      {result?.virtual?.length ? (
-        <div>
-          <h2 className="font-serif text-3xl text-indigo">{availableOnlineLabel(lang)}</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {result.virtual.map((listing) => (
-              <RegisteredCard key={listing.id} listing={listing} lang={lang} href={`/temples/${listing.id}`} />
-            ))}
+      <DirectoryViewToggle lang={lang} view={view} onChange={changeView} />
+      <div className={showMap && desktop ? "directory-split" : "grid gap-4"}>
+        {showList ? (
+          <div className="grid gap-4">
+            {result?.registered?.length ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                {result.registered.map((listing) => (
+                  <RegisteredCard key={listing.id} listing={listing} lang={lang} href={`/temples/${listing.id}`} />
+                ))}
+              </div>
+            ) : null}
+            {result?.virtual?.length ? (
+              <div id="available-online">
+                <h2 className="font-serif text-3xl text-indigo">{availableOnlineLabel(lang)}</h2>
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  {result.virtual.map((listing) => (
+                    <RegisteredCard key={listing.id} listing={listing} lang={lang} href={`/temples/${listing.id}`} />
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
-        </div>
-      ) : null}
+        ) : null}
+        {showMap ? (
+          <DirectoryMap
+            lang={lang}
+            center={result?.center ?? null}
+            markers={markers}
+            virtualCount={result?.virtual?.length ?? 0}
+            onShowOnline={() => {
+              changeView("list");
+              window.setTimeout(() => document.getElementById("available-online")?.scrollIntoView({ behavior: "smooth" }), 50);
+            }}
+          />
+        ) : null}
+      </div>
       <p>
         <Link className="btn btn-ghost" href="/register/temple">{lang === "hi" ? "मंदिर पंजीकरण" : lang === "ne" ? "मन्दिर दर्ता" : "Register a temple"}</Link>
       </p>
+      {showList ? (
       <div className="grid gap-4 md:grid-cols-2">
         {result?.temples.map((temple) => (
           <article key={temple.id} className="card p-5">
@@ -181,6 +252,7 @@ export function TempleSearch({ lang, placeId }: { lang: Lang; placeId: string })
           </article>
         ))}
       </div>
+      ) : null}
     </div>
   );
 }

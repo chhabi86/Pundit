@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     lang: url.searchParams.get("lang") === "ne" || url.searchParams.get("lang") === "hi" ? (url.searchParams.get("lang") as "ne" | "hi") : "en",
   });
   return NextResponse.json(
-    { scope: result.scope, profiles: result.profiles.map(publicJyotish), registered: registered.nearby, virtual: registered.virtual },
+    { scope: result.scope, profiles: result.profiles.map(publicJyotish), registered: registered.nearby, virtual: registered.virtual, center: registered.center },
     { headers: { "cache-control": "no-store" } },
   );
 }

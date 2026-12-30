@@ -51,6 +51,8 @@ export type DirectoryListing = {
   decided_by?: string;
   latitude?: number | null;
   longitude?: number | null;
+  map_latitude?: number | null;
+  map_longitude?: number | null;
   distance_km?: number | null;
   distance_label?: string | null;
 };
@@ -256,7 +258,16 @@ export async function listApprovedListings(options: {
     distance_km: row.distance_km,
     distance_label: row.distance_label,
   });
-  return { nearby: nearby.map(present), virtual: virtual.map(present) };
+  return {
+    nearby: nearby.map(present),
+    virtual: virtual.map(present),
+    center: point ?? { latitude: place.latitude, longitude: place.longitude },
+  };
+}
+
+export async function cityLevelPoint(row: Pick<DirectoryListing, "city" | "region" | "country">) {
+  const { geocodeQuery } = await import("@/lib/geocode");
+  return geocodeQuery([row.city, row.region, row.country].map((part) => part.trim()).filter(Boolean).join(", "));
 }
 
 export async function getApprovedListing(id: string) {
@@ -264,7 +275,14 @@ export async function getApprovedListing(id: string) {
     `select ${COLUMNS} from directory_listings where id = $1 and status = 'approved' and consent_public = true`,
     [id],
   );
-  return rows[0] ? publicListing(rows[0]) : null;
+  if (!rows[0]) return null;
+  const listing = publicListing(rows[0]);
+  const point = await cityLevelPoint(rows[0]).catch(() => null);
+  return {
+    ...listing,
+    map_latitude: point?.latitude ?? null,
+    map_longitude: point?.longitude ?? null,
+  };
 }
 
 export async function listAllListings() {
