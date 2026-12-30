@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Book or PDF">
+  <rect width="640" height="420" fill="#f6efe4"/>
+  <rect x="118" y="58" width="250" height="310" rx="18" fill="#9b1c31"/>
+  <rect x="148" y="58" width="250" height="310" rx="18" fill="#fffaf3" stroke="#e4d3b4" stroke-width="4"/>
+  <rect x="188" y="108" width="170" height="10" rx="5" fill="#c4a574"/>
+  <rect x="188" y="138" width="140" height="10" rx="5" fill="#e4d3b4"/>
+  <rect x="188" y="168" width="156" height="10" rx="5" fill="#e4d3b4"/>
+  <circle cx="273" cy="250" r="42" fill="#f3e0c4"/>
+  <path d="M273 214c18 16 18 40 0 56-18-16-18-40 0-56z" fill="#9a3412"/>
+  <rect x="188" y="312" width="120" height="10" rx="5" fill="#e4d3b4"/>
+</svg>

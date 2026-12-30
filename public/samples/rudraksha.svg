@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Rudraksha mala">
+  <rect width="640" height="420" fill="#f6efe4"/>
+  <circle cx="320" cy="220" r="118" fill="none" stroke="#9a3412" stroke-width="10"/>
+  <g fill="#7f1528">
+    <circle cx="320" cy="102" r="18"/>
+    <circle cx="392" cy="128" r="18"/>
+    <circle cx="430" cy="196" r="18"/>
+    <circle cx="404" cy="270" r="18"/>
+    <circle cx="320" cy="338" r="22"/>
+    <circle cx="236" cy="270" r="18"/>
+    <circle cx="210" cy="196" r="18"/>
+    <circle cx="248" cy="128" r="18"/>
+  </g>
+  <circle cx="320" cy="338" r="8" fill="#f0b429"/>
+  <path d="M320 360v28" stroke="#9a3412" stroke-width="8" stroke-linecap="round"/>
+</svg>

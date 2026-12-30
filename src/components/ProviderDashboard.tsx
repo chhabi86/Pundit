@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { Lang } from "@/lib/site";
 
+type RitualItem = { item_kind: string; item_key: string; label: string };
+type RitualPrice = { item_kind: string; item_key: string; price: string; currency: string; note: string; samagri_price: string; samagri_currency: string };
 type Offering = { id: string; title: string; kind: string; price_amount: string; currency: string; delivery_time: string; status: string };
 type Puja = { id: string; name: string; cost: string; currency: string; duration: string; notes: string; status: string };
 type Order = { id: string; name: string; email: string | null; phone: string | null; quantity: string; needed_on: string; note: string; status: string };
@@ -11,13 +13,17 @@ type Template = { slug: string; name_en: string; name_ne: string; name_hi: strin
 export function ProviderDashboard({
   lang,
   listing,
+  ritualItems,
+  ritualPrices,
   offerings,
   pujas,
   orders,
   templates,
 }: {
   lang: Lang;
-  listing: { id: string; kind: string; full_name: string; bio: string; languages: string; fee_range: string | null; timings: string | null; brings_samagri: boolean; samagri_price: string; samagri_currency: string };
+  listing: { id: string; kind: string; full_name: string; bio: string; languages: string; fee_range: string | null; timings: string | null; brings_samagri: boolean; samagri_price: string; samagri_currency: string; samagri_note: string };
+  ritualItems: RitualItem[];
+  ritualPrices: RitualPrice[];
   offerings: Offering[];
   pujas: Puja[];
   orders: Order[];
@@ -68,6 +74,63 @@ export function ProviderDashboard({
         ) : null}
         <button className="btn btn-primary w-fit" type="submit">{hi ? "सुरक्षित करें" : ne ? "सुरक्षित गर्नुहोस्" : "Save profile"}</button>
       </form>
+
+      {ritualItems.length ? (
+        <form
+          className="card grid gap-3 p-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const prices = ritualItems.map((item) => ({
+              item_kind: item.item_kind,
+              item_key: item.item_key,
+              price: String(data.get(`price-${item.item_kind}-${item.item_key}`) ?? ""),
+              currency: String(data.get(`currency-${item.item_kind}-${item.item_key}`) ?? "USD"),
+              note: String(data.get(`note-${item.item_kind}-${item.item_key}`) ?? ""),
+              samagri_price: String(data.get(`samagri-${item.item_kind}-${item.item_key}`) ?? ""),
+              samagri_currency: String(data.get(`samagri-currency-${item.item_kind}-${item.item_key}`) ?? "USD"),
+            }));
+            void fetch("/api/provider/ritual-prices", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                prices,
+                package_price: String(data.get("package_price") ?? ""),
+                package_currency: String(data.get("package_currency") ?? "USD"),
+                package_note: String(data.get("package_note") ?? ""),
+              }),
+            }).then((response) => setMessage(response.ok ? (hi ? "सुरक्षित भयो।" : ne ? "सुरक्षित भयो।" : "Saved.") : "Could not save."));
+          }}
+        >
+          <h2 className="font-serif text-2xl text-indigo">{hi ? "कर्म मूल्य" : ne ? "कर्म मूल्य" : "Ritual prices"}</h2>
+          <p className="text-sm text-muted">{hi ? "खाली मूल्य सार्वजनिक पृष्ठ पर इच्छानुसार दिखेगा।" : ne ? "खाली मूल्य सार्वजनिक पृष्ठमा इच्छानुसार देखिन्छ।" : "A blank price shows as As you wish on the public profile."}</p>
+          {ritualItems.map((item) => {
+            const saved = ritualPrices.find((row) => row.item_kind === item.item_kind && row.item_key === item.item_key);
+            return (
+              <fieldset key={`${item.item_kind}-${item.item_key}`} className="grid gap-2 rounded-xl border border-line p-3">
+                <legend className="font-semibold">{item.label}</legend>
+                <input name={`price-${item.item_kind}-${item.item_key}`} defaultValue={saved?.price ?? ""} placeholder={hi ? "दक्षिणा" : ne ? "दक्षिणा" : "Dakshina"} />
+                <input name={`currency-${item.item_kind}-${item.item_key}`} defaultValue={saved?.currency || "USD"} />
+                <input name={`note-${item.item_kind}-${item.item_key}`} defaultValue={saved?.note ?? ""} placeholder={hi ? "टिप्पणी" : ne ? "टिप्पणी" : "Note"} />
+                {listing.brings_samagri ? (
+                  <>
+                    <input name={`samagri-${item.item_kind}-${item.item_key}`} defaultValue={saved?.samagri_price ?? ""} placeholder={hi ? "सामग्री मूल्य" : ne ? "सामग्री मूल्य" : "Samagri price"} />
+                    <input name={`samagri-currency-${item.item_kind}-${item.item_key}`} defaultValue={saved?.samagri_currency || "USD"} />
+                  </>
+                ) : null}
+              </fieldset>
+            );
+          })}
+          {listing.brings_samagri ? (
+            <>
+              <input name="package_price" defaultValue={listing.samagri_price} placeholder={hi ? "सामग्री पैकेज मूल्य" : ne ? "सामग्री प्याकेज मूल्य" : "Samagri package price"} />
+              <input name="package_currency" defaultValue={listing.samagri_currency || "USD"} />
+              <input name="package_note" defaultValue={listing.samagri_note} placeholder={hi ? "पैकेज टिप्पणी" : ne ? "प्याकेज टिप्पणी" : "Package note"} />
+            </>
+          ) : null}
+          <button className="btn btn-primary w-fit" type="submit">{hi ? "मूल्य सुरक्षित करें" : ne ? "मूल्य सुरक्षित गर्नुहोस्" : "Save ritual prices"}</button>
+        </form>
+      ) : null}
 
       <form
         className="card grid gap-3 p-5"

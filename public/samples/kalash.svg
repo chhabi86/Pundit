@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Kalash">
+  <rect width="640" height="420" fill="#f6efe4"/>
+  <path d="M250 150h140l-16 40h-108z" fill="#9a3412"/>
+  <path d="M236 190h168c18 70 8 130-84 150-92-20-102-80-84-150z" fill="#c2410c"/>
+  <ellipse cx="320" cy="190" rx="84" ry="18" fill="#f0b429"/>
+  <path d="M320 78c22 28 22 52 0 74-22-22-22-46 0-74z" fill="#2f6b3a"/>
+  <path d="M286 118c-28 8-40 28-34 48 22-6 40-22 48-40z" fill="#3f8a4c"/>
+  <path d="M354 118c28 8 40 28 34 48-22-6-40-22-48-40z" fill="#3f8a4c"/>
+  <circle cx="320" cy="250" r="16" fill="#f6efe4"/>
+</svg>

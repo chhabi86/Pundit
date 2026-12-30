@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Temple">
+  <rect width="640" height="420" fill="#f6efe4"/>
+  <path d="M320 58l92 78H228z" fill="#9b1c31"/>
+  <rect x="236" y="136" width="168" height="28" fill="#c2410c"/>
+  <rect x="214" y="164" width="212" height="150" fill="#fffaf3" stroke="#e4d3b4" stroke-width="4"/>
+  <path d="M286 314V230c0-22 68-22 68 0v84z" fill="#9a3412"/>
+  <rect x="188" y="314" width="264" height="24" rx="6" fill="#7f1528"/>
+  <circle cx="320" cy="96" r="10" fill="#f0b429"/>
+</svg>
