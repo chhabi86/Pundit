@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { notifyModerationPending } from "@/lib/moderation-webhook";
 import { sql } from "@/lib/db";
 import { getProviderSession, IMAGE_MAX_BYTES, IMAGE_TYPES } from "@/lib/provider";
 
@@ -19,5 +20,6 @@ export async function POST(request: Request) {
      values ($1, $2, $3, $4, $5, 'pending')`,
     [id, session.listing.id, offeringId || null, file.type, bytes.toString("base64")],
   );
+  after(() => notifyModerationPending("provider_image", id));
   return NextResponse.json({ ok: true, id });
 }

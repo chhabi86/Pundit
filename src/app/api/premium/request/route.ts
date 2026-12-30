@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { notifyModerationPending } from "@/lib/moderation-webhook";
 import { apiError, langFrom } from "@/lib/api-messages";
 import { t } from "@/lib/i18n";
 import {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
        values ($1, $2, $3, $4, $5, 'pending')`,
       [requestId, clean(body.name, 120), parsed.contact, parsed.kind, clean(body.note, 500) || clean(body.reason, 500)],
     );
+    after(() => notifyModerationPending("premium_request", requestId));
     return NextResponse.json({
       ok: true,
       kind: "premier-request",
