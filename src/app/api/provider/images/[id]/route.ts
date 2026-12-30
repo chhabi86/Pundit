@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminAccess } from "@/lib/admin-auth";
 import { sql } from "@/lib/db";
+import { moderationAuthorized } from "@/lib/moderation";
 import { getProviderSession } from "@/lib/provider";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -14,7 +15,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (row.status !== "approved") {
     const session = await getProviderSession(request);
     const admin = await getAdminAccess(request.headers);
-    if (!admin.ok && session?.listing.id !== row.listing_id) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    if (!admin.ok && !moderationAuthorized(request) && session?.listing.id !== row.listing_id) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
   }
   return new NextResponse(Buffer.from(row.bytes_base64, "base64"), {
     headers: { "content-type": row.mime, "cache-control": "private, max-age: 300" },

@@ -25,6 +25,8 @@ export function RegistrationManager({ rows }: { rows: DirectoryListing[] }) {
       {rows.map((row) => (
         <article key={row.id} className="card grid gap-3 p-5">
           <p className="text-sm text-muted">{row.kind} · {row.roles || "temple"} · {row.status}</p>
+          {row.held_at ? <p className="text-sm">Held by auto-review: {row.hold_note}</p> : null}
+          {row.decided_by ? <p className="text-xs text-muted">Decided by {row.decided_by === "auto-review" ? "auto-review" : "owner"}</p> : null}
           <h2 className="font-serif text-2xl text-indigo">{row.full_name}</h2>
           <p>{row.city}, {row.region}, {row.country}</p>
           <p className="text-sm">{row.email} · {row.phone}</p>
