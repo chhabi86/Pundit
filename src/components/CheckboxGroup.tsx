@@ -9,6 +9,8 @@ export function CheckboxGroup({
   otherName,
   otherPlaceholder,
   selectAllLabel,
+  defaultSelected = [],
+  defaultOther = "",
 }: {
   legend: string;
   name: string;
@@ -16,9 +18,11 @@ export function CheckboxGroup({
   otherName: string;
   otherPlaceholder: string;
   selectAllLabel: string;
+  defaultSelected?: string[];
+  defaultOther?: string;
 }) {
   const keys = options.map((option) => option.key);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(defaultSelected);
   const selectAllRef = useRef<HTMLInputElement>(null);
   const allSelected = keys.length > 0 && selected.length === keys.length;
   const someSelected = selected.length > 0 && !allSelected;
@@ -57,7 +61,7 @@ export function CheckboxGroup({
           </label>
         ))}
       </div>
-      <input name={otherName} maxLength={160} placeholder={otherPlaceholder} />
+      <input name={otherName} maxLength={160} placeholder={otherPlaceholder} defaultValue={defaultOther} />
     </fieldset>
   );
 }

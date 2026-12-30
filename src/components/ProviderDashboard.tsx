@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { ownerCopy } from "@/lib/owner-copy";
 import type { Lang } from "@/lib/site";
 
 type RitualItem = { item_kind: string; item_key: string; label: string };
@@ -21,7 +23,7 @@ export function ProviderDashboard({
   templates,
 }: {
   lang: Lang;
-  listing: { id: string; kind: string; full_name: string; bio: string; languages: string; fee_range: string | null; timings: string | null; brings_samagri: boolean; samagri_price: string; samagri_currency: string; samagri_note: string; offers_online: boolean };
+  listing: { id: string; kind: string; roles?: string; full_name: string; bio: string; languages: string; fee_range: string | null; timings: string | null; brings_samagri: boolean; samagri_price: string; samagri_currency: string; samagri_note: string; offers_online: boolean };
   ritualItems: RitualItem[];
   ritualPrices: RitualPrice[];
   offerings: Offering[];
@@ -33,10 +35,13 @@ export function ProviderDashboard({
   const ne = lang === "ne";
   const [message, setMessage] = useState("");
   const [doc, setDoc] = useState<string[]>([]);
+  const copy = ownerCopy(lang);
+  const publicHref = listing.kind === "temple" ? `/temples/${listing.id}` : listing.roles?.split(",").includes("pandit") ? `/pandits/${listing.id}` : `/jyotish/${listing.id}`;
 
   return (
     <div className="grid gap-6">
       <h1 className="font-serif text-4xl text-indigo">{listing.full_name}</h1>
+      <p><Link className="btn btn-primary" href={publicHref}>{copy.viewPublic}</Link></p>
       <form
         className="card grid gap-3 p-5"
         onSubmit={(event) => {
@@ -163,7 +168,7 @@ export function ProviderDashboard({
               upload.set("offering_id", payload.id);
               await fetch("/api/provider/images", { method: "POST", body: upload });
             }
-            setMessage(response.ok ? (hi ? "सूची समीक्षा के लिए गई।" : ne ? "सूची समीक्षाका लागि गयो।" : "Listing sent for review.") : "Could not save listing.");
+            setMessage(response.ok ? copy.liveSoon : "Could not save listing.");
             if (response.ok) window.location.reload();
           });
         }}
@@ -180,7 +185,7 @@ export function ProviderDashboard({
         <input name="currency" defaultValue="USD" />
         <input name="delivery_time" required placeholder={hi ? "डिलीवरी समय" : ne ? "डेलिभरी समय" : "Delivery time"} />
         <input name="image" type="file" accept="image/jpeg,image/png,image/webp" />
-        <button className="btn btn-primary w-fit" type="submit">{hi ? "समीक्षा के लिए भेजें" : ne ? "समीक्षाका लागि पठाउनुहोस्" : "Send for review"}</button>
+        <button className="btn btn-primary w-fit" type="submit">{copy.save}</button>
       </form>
 
       <section className="card grid gap-2 p-5">

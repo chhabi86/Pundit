@@ -1,0 +1,77 @@
+import type { Lang } from "@/lib/site";
+
+export function ownerCopy(lang: Lang) {
+  if (lang === "hi") {
+    return {
+      editPage: "मेरा पृष्ठ संपादित करें",
+      edit: "संपादित करें",
+      addListing: "+ सूची जोड़ें",
+      save: "सुरक्षित करें",
+      saved: "सुरक्षित हो गया।",
+      liveSoon: "लगभग एक मिनट में लाइव",
+      viewPublic: "मेरा सार्वजनिक पृष्ठ देखें",
+      cancel: "रद्द करें",
+      delete: "हटाएँ",
+      photo: "फ़ोटो अपलोड करें",
+      name: "नाम",
+      about: "परिचय",
+      languages: "भाषाएँ",
+      city: "शहर",
+      region: "राज्य / प्रांत",
+      country: "देश",
+      address: "पता",
+      rituals: "कर्म और दक्षिणा",
+      listings: "सूचियाँ",
+      addRitual: "कर्म जोड़ें",
+      remove: "हटाएँ",
+    };
+  }
+  if (lang === "ne") {
+    return {
+      editPage: "मेरो पृष्ठ सम्पादन गर्नुहोस्",
+      edit: "सम्पादन",
+      addListing: "+ सूची थप्नुहोस्",
+      save: "सुरक्षित गर्नुहोस्",
+      saved: "सुरक्षित भयो।",
+      liveSoon: "करिब एक मिनेटमा लाइभ",
+      viewPublic: "मेरो सार्वजनिक पृष्ठ हेर्नुहोस्",
+      cancel: "रद्द गर्नुहोस्",
+      delete: "मेटाउनुहोस्",
+      photo: "फोटो अपलोड गर्नुहोस्",
+      name: "नाम",
+      about: "परिचय",
+      languages: "भाषा",
+      city: "शहर",
+      region: "राज्य / प्रदेश",
+      country: "देश",
+      address: "ठेगाना",
+      rituals: "कर्म र दक्षिणा",
+      listings: "सूचीहरू",
+      addRitual: "कर्म थप्नुहोस्",
+      remove: "हटाउनुहोस्",
+    };
+  }
+  return {
+    editPage: "Edit my page",
+    edit: "Edit",
+    addListing: "+ Add listing",
+    save: "Save",
+    saved: "Saved.",
+    liveSoon: "Live in about a minute",
+    viewPublic: "View my public page",
+    cancel: "Cancel",
+    delete: "Delete",
+    photo: "Upload photo",
+    name: "Name",
+    about: "About",
+    languages: "Languages",
+    city: "City",
+    region: "State / province",
+    country: "Country",
+    address: "Address",
+    rituals: "Rituals & dakshina",
+    listings: "Listings",
+    addRitual: "Add ritual",
+    remove: "Remove",
+  };
+}

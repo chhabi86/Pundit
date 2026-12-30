@@ -22,3 +22,14 @@ export async function POST(request: Request) {
   after(() => notifyModerationPending("temple_puja", id));
   return NextResponse.json({ ok: true, id });
 }
+
+export async function DELETE(request: Request) {
+  const session = await getProviderSession(request);
+  if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  if (session.listing.kind !== "temple") return NextResponse.json({ error: "Temple only" }, { status: 400 });
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const id = clean(body.id, 80);
+  if (!id) return NextResponse.json({ error: "Missing puja" }, { status: 400 });
+  await sql("delete from temple_pujas where id = $1 and listing_id = $2", [id, session.listing.id]);
+  return NextResponse.json({ ok: true });
+}

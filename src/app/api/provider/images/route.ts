@@ -8,6 +8,10 @@ export async function POST(request: Request) {
   const session = await getProviderSession(request);
   if (!session) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const form = await request.formData();
+  const listingId = typeof form.get("listing_id") === "string" ? String(form.get("listing_id")) : "";
+  if (listingId && listingId !== session.listing.id) {
+    return NextResponse.json({ error: "You can only edit your own page" }, { status: 403 });
+  }
   const file = form.get("image");
   const offeringId = typeof form.get("offering_id") === "string" ? String(form.get("offering_id")) : "";
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose a picture" }, { status: 400 });
