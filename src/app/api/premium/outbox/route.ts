@@ -15,11 +15,18 @@ export async function GET(request: Request) {
       id: row.id,
       to: row.contact,
       from: "ask@mandavpanchang.com",
-      subject: row.purpose === "premier" ? "Your Mandav Panchang Premier code" : "Your Mandav Panchang access code",
+      subject:
+        row.purpose === "premier"
+          ? "Your Mandav Panchang Premier code"
+          : row.purpose === "provider"
+            ? "Your Mandav Panchang provider code"
+            : "Your Mandav Panchang access code",
       text:
         row.purpose === "premier"
           ? `Your Premier sign-in code is ${row.delivery_code}. Enter it on the site to sign in.`
-          : `Your access code is ${row.delivery_code}. It is valid for 24 hours from when it was issued.`,
+          : row.purpose === "provider"
+            ? `Your provider sign-in code is ${row.delivery_code}. Enter it on the site to sign in.`
+            : `Your access code is ${row.delivery_code}. It is valid for 24 hours from when it was issued.`,
       code: row.delivery_code,
       purpose: row.purpose,
     })),
