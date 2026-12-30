@@ -6,6 +6,7 @@ export function middleware(request: NextRequest) {
   const requested = request.nextUrl.searchParams.get("lang");
   const headers = new Headers(request.headers);
   if (isLang(requested)) headers.set("x-mandav-lang", requested);
+  headers.set("x-mandav-path", request.nextUrl.pathname);
   const response = NextResponse.next({ request: { headers } });
   const host = request.headers.get("host") ?? "";
   if (host.split(":")[0]?.toLowerCase() === "bajgain-jotish-dev.apps.grok.bot") {

@@ -1,5 +1,7 @@
+import { PageHeader } from "@/components/PageHeader";
 import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
+import { t } from "@/lib/i18n";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { getPlace } from "@/lib/place";
 import { patroDayFromParams } from "@/lib/patro-day";
@@ -21,6 +23,10 @@ export default async function PatroPage({
   const day = patroDayFromParams(params, today);
 
   return (
+    <>
+    <div className="shell pt-8">
+      <PageHeader title={t(lang, "navPatro")} />
+    </div>
     <PatroCalendar
       lang={lang}
       place={place}
@@ -30,5 +36,6 @@ export default async function PatroPage({
       basePath="/patro"
       collapsible
     />
+    </>
   );
 }

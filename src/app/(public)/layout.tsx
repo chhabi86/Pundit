@@ -27,24 +27,6 @@ export default async function PublicLayout({ children }: { children: React.React
     expiresAt: null,
   }));
   const signedPrint = showPremiumPrintSignature(premium);
-  const nav = [
-    { href: "/", ne: t("ne", "navHome"), en: "Home", hi: t("hi", "navHome") },
-    { href: "/patro", ne: t("ne", "navPatro"), en: "Nepali Patro", hi: t("hi", "navPatro") },
-    { href: "/lagan", ne: "लगन र साइत", en: "Lagan & Sait", hi: "लग्न और साइत" },
-    { href: "/festivals", ne: "चाडपर्व", en: "Festivals", hi: "पर्व" },
-    { href: "/ekadashi", ne: "एकादशी", en: "Ekadashi", hi: "एकादशी" },
-    { href: "/about", ne: t("ne", "navAbout"), en: "About", hi: t("hi", "navAbout") },
-    { href: "/services", ne: t("ne", "navServices"), en: "Services", hi: t("hi", "navServices") },
-    { href: "/rashifal", ne: t("ne", "navRashifal"), en: "Daily Rashifal", hi: t("hi", "navRashifal") },
-    { href: "/kundli", ne: t("ne", "navKundli"), en: "Kundli", hi: t("hi", "navKundli") },
-    { href: "/matching", ne: t("ne", "navMatch"), en: "Matching", hi: t("hi", "navMatch") },
-    { href: "/ask", ne: t("ne", "navAsk"), en: "Ask a Question", hi: t("hi", "navAsk") },
-    { href: "/jyotish", ne: t("ne", "navJyotish"), en: "Jyotish", hi: t("hi", "navJyotish") },
-    { href: "/pandits", ne: t("ne", "navPandits"), en: "Pandits", hi: t("hi", "navPandits") },
-    { href: "/temples", ne: t("ne", "navTemples"), en: "Temples", hi: t("hi", "navTemples") },
-    { href: "/book", ne: t("ne", "navBook"), en: "Book Appointment", hi: t("hi", "navBook") },
-    { href: "/contact", ne: t("ne", "navContact"), en: "Contact", hi: t("hi", "navContact") },
-  ];
 
   return (
     <div lang={lang} className={lang === "ne" ? "lang-ne" : lang === "hi" ? "lang-hi" : undefined}>
@@ -53,13 +35,16 @@ export default async function PublicLayout({ children }: { children: React.React
       </a>
       <Header
         lang={lang}
-        nav={nav}
         language={t(lang, "language")}
         english={t(lang, "english")}
         nepali={t(lang, "nepali")}
         hindi="हिन्दी"
         placeId={place.id}
         placeLabel={t(lang, "placeLabel")}
+        timeZoneLabel={lang === "hi" ? "समय क्षेत्र" : lang === "ne" ? "समय क्षेत्र" : "Time zone"}
+        menuLabel={t(lang, "menu")}
+        closeMenuLabel={t(lang, "closeMenu")}
+        accountLabel={lang === "hi" ? "खाता" : lang === "ne" ? "खाता" : "Account"}
       />
       <NativeBridge lang={lang} />
       <main id="content">{children}</main>
