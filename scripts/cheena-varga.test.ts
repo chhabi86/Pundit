@@ -69,32 +69,27 @@ test("the Cheena varga charts use the lagna division as the ascendant and match 
   assert.equal(china.horaChart[0].rashiNumber, String(horaSign(lagnaRashi, lagnaDegree) + 1));
   assert.equal(china.drekkanaChart[0].rashiNumber, String(drekkanaSign(lagnaRashi, lagnaDegree) + 1));
   assert.equal(china.navamshaChart[0].rashiNumber, String(navamshaSign(lagnaRashi, lagnaDegree) + 1));
-  assert.equal(china.amshaChart[0].rashiNumber, china.lagnaChart[0].rashiNumber);
   assert.equal(RASHIS[Number(china.drekkanaChart[0].rashiNumber) - 1].ne, cheenaLagnaLine(china).match(/द्रेष्काणे [०-९]+ (\S+) द्रेष्काणे/)?.[1]);
   assert.equal(china.navamsha, RASHIS[Number(china.navamshaChart[0].rashiNumber) - 1].ne);
-  assert.match(china.amshaChart[0].planets[0], new RegExp(`^ल ${china.lagnaDegree}$`));
-  assert.ok(china.amshaChart.some((house) => house.planets.some((planet) => planet.includes("°"))));
 
   for (const lang of ["ne", "hi", "en"] as const) {
     const html = renderToStaticMarkup(createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang }));
     if (lang === "en") {
       assert.match(html, /Hora/);
       assert.match(html, /Drekkana/);
-      assert.match(html, /Degree/);
+      assert.doesNotMatch(html, />Degree</);
       assert.match(html, /Navamsha/);
-      assert.match(html, /La /);
     } else {
       assert.match(html, /होरा कुण्डली/);
       assert.match(html, /द्रेष्काण कुण्डली/);
-      assert.match(html, /अंश कुण्डली/);
+      assert.doesNotMatch(html, /अंश कुण्डली/);
       assert.match(html, /नवांश कुण्डली/);
     }
     const lagnaAt = html.indexOf(lang === "en" ? ">Lagna<" : ">लग्न<");
     const rashiAt = html.indexOf(lang === "en" ? ">Rashi<" : ">राशि<");
     const horaAt = html.indexOf(lang === "en" ? ">Hora<" : ">होरा कुण्डली<");
     const drekkanaAt = html.indexOf(lang === "en" ? ">Drekkana<" : ">द्रेष्काण कुण्डली<");
-    const degreeAt = html.indexOf(lang === "en" ? ">Degree<" : ">अंश कुण्डली<");
     const navamshaAt = html.indexOf(lang === "en" ? ">Navamsha<" : ">नवांश कुण्डली<");
-    assert.ok(lagnaAt < rashiAt && rashiAt < horaAt && horaAt < drekkanaAt && drekkanaAt < degreeAt && degreeAt < navamshaAt);
+    assert.ok(lagnaAt < rashiAt && rashiAt < horaAt && horaAt < drekkanaAt && drekkanaAt < navamshaAt);
   }
 });
