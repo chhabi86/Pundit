@@ -73,10 +73,11 @@ test("after-midnight birth stays on the previous sunrise day", () => {
   );
   const text = nepali.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(text, /[0-9]/);
-  assert.match(nepali, /तिथौ <b>८<\/b>/);
-  assert.match(nepali, /नक्षत्रे <b>आर्द्रा<\/b>/);
+  assert.match(nepali, /तिथौ ८ अष्टमी तिथि/);
+  assert.match(nepali, /नक्षत्रे ६ आर्द्रा नक्षत्र/);
   assert.match(nepali, /प्रातोदया इष्टकाल/);
-  assert.match(nepali, /<b>पर<\/b>/);
+  assert.match(nepali, /पर तिथौ/);
+  assert.match(nepali, /पर नक्षत्रे/);
   assert.doesNotMatch(nepali, /तस्य पर|तस्या पर|उदय तिथि|उदय नक्षत्र/);
   assert.doesNotMatch(nepali, /मृगशिरा/);
   assert.match(nepali, /चिनाको दिन <b>२०२६-१०-०२<\/b>/);
