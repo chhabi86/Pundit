@@ -4,6 +4,14 @@ import React, { type ReactNode } from "react";
 import type { buildChina } from "@/lib/jyotish/china";
 import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { PremiumPrintSignature } from "@/components/PremiumPrintSignature";
+import {
+  cheenaKaranaLine,
+  cheenaLagnaLine,
+  cheenaNakshatraLine,
+  cheenaRashiLine,
+  cheenaTithiLine,
+  cheenaYogaLine,
+} from "@/lib/jyotish/cheena-lines";
 import { neDigits } from "@/lib/jyotish/sambat";
 import type { Lang } from "@/lib/site";
 
@@ -210,15 +218,15 @@ export function ChinaScroll({
             <p>सौरमास <b>{china.bsMonth}</b> दिनगता <b>{china.bsDay}</b> गते <b>{china.vara}</b> वासरे</p>
             <p>(रात्रौ गत घटी <b>{china.ratrau ? `${china.ratrau.ghati} पला ${china.ratrau.pala}` : "—"}</b>) प्रातोदया इष्टकाल घटी <b>{china.pratodaya.ghati}</b> पला <b>{china.pratodaya.pala}</b></p>
             <p><b>{hi ? (china.dayBirth ? "दिन" : "रात") : china.dayBirth ? "दिनको" : "राती"}</b> <b>{china.clock}</b> {hi ? "बजे" : "बजे"}</p>
-            <p>लग्ने <b>{china.lagna}</b> अंशके <b>{china.lagnaDegree}</b> नवांशके <b>{china.navamsha}</b> द्रेष्काणे <b>{china.drekkana}</b> होरा <b>{china.hora}</b></p>
-            <p>चान्द्रमास <b>{china.lunarMonth}</b> <b>{china.paksha}</b> पक्षे तिथौ <b>{china.tithi}</b> घटी <b>{neDigits(china.tithiEnd.ghati)}</b> पला <b>{neDigits(String(china.tithiEnd.pala).padStart(2, "0"))}</b> <b>{china.tithiChoice === "para" ? "पर" : "तस्य"}</b></p>
-            <p>नक्षत्रे <b>{china.nakshatra}</b> घटी <b>{neDigits(china.nakshatraEnd.ghati)}</b> पला <b>{neDigits(String(china.nakshatraEnd.pala).padStart(2, "0"))}</b> <b>{china.nakChoice === "para" ? "पर" : "तस्य"}</b></p>
+            <p>{cheenaLagnaLine(china)}</p>
+            <p>{cheenaTithiLine({ lunarMonth: china.lunarMonth, paksha: china.paksha, tithiNumber: china.tithi, tithiName: china.birthTithi, end: china.tithiEnd, choice: china.tithiChoice })}</p>
+            <p>{cheenaNakshatraLine({ name: china.nakshatra, end: china.nakshatraEnd, choice: china.nakChoice })}</p>
             <p>सो नक्षत्र भुक्त <b>{china.bhukta}</b> भोग्या <b>{china.bhogya}</b> भभोग <b>{china.bhabhoga}</b></p>
-            <p>योगे <b>{china.yoga}</b> घटी <b>{neDigits(china.yogaEnd.ghati)}</b> पला <b>{neDigits(String(china.yogaEnd.pala).padStart(2, "0"))}</b> <b>{china.yogaChoice === "para" ? "पर" : "तस्य"}</b></p>
-            <p>करणे <b>{china.karana}</b> घटी <b>{neDigits(china.karanaEnd.ghati)}</b> पला <b>{neDigits(String(china.karanaEnd.pala).padStart(2, "0"))}</b> <b>{china.karanaChoice === "para" ? "पर" : "तस्य"}</b></p>
+            <p>{cheenaYogaLine({ name: china.yoga, end: china.yogaEnd, choice: china.yogaChoice })}</p>
+            <p>{cheenaKaranaLine({ name: china.karana, end: china.karanaEnd, choice: china.karanaChoice })}</p>
             <p>श्री सूर्ये <b>{china.ayana}</b> ऋतौ <b>{china.ritu}</b></p>
             <p>दिनमान <b>{china.dinaman}</b> रात्रीप्रमाण <b>{china.ratriman}</b> अहोरात्र घटी ६० पला ००</p>
-            <p>राशौ <b>{china.moonRashi}</b> वर्ण <b>{china.varna}</b> योनि <b>{china.yoni}</b> वैर <b>{china.vaira}</b> गण <b>{china.gana}</b> नाडी <b>{china.nadi}</b></p>
+            <p>{cheenaRashiLine(china)}</p>
             <p>श्रीमत् <b>{china.country}</b> देशे <b>{china.place}</b> ग्रामस्थाने जन्म</p>
             <p>श्री पिता नाम <b>{fatherName.trim() || blank}</b> माता नाम <b>{motherName.trim() || blank}</b></p>
             <p>सो नक्षत्रे चरणे <b>{china.pada}</b> नाम <b>{nameLine}</b></p>
