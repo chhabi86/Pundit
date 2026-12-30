@@ -62,7 +62,7 @@ export function FestivalBoard({
   });
 
   return (
-    <div className="festival-board">
+    <div className="festival-board event-list">
       <p className="festival-place">
         {hi ? "गणना स्थान" : ne ? "गणना गरिएको स्थान" : "Calculated for"} · <b>{placeLabel}</b> · {hi ? `वर्ष ${yearLabel}` : ne ? `वर्ष ${yearLabel}` : yearLabel}
       </p>

@@ -32,9 +32,9 @@ test("the print signature appears only for premium access while gating is on", (
   assert.equal(showPremiumPrintSignature({ gating: false, unlocked: true }), false);
   assert.equal(showPremiumPrintSignature({ gating: true, unlocked: false }), false);
   assert.equal(showPremiumPrintSignature({ gating: true, unlocked: true }), true);
-  assert.equal(PREMIUM_PRINT_SIGNATURE.en.includes("Jyotishi Hari Sharma"), true);
-  assert.equal(PREMIUM_PRINT_SIGNATURE.ne.includes("हरि शर्मा"), true);
-  assert.equal(PREMIUM_PRINT_SIGNATURE.hi.includes("हरि शर्मा"), true);
+  assert.equal(PREMIUM_PRINT_SIGNATURE.en, "All calculations and information shown here have been reviewed and approved by Jyotishi Harisaran Bajgai.");
+  assert.equal(PREMIUM_PRINT_SIGNATURE.ne, "यहाँ देखाइएका सबै गणना र जानकारी ज्योतिषी हरिशरण बजगाईद्वारा जाँच गरी स्वीकृत गरिएका हुन्।");
+  assert.equal(PREMIUM_PRINT_SIGNATURE.hi, "यहाँ दी गई सभी गणनाएँ और जानकारी ज्योतिषी हरिशरण बजगाई द्वारा जाँची और स्वीकृत की गई हैं।");
 
   const birth = birthPlaceFromId("np-bagmati", "1994-04-14", "06:30");
   assert.ok(birth);
