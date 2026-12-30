@@ -957,6 +957,15 @@ a { color: inherit; }
 .provider-hero { display: grid; justify-items: center; gap: 0.7rem; padding: 1.3rem 1.2rem 1rem; text-align: center; background: linear-gradient(180deg, #fff4d8, #fffaf3); }
 .verified-ribbon { margin: 0; padding: 0.28rem 0.75rem; border-radius: 999px; background: #9b1c31; color: #fff8ee; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.01em; }
 .virtual-badge { display: inline-flex; width: fit-content; margin: 0; padding: 0.22rem 0.65rem; border-radius: 999px; background: #1d4e89; color: #f4f8ff; font-size: 0.78rem; font-weight: 700; }
+.directory-view-toggle { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.directory-split { display: grid; gap: 1rem; }
+.directory-map { width: 100%; min-height: 28rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line); background: #efe4d2; }
+.directory-map-compact { min-height: 14rem; }
+.profile-map { display: grid; gap: 0.6rem; padding: 0 1.2rem 1.2rem; }
+.profile-map h2 { margin: 0; font-family: var(--font-serif), serif; font-size: 1.35rem; color: var(--indigo); }
+@media (min-width: 900px) {
+  .directory-split { grid-template-columns: minmax(0, 1fr) minmax(18rem, 1fr); align-items: start; }
+}
 .provider-avatar { width: 6.4rem; height: 6.4rem; border-radius: 999px; object-fit: cover; border: 3px solid #fff; box-shadow: 0 8px 18px rgba(90, 42, 16, 0.16); }
 .provider-avatar-initials { display: grid; place-items: center; background: #9b1c31; color: #fff8ee; font-family: var(--font-serif), serif; font-size: 1.8rem; font-weight: 700; }
 .provider-deity { margin: 0; color: var(--muted); }

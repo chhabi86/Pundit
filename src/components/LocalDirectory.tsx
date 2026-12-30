@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { DirectoryMap } from "@/components/DirectoryMap";
+import { DirectoryViewToggle, readDirectoryView, writeDirectoryView } from "@/components/DirectoryViewToggle";
 import { JyotishCard } from "@/components/JyotishCard";
 import { PanditCard } from "@/components/PanditCard";
 import { availableOnlineLabel, RegisteredCard } from "@/components/RegisteredCard";
@@ -11,6 +13,7 @@ import { RITUAL_OPTIONS, SERVICE_OPTIONS } from "@/lib/directory-options";
 import { messages } from "@/lib/i18n";
 import type { LiveTemple } from "@/lib/osm-temples";
 import type { publicPandit } from "@/lib/pandits";
+import { directionsUrl, mapCopy, type MapMarker } from "@/lib/maps";
 import { countriesInOrder, PLACES } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
@@ -36,6 +39,9 @@ export function LocalDirectory({
   const [pandits, setPandits] = useState<ReturnType<typeof publicPandit>[]>([]);
   const [registeredRows, setRegisteredRows] = useState<PublicListing[]>([]);
   const [virtualRows, setVirtualRows] = useState<PublicListing[]>([]);
+  const [center, setCenter] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [view, setView] = useState<"list" | "map">("list");
+  const [desktop, setDesktop] = useState(false);
   const [filter, setFilter] = useState("any");
   const countries = useMemo(() => countriesInOrder(), []);
   const cities = PLACES.filter((place) => place.country === country);
@@ -57,12 +63,14 @@ export function LocalDirectory({
         profiles?: ReturnType<typeof publicJyotish>[] | ReturnType<typeof publicPandit>[];
         registered?: PublicListing[];
         virtual?: PublicListing[];
+        center?: { latitude: number; longitude: number };
       };
       if (current !== requestId.current) return;
       if (!placeResponse.ok) setFailed(true);
       setTemples(placeResponse.ok ? (placePayload.temples ?? []) : []);
       setRegisteredRows(peoplePayload.registered ?? []);
       setVirtualRows(peoplePayload.virtual ?? []);
+      setCenter(peoplePayload.center ?? null);
       if (kind === "jyotish") setJyotish((peoplePayload.profiles as ReturnType<typeof publicJyotish>[]) ?? []);
       else setPandits((peoplePayload.profiles as ReturnType<typeof publicPandit>[]) ?? []);
     } catch {
@@ -73,6 +81,7 @@ export function LocalDirectory({
       setPandits([]);
       setRegisteredRows([]);
       setVirtualRows([]);
+      setCenter(null);
     } finally {
       if (current === requestId.current) setPending(false);
     }
@@ -86,7 +95,54 @@ export function LocalDirectory({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placeId, kind]);
 
+  useEffect(() => {
+    setView(readDirectoryView());
+    const media = window.matchMedia("(min-width: 900px)");
+    const sync = () => setDesktop(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
   const registered = kind === "jyotish" ? jyotish.length : pandits.length;
+  const copy = mapCopy(lang);
+  const profileHref = (id: string) => (kind === "pandit" ? `/pandits/${id}` : `/jyotish/${id}`);
+  const markers = useMemo<MapMarker[]>(() => {
+    const registeredMarkers = registeredRows.flatMap((listing) =>
+      listing.latitude != null && listing.longitude != null
+        ? [{
+            id: listing.id,
+            name: listing.full_name,
+            kind: "registered" as const,
+            typeLabel: copy.registered,
+            latitude: listing.latitude,
+            longitude: listing.longitude,
+            distanceLabel: listing.distance_label ?? "",
+            href: kind === "pandit" ? `/pandits/${listing.id}` : `/jyotish/${listing.id}`,
+          }]
+        : [],
+    );
+    const osmMarkers = temples.map((temple) => ({
+      id: temple.id,
+      name: temple.name,
+      kind: "osm" as const,
+      typeLabel: copy.osm,
+      latitude: temple.latitude,
+      longitude: temple.longitude,
+      distanceLabel: temple.distance_label,
+      address: temple.address,
+      directionsUrl: temple.mapsUrl || directionsUrl(temple.address),
+    }));
+    return [...registeredMarkers, ...osmMarkers];
+  }, [copy.osm, copy.registered, kind, registeredRows, temples]);
+
+  const showList = view === "list" || desktop;
+  const showMap = view === "map";
+
+  function changeView(next: "list" | "map") {
+    setView(next);
+    writeDirectoryView(next);
+  }
 
   return (
     <div className="grid gap-6">
@@ -169,24 +225,44 @@ export function LocalDirectory({
       {pending ? <p>{m.searching}</p> : null}
       {failed && !pending ? <p>{m.errorGeneric}</p> : null}
 
-      {registeredRows.length ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {registeredRows.map((listing) => (
-            <RegisteredCard key={listing.id} listing={listing} lang={lang} href={kind === "pandit" ? `/pandits/${listing.id}` : `/jyotish/${listing.id}`} />
-          ))}
-        </div>
-      ) : null}
+      <DirectoryViewToggle lang={lang} view={view} onChange={changeView} />
 
-      {virtualRows.length ? (
-        <div>
-          <h2 className="font-serif text-3xl text-indigo">{availableOnlineLabel(lang)}</h2>
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {virtualRows.map((listing) => (
-              <RegisteredCard key={listing.id} listing={listing} lang={lang} href={kind === "pandit" ? `/pandits/${listing.id}` : `/jyotish/${listing.id}`} />
-            ))}
+      <div className={showMap && desktop ? "directory-split" : "grid gap-6"}>
+        {showList ? (
+          <div className="grid gap-6">
+            {registeredRows.length ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                {registeredRows.map((listing) => (
+                  <RegisteredCard key={listing.id} listing={listing} lang={lang} href={profileHref(listing.id)} />
+                ))}
+              </div>
+            ) : null}
+
+            {virtualRows.length ? (
+              <div id="available-online">
+                <h2 className="font-serif text-3xl text-indigo">{availableOnlineLabel(lang)}</h2>
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  {virtualRows.map((listing) => (
+                    <RegisteredCard key={listing.id} listing={listing} lang={lang} href={profileHref(listing.id)} />
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
-        </div>
-      ) : null}
+        ) : null}
+        {showMap ? (
+          <DirectoryMap
+            lang={lang}
+            center={center}
+            markers={markers}
+            virtualCount={virtualRows.length}
+            onShowOnline={() => {
+              changeView("list");
+              window.setTimeout(() => document.getElementById("available-online")?.scrollIntoView({ behavior: "smooth" }), 50);
+            }}
+          />
+        ) : null}
+      </div>
 
       {kind === "jyotish" ? (
         <div className="grid gap-4 md:grid-cols-2">
@@ -204,6 +280,7 @@ export function LocalDirectory({
 
       {registered === 0 && !pending ? <p>{m.noRegisteredYet}</p> : null}
 
+      {showList ? (
       <div>
         <h2 className="font-serif text-3xl text-indigo">{kind === "pandit" ? m.templePriest : m.localCenters}</h2>
         <p className="mt-2 text-sm text-muted">{m.osmSource}</p>
@@ -234,6 +311,7 @@ export function LocalDirectory({
           ))}
         </div>
       </div>
+      ) : null}
 
       <div className="card p-5">
         <h2 className="font-serif text-2xl text-indigo">{kind === "pandit" ? m.requestPanditMatch : m.requestJyotishMatch}</h2>
