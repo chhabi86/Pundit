@@ -9,10 +9,12 @@ export function PlacePicker({
   lang,
   placeId,
   label,
+  timeZoneLabel,
 }: {
   lang: Lang;
   placeId: string;
   label: string;
+  timeZoneLabel: string;
 }) {
   const router = useRouter();
   const countries = countriesInOrder();
@@ -30,7 +32,7 @@ export function PlacePicker({
   }
 
   return (
-    <div className="flex w-full min-w-0 flex-wrap items-center gap-2 text-sm sm:w-auto sm:flex-none">
+    <div className="place-picker flex w-full min-w-0 flex-wrap items-center gap-2 text-sm sm:w-auto sm:flex-none">
       <span className="sr-only">{label}</span>
       <select
         aria-label={m.countryLabel}
@@ -68,6 +70,10 @@ export function PlacePicker({
           </option>
         ))}
       </select>
+      <p className="place-zone">
+        <span className="sr-only">{timeZoneLabel}: </span>
+        {current.timeZone}
+      </p>
     </div>
   );
 }
