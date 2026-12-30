@@ -19,6 +19,7 @@ import { grahaPositions, sunriseAt, sunsetAt } from "./ephemeris";
 import { adToBs, BS_MONTHS_EN, BS_MONTHS_NE, purnimantaMonthAt } from "./sambat";
 import { rituForSunRashi } from "./patro-day-details";
 import { HODA_EN, buildSaralReport } from "./saral-kundli";
+import { drekkanaSign, horaSign, navamshaSign } from "./varga";
 
 type Saral = ReturnType<typeof buildSaralReport>;
 
@@ -308,12 +309,19 @@ export function buildChina(input: {
   const dinaman = ghatiFrom(sunrise, sunset);
   const ratriman = ghatiFrom(sunset, nextSunrise);
 
-  const houses = (startRashi: number) =>
+  const mark = (graha: (typeof input.positions)[number], short: Record<string, string>, retro: string) =>
+    `${short[graha.id]}${graha.retrograde || graha.id === "rahu" || graha.id === "ketu" ? retro : ""}`;
+  const degreeLabel = (graha: (typeof input.positions)[number], nepali: boolean) => {
+    const sidereal = graha.sidereal ?? graha.rashi * 30 + graha.degree;
+    const spashta = spashtaFromSidereal(sidereal);
+    const amsha = nepali ? neNum(spashta.amsha) : String(spashta.amsha);
+    const kala = nepali ? neNum(pad2(spashta.kala)) : pad2(spashta.kala);
+    return `${amsha}°${kala}′`;
+  };
+  const houses = (startRashi: number, signOf: (graha: (typeof input.positions)[number]) => number = (graha) => graha.rashi) =>
     Array.from({ length: 12 }, (_, house) => {
       const rashi = (startRashi + house) % 12;
-      const occupants = input.positions.filter((graha) => graha.rashi === rashi);
-      const mark = (graha: (typeof occupants)[number], short: Record<string, string>, retro: string) =>
-        `${short[graha.id]}${graha.retrograde || graha.id === "rahu" || graha.id === "ketu" ? retro : ""}`;
+      const occupants = input.positions.filter((graha) => signOf(graha) === rashi);
       return {
         house: neNum(house + 1),
         houseEn: String(house + 1),
@@ -324,6 +332,19 @@ export function buildChina(input: {
         planetsEn: occupants.map((graha) => mark(graha, GRAHA_SHORT_EN, "R")),
       };
     });
+  const lagnaDegreeNe = `${neNum(lagnaDeg)}°${neNum(String(lagnaMinutes).padStart(2, "0"))}′`;
+  const lagnaDegreeLatin = `${lagnaDeg}°${String(lagnaMinutes).padStart(2, "0")}′`;
+  const amshaHouses = houses(input.lagnaRashi).map((house, index) => {
+    const rashi = (input.lagnaRashi + index) % 12;
+    const occupants = input.positions.filter((graha) => graha.rashi === rashi);
+    const planets = occupants.map((graha) => `${mark(graha, GRAHA_SHORT, "व")} ${degreeLabel(graha, true)}`);
+    const planetsEn = occupants.map((graha) => `${mark(graha, GRAHA_SHORT_EN, "R")} ${degreeLabel(graha, false)}`);
+    if (index === 0) {
+      planets.unshift(`ल ${lagnaDegreeNe}`);
+      planetsEn.unshift(`La ${lagnaDegreeLatin}`);
+    }
+    return { ...house, planets, planetsEn, stack: true };
+  });
 
   const tithiEndGhati = ghatiFrom(sunrise, tithiEnd);
   const nakEndGhati = ghatiFrom(sunrise, nakEnd);
@@ -380,8 +401,8 @@ export function buildChina(input: {
     clockEn: input.time,
     lagna: RASHIS[input.lagnaRashi].ne,
     lagnaEn: RASHIS[input.lagnaRashi].en,
-    lagnaDegree: `${neNum(lagnaDeg)}°${neNum(String(lagnaMinutes).padStart(2, "0"))}′`,
-    lagnaDegreeEn: `${lagnaDeg}°${String(lagnaMinutes).padStart(2, "0")}′`,
+    lagnaDegree: lagnaDegreeNe,
+    lagnaDegreeEn: lagnaDegreeLatin,
     navamsha: RASHIS[input.saral.lagnaNavamsha].ne,
     navamshaEn: RASHIS[input.saral.lagnaNavamsha].en,
     drekkana: neNum(input.saral.lagnaDrekkana),
@@ -498,6 +519,10 @@ export function buildChina(input: {
     }),
     lagnaChart: houses(input.lagnaRashi),
     moonChart: houses(input.moonRashi),
+    horaChart: houses(horaSign(input.lagnaRashi, input.lagnaDegree), (graha) => horaSign(graha.rashi, graha.degree)),
+    drekkanaChart: houses(drekkanaSign(input.lagnaRashi, input.lagnaDegree), (graha) => drekkanaSign(graha.rashi, graha.degree)),
+    amshaChart: amshaHouses,
+    navamshaChart: houses(navamshaSign(input.lagnaRashi, input.lagnaDegree), (graha) => navamshaSign(graha.rashi, graha.degree)),
     tribhagiSamanya: samanyaColumns(input.saral.tribhagi, (id) => GRAHA_SHORT[id] ?? id).map((column, index) => ({
       short: column.short,
       shortEn: GRAHA_SHORT_EN[input.saral.tribhagi[index].lord] ?? column.short,
