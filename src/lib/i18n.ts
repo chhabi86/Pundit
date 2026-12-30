@@ -49,7 +49,7 @@ const en = {
   sampleNotice: "Some details on this site are sample content and can be replaced by the astrologer.",
   aboutTitle: "About Mandav Panchang",
   aboutLead:
-    "Mandav Panchang is a welcoming place to find a local Jyotish or pandit, read the day’s patro and rashifal, and ask a question. Mandav Panchang reviews each booking and confirms the match.",
+    "Mandav Panchang gives you a simple daily Patro for your own location and time zone. It also helps you find a trusted Jyotish, pundit or purohit near you and locate temples in your area. You can read the daily Rashifal and ask a question about your chart. We review every booking and connect you with the right person.",
   servicesTitle: "Services",
   servicesLead: "Book a local Jyotish for a reading, a written kundli, or matching. Visits can be in person at the Jyotish address or online.",
   rashifalTitle: "Daily rashifal",
@@ -340,7 +340,7 @@ const ne: Record<keyof typeof en, string> = {
   sampleNotice: "यस साइटका केही विवरण नमूना सामग्री हुन् र ज्योतिषीले फेर्न सक्नुहुन्छ।",
   aboutTitle: "माण्डव पञ्चाङ्ग बारे",
   aboutLead:
-    "माण्डव पञ्चाङ्ग स्थानीय ज्योतिष वा पण्डित खोज्ने, आजको पात्रो र राशिफल पढ्ने, र प्रश्न सोध्ने ठाउँ हो। माण्डव पञ्चाङ्गले प्रत्येक बुकिङ हेरेर मिलान पुष्टि गर्नुहुन्छ।",
+    "माण्डव पञ्चाङ्गको उद्देश्य तपाईंको आफ्नै स्थान र समय क्षेत्रअनुसार दैनिक पात्रो सरल रूपमा उपलब्ध गराउनु हो। यसले नजिकैका विश्वसनीय ज्योतिषी, पण्डित र पुरोहित अनि मन्दिर खोज्न पनि सहयोग गर्छ। यहाँ दैनिक राशिफल हेर्न र आफ्नो कुण्डलीबारे प्रश्न सोध्न सकिन्छ। हामी हरेक बुकिङ जाँचेर तपाईंलाई उपयुक्त व्यक्तिसँग जोडिदिन्छौं।",
   servicesTitle: "सेवाहरू",
   servicesLead: "कुण्डली हेराइ, लिखित कुण्डली वा गुण मिलानका लागि स्थानीय ज्योतिष बुक गर्नुहोस्। भेट ज्योतिषको ठेगानामा प्रत्यक्ष वा अनलाइन हुन सक्छ।",
   rashifalTitle: "दैनिक राशिफल",
