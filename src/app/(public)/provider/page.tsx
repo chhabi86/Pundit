@@ -59,6 +59,7 @@ export default async function ProviderPage() {
           samagri_price: listing.samagri_price ?? "",
           samagri_currency: listing.samagri_currency ?? "USD",
           samagri_note: samagriNote[0]?.samagri_note ?? "",
+          offers_online: Boolean(listing.offers_online),
         }}
         ritualItems={ritualItems}
         ritualPrices={ritualPrices}

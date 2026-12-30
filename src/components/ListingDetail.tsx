@@ -95,6 +95,7 @@ export function ListingDetail({
           <div className="provider-avatar provider-avatar-initials" aria-hidden="true">{initials(listing.full_name)}</div>
         )}
         <h1 className="font-serif text-4xl text-indigo">{listing.full_name}</h1>
+        {listing.offers_online ? <p className="virtual-badge">{tx("Virtual", "भर्चुअल", "वर्चुअल")}</p> : null}
         {listing.deity ? <p className="provider-deity">{listing.deity}</p> : null}
         <div className="badge-row">
           {places.map((place) => (

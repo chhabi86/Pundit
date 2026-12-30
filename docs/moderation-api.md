@@ -90,6 +90,7 @@ A phone request fills `phone` and leaves `email` empty.
   "photo_url": null,
   "languages": "Nepali, English",
   "fee_range": null,
+  "offers_online": true,
   "show_phone": false,
   "show_email": false,
   "show_whatsapp": false,

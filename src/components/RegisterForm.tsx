@@ -267,12 +267,12 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
             <label htmlFor="fee_range">{tx("Fee range (optional)", "शुल्क दायरा (ऐच्छिक)", "शुल्क सीमा (वैकल्पिक)")}</label>
             <input id="fee_range" name="fee_range" maxLength={80} />
           </div>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" name="offers_online" />
-            {tx("I offer online consultation", "अनलाइन परामर्श गर्छु", "मैं ऑनलाइन परामर्श देता/देती हूँ")}
-          </label>
         </div>
       ) : null}
+      <label className="flex items-center gap-2">
+        <input type="checkbox" name="offers_online" />
+        {tx("Virtual / online services available", "भर्चुअल / अनलाइन सेवा उपलब्ध", "वर्चुअल / ऑनलाइन सेवा उपलब्ध")}
+      </label>
       <label className="flex items-center gap-2">
         <input type="checkbox" name="show_phone" />
         {tx("Show my phone publicly", "फोन सार्वजनिक देखाउने", "फ़ोन सार्वजनिक दिखाएँ")}

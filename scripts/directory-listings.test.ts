@@ -26,6 +26,8 @@ test("a pandit registration needs a ritual, consent, and a valid contact", () =>
   const parsed = parseListing(base, "practitioner");
   assert.equal(parsed.error, null);
   assert.equal(parsed.value?.roles, "pandit");
+  assert.equal(parsed.value?.offers_online, false);
+  assert.equal(parseListing({ ...base, offers_online: true }, "practitioner").value?.offers_online, true);
 });
 
 test("public listings hide phone and email unless the registrant allowed them", () => {
@@ -41,11 +43,11 @@ test("public listings hide phone and email unless the registrant allowed them", 
   assert.equal("age" in visible, false);
 });
 
-test("registered profiles sort the selected city ahead of the rest of the country", () => {
+test("registered profiles still rank the selected place ahead of the rest of the country", () => {
   const place = placeById("etna-oh");
   const rows = [
-    { full_name: "Country", place_id: "columbus-oh", country: "United States", city: "Columbus" },
-    { full_name: "Local", place_id: "etna-oh", country: "United States", city: "Etna" },
+    { full_name: "Country", place_id: "us-ca", country: "United States", city: "California" },
+    { full_name: "Local", place_id: "etna-oh", country: "United States", city: "Ohio" },
   ];
   assert.equal(placeRank(rows[1], place), 0);
   assert.deepEqual(sortListings(rows, place).map((row) => row.full_name), ["Local", "Country"]);

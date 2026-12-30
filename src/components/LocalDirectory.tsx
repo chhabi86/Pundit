@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { JyotishCard } from "@/components/JyotishCard";
 import { PanditCard } from "@/components/PanditCard";
-import { RegisteredCard } from "@/components/RegisteredCard";
+import { availableOnlineLabel, RegisteredCard } from "@/components/RegisteredCard";
 import type { publicJyotish } from "@/lib/directory";
 import type { PublicListing } from "@/lib/directory-listings";
 import { RITUAL_OPTIONS, SERVICE_OPTIONS } from "@/lib/directory-options";
@@ -35,6 +35,7 @@ export function LocalDirectory({
   const [jyotish, setJyotish] = useState<ReturnType<typeof publicJyotish>[]>([]);
   const [pandits, setPandits] = useState<ReturnType<typeof publicPandit>[]>([]);
   const [registeredRows, setRegisteredRows] = useState<PublicListing[]>([]);
+  const [virtualRows, setVirtualRows] = useState<PublicListing[]>([]);
   const [filter, setFilter] = useState("any");
   const countries = useMemo(() => countriesInOrder(), []);
   const cities = PLACES.filter((place) => place.country === country);
@@ -45,8 +46,8 @@ export function LocalDirectory({
     setFailed(false);
     try {
       const peopleUrl = kind === "jyotish"
-        ? `/api/jyotish?place=${encodeURIComponent(nextPlace)}&mode=any&service=${encodeURIComponent(nextFilter)}`
-        : `/api/pandits?place=${encodeURIComponent(nextPlace)}&mode=any&ritual=${encodeURIComponent(nextFilter)}`;
+        ? `/api/jyotish?place=${encodeURIComponent(nextPlace)}&mode=any&service=${encodeURIComponent(nextFilter)}&q=${encodeURIComponent(nextQuery)}&lang=${lang}`
+        : `/api/pandits?place=${encodeURIComponent(nextPlace)}&mode=any&ritual=${encodeURIComponent(nextFilter)}&q=${encodeURIComponent(nextQuery)}&lang=${lang}`;
       const [placeResponse, peopleResponse] = await Promise.all([
         fetch(`/api/places/search?place=${encodeURIComponent(nextPlace)}&q=${encodeURIComponent(nextQuery)}`),
         fetch(peopleUrl),
@@ -55,11 +56,13 @@ export function LocalDirectory({
       const peoplePayload = (await peopleResponse.json()) as {
         profiles?: ReturnType<typeof publicJyotish>[] | ReturnType<typeof publicPandit>[];
         registered?: PublicListing[];
+        virtual?: PublicListing[];
       };
       if (current !== requestId.current) return;
       if (!placeResponse.ok) setFailed(true);
       setTemples(placeResponse.ok ? (placePayload.temples ?? []) : []);
       setRegisteredRows(peoplePayload.registered ?? []);
+      setVirtualRows(peoplePayload.virtual ?? []);
       if (kind === "jyotish") setJyotish((peoplePayload.profiles as ReturnType<typeof publicJyotish>[]) ?? []);
       else setPandits((peoplePayload.profiles as ReturnType<typeof publicPandit>[]) ?? []);
     } catch {
@@ -68,6 +71,8 @@ export function LocalDirectory({
       setTemples([]);
       setJyotish([]);
       setPandits([]);
+      setRegisteredRows([]);
+      setVirtualRows([]);
     } finally {
       if (current === requestId.current) setPending(false);
     }
@@ -169,6 +174,17 @@ export function LocalDirectory({
           {registeredRows.map((listing) => (
             <RegisteredCard key={listing.id} listing={listing} lang={lang} href={kind === "pandit" ? `/pandits/${listing.id}` : `/jyotish/${listing.id}`} />
           ))}
+        </div>
+      ) : null}
+
+      {virtualRows.length ? (
+        <div>
+          <h2 className="font-serif text-3xl text-indigo">{availableOnlineLabel(lang)}</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {virtualRows.map((listing) => (
+              <RegisteredCard key={listing.id} listing={listing} lang={lang} href={kind === "pandit" ? `/pandits/${listing.id}` : `/jyotish/${listing.id}`} />
+            ))}
+          </div>
         </div>
       ) : null}
 

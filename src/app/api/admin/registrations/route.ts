@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminRequest } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
+import { geocodeListing } from "@/lib/directory-listings";
 import { markOwnerDecision } from "@/lib/moderation";
 import { clean, cleanMultiline } from "@/lib/validate";
 
@@ -63,5 +64,6 @@ export async function PATCH(request: Request) {
   if (status === "approved" || status === "rejected") {
     await markOwnerDecision("registration", id, status);
   }
+  await geocodeListing(id).catch(() => null);
   return NextResponse.json({ ok: true });
 }

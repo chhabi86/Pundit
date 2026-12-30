@@ -62,6 +62,7 @@ export async function listPendingModeration() {
     photo_url: string | null;
     languages: string;
     fee_range: string | null;
+    offers_online: boolean;
     show_phone: boolean;
     show_email: boolean;
     show_whatsapp: boolean;
@@ -71,7 +72,7 @@ export async function listPendingModeration() {
     decided_by: string;
   }>(
     `select id, kind, roles, status, full_name, bio, rituals, rituals_other, services, services_other,
-            country, region, city, address, phone, email, whatsapp, website, photo_url, languages, fee_range,
+            country, region, city, address, phone, email, whatsapp, website, photo_url, languages, fee_range, offers_online,
             show_phone, show_email, show_whatsapp, created_at::text as created_at,
             hold_note, held_at::text as held_at, decided_by
      from directory_listings
@@ -213,6 +214,7 @@ export async function listPendingModeration() {
       photo_url: row.photo_url,
       languages: row.languages,
       fee_range: row.fee_range,
+      offers_online: Boolean(row.offers_online),
       show_phone: row.show_phone,
       show_email: row.show_email,
       show_whatsapp: row.show_whatsapp,

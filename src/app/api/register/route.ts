@@ -4,6 +4,7 @@ import { notifyModerationPending } from "@/lib/moderation-webhook";
 import { apiError, langFrom } from "@/lib/api-messages";
 import { parseListing, type ListingKind } from "@/lib/directory-listings";
 import { sql } from "@/lib/db";
+import { geocodeListing } from "@/lib/directory-listings";
 import { queueRegistrationReceived } from "@/lib/registration-mail";
 import { clientIp, hashIp, honeypotFilled, rateLimited, recordSubmission } from "@/lib/spam";
 
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
       row.show_whatsapp, row.consent_public, lang,
     ],
   );
+  await geocodeListing(id).catch(() => null);
   await queueRegistrationReceived(row.email, lang);
   await recordSubmission(ipHash, "register");
   after(() => notifyModerationPending("registration", id));
