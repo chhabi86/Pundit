@@ -28,7 +28,21 @@ export async function POST(request: Request) {
   }
 
   if (purpose === "premier" && !(await isPremierContact(parsed.contact))) {
-    return NextResponse.json({ error: t(lang, "premiumNotPremier") }, { status: 400 });
+    const { randomUUID } = await import("node:crypto");
+    const { sql } = await import("@/lib/db");
+    const requestId = randomUUID();
+    await sql(
+      `insert into premium_access_requests (id, name, contact, contact_kind, note, status)
+       values ($1, $2, $3, $4, $5, 'pending')`,
+      [requestId, clean(body.name, 120), parsed.contact, parsed.kind, clean(body.note, 500) || clean(body.reason, 500)],
+    );
+    return NextResponse.json({
+      ok: true,
+      kind: "premier-request",
+      id: requestId,
+      channel: parsed.kind,
+      status: "pending",
+    });
   }
 
   const ipHash = hashIp(clientIp(request));

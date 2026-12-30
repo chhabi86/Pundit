@@ -33,6 +33,23 @@ export default async function AdminPremiumPage() {
      order by r.created_at desc
      limit 50`,
   );
+  const requests = await sql<{
+    id: string;
+    name: string;
+    contact: string;
+    contact_kind: string;
+    note: string;
+    status: string;
+    hold_note: string;
+    held_at: string | null;
+    decided_by: string;
+    created_at: string;
+  }>(
+    `select id, name, contact, contact_kind, note, status, hold_note, held_at::text as held_at, decided_by, created_at::text as created_at
+     from premium_access_requests
+     order by created_at desc
+     limit 50`,
+  );
   const emails = await sql<{ id: string; contact: string; purpose: string; delivery_code: string | null; created_at: string }>(
     `select id, contact, purpose, delivery_code, issued_at::text as created_at
      from premium_codes
@@ -45,7 +62,7 @@ export default async function AdminPremiumPage() {
       <h1 className="font-serif text-4xl text-indigo">Premium access</h1>
       <p className="mt-2 text-muted">Turn gating on or off, choose premium features, and manage Premier users. Payment is not connected.</p>
       <div className="mt-6">
-        <PremiumAccessAdmin gating={config.gating} features={config.features} users={users} phones={phones} emails={emails} />
+        <PremiumAccessAdmin gating={config.gating} features={config.features} users={users} phones={phones} emails={emails} requests={requests} />
       </div>
       <h2 className="mt-10 font-serif text-3xl text-indigo">Premium placeholders</h2>
       <p className="mt-2 text-muted">These offers are listed for later.</p>
