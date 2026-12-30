@@ -1,0 +1,145 @@
+import { NAKSHATRAS, YOGA_NE } from "./constants";
+import { RASHIS } from "../rashis";
+import { neDigits } from "./sambat";
+
+/** Owner-approved Cheena numbering. Index 0 is number 1. */
+export const CHEENA_NAKSHATRA = NAKSHATRAS.map((item) => item.ne);
+export const CHEENA_YOGA = [...YOGA_NE];
+export const CHEENA_KARANA = ["बव", "बालव", "कौलव", "तैतिल", "गर", "वणिज", "विष्टि", "शकुनि", "चतुष्पद", "नाग", "किंस्तुघ्न"] as const;
+export const CHEENA_VARNA = ["ब्राह्मण", "क्षत्रिय", "वैश्य", "शूद्र"] as const;
+export const CHEENA_YONI = ["अश्व", "गज", "मेष", "सर्प", "श्वान", "मार्जार", "मूषक", "गौ", "महिष", "व्याघ्र", "मृग", "वानर", "नकुल", "सिंह"] as const;
+export const CHEENA_GANA = ["देव", "मनुष्य", "राक्षस"] as const;
+export const CHEENA_NADI = ["आद्य", "मध्य", "अन्त्य"] as const;
+export const CHEENA_RASHI = RASHIS.map((item) => item.ne);
+
+/** Repeat the class word after the name. Owner confirmed all five. */
+export const CHEENA_REPEAT_WORD = {
+  varna: true,
+  yoni: true,
+  vaira: true,
+  gana: true,
+  nadi: true,
+} as const;
+
+const KARANA_ALIAS: Record<string, string> = {
+  चतुष्पाद: "चतुष्पद",
+};
+
+const YONI_ALIAS: Record<string, string> = {
+  गो: "गौ",
+  अज: "मेष",
+  बिलाव: "मार्जार",
+  बिडाल: "मार्जार",
+};
+
+export function cheenaNumber(list: readonly string[], name: string, aliases: Record<string, string> = {}) {
+  const canonical = aliases[name] ?? name;
+  const index = list.indexOf(canonical);
+  if (index < 0) throw new Error(`Unknown Cheena name: ${name}`);
+  return { number: neDigits(index + 1), name: canonical };
+}
+
+export function cheenaKarana(name: string) {
+  return cheenaNumber(CHEENA_KARANA, name, KARANA_ALIAS);
+}
+
+export function cheenaYoni(name: string) {
+  return cheenaNumber(CHEENA_YONI, name, YONI_ALIAS);
+}
+
+export function cheenaRashi(name: string) {
+  return cheenaNumber(CHEENA_RASHI, name);
+}
+
+/** Drekkana 1 stays on the lagna sign, 2 is the 5th sign, 3 is the 9th sign. Signs are 0–11. */
+export function drekkanaSignIndex(lagnaRashi: number, drekkana: number) {
+  const step = drekkana === 2 ? 4 : drekkana === 3 ? 8 : 0;
+  return (lagnaRashi + step) % 12;
+}
+
+function choiceWord(choice: string) {
+  return choice === "para" ? "पर" : "तस्य";
+}
+
+function ghatiPala(end: { ghati: string | number; pala: string | number }) {
+  return `घटी ${neDigits(end.ghati)} पला ${neDigits(String(end.pala).padStart(2, "0"))}`;
+}
+
+function repeated(label: string, number: string, name: string, repeat: boolean) {
+  return repeat ? `${label} ${number} ${name} ${label}` : `${label} ${number} ${name}`;
+}
+
+export function cheenaTithiLine(input: {
+  lunarMonth: string;
+  paksha: string;
+  tithiNumber: string;
+  tithiName: string;
+  end: { ghati: string | number; pala: string | number };
+  choice: string;
+}) {
+  return `चान्द्रमास ${input.lunarMonth} ${input.paksha} पक्षे तिथौ ${input.tithiNumber} ${input.tithiName} तिथि ${ghatiPala(input.end)} ${choiceWord(input.choice)} तिथौ`;
+}
+
+export function cheenaNakshatraLine(input: {
+  name: string;
+  end: { ghati: string | number; pala: string | number };
+  choice: string;
+}) {
+  const item = cheenaNumber(CHEENA_NAKSHATRA, input.name);
+  return `नक्षत्रे ${item.number} ${item.name} नक्षत्र ${ghatiPala(input.end)} ${choiceWord(input.choice)} नक्षत्रे`;
+}
+
+export function cheenaYogaLine(input: {
+  name: string;
+  end: { ghati: string | number; pala: string | number };
+  choice: string;
+}) {
+  const item = cheenaNumber(CHEENA_YOGA, input.name);
+  return `योगे ${item.number} ${item.name} योग ${ghatiPala(input.end)} ${choiceWord(input.choice)} योगे`;
+}
+
+export function cheenaKaranaLine(input: {
+  name: string;
+  end: { ghati: string | number; pala: string | number };
+  choice: string;
+}) {
+  const item = cheenaKarana(input.name);
+  return `करणे ${item.number} ${item.name} करण ${ghatiPala(input.end)} ${choiceWord(input.choice)} करणे`;
+}
+
+export function cheenaLagnaLine(input: {
+  lagna: string;
+  lagnaDegree: string;
+  navamsha: string;
+  drekkana: string;
+  hora: string;
+}) {
+  const lagna = cheenaRashi(input.lagna);
+  const drekkanaNumber = Number(String(input.drekkana).replace(/[०-९]/g, (digit) => String("०१२३४५६७८९".indexOf(digit))));
+  const sign = CHEENA_RASHI[drekkanaSignIndex(RASHIS.findIndex((item) => item.ne === input.lagna), drekkanaNumber)];
+  return `लग्ने ${lagna.number} ${lagna.name} लग्ने अंशके ${input.lagnaDegree} नवांशके ${input.navamsha} द्रेष्काणे ${neDigits(drekkanaNumber)} ${sign} द्रेष्काणे होरा ${input.hora}`;
+}
+
+export function cheenaRashiLine(input: {
+  moonRashi: string;
+  varna: string;
+  yoni: string;
+  vaira: string;
+  gana: string;
+  nadi: string;
+}) {
+  const rashi = cheenaRashi(input.moonRashi);
+  const varna = cheenaNumber(CHEENA_VARNA, input.varna);
+  const yoni = cheenaYoni(input.yoni);
+  const vaira = cheenaYoni(input.vaira);
+  const gana = cheenaNumber(CHEENA_GANA, input.gana);
+  const nadi = cheenaNumber(CHEENA_NADI, input.nadi);
+  return [
+    `राशौ ${rashi.number} ${rashi.name} राशौ`,
+    repeated("वर्ण", varna.number, varna.name, CHEENA_REPEAT_WORD.varna),
+    repeated("योनि", yoni.number, yoni.name, CHEENA_REPEAT_WORD.yoni),
+    repeated("वैर", vaira.number, vaira.name, CHEENA_REPEAT_WORD.vaira),
+    repeated("गण", gana.number, gana.name, CHEENA_REPEAT_WORD.gana),
+    repeated("नाडी", nadi.number, nadi.name, CHEENA_REPEAT_WORD.nadi),
+  ].join(" ");
+}
