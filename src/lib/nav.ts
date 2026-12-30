@@ -4,54 +4,24 @@ export type NavText = { ne: string; en: string; hi: string };
 
 export type NavItem = NavText & { href: string };
 
-export type NavGroup = NavText & { id: string; items: NavItem[] };
-
-export type NavEntry =
-  | ({ kind: "link" } & NavItem)
-  | ({ kind: "group" } & NavGroup);
-
-export const PRIMARY_NAV: NavEntry[] = [
-  { kind: "link", href: "/", ne: "गृहपृष्ठ", en: "Home", hi: "होम" },
-  {
-    kind: "group",
-    id: "panchang",
-    ne: "पञ्चाङ्ग",
-    en: "Panchang",
-    hi: "पंचांग",
-    items: [
-      { href: "/patro", ne: "नेपाली पात्रो", en: "Nepali Patro", hi: "नेपाली पात्रो" },
-      { href: "/lagan", ne: "लगन र साइत", en: "Lagan & Sait", hi: "लग्न और साइत" },
-      { href: "/festivals", ne: "चाडपर्व", en: "Festivals", hi: "पर्व" },
-      { href: "/ekadashi", ne: "एकादशी", en: "Ekadashi", hi: "एकादशी" },
-    ],
-  },
-  {
-    kind: "group",
-    id: "jyotish",
-    ne: "ज्योतिष",
-    en: "Jyotish",
-    hi: "ज्योतिष",
-    items: [
-      { href: "/rashifal", ne: "दैनिक राशिफल", en: "Daily Rashifal", hi: "दैनिक राशिफल" },
-      { href: "/kundli", ne: "कुण्डली र चिना", en: "Kundli & Cheena", hi: "कुंडली और चीना" },
-      { href: "/matching", ne: "कुण्डली मिलान", en: "Kundli Matching", hi: "कुंडली मिलान" },
-      { href: "/ask", ne: "प्रश्न सोध्नुहोस्", en: "Ask a Question", hi: "प्रश्न पूछें" },
-    ],
-  },
-  {
-    kind: "group",
-    id: "directory",
-    ne: "निर्देशिका",
-    en: "Directory",
-    hi: "निर्देशिका",
-    items: [
-      { href: "/pandits", ne: "पण्डित खोज्नुहोस्", en: "Find a Pandit", hi: "पंडित खोजें" },
-      { href: "/jyotish", ne: "ज्योतिष खोज्नुहोस्", en: "Find a Jyotish", hi: "ज्योतिष खोजें" },
-      { href: "/temples", ne: "मन्दिर खोज्नुहोस्", en: "Find a Temple", hi: "मंदिर खोजें" },
-    ],
-  },
-  { kind: "link", href: "/services", ne: "सेवाहरू", en: "Services", hi: "सेवाएँ" },
-  { kind: "link", href: "/book", ne: "परामर्श बुक गर्नुहोस्", en: "Book Consultation", hi: "परामर्श बुक करें" },
+/** Original production menu: same items, order, and bilingual labels. */
+export const PRIMARY_NAV: NavItem[] = [
+  { href: "/", ne: "गृहपृष्ठ", en: "Home", hi: "होम" },
+  { href: "/patro", ne: "नेपाली पात्रो", en: "Nepali Patro", hi: "पंचांग" },
+  { href: "/lagan", ne: "लगन र साइत", en: "Lagan & Sait", hi: "लग्न और साइत" },
+  { href: "/festivals", ne: "चाडपर्व", en: "Festivals", hi: "पर्व" },
+  { href: "/ekadashi", ne: "एकादशी", en: "Ekadashi", hi: "एकादशी" },
+  { href: "/about", ne: "ज्योतिषीबारे", en: "About", hi: "परिचय" },
+  { href: "/services", ne: "सेवाहरू", en: "Services", hi: "सेवाएँ" },
+  { href: "/rashifal", ne: "दैनिक राशिफल", en: "Daily Rashifal", hi: "दैनिक राशिफल" },
+  { href: "/kundli", ne: "कुण्डली", en: "Kundli", hi: "कुंडली" },
+  { href: "/matching", ne: "गुण मिलान", en: "Matching", hi: "गुण मिलान" },
+  { href: "/ask", ne: "प्रश्न सोध्नुहोस्", en: "Ask a Question", hi: "प्रश्न पूछें" },
+  { href: "/jyotish", ne: "ज्योतिष", en: "Jyotish", hi: "ज्योतिष" },
+  { href: "/pandits", ne: "पण्डित", en: "Pandits", hi: "पंडित" },
+  { href: "/temples", ne: "मन्दिर", en: "Temples", hi: "मंदिर" },
+  { href: "/book", ne: "समय लिनुहोस्", en: "Book Appointment", hi: "समय लें" },
+  { href: "/contact", ne: "सम्पर्क", en: "Contact", hi: "संपर्क" },
 ];
 
 export const ACCOUNT_LINKS: NavItem[] = [
@@ -60,8 +30,6 @@ export const ACCOUNT_LINKS: NavItem[] = [
 ];
 
 export const FOOTER_LINKS: NavItem[] = [
-  { href: "/about", ne: "ज्योतिषीबारे", en: "About", hi: "परिचय" },
-  { href: "/contact", ne: "सम्पर्क", en: "Contact", hi: "संपर्क" },
   { href: "/privacy", ne: "गोपनीयता नीति", en: "Privacy policy", hi: "गोपनीयता नीति" },
   { href: "/register", ne: "दर्ता गर्नुहोस्", en: "Register", hi: "पंजीकरण" },
   { href: "/provider", ne: "प्रदायक प्रवेश", en: "Provider sign-in", hi: "प्रदाता साइन-इन" },
@@ -104,34 +72,18 @@ export function navLabel(lang: Lang, text: NavText) {
 }
 
 export function primaryHrefs() {
-  return PRIMARY_NAV.flatMap((entry) => (entry.kind === "link" ? [entry.href] : entry.items.map((item) => item.href)));
+  return PRIMARY_NAV.map((item) => item.href);
 }
 
 export function chromeHrefs() {
   return [...primaryHrefs(), ...ACCOUNT_LINKS.map((item) => item.href), ...FOOTER_LINKS.map((item) => item.href)];
 }
 
-function sectionFor(path: string): { group?: NavGroup; item?: NavItem } {
-  for (const entry of PRIMARY_NAV) {
-    if (entry.kind === "link" && (path === entry.href || (entry.href !== "/" && path.startsWith(`${entry.href}/`)))) {
-      return { item: entry };
-    }
-    if (entry.kind === "group") {
-      const item = entry.items.find((candidate) => path === candidate.href || path.startsWith(`${candidate.href}/`));
-      if (item) return { group: entry, item };
-    }
-  }
-  const extra = FOOTER_LINKS.find((candidate) => path === candidate.href || path.startsWith(`${candidate.href}/`));
-  return extra ? { item: extra } : {};
-}
-
 export function breadcrumbsFor(path: string, lang: Lang) {
   const home = { href: "/", label: lang === "hi" ? "होम" : lang === "ne" ? "गृहपृष्ठ" : "Home" };
   if (path === "/") return [home];
-  const { group, item } = sectionFor(path);
-  const crumbs = [home];
-  if (group) crumbs.push({ href: group.items[0]?.href ?? "/", label: navLabel(lang, group) });
-  if (item) crumbs.push({ href: item.href, label: navLabel(lang, item) });
-  else crumbs.push({ href: path, label: path });
-  return crumbs;
+  const item = PRIMARY_NAV.find((candidate) => path === candidate.href || (candidate.href !== "/" && path.startsWith(`${candidate.href}/`)));
+  const extra = FOOTER_LINKS.find((candidate) => path === candidate.href || path.startsWith(`${candidate.href}/`));
+  const current = item ?? extra;
+  return [home, { href: current?.href ?? path, label: current ? navLabel(lang, current) : path }];
 }

@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { Logo } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PlacePicker } from "./PlacePicker";
-import { ACCOUNT_LINKS, PRIMARY_NAV, type NavItem, type NavText } from "@/lib/nav";
+import { ACCOUNT_LINKS, PRIMARY_NAV, type NavText } from "@/lib/nav";
 import { brandName, type Lang } from "@/lib/site";
 
 function NavLabel({ lang, text }: { lang: Lang; text: NavText }) {
@@ -29,10 +29,6 @@ function NavLabel({ lang, text }: { lang: Lang; text: NavText }) {
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function groupActive(pathname: string, items: NavItem[]) {
-  return items.some((item) => isActive(pathname, item.href));
 }
 
 export function Header({
@@ -62,14 +58,12 @@ export function Header({
 }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const drawerId = useId();
 
   useEffect(() => {
     setDrawerOpen(false);
-    setOpenGroup(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -106,23 +100,6 @@ export function Header({
     };
   }, [drawerOpen]);
 
-  useEffect(() => {
-    if (!openGroup) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpenGroup(null);
-    }
-    function onPointer(event: MouseEvent) {
-      const target = event.target as Node | null;
-      if (target && !(target instanceof Element && target.closest(".nav-group"))) setOpenGroup(null);
-    }
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onPointer);
-    };
-  }, [openGroup]);
-
   const utility = (
     <div className="site-utility">
       <PlacePicker lang={lang} placeId={placeId} label={placeLabel} timeZoneLabel={timeZoneLabel} />
@@ -157,52 +134,17 @@ export function Header({
         </button>
       </div>
       <nav className="shell site-nav-desktop" aria-label="Primary">
-        {PRIMARY_NAV.map((entry) => {
-          if (entry.kind === "link") {
-            const active = isActive(pathname, entry.href);
-            return (
-              <Link
-                key={entry.href}
-                href={entry.href}
-                aria-current={active ? "page" : undefined}
-                className={`nav-bilingual-link no-underline ${active ? "is-active" : ""}`}
-              >
-                <NavLabel lang={lang} text={entry} />
-              </Link>
-            );
-          }
-          const active = groupActive(pathname, entry.items);
-          const expanded = openGroup === entry.id;
-          const panelId = `nav-${entry.id}`;
+        {PRIMARY_NAV.map((item) => {
+          const active = isActive(pathname, item.href);
           return (
-            <div key={entry.id} className={`nav-group ${active ? "is-active" : ""}`}>
-              <button
-                type="button"
-                className={`nav-bilingual-link nav-group-button ${active ? "is-active" : ""}`}
-                aria-expanded={expanded}
-                aria-controls={panelId}
-                onClick={() => setOpenGroup((current) => (current === entry.id ? null : entry.id))}
-              >
-                <NavLabel lang={lang} text={entry} />
-              </button>
-              {expanded ? (
-                <div id={panelId} className="nav-group-panel">
-                  {entry.items.map((item) => {
-                    const itemActive = isActive(pathname, item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        aria-current={itemActive ? "page" : undefined}
-                        className={`nav-group-link no-underline ${itemActive ? "is-active" : ""}`}
-                      >
-                        <NavLabel lang={lang} text={item} />
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`nav-bilingual-link no-underline ${active ? "is-active" : ""}`}
+            >
+              <NavLabel lang={lang} text={item} />
+            </Link>
           );
         })}
       </nav>
@@ -218,39 +160,17 @@ export function Header({
             </div>
             {utility}
             <nav aria-label="Primary">
-              {PRIMARY_NAV.map((entry) => {
-                if (entry.kind === "link") {
-                  const active = isActive(pathname, entry.href);
-                  return (
-                    <Link
-                      key={entry.href}
-                      href={entry.href}
-                      aria-current={active ? "page" : undefined}
-                      className={`site-drawer-link no-underline ${active ? "is-active" : ""}`}
-                    >
-                      <NavLabel lang={lang} text={entry} />
-                    </Link>
-                  );
-                }
+              {PRIMARY_NAV.map((item) => {
+                const active = isActive(pathname, item.href);
                 return (
-                  <div key={entry.id} className="site-drawer-group">
-                    <p className="site-drawer-group-label">
-                      <NavLabel lang={lang} text={entry} />
-                    </p>
-                    {entry.items.map((item) => {
-                      const active = isActive(pathname, item.href);
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          aria-current={active ? "page" : undefined}
-                          className={`site-drawer-link no-underline ${active ? "is-active" : ""}`}
-                        >
-                          <NavLabel lang={lang} text={item} />
-                        </Link>
-                      );
-                    })}
-                  </div>
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`site-drawer-link no-underline ${active ? "is-active" : ""}`}
+                  >
+                    <NavLabel lang={lang} text={item} />
+                  </Link>
                 );
               })}
             </nav>

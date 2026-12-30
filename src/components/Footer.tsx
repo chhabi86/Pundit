@@ -30,25 +30,13 @@ export function Footer({
           <p className="mt-3 max-w-xl text-sm leading-6">{disclaimer}</p>
         </div>
         <nav className="site-footer-nav" aria-label={lang === "hi" ? "पाद लेख" : lang === "ne" ? "फुटर" : "Footer"}>
-          {PRIMARY_NAV.map((entry) => {
-            if (entry.kind === "link") {
-              return (
-                <p key={entry.href}>
-                  <Link href={entry.href}>{navLabel(lang, entry)}</Link>
-                </p>
-              );
-            }
-            return (
-              <div key={entry.id}>
-                <p className="font-semibold">{navLabel(lang, entry)}</p>
-                {entry.items.map((item) => (
-                  <p key={item.href}>
-                    <Link href={item.href}>{navLabel(lang, item)}</Link>
-                  </p>
-                ))}
-              </div>
-            );
-          })}
+          <div>
+            {PRIMARY_NAV.map((item) => (
+              <p key={item.href}>
+                <Link href={item.href}>{navLabel(lang, item)}</Link>
+              </p>
+            ))}
+          </div>
           <div>
             <p className="font-semibold">{lang === "hi" ? "और" : lang === "ne" ? "थप" : "More"}</p>
             {FOOTER_LINKS.map((item) => (

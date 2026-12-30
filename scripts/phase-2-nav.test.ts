@@ -5,9 +5,29 @@ import { ACCOUNT_LINKS, breadcrumbsFor, chromeHrefs, EXISTING_PUBLIC_URLS, PRIMA
 import { LANG_COOKIE } from "../src/lib/site";
 import { PLACE_COOKIE } from "../src/lib/place";
 
-test("grouped navigation keeps every previous public URL reachable", () => {
-  const hrefs = new Set(chromeHrefs());
-  for (const href of [
+test("the flat menu keeps the original production items, order, and labels", () => {
+  assert.deepEqual(
+    PRIMARY_NAV.map((item) => item.en),
+    [
+      "Home",
+      "Nepali Patro",
+      "Lagan & Sait",
+      "Festivals",
+      "Ekadashi",
+      "About",
+      "Services",
+      "Daily Rashifal",
+      "Kundli",
+      "Matching",
+      "Ask a Question",
+      "Jyotish",
+      "Pandits",
+      "Temples",
+      "Book Appointment",
+      "Contact",
+    ],
+  );
+  assert.deepEqual(primaryHrefs(), [
     "/",
     "/patro",
     "/lagan",
@@ -24,50 +44,31 @@ test("grouped navigation keeps every previous public URL reachable", () => {
     "/temples",
     "/book",
     "/contact",
-    "/privacy",
-    "/register",
-    "/provider",
-  ]) {
+  ]);
+  assert.equal(PRIMARY_NAV.find((item) => item.href === "/patro")?.ne, "नेपाली पात्रो");
+  assert.equal(PRIMARY_NAV.find((item) => item.href === "/book")?.hi, "समय लें");
+  const hrefs = new Set(chromeHrefs());
+  for (const href of ["/privacy", "/register", "/provider", "/kundli"]) {
     assert.equal(hrefs.has(href), true, href);
   }
-  assert.deepEqual(
-    PRIMARY_NAV.map((entry) => (entry.kind === "link" ? entry.en : entry.en)),
-    ["Home", "Panchang", "Jyotish", "Directory", "Services", "Book Consultation"],
-  );
-  assert.deepEqual(primaryHrefs(), [
-    "/",
-    "/patro",
-    "/lagan",
-    "/festivals",
-    "/ekadashi",
-    "/rashifal",
-    "/kundli",
-    "/matching",
-    "/ask",
-    "/pandits",
-    "/jyotish",
-    "/temples",
-    "/services",
-    "/book",
-  ]);
   assert.deepEqual(
     ACCOUNT_LINKS.map((item) => item.href),
     ["/provider", "/kundli"],
   );
 });
 
-test("breadcrumbs name the section and keep the three languages", () => {
+test("breadcrumbs use the flat page name in three languages", () => {
   assert.deepEqual(
     breadcrumbsFor("/patro", "en").map((crumb) => crumb.label),
-    ["Home", "Panchang", "Nepali Patro"],
+    ["Home", "Nepali Patro"],
   );
   assert.deepEqual(
     breadcrumbsFor("/kundli", "ne").map((crumb) => crumb.label),
-    ["गृहपृष्ठ", "ज्योतिष", "कुण्डली र चिना"],
+    ["गृहपृष्ठ", "कुण्डली"],
   );
   assert.deepEqual(
     breadcrumbsFor("/temples", "hi").map((crumb) => crumb.label),
-    ["होम", "निर्देशिका", "मंदिर खोजें"],
+    ["होम", "मंदिर"],
   );
 });
 
