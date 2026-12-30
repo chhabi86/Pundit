@@ -52,6 +52,45 @@ a { color: inherit; }
 .patro-day-today:not(.patro-day-active) {
   box-shadow: inset 0 0 0 2px #7a4b08;
 }
+.patro-calendar-label { margin: 0.2rem 0 0; color: var(--mp-maroon); font-size: 0.86rem; font-weight: 700; }
+.patro-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.8rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+.patro-legend li { display: inline-flex; align-items: center; gap: 0.35rem; }
+.patro-legend-swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--card);
+}
+.patro-legend-swatch.patro-day-active { background: var(--indigo); }
+.patro-agenda { display: none; }
+.event-list .card, .event-list .ekadashi-card { border-color: var(--mp-border); }
+@media (max-width: 767px) {
+  .patro-page .patro-agenda {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .patro-agenda a {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    background: var(--card);
+    text-decoration: none;
+  }
+}
 
 .patro-day-sat .font-serif {
   color: var(--saffron);

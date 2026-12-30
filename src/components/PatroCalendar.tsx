@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { PanchangCard } from "@/components/PanchangCard";
 import { PatroDayScroll } from "@/components/PatroDayScroll";
+import { PatroKeys } from "@/components/PatroKeys";
 import { PatroJump } from "@/components/PatroJump";
 import { SunriseGrahas } from "@/components/SunriseGrahas";
 import { t } from "@/lib/i18n";
@@ -139,6 +140,9 @@ export function PatroCalendar({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className={`font-serif text-indigo ${sidebar || basePath === "/patro" ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
+          <p className="patro-calendar-label">
+            {english ? "Gregorian calendar (AD)" : "विक्रम संवत् (BS)"}
+          </p>
           <p className="mt-1 text-sm text-muted">
             {placeLabel(place, lang)} · {place.timeZone}
           </p>
@@ -150,6 +154,9 @@ export function PatroCalendar({
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <PatroJump lang={lang} year={english ? adYear : bs.year} month={english ? adMonth : bs.month} basePath={basePath} startYear={english ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={english ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} />
+          <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(todayKey)}>
+            {t(lang, "todayMark")}
+          </Link>
           {prev.ad ? <Link className="btn btn-ghost px-3 py-2 text-sm" href={dayHref(prev.ad)}>
             {t(lang, "prevMonth")}
           </Link> : null}
@@ -212,7 +219,8 @@ export function PatroCalendar({
           </table>
         </div>
       ) : null}
-      <div className="patro-grid mt-3 grid grid-cols-7 gap-1 text-center">
+      <PatroKeys>
+      <div className="patro-grid mt-3 grid grid-cols-7 gap-1 text-center" role="grid" aria-label={t(lang, "patroTitle")}>
         {(lang === "hi" ? ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"] : lang === "ne" ? ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map(
           (name, index) => (
             <div key={name} className={`py-1 text-xs font-semibold ${index === 6 ? "text-saffron" : "text-indigo"}`}>
@@ -277,6 +285,38 @@ export function PatroCalendar({
           );
         })}
       </div>
+      </PatroKeys>
+      {basePath === "/patro" ? (
+        <ul className="patro-legend" aria-label={lang === "hi" ? "संकेत" : lang === "ne" ? "संकेत" : "Legend"}>
+          <li><span className="patro-legend-swatch patro-day-today" />{t(lang, "todayMark")}</li>
+          <li><span className="patro-legend-swatch patro-day-active" />{lang === "hi" ? "चुना दिन" : lang === "ne" ? "छानिएको दिन" : "Selected"}</li>
+          <li><span className="patro-legend-swatch patro-mark-festival" />{lang === "hi" ? "पर्व" : lang === "ne" ? "चाड" : "Festival"}</li>
+          <li><span className="patro-legend-swatch patro-mark-ekadashi" />{lang === "en" ? "Ekadashi" : "एकादशी"}</li>
+          <li><span className="patro-legend-swatch patro-mark-purnima" />{lang === "en" ? "Purnima" : lang === "hi" ? "पूर्णिमा" : "पूर्णिमा"}</li>
+          <li><span className="patro-legend-swatch patro-mark-amavasya" />{lang === "en" ? "Amavasya" : lang === "hi" ? "अमावस्या" : "औंसी"}</li>
+        </ul>
+      ) : null}
+      {basePath === "/patro" ? (
+        <ol className="patro-agenda">
+          {Array.from({ length }).map((_, index) => {
+            const gate = index + 1;
+            const ad = english ? englishDays[index] : bsToAd(bs.year, bs.month, gate);
+            const info = panchangForDay(ad, place);
+            const festivals = lang === "hi" ? info.festivalsHi : lang === "en" ? info.festivalsEn : info.festivalsNe;
+            return (
+              <li key={`agenda-${ad}`}>
+                <Link href={dayHref(ad, true)}>
+                  <strong>{digits(english ? Number(ad.slice(8)) : gate, lang)}</strong>
+                  <span>{lang === "en" ? info.tithiEn : info.tithiNe}</span>
+                  {festivals.filter((name) => name !== (lang === "en" ? info.tithiEn : info.tithiNe)).length ? (
+                    <span>{festivals.filter((name) => name !== (lang === "en" ? info.tithiEn : info.tithiNe)).join(", ")}</span>
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
       {basePath === "/patro" ? (
         <div id="patro-day-details" className="patro-day-details">
           <PatroDayScroll day={day} />
