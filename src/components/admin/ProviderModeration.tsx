@@ -9,9 +9,9 @@ export function ProviderModeration({
   orders,
   templates,
 }: {
-  offerings: { id: string; title: string; kind: string; status: string }[];
-  images: { id: string; status: string }[];
-  pujas: { id: string; name: string; cost: string; status: string }[];
+  offerings: { id: string; title: string; kind: string; status: string; hold_note?: string; held_at?: string | null; decided_by?: string }[];
+  images: { id: string; status: string; hold_note?: string; held_at?: string | null; decided_by?: string }[];
+  pujas: { id: string; name: string; cost: string; status: string; hold_note?: string; held_at?: string | null; decided_by?: string }[];
   orders: { id: string; name: string; email: string | null; phone: string | null; note: string; status: string }[];
   templates: { id: string; slug: string; name_en: string; engine: string }[];
 }) {
@@ -28,31 +28,43 @@ export function ProviderModeration({
       <section className="card grid gap-2 p-5">
         <h2 className="font-serif text-2xl text-indigo">Listings</h2>
         {offerings.map((item) => (
-          <p key={item.id} className="flex flex-wrap gap-2">
-            {item.title} · {item.kind} · {item.status}
-            <button className="btn" type="button" onClick={() => update("offering", item.id, "approved")}>Approve</button>
-            <button className="btn" type="button" onClick={() => update("offering", item.id, "rejected")}>Reject</button>
-          </p>
+          <div key={item.id} className="grid gap-1">
+            <p className="flex flex-wrap gap-2">
+              {item.title} · {item.kind} · {item.status}
+              <button className="btn" type="button" onClick={() => update("offering", item.id, "approved")}>Approve</button>
+              <button className="btn" type="button" onClick={() => update("offering", item.id, "rejected")}>Reject</button>
+            </p>
+            {item.held_at ? <p className="text-sm">Held by auto-review: {item.hold_note}</p> : null}
+            {item.decided_by ? <p className="text-xs text-muted">Decided by {item.decided_by === "auto-review" ? "auto-review" : "owner"}</p> : null}
+          </div>
         ))}
       </section>
       <section className="card grid gap-2 p-5">
         <h2 className="font-serif text-2xl text-indigo">Pictures</h2>
         {images.map((item) => (
-          <p key={item.id} className="flex flex-wrap items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/provider/images/${item.id}`} alt="" className="h-16 w-16 object-cover" />
-            {item.status}
-            <button className="btn" type="button" onClick={() => update("image", item.id, "approved")}>Approve</button>
-          </p>
+          <div key={item.id} className="grid gap-1">
+            <p className="flex flex-wrap items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/provider/images/${item.id}`} alt="" className="h-16 w-16 object-cover" />
+              {item.status}
+              <button className="btn" type="button" onClick={() => update("image", item.id, "approved")}>Approve</button>
+            </p>
+            {item.held_at ? <p className="text-sm">Held by auto-review: {item.hold_note}</p> : null}
+            {item.decided_by ? <p className="text-xs text-muted">Decided by {item.decided_by === "auto-review" ? "auto-review" : "owner"}</p> : null}
+          </div>
         ))}
       </section>
       <section className="card grid gap-2 p-5">
         <h2 className="font-serif text-2xl text-indigo">Temple pujas</h2>
         {pujas.map((item) => (
-          <p key={item.id} className="flex flex-wrap gap-2">
-            {item.name} · {item.cost} · {item.status}
-            <button className="btn" type="button" onClick={() => update("puja", item.id, "approved")}>Approve</button>
-          </p>
+          <div key={item.id} className="grid gap-1">
+            <p className="flex flex-wrap gap-2">
+              {item.name} · {item.cost} · {item.status}
+              <button className="btn" type="button" onClick={() => update("puja", item.id, "approved")}>Approve</button>
+            </p>
+            {item.held_at ? <p className="text-sm">Held by auto-review: {item.hold_note}</p> : null}
+            {item.decided_by ? <p className="text-xs text-muted">Decided by {item.decided_by === "auto-review" ? "auto-review" : "owner"}</p> : null}
+          </div>
         ))}
       </section>
       <section className="card grid gap-2 p-5">

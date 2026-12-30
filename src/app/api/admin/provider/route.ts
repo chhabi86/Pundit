@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminRequest } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
+import { markOwnerDecision } from "@/lib/moderation";
 import { clean, cleanMultiline } from "@/lib/validate";
 
 export async function PATCH(request: Request) {
@@ -10,16 +11,15 @@ export async function PATCH(request: Request) {
   const id = clean(body.id, 80);
   const status = body.status === "approved" || body.status === "rejected" ? body.status : "";
   if (body.kind === "offering" && id && status) {
-    await sql("update provider_offerings set status = $2, updated_at = now() where id = $1", [id, status]);
-    if (status === "approved") await sql("update provider_images set status = 'approved' where offering_id = $1", [id]);
+    await markOwnerDecision("provider_offering", id, status);
     return NextResponse.json({ ok: true });
   }
   if (body.kind === "image" && id && status) {
-    await sql("update provider_images set status = $2 where id = $1", [id, status]);
+    await markOwnerDecision("provider_image", id, status);
     return NextResponse.json({ ok: true });
   }
   if (body.kind === "puja" && id && status) {
-    await sql("update temple_pujas set status = $2, updated_at = now() where id = $1", [id, status]);
+    await markOwnerDecision("temple_puja", id, status);
     return NextResponse.json({ ok: true });
   }
   if (body.kind === "template") {

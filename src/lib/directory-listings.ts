@@ -46,6 +46,9 @@ export type DirectoryListing = {
   show_email: boolean;
   show_whatsapp: boolean;
   consent_public: boolean;
+  hold_note?: string;
+  held_at?: string | null;
+  decided_by?: string;
 };
 
 const COLUMNS = `id, kind, roles, status, full_name, photo_url, gender, birth_date, age, languages, gotra,
@@ -206,7 +209,10 @@ export async function getApprovedListing(id: string) {
 }
 
 export async function listAllListings() {
-  return sql<DirectoryListing>(`select ${COLUMNS} from directory_listings order by status, created_at desc`);
+  return sql<DirectoryListing>(
+    `select ${COLUMNS}, hold_note, held_at::text as held_at, decided_by, created_at::text as created_at
+     from directory_listings order by status, created_at desc`,
+  );
 }
 
 export async function listApprovedPaths() {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminRequest } from "@/lib/admin-guard";
 import { sql } from "@/lib/db";
+import { markOwnerDecision } from "@/lib/moderation";
 import { clean, cleanMultiline } from "@/lib/validate";
 
 const STATUSES = new Set(["pending", "approved", "rejected"]);
@@ -59,5 +60,8 @@ export async function PATCH(request: Request) {
       Boolean(body.show_whatsapp),
     ],
   );
+  if (status === "approved" || status === "rejected") {
+    await markOwnerDecision("registration", id, status);
+  }
   return NextResponse.json({ ok: true });
 }
