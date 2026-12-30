@@ -781,6 +781,9 @@ a { color: inherit; }
 .page-breadcrumb a { color: #fff8f1; }
 .page-header h1 { font-size: clamp(1.7rem, 3vw, 2.4rem); }
 
+.site-header .shell {
+  width: min(1280px, calc(100% - 1.25rem));
+}
 .site-header-bar {
   display: flex;
   align-items: center;
@@ -788,7 +791,8 @@ a { color: inherit; }
   padding: 0.65rem 0;
 }
 .site-brand { margin-right: auto; min-width: 0; }
-.site-utility-desktop { display: none; }
+.site-utility-desktop { display: none; min-width: 0; }
+.site-utility-desktop .site-utility { justify-content: flex-end; }
 .site-utility {
   display: flex;
   flex-wrap: wrap;
@@ -853,13 +857,18 @@ a { color: inherit; }
   position: absolute;
   top: 0;
   right: 0;
-  width: min(22rem, 100%);
+  width: min(24rem, 100%);
   height: 100%;
   overflow: auto;
   padding: 1rem;
   background: #fffaf3;
   box-shadow: -8px 0 24px rgba(28, 37, 65, 0.16);
 }
+.site-drawer .place-select {
+  flex: 1 1 9rem;
+  max-width: none;
+}
+.site-drawer .place-zone { white-space: normal; }
 .site-drawer-head {
   display: flex;
   align-items: center;
@@ -870,13 +879,20 @@ a { color: inherit; }
 .site-drawer-head p { margin: 0; font-weight: 700; color: var(--indigo); }
 .site-drawer .site-utility { margin-bottom: 0.9rem; }
 .site-drawer-group { margin-top: 0.7rem; }
-.site-drawer-group-label { margin: 0 0 0.25rem; font-weight: 700; color: var(--indigo); }
+.site-drawer-group-label {
+  margin: 0.4rem 0 0.15rem;
+  font-weight: 700;
+  color: var(--indigo);
+  text-align: left;
+}
 .site-drawer-link {
   display: block;
   padding: 0.55rem 0.4rem;
   color: var(--indigo);
+  text-align: left;
   border-bottom: 1px solid #f0e2c8;
 }
+.site-drawer .nav-bilingual { align-items: flex-start; text-align: left; }
 .site-drawer-link.is-active { color: var(--crimson); font-weight: 700; }
 .site-footer-grid {
   display: grid;
@@ -909,6 +925,7 @@ a { color: inherit; }
 
 @media (max-width: 1023px) {
   .site-header .site-menu-button { display: inline-flex; }
+  .site-drawer-panel { width: 100%; }
 }
 
 .patro-month-banner {

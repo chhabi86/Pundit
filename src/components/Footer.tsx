@@ -50,7 +50,7 @@ export function Footer({
             );
           })}
           <div>
-            <p className="font-semibold">{contact}</p>
+            <p className="font-semibold">{lang === "hi" ? "और" : lang === "ne" ? "थप" : "More"}</p>
             {FOOTER_LINKS.map((item) => (
               <p key={`${item.href}-${item.en}`}>
                 <Link href={item.href}>{navLabel(lang, item)}</Link>

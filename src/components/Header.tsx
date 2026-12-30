@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Logo } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PlacePicker } from "./PlacePicker";
@@ -205,7 +206,7 @@ export function Header({
           );
         })}
       </nav>
-      {drawerOpen ? (
+      {drawerOpen ? createPortal(
         <div className="site-drawer" id={drawerId} ref={drawerRef} role="dialog" aria-modal="true" aria-label={menuLabel}>
           <button type="button" className="site-drawer-backdrop" aria-label={closeMenuLabel} onClick={() => setDrawerOpen(false)} />
           <div className="site-drawer-panel">
@@ -254,7 +255,8 @@ export function Header({
               })}
             </nav>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </header>
   );

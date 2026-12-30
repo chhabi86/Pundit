@@ -25,7 +25,11 @@ export async function PageHeader({
             const last = index === crumbs.length - 1;
             return (
               <li key={`${crumb.href}-${crumb.label}`}>
-                {last ? <span aria-current="page">{crumb.label}</span> : <Link href={crumb.href}>{crumb.label}</Link>}
+                {last || (index === 1 && crumbs.length === 3) ? (
+                  <span aria-current={last ? "page" : undefined}>{crumb.label}</span>
+                ) : (
+                  <Link href={crumb.href}>{crumb.label}</Link>
+                )}
               </li>
             );
           })}
