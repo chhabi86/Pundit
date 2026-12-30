@@ -150,8 +150,12 @@ export function parseListing(body: Record<string, unknown>, kind: ListingKind) {
 }
 
 export function publicListing(row: DirectoryListing): PublicListing {
+  const visible = { ...row } as DirectoryListing & Partial<PublicListing>;
+  delete (visible as { birth_date?: string | null }).birth_date;
+  delete (visible as { age?: number | null }).age;
+  delete (visible as { consent_public?: boolean }).consent_public;
   return {
-    ...row,
+    ...visible,
     phone: row.show_phone ? row.phone : null,
     email: row.show_email ? row.email : null,
     whatsapp: row.show_whatsapp ? row.whatsapp : null,

@@ -13,7 +13,7 @@ export const PREMIUM_FEATURES = [
 ] as const;
 
 export type PremiumFeature = (typeof PREMIUM_FEATURES)[number];
-export type PremiumPurpose = "access" | "premier";
+export type PremiumPurpose = "access" | "premier" | "provider";
 export type ContactKind = "email" | "phone";
 
 export const DEFAULT_PREMIUM_FEATURES = PREMIUM_FEATURES.join(",");
@@ -169,6 +169,13 @@ export async function sessionFromToken(token: string | undefined): Promise<{
     const premier = await sql<{ id: string }>("select id from premier_users where contact = $1", [row.contact]);
     if (!premier[0]) return null;
   }
+  if (row.kind === "provider") {
+    const listing = await sql<{ id: string; email: string | null; phone: string | null }>(
+      "select id, email, phone from directory_listings where status = 'approved'",
+    );
+    const { contactMatchesListing } = await import("./provider");
+    if (!listing.some((item) => contactMatchesListing(item, row.contact))) return null;
+  }
   return { contact: row.contact, kind: row.kind, expiresAt: row.expires_at };
 }
 
@@ -260,13 +267,20 @@ export async function verifyPremiumCode(input: {
   if (input.purpose === "premier" && !(await isPremierContact(input.contact))) {
     return { ok: false, reason: "invalid" };
   }
+  if (input.purpose === "provider") {
+    const listing = await sql<{ email: string | null; phone: string | null }>(
+      "select email, phone from directory_listings where status = 'approved'",
+    );
+    const { contactMatchesListing } = await import("./provider");
+    if (!listing.some((item) => contactMatchesListing(item, input.contact))) return { ok: false, reason: "invalid" };
+  }
 
   await sql("update premium_codes set used_at = now(), delivery_code = null where id = $1", [row.id]);
   await sql("update premium_phone_requests set status = 'used' where code_id = $1 and status <> 'used'", [row.id]);
 
   const kind: PremiumPurpose = input.purpose;
   const issuedAt = new Date();
-  const expiresAt = kind === "premier" ? premierExpiry(issuedAt) : new Date(row.expires_at);
+  const expiresAt = kind === "premier" || kind === "provider" ? premierExpiry(issuedAt) : new Date(row.expires_at);
   const maxAge = Math.max(1, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
   const token = randomBytes(32).toString("hex");
   await sql(
