@@ -50,6 +50,8 @@ const en = {
   aboutTitle: "About Mandav Panchang",
   aboutLead:
     "Mandav Panchang gives you a simple daily Patro for your own location and time zone. It also helps you find a trusted Jyotish, pundit or purohit near you and locate temples in your area. You can read the daily Rashifal and ask a question about your chart. We review every booking and connect you with the right person.",
+  aboutLeadMore:
+    "The Patro shows the full daily calendar for your location, with tithi, nakshatra, festivals and Loho, and the Rashifal gives a daily reading for all 12 rashis. Lagan lists auspicious dates and times for Bibaha and Bratabandha. On the Kundli page you can generate your own Kundli and traditional Cheena from your birth date, time and place, and Guna Milan shows how two Kundlis match. The Ekadashi page shows when each Ekadashi starts and ends in ghadi-pala for your location, and when to break the fast. The Festivals page lists upcoming festivals with tithi timings. You can also find a Jyotish, pandit or temple near you and book a consultation.",
   servicesTitle: "Services",
   servicesLead: "Book a local Jyotish for a reading, a written kundli, or matching. Visits can be in person at the Jyotish address or online.",
   rashifalTitle: "Daily rashifal",
@@ -341,6 +343,8 @@ const ne: Record<keyof typeof en, string> = {
   aboutTitle: "माण्डव पञ्चाङ्ग बारे",
   aboutLead:
     "माण्डव पञ्चाङ्गको उद्देश्य तपाईंको आफ्नै स्थान र समय क्षेत्रअनुसार दैनिक पात्रो सरल रूपमा उपलब्ध गराउनु हो। यसले नजिकैका विश्वसनीय ज्योतिषी, पण्डित र पुरोहित अनि मन्दिर खोज्न पनि सहयोग गर्छ। यहाँ दैनिक राशिफल हेर्न र आफ्नो कुण्डलीबारे प्रश्न सोध्न सकिन्छ। हामी हरेक बुकिङ जाँचेर तपाईंलाई उपयुक्त व्यक्तिसँग जोडिदिन्छौं।",
+  aboutLeadMore:
+    "पात्रोमा तपाईंको स्थानअनुसार तिथि, नक्षत्र, चाडपर्व र लोहोसहितको दैनिक पात्रो हेर्न सकिन्छ, र राशिफलमा बाह्रै राशिको दैनिक फल पाइन्छ। लगनमा विवाह र व्रतबन्धका लागि शुभ दिन र साइत छन्। कुण्डली पृष्ठमा जन्म मिति, समय र स्थान राखेर आफ्नो कुण्डली र परम्परागत चिना आफैं बनाउन सकिन्छ, र गुण मिलानले दुई कुण्डली कति मिल्छन् देखाउँछ। एकादशी पृष्ठमा तपाईंको स्थानअनुसार हरेक एकादशी घडी-पलामा कहिले सुरु र कहिले सकिन्छ, र पारण कहिले गर्ने भन्ने देखिन्छ। चाडपर्व पृष्ठमा आउँदा चाडपर्व र तिनको तिथि समय छन्। साथै नजिकैका ज्योतिषी, पण्डित वा मन्दिर खोजेर परामर्श बुक गर्न सकिन्छ।",
   servicesTitle: "सेवाहरू",
   servicesLead: "कुण्डली हेराइ, लिखित कुण्डली वा गुण मिलानका लागि स्थानीय ज्योतिष बुक गर्नुहोस्। भेट ज्योतिषको ठेगानामा प्रत्यक्ष वा अनलाइन हुन सक्छ।",
   rashifalTitle: "दैनिक राशिफल",

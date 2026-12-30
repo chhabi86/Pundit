@@ -29,7 +29,7 @@ export default async function AboutPage() {
   const profile = await getProfile();
   return (
     <section className="shell py-12">
-      <PageBanner title={t(lang, "aboutTitle")} lead={t(lang, "aboutLead")} />
+      <PageBanner title={t(lang, "aboutTitle")} lead={t(lang, "aboutLead")} leadMore={t(lang, "aboutLeadMore")} />
       <article className="card mt-8 max-w-3xl p-6 leading-8">
         <h2 className="font-serif text-3xl text-indigo">{brandName(lang)}</h2>
         <p className="mt-4 whitespace-pre-wrap">{publicAbout(lang === "hi" ? ABOUT_HI : lang === "en" ? profile.about_en : profile.about_ne)}</p>
