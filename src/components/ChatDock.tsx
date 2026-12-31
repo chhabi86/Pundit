@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { readChatJson } from "@/lib/chat-http";
 import { neDigits } from "@/lib/jyotish/sambat";
 import { PLACES, placeLabel } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -38,6 +39,7 @@ const COPY = {
     startOver: "Use a different email",
     busy: "Please wait…",
     error: "Something went wrong. Please try again.",
+    unavailable: "The chat service is temporarily unavailable. Please try again.",
     premium: "Detailed kundali access is required for chat.",
   },
   ne: {
@@ -64,6 +66,7 @@ const COPY = {
     startOver: "अर्को इमेल प्रयोग गर्नुहोस्",
     busy: "कृपया पर्खनुहोस्…",
     error: "केही समस्या भयो। पुनः प्रयास गर्नुहोस्।",
+    unavailable: "कुराकानी सेवा अहिले उपलब्ध छैन। पुनः प्रयास गर्नुहोस्।",
     premium: "कुराकानीका लागि विस्तृत कुण्डली पहुँच चाहिन्छ।",
   },
   hi: {
@@ -90,6 +93,7 @@ const COPY = {
     startOver: "दूसरा ईमेल उपयोग करें",
     busy: "कृपया प्रतीक्षा करें…",
     error: "कुछ गलत हुआ। फिर प्रयास करें।",
+    unavailable: "बातचीत सेवा अभी उपलब्ध नहीं है। फिर प्रयास करें।",
     premium: "बातचीत के लिए विस्तृत कुंडली की पहुँच चाहिए।",
   },
 } as const;
@@ -105,16 +109,14 @@ function chartHeader(data: ChatData, lang: Lang) {
   return [placeText, lagna ? `${lagnaLabel} ${lagna}` : "", nakshatra ? `${nakLabel} ${nakshatra}${pada ? ` ${pada}` : ""}` : ""].filter(Boolean).join(" · ");
 }
 
-async function requestJson(path: string, method = "GET", data?: object) {
+async function requestJson(path: string, method = "GET", data?: object, unavailable = "The chat service is temporarily unavailable. Please try again.") {
   const response = await fetch(path, {
     method,
     headers: data ? { "content-type": "application/json" } : undefined,
     body: data ? JSON.stringify(data) : undefined,
     cache: "no-store",
   });
-  const result = await response.json() as { error?: string } & Record<string, unknown>;
-  if (!response.ok) throw Object.assign(new Error(result.error || "Request failed"), { status: response.status });
-  return result;
+  return readChatJson(response, unavailable);
 }
 
 export function ChatDock({ lang }: { lang: Lang }) {
@@ -145,7 +147,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
     setLoading(true);
     setError("");
     try {
-      const result = await requestJson("/api/chat") as unknown as ChatData;
+      const result = await requestJson("/api/chat", "GET", undefined, t.unavailable) as unknown as ChatData;
       setData(result);
       setDate(result.birth?.date ?? "");
       setTime(result.birth?.time ?? "");
@@ -226,7 +228,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
     const questionText = text.trim();
     if (!questionText || !data?.birth) return;
     void run(async () => {
-      const result = await requestJson("/api/chat/message", "POST", { question: questionText, lang }) as { answer: string; sources: number[] };
+      const result = await requestJson("/api/chat/message", "POST", { question: questionText, lang }, t.unavailable) as { answer: string; sources: number[] };
       setData({
         ...data,
         messages: [...data.messages, { role: "user", content: questionText, sources: [] }, { role: "assistant", content: result.answer, sources: result.sources }],
@@ -261,11 +263,11 @@ export function ChatDock({ lang }: { lang: Lang }) {
               event.preventDefault();
               void run(async () => {
                 if (!sent) {
-                  await requestJson("/api/chat/auth/request", "POST", { email });
+                  await requestJson("/api/chat/auth/request", "POST", { email }, t.unavailable);
                   setSent(true);
                   return;
                 }
-                await requestJson("/api/chat/auth/verify", "POST", { email, code });
+                await requestJson("/api/chat/auth/verify", "POST", { email, code }, t.unavailable);
                 setCode("");
                 await load();
               });
@@ -281,7 +283,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
             <form className="chat-form" onSubmit={(event: FormEvent) => {
               event.preventDefault();
               void run(async () => {
-                await requestJson("/api/chat", "POST", { date, time, placeId, consent });
+                await requestJson("/api/chat", "POST", { date, time, placeId, consent }, t.unavailable);
                 await load();
               });
             }}>
@@ -315,7 +317,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
                 <label>{t.question}<textarea maxLength={1000} rows={2} value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
                 <button type="submit" disabled={busy || !question.trim()}>{busy ? t.busy : t.send}</button>
               </form>
-              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST"); setData(null); setSent(false); await load(); })}>{t.signout}</button>
+              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST", undefined, t.unavailable); setData(null); setSent(false); await load(); })}>{t.signout}</button>
             </>
           ) : null}
         </div>

@@ -62,9 +62,11 @@ test("an OpenAI chat call uses the Responses API and the configured model", asyn
   const previousProvider = process.env.CHAT_PROVIDER;
   const previousKey = process.env.OPENAI_API_KEY;
   const previousModel = process.env.OPENAI_CHAT_MODEL;
+  const previousGrok = process.env.GROK_API_KEY;
   process.env.MANDAV_DEPLOYMENT = "dev";
   process.env.CHAT_PROVIDER = "openai";
   process.env.OPENAI_API_KEY = "test-openai-key";
+  delete process.env.GROK_API_KEY;
   delete process.env.OPENAI_CHAT_MODEL;
   let url = "";
   let body = "";
@@ -94,7 +96,7 @@ test("an OpenAI chat call uses the Responses API and the configured model", asyn
     assert.equal(auth, "Bearer test-openai-key");
     assert.doesNotMatch(body, /test-openai-key/);
     assert.match(body, /"model":"gpt-6.2-sol"/);
-    assert.match(body, /"effort":"medium"/);
+    assert.match(body, /"effort":"low"/);
     assert.equal(answer.text, "Per Jyotih Sara, Jupiter is exalted.");
     assert.equal(answer.provider, "openai");
     assert.equal(answer.model, "gpt-6.2-sol");
@@ -108,6 +110,8 @@ test("an OpenAI chat call uses the Responses API and the configured model", asyn
     else process.env.OPENAI_API_KEY = previousKey;
     if (previousModel === undefined) delete process.env.OPENAI_CHAT_MODEL;
     else process.env.OPENAI_CHAT_MODEL = previousModel;
+    if (previousGrok === undefined) delete process.env.GROK_API_KEY;
+    else process.env.GROK_API_KEY = previousGrok;
   }
 });
 
@@ -116,9 +120,11 @@ test("an OpenAI quota error keeps the error type and does not include the key", 
   const previousDeployment = process.env.MANDAV_DEPLOYMENT;
   const previousProvider = process.env.CHAT_PROVIDER;
   const previousKey = process.env.OPENAI_API_KEY;
+  const previousGrok = process.env.GROK_API_KEY;
   process.env.MANDAV_DEPLOYMENT = "dev";
   process.env.CHAT_PROVIDER = "openai";
   process.env.OPENAI_API_KEY = "test-openai-key";
+  delete process.env.GROK_API_KEY;
   globalThis.fetch = async () => Response.json({
     error: { type: "insufficient_quota", code: "insufficient_quota", message: "You exceeded your current quota." },
   }, { status: 429 });
@@ -149,6 +155,8 @@ test("an OpenAI quota error keeps the error type and does not include the key", 
     else process.env.CHAT_PROVIDER = previousProvider;
     if (previousKey === undefined) delete process.env.OPENAI_API_KEY;
     else process.env.OPENAI_API_KEY = previousKey;
+    if (previousGrok === undefined) delete process.env.GROK_API_KEY;
+    else process.env.GROK_API_KEY = previousGrok;
   }
 });
 
