@@ -226,9 +226,6 @@ export async function issuePremiumCode(input: {
        values ($1, $2, $3, $4, 'new')`,
       [randomUUID(), id, input.contact, input.purpose],
     );
-  } else {
-    const { flushDevOutbox } = await import("@/lib/dev-mail");
-    await flushDevOutbox();
   }
   return { id, expiresAt };
 }
