@@ -34,6 +34,7 @@ const COPY = {
     send: "Send",
     empty: "Choose a question or ask your own.",
     signout: "Sign out",
+    startOver: "Use a different email",
     busy: "Please wait…",
     error: "Something went wrong. Please try again.",
     premium: "Detailed kundali access is required for chat.",
@@ -59,6 +60,7 @@ const COPY = {
     send: "पठाउनुहोस्",
     empty: "प्रश्न छान्नुहोस् वा आफैं सोध्नुहोस्।",
     signout: "बाहिर निस्कनुहोस्",
+    startOver: "अर्को इमेल प्रयोग गर्नुहोस्",
     busy: "कृपया पर्खनुहोस्…",
     error: "केही समस्या भयो। पुनः प्रयास गर्नुहोस्।",
     premium: "कुराकानीका लागि विस्तृत कुण्डली पहुँच चाहिन्छ।",
@@ -84,6 +86,7 @@ const COPY = {
     send: "भेजें",
     empty: "प्रश्न चुनें या स्वयं पूछें।",
     signout: "साइन आउट",
+    startOver: "दूसरा ईमेल उपयोग करें",
     busy: "कृपया प्रतीक्षा करें…",
     error: "कुछ गलत हुआ। फिर प्रयास करें।",
     premium: "बातचीत के लिए विस्तृत कुंडली की पहुँच चाहिए।",
@@ -107,6 +110,8 @@ export function ChatDock({ lang }: { lang: Lang }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const emailRef = useRef("");
+  const signedInRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<ChatData | null>(null);
   const [loading, setLoading] = useState(false);
@@ -121,6 +126,8 @@ export function ChatDock({ lang }: { lang: Lang }) {
   const [placeId, setPlaceId] = useState("");
   const [consent, setConsent] = useState(false);
   const [question, setQuestion] = useState("");
+  emailRef.current = email;
+  signedInRef.current = Boolean(data);
 
   async function load() {
     setLoading(true);
@@ -149,10 +156,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
     const focusable = panel?.querySelector<HTMLElement>("button, input, select, textarea");
     focusable?.focus();
     function onKey(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
+      if (event.key === "Escape") closeChat();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -171,6 +175,27 @@ export function ChatDock({ lang }: { lang: Lang }) {
       event.preventDefault();
       first.focus();
     }
+  }
+
+  function resetPendingSignIn() {
+    const pendingEmail = emailRef.current;
+    setEmail("");
+    setCode("");
+    setSent(false);
+    setError("");
+    if (pendingEmail) {
+      void fetch("/api/chat/auth/reset", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: pendingEmail }),
+      }).catch(() => undefined);
+    }
+  }
+
+  function closeChat() {
+    setOpen(false);
+    if (!signedInRef.current) resetPendingSignIn();
+    buttonRef.current?.focus();
   }
 
   async function run(action: () => Promise<void>) {
@@ -211,7 +236,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
         >
           <div className="chat-panel-head">
             <h2 id={titleId}>{t.title}</h2>
-            <button type="button" className="chat-close" onClick={() => { setOpen(false); buttonRef.current?.focus(); }}>
+            <button type="button" className="chat-close" onClick={closeChat}>
               {t.close}
             </button>
           </div>
@@ -237,6 +262,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
               {sent ? <label>{t.code}<input inputMode="numeric" required value={code} onChange={(event) => setCode(event.target.value)} /></label> : null}
               {sent ? <p>{t.sent}</p> : null}
               <button type="submit" disabled={busy}>{sent ? t.verify : t.sendCode}</button>
+              {sent ? <button type="button" className="chat-signout" disabled={busy} onClick={resetPendingSignIn}>{t.startOver}</button> : null}
             </form>
           ) : null}
           {!loading && !locked && data && !data.birth ? (
@@ -288,7 +314,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
         className="chat-fab"
         aria-expanded={open}
         aria-label={open ? t.close : t.open}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => { if (open) closeChat(); else setOpen(true); }}
       >
         <span aria-hidden="true">✦</span>
       </button>

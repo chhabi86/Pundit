@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { CHAT_COOKIE, verifyChatCode } from "@/lib/chat-auth";
+import { CHAT_COOKIE, latinChatCode, verifyChatCode } from "@/lib/chat-auth";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean, isEmail } from "@/lib/validate";
 
@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
   const input = body as { email?: unknown; code?: unknown } | null;
   const email = clean(input?.email, 160).toLowerCase();
-  const code = clean(input?.code, 12);
+  const code = latinChatCode(clean(input?.code, 12));
   if (!isEmail(email) || !/^\d{6}$/.test(code)) {
     return NextResponse.json({ error: "Enter your email and six-digit code." }, { status: 400 });
   }

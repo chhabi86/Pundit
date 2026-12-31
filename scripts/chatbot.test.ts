@@ -20,14 +20,16 @@ test("book retrieval returns relevant PDF pages", () => {
 
 test("chat answers through Grok, keeps the key off the request body, and uses Devanagari digits", async () => {
   process.env.DATABASE_URL = "";
+  Object.assign(process.env, { NODE_ENV: "production" });
   process.env.GROK_API_KEY = "test-key-not-real";
   process.env.GROK_CHAT_MODEL = "grok-4.3";
   const { POST: requestCode } = await import("../src/app/api/chat/auth/request/route");
   const { POST: verify } = await import("../src/app/api/chat/auth/verify/route");
+  const { POST: reset } = await import("../src/app/api/chat/auth/reset/route");
   const { POST } = await import("../src/app/api/chat/route");
   const { POST: message } = await import("../src/app/api/chat/message/route");
   const { listChatCodeOutbox } = await import("../src/lib/chat-auth");
-  const email = "chat-test@example.invalid";
+  const email = `chat-test-${Date.now()}@example.invalid`;
   const json = (body: object, cookie = "") => new Request("http://localhost/api/chat", {
     method: "POST",
     headers: { "content-type": "application/json", cookie },
@@ -36,6 +38,12 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
   assert.equal((await requestCode(json({ email }))).status, 200);
   const delivery = (await listChatCodeOutbox()).find((entry) => entry.email === email);
   assert.ok(delivery);
+  assert.equal((await reset(json({ email }))).status, 200);
+  assert.equal((await verify(json({ email, code: delivery.delivery_code }))).status, 400);
+  assert.equal((await requestCode(json({ email }))).status, 200);
+  const fresh = (await listChatCodeOutbox()).find((entry) => entry.email === email);
+  assert.ok(fresh);
+  delivery.delivery_code = fresh.delivery_code;
   const signedIn = await verify(json({ email, code: delivery.delivery_code }));
   assert.equal(signedIn.status, 200);
   const cookie = signedIn.headers.get("set-cookie")?.split(";")[0];

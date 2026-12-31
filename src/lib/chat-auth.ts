@@ -9,6 +9,19 @@ function codeHash(salt: string, code: string) {
   return createHash("sha256").update(`${salt}:${code}`).digest("hex");
 }
 
+export function latinChatCode(code: string) {
+  return code.replace(/[०-९]/g, (digit) => String("०१२३४५६७८९".indexOf(digit)));
+}
+
+export async function clearPendingChatCodes(email: string) {
+  await sql(
+    `update chat_codes
+     set expires_at = now(), delivery_code = null
+     where email = $1 and used_at is null and expires_at > now()`,
+    [email],
+  );
+}
+
 export async function issueChatCode(email: string) {
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const salt = randomBytes(32).toString("hex");
