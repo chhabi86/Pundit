@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { issueChatCode } from "@/lib/chat-auth";
+import { flushDevOutbox } from "@/lib/dev-mail";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean, isEmail } from "@/lib/validate";
 
@@ -15,5 +16,6 @@ export async function POST(request: Request) {
   await recordSubmission(ip, "chat-code");
   await recordSubmission(contact, "chat-code-contact");
   await issueChatCode(email);
+  await flushDevOutbox();
   return NextResponse.json({ ok: true });
 }

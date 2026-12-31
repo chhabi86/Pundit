@@ -64,6 +64,8 @@ export async function queueMail(kind: MailKind, contact: string, subject: string
     `insert into mail_outbox (id, kind, contact, subject, body) values ($1, $2, $3, $4, $5)`,
     [randomUUID(), kind, contact, subject, body],
   );
+  const { flushDevOutbox } = await import("@/lib/dev-mail");
+  await flushDevOutbox();
 }
 
 export async function queueRegistrationReceived(contact: string | null | undefined, lang: string, premier = false) {
