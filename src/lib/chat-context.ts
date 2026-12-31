@@ -56,7 +56,7 @@ function placement(chart: ChatChartFacts, lord: string | undefined) {
 
 export function isFollowUp(question: string) {
   const text = question.trim().toLowerCase().replace(/[?!.।]+$/g, "");
-  if (/^(what (it|that|this) does|what does (it|that|this) (do|mean)|what about (it|that|this)|and then|tyo ke ho|yo ke ho)$/i.test(text)) return true;
+  if (/^(what (it|that|this) does|what does (it|that|this) (do|does|mean)|what about (it|that|this)|and then|tyo ke ho|yo ke ho)$/i.test(text)) return true;
   if (/^(त्यो के हो|यो के हो|अनि के|त्यसको फल के हो)$/.test(text)) return true;
   return text.split(/\s+/).length <= 4 && !/(lagna|dasha|dasa|nakshatra|rashi|लग्न|दशा|नक्षत्र|राशि)/i.test(text);
 }
