@@ -103,6 +103,12 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(english.replace(/<[^>]+>/g, ""), /April 14, 1994/);
   assert.match(english, /April <span class="china-num">14<\/span>, <span class="china-num">1994<\/span>/);
   assert.match(nepali, /चिनाको दिन <b><span class="china-num">१९९४-०४-१४<\/span><\/b>/);
+  assert.ok(nepali.indexOf("श्रीगणेशाय नमः") < nepali.indexOf("चिनाको दिन"));
+  assert.ok(nepali.indexOf("चिनाको दिन") < nepali.indexOf("गणेशमाद्यं"));
+  assert.equal(nepali.split("चिनाको दिन").length, 2);
+  assert.ok(english.indexOf("Shri Ganeshaya Namah") < english.indexOf("Cheena day"));
+  assert.ok(english.indexOf("Cheena day") < english.indexOf("After bowing to Ganesha"));
+  assert.equal(english.split("Cheena day").length, 2);
   assert.match(english, /Traditional|Graha Spashta|Tribhagi Dasha|Yogini Dasha|Vimshottari Dasha/);
   assert.match(english, /Asha/);
   assert.doesNotMatch(english, /परम्परागत नेपाली चिनाको नमुना/);

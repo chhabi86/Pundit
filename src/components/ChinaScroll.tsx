@@ -24,6 +24,7 @@ import {
 import { splitCheenaNumbers, splitCheenaValues } from "@/lib/jyotish/cheena-numbers";
 import { RASHIS } from "@/lib/rashis";
 import { neDigits } from "@/lib/jyotish/sambat";
+import { cheenaDisplayName } from "@/lib/devanagari-name";
 import type { Lang } from "@/lib/site";
 
 type China = ReturnType<typeof buildChina>;
@@ -331,11 +332,17 @@ export function ChinaScroll({
 }) {
   const ne = lang !== "en";
   const hi = lang === "hi";
-  const nameLine = childName.trim()
-    ? `${ne ? china.syllable : china.syllableEn} ${childName.trim()}`
+  const shownChild = cheenaDisplayName(childName, ne);
+  const shownFather = cheenaDisplayName(fatherName, ne);
+  const shownMother = cheenaDisplayName(motherName, ne);
+  const nameLine = shownChild
+    ? `${ne ? china.syllable : china.syllableEn} ${shownChild}`
     : ne
       ? china.syllable
       : china.syllableEn;
+  const cheenaDay = ne
+    ? <>{hi ? "चीना का दिन" : "चिनाको दिन"} <b>{neDigits(china.birthDate)}</b>{china.clockDateDiffers ? <> · {hi ? "घड़ी की तिथि" : "घडीको मिति"} <b>{neDigits(china.clockDate)}</b></> : null}</>
+    : <>Cheena day <b>{china.birthDateEn}</b>{china.clockDateDiffers ? <> · Clock date <b>{china.clockDateEn}</b></> : null}</>;
   const blank = "______";
 
   return (
@@ -353,6 +360,7 @@ export function ChinaScroll({
       </header>
       <h2>श्रीगणेशाय नमः</h2>
       {ne ? null : <p className="china-invocation-en">Shri Ganeshaya Namah</p>}
+      <p className="china-day"><CheenaNumbers>{cheenaDay}</CheenaNumbers></p>
       <p className="china-verse">
         {ne
           ? "गणेशमाद्यं प्रणम्य श्रीविघ्नराजं च सनातनम् । शङ्करोति इन्द्रादयो देवगणादि सर्वे पाया लिखोत निर्मल पत्रिकायाम् ॥"
@@ -376,12 +384,10 @@ export function ChinaScroll({
             <>दिनमान <b>{china.dinaman}</b> रात्रीप्रमाण <b>{china.ratriman}</b> अहोरात्र घटी ६० पला ००</>,
             cheenaRashiLine(china),
             <>श्रीमत् <b>{china.country}</b> देशे <b>{china.place}</b> ग्रामस्थाने जन्म</>,
-            <>श्री पिता नाम <b>{fatherName.trim() || blank}</b> माता नाम <b>{motherName.trim() || blank}</b></>,
+            <>श्री पिता नाम <b>{shownFather || blank}</b> माता नाम <b>{shownMother || blank}</b></>,
             <>सो नक्षत्रे चरणे <b>{china.pada}</b> नाम <b>{nameLine}</b></>,
-            <>{hi ? "चीना का दिन" : "चिनाको दिन"} <b>{neDigits(china.birthDate)}</b>{china.clockDateDiffers ? <> · {hi ? "घड़ी की तिथि" : "घडीको मिति"} <b>{neDigits(china.clockDate)}</b></> : null}</>,
           ] : [
             <>Shri Shalivahana Shaka <b>{china.shakaEn}</b> · Shri Vikramaditya Samvat <b>{china.bsYearEn}</b></>,
-            <>Cheena day <b>{china.birthDateEn}</b>{china.clockDateDiffers ? <> · Clock date <b>{china.clockDateEn}</b></> : null}</>,
             <>Solar month <b>{china.bsMonthEn}</b> · Lunar month <b>{china.lunarMonthEn}</b> · Weekday <b>{china.varaEn}</b></>,
             <>Birth time <b>{china.clockEn}</b> · {china.dayBirth ? "Day birth" : "Night birth"} · Pratodaya ishtakala <b>{china.pratodayaEn.ghati}</b> ghati <b>{china.pratodayaEn.pala}</b> pala</>,
             ...(china.ratrauEn ? [<>Night elapsed <b>{china.ratrauEn.ghati}</b> ghati <b>{china.ratrauEn.pala}</b> pala</>] : []),
@@ -395,7 +401,7 @@ export function ChinaScroll({
             <>Dinaman <b>{china.dinamanEn}</b> · Ratriman <b>{china.ratrimanEn}</b></>,
             <>Moon rashi <b>{china.moonRashiEn}</b> · Varna <b>{china.varnaEn}</b> · Yoni <b>{china.yoniEn}</b> · Vaira <b>{china.vairaEn}</b> · Gana <b>{china.ganaEn}</b> · Nadi <b>{china.nadiEn}</b></>,
             <>Birth place <b>{china.placeEn}</b>, <b>{china.countryEn}</b></>,
-            <>Father <b>{fatherName.trim() || blank}</b> · Mother <b>{motherName.trim() || blank}</b></>,
+            <>Father <b>{shownFather || blank}</b> · Mother <b>{shownMother || blank}</b></>,
             <>Namakshar / Name <b>{nameLine}</b></>,
           ]).map((line, index) => (
             <Fragment key={index}>

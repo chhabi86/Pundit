@@ -473,6 +473,7 @@ a { color: inherit; }
 .china-scroll h2, .china-scroll h3 { text-align: center; color: #9e2a2b; font-size: 1.35rem; margin: 0.4rem 0; }
 .china-invocation-en { text-align: center; color: #9e2a2b; margin: 0 0 0.25rem; font-size: 0.95rem; }
 .china-verse { text-align: center; line-height: 1.7; font-size: 1.05rem; }
+.china-day { text-align: center; margin: 0.15rem 0 0.35rem; }
 .china-lines p,
 .china-flow {
   margin: 0;
