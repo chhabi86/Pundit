@@ -41,6 +41,7 @@ const COPY = {
     busy: "Please wait…",
     error: "Something went wrong. Please try again.",
     unavailable: "The chat service is temporarily unavailable. Please try again.",
+    timeout: "The answer took too long. Please try again.",
     premium: "Detailed kundali access is required for chat.",
   },
   ne: {
@@ -68,6 +69,7 @@ const COPY = {
     busy: "कृपया पर्खनुहोस्…",
     error: "केही समस्या भयो। पुनः प्रयास गर्नुहोस्।",
     unavailable: "कुराकानी सेवा अहिले उपलब्ध छैन। पुनः प्रयास गर्नुहोस्।",
+    timeout: "जवाफ आउन धेरै समय लाग्यो। पुनः प्रयास गर्नुहोस्।",
     premium: "कुराकानीका लागि विस्तृत कुण्डली पहुँच चाहिन्छ।",
   },
   hi: {
@@ -95,6 +97,7 @@ const COPY = {
     busy: "कृपया प्रतीक्षा करें…",
     error: "कुछ गलत हुआ। फिर प्रयास करें।",
     unavailable: "बातचीत सेवा अभी उपलब्ध नहीं है। फिर प्रयास करें।",
+    timeout: "उत्तर आने में बहुत समय लगा। फिर प्रयास करें।",
     premium: "बातचीत के लिए विस्तृत कुंडली की पहुँच चाहिए।",
   },
 } as const;
@@ -241,10 +244,23 @@ export function ChatDock({ lang }: { lang: Lang }) {
     const questionText = text.trim();
     if (!questionText || !data?.birth) return;
     void run(async () => {
-      const result = await requestJson("/api/chat/message", "POST", { question: questionText, lang }, t.unavailable) as { answer: string; sources: number[] };
+      const started = await requestJson("/api/chat/message", "POST", { question: questionText, lang }, t.unavailable) as { jobId?: string };
+      if (!started.jobId) throw new Error(t.unavailable);
+      const deadline = Date.now() + 90_000;
+      let result: { status?: string; answer?: string; sources?: number[]; error?: string } | null = null;
+      while (Date.now() < deadline) {
+        const polled = await requestJson(`/api/chat/message/${started.jobId}`, "GET", undefined, t.unavailable) as { status?: string; answer?: string; sources?: number[]; error?: string };
+        if (polled.status === "done" && polled.answer) {
+          result = polled;
+          break;
+        }
+        if (polled.status === "failed") throw new Error(polled.error || t.unavailable);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+      if (!result?.answer) throw new Error(t.timeout);
       setData({
         ...data,
-        messages: [...data.messages, { role: "user", content: questionText, sources: [] }, { role: "assistant", content: result.answer, sources: result.sources }],
+        messages: [...data.messages, { role: "user", content: questionText, sources: [] }, { role: "assistant", content: result.answer, sources: result.sources ?? [] }],
       });
       setQuestion("");
     });
