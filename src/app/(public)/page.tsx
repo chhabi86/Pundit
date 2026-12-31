@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ApprovalBanner } from "@/components/ApprovalBanner";
+import { HomeToday } from "@/components/HomeToday";
 import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -104,6 +104,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
+      <HomeToday lang={lang} place={place} day={vedicDay(place)} />
+
       <div className="shell grid items-start gap-8 py-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0">
           <section className="py-2">
@@ -153,7 +155,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             ) : (
               <p className="card mt-6 p-5">{t(lang, "rashifalPending")}</p>
             )}
-            <ApprovalBanner lang={lang} placement="results" />
           </section>
         </div>
 

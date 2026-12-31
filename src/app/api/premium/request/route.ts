@@ -30,6 +30,13 @@ export async function POST(request: Request) {
   }
 
   if (purpose === "premier" && !(await isPremierContact(parsed.contact))) {
+    const ipHash = hashIp(clientIp(request));
+    const contactHash = hashIp(parsed.contact);
+    if ((await rateLimited(ipHash, "premium-request", 5)) || (await rateLimited(contactHash, "premium-request-contact", 3))) {
+      return NextResponse.json({ error: apiError(lang, "errorRate") }, { status: 429 });
+    }
+    await recordSubmission(ipHash, "premium-request");
+    await recordSubmission(contactHash, "premium-request-contact");
     const { randomUUID } = await import("node:crypto");
     const { sql } = await import("@/lib/db");
     const requestId = randomUUID();
