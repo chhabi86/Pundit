@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { ChinaScroll } from "@/components/ChinaScroll";
 import { KundliReport } from "@/components/KundliReport";
@@ -414,7 +413,6 @@ export function KundliForm({
         </section>
       ) : null}
       {chart?.saral && view === "report" && !detailLocked ? <KundliReport report={chart.saral} lang={lang} /> : null}
-      {chart ? <ApprovalBanner lang={lang} placement="results" /> : null}
     </div>
   );
 }
