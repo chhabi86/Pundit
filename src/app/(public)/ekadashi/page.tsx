@@ -6,7 +6,7 @@ import { getPlace } from "@/lib/place";
 import { placeLabel } from "@/lib/places";
 import { vedicDay } from "@/lib/jyotish/ephemeris";
 import { BS_END_YEAR, BS_START_YEAR } from "@/lib/jyotish/bs-calendar";
-import { ekadashiForYear, ekadashiYearBounds } from "@/lib/jyotish/ekadashi";
+import { ekadashiForYear, ekadashiYearBounds, orderEkadashiRows, placeLocalDate } from "@/lib/jyotish/ekadashi";
 import { hindiFestival } from "@/lib/jyotish/hindi-festivals";
 import { pageMetadata } from "@/lib/seo";
 
@@ -23,7 +23,7 @@ export default async function EkadashiPage({ searchParams }: { searchParams: Pro
   const place = await getPlace();
   const params = await searchParams;
   const bounds = ekadashiYearBounds(params, vedicDay(place));
-  const rows = ekadashiForYear(place, bounds.start, bounds.end);
+  const rows = orderEkadashiRows(ekadashiForYear(place, bounds.start, bounds.end), placeLocalDate(place));
   const ne = lang !== "en";
   const hi = lang === "hi";
   const years = Array.from({ length: BS_END_YEAR - BS_START_YEAR + 1 }, (_, index) => BS_START_YEAR + index);

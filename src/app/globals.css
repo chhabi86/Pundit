@@ -1062,9 +1062,10 @@ a { color: inherit; }
 .ekadashi-list { display: grid; gap: 0.8rem; margin-top: 1rem; }
 .ekadashi-card { overflow-wrap: anywhere; }
 .festival-years, .festival-controls, .festival-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; }
-.festival-years { margin: 1rem 0; }
+.festival-years { margin: 1rem 0; align-items: center; }
 .festival-years button { border: 1px solid var(--line); border-radius: 999px; background: #fffdf8; padding: 0.35rem 0.8rem; color: var(--indigo); }
-.festival-years label, .festival-controls label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.festival-controls label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.festival-year-field { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; font-weight: 700; color: var(--indigo); }
 .festival-hero { margin: 1rem 0 1.2rem; }
 .festival-hero h2 { margin: 0 0 0.6rem; color: var(--crimson); font-size: 1.4rem; }
 .festival-hero-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; }

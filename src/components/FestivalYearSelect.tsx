@@ -24,8 +24,8 @@ export function FestivalYearSelect({
   return (
     <div className="festival-years">
       <button type="button" className="btn" onClick={() => go(year - 1)}>{hi ? "पिछला वर्ष" : ne ? "अघिल्लो वर्ष" : "Previous year"}</button>
-      <label>
-        {ne ? "वर्ष" : "Year"}
+      <label className="festival-year-field">
+        <span>{ne ? "वर्ष" : "Year"}</span>
         <select value={year} onChange={(event) => go(Number(event.target.value))}>
           {years.map((item) => (
             <option key={item} value={item}>{digits(item)}</option>
