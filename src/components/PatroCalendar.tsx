@@ -138,11 +138,15 @@ export function PatroCalendar({
       <div className={sidebar ? "card p-3" : undefined}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className={`font-serif text-indigo ${sidebar || basePath === "/patro" ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
-          <p className="patro-calendar-label">
-            {english ? "Gregorian calendar (AD)" : "विक्रम संवत् (BS)"}
-          </p>
-          <p className="mt-1 text-sm text-muted">
+          {basePath === "/patro" ? null : (
+            <>
+              <h2 className={`font-serif text-indigo ${sidebar ? "text-2xl" : "text-4xl"}`}>{t(lang, "patroTitle")}</h2>
+              <p className="patro-calendar-label">
+                {english ? "Gregorian calendar (AD)" : "विक्रम संवत् (BS)"}
+              </p>
+            </>
+          )}
+          <p className={`${basePath === "/patro" ? "" : "mt-1 "}text-sm text-muted`}>
             {placeLabel(place, lang)} · {place.timeZone}
           </p>
           {basePath === "/patro" ? (
