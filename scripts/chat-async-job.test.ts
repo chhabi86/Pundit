@@ -100,6 +100,66 @@ test("chat POST returns a job id before the model answers, and the poll returns 
   }
 });
 
+test("an OpenAI quota error falls back to Grok immediately when the Grok key exists", async () => {
+  const previousFetch = globalThis.fetch;
+  const previousProvider = process.env.CHAT_PROVIDER;
+  const previousOpenAi = process.env.OPENAI_API_KEY;
+  const previousGrok = process.env.GROK_API_KEY;
+  process.env.CHAT_PROVIDER = "openai";
+  process.env.OPENAI_API_KEY = "test-openai-key";
+  process.env.GROK_API_KEY = "test-grok-key";
+  const urls: string[] = [];
+  globalThis.fetch = async (target) => {
+    const url = String(target);
+    urls.push(url);
+    if (url.includes("openai.com")) {
+      return Response.json({ error: { type: "insufficient_quota", code: "insufficient_quota", message: "You exceeded your current quota." } }, { status: 429 });
+    }
+    return Response.json({ output: [{ type: "message", content: [{ type: "output_text", text: "Grok answered after the quota error." }] }] });
+  };
+  try {
+    const { answerChat } = await import("../src/lib/chat-ai");
+    const answer = await answerChat({
+      question: "What is my current graha?",
+      history: [],
+      chart: chatChart("1994-04-14", "06:30", "np-bagmati"),
+      lang: "ne",
+      hosts: ["bajgain-jotish-dev.apps.grok.bot"],
+    });
+    assert.deepEqual(urls, ["https://api.openai.com/v1/responses", "https://api.grok.com/v1/responses"]);
+    assert.equal(answer.provider, "grok");
+    assert.match(answer.text, /Grok answered/);
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousProvider === undefined) delete process.env.CHAT_PROVIDER;
+    else process.env.CHAT_PROVIDER = previousProvider;
+    if (previousOpenAi === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = previousOpenAi;
+    if (previousGrok === undefined) delete process.env.GROK_API_KEY;
+    else process.env.GROK_API_KEY = previousGrok;
+  }
+});
+
+test("a Nepali sign-in error is returned in Nepali", async () => {
+  const { POST } = await import("../src/app/api/chat/message/route");
+  const response = await POST(new Request("http://localhost/api/chat/message?lang=ne", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ question: "मेरो हालको ग्रह के हो?", lang: "ne" }),
+  }));
+  assert.equal(response.status, 401);
+  const payload = await response.json() as { error: string };
+  assert.equal(payload.error, "कृपया साइन इन गर्नुहोस्।");
+});
+
+test("a Nepali chat error stays in Nepali", async () => {
+  const { chatError, chatRequestLang } = await import("../src/lib/chat-errors");
+  assert.equal(chatRequestLang(new Request("http://localhost/api/chat/message?lang=ne")), "ne");
+  assert.match(chatError("ne", "credits"), /क्रेडिट/);
+  assert.doesNotMatch(chatError("ne", "credits"), /AI credits/);
+  assert.match(chatError("hi", "signIn"), /साइन इन/);
+});
+
 test("fallback runs only while the shared time budget remains", async () => {
   const previousFetch = globalThis.fetch;
   const previousBudget = process.env.CHAT_GENERATION_BUDGET_MS;

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { answerChat, chatErrorType, GrokRequestError } from "./chat-ai";
+import { answerChat, chatErrorType, GrokRequestError, isChatCreditFailure } from "./chat-ai";
 import { chatChart } from "./chat-chart";
+import { chatError } from "./chat-errors";
 import { sql } from "./db";
 import { isLang, type Lang } from "./site";
 
@@ -22,19 +23,18 @@ export type ChatJobRow = {
   error_message: string | null;
 };
 
-function failureMessage(error: unknown) {
+function failureMessage(error: unknown, lang: Lang) {
+  if (isChatCreditFailure(error)) return chatError(lang, "credits");
   if (error instanceof GrokRequestError) {
-    const creditFailure = error.status === 402 || /insufficient_quota|credit|billing|spending limit/i.test(error.detail);
-    if (creditFailure) return "AI credits are unavailable. Check billing for the configured chat provider.";
-    if (error.status === 401) return "AI authentication failed. Check the configured chat API key.";
-    if (error.status === 403 || error.status === 404) return "The configured AI model is unavailable. Check the model setting.";
-    if (error.status === 400) return "The AI service rejected the chat request. Check the model name and request settings.";
-    if (error.status === 429) return "The AI service rate limit was reached. Please try again later.";
+    if (error.status === 401) return chatError(lang, "auth");
+    if (error.status === 403 || error.status === 404) return chatError(lang, "model");
+    if (error.status === 400) return chatError(lang, "rejected");
+    if (error.status === 429) return chatError(lang, "rateLimit");
   }
   if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-    return "The AI service timed out. Please try again.";
+    return chatError(lang, "timeout");
   }
-  return "The answer could not be generated. Please try again.";
+  return chatError(lang, "failed");
 }
 
 export async function createChatJob(input: {
@@ -107,7 +107,7 @@ export async function runChatJob(jobId: string) {
     console.info("chat_answer_ok", { provider: answer.provider, model: answer.model, ms: Date.now() - started, jobId: job.id });
   } catch (error) {
     const errorType = chatErrorType(error);
-    const message = failureMessage(error);
+    const message = failureMessage(error, isLang(job.lang) ? job.lang : "en");
     await sql(
       `update chat_jobs
        set status = 'failed', error_type = $2, error_message = $3, finished_at = now()
