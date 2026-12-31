@@ -1,16 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isNativeAppUserAgent } from "@/lib/native-app";
 
 export const APP_STORE_URL = "https://apps.apple.com/app/id6854829125";
 
+function insideNativeApp() {
+  const capacitor = (window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return isNativeAppUserAgent(navigator.userAgent) || Boolean(capacitor?.isNativePlatform?.());
+}
+
 export function AppStoreBadge({ label, alt }: { label: string; alt: string }) {
   const [newTab, setNewTab] = useState(true);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
+    if (insideNativeApp()) {
+      setHidden(true);
+      return;
+    }
     const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     setNewTab(!appleMobile);
   }, []);
+
+  if (hidden) return null;
 
   return (
     <div className="app-store-cta">
