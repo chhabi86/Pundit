@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 48 48">
+  <!-- Mandav Panchang app icon, drawn from the website logo in src/components/Logo.tsx. -->
+  <rect width="48" height="48" fill="#1C2541"/>
+  <g transform="translate(24 24) scale(1.22) translate(-24 -24)">
+    <circle cx="24" cy="24" r="16" fill="none" stroke="#B89552" stroke-width="1.4"/>
+    <circle cx="24" cy="24" r="9" fill="none" stroke="#B89552" stroke-width="1.2"/>
+    <path d="M24 8v6M24 34v6M8 24h6M34 24h6M13 13l4 4M31 31l4 4M35 13l-4 4M17 31l-4 4" fill="none" stroke="#B89552" stroke-width="1.2"/>
+    <circle cx="24" cy="24" r="2.4" fill="#B89552"/>
+  </g>
+</svg>

@@ -35,7 +35,7 @@ Run that after changing `capacitor.config.ts`, plugins, or the files in `mobile/
 4. In Signing & Capabilities, confirm Associated Domains contains `applinks:mandavpanchang.com`.
 5. The Apple Team ID is `V5AT5QWJ6R`, and the app ID is `V5AT5QWJ6R.com.mandavpanchang.app`. After the website is published, `https://mandavpanchang.com/.well-known/apple-app-site-association` must serve that app ID.
 6. Choose a connected iPhone or a simulator and press Run to try the app.
-7. Set the version to 1.0.0 and the build number to 1, or a higher build number for a later upload.
+7. Set the version to 1.0.0 and the build number to 2, or a higher build number for a later upload.
 8. Choose Product > Archive. In the Organizer, choose Distribute App, then App Store Connect, and upload.
 9. In App Store Connect, create the app, add screenshots, the privacy policy URL `https://mandavpanchang.com/privacy`, and submit for review.
 
