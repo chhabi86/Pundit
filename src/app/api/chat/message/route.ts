@@ -7,7 +7,7 @@ import { chatChart } from "@/lib/chat-chart";
 import { sql } from "@/lib/db";
 import { devChatCodeRevealEnabled, requestHostNames } from "@/lib/deployment";
 import { viewerHasFeature } from "@/lib/premium";
-import { isLang } from "@/lib/site";
+import { isLang, LANG_COOKIE } from "@/lib/site";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 
 const MAX_QUESTION = 1000;
@@ -51,8 +51,10 @@ export async function POST(request: Request) {
       [customer.id],
     );
     const chart = chatChart(customer.birth_date, customer.birth_time, customer.place_id);
-    const language = typeof input?.lang === "string" ? input.lang : "";
-    const answer = await answerChat({ question, history, chart, lang: isLang(language) ? language : "en", hosts: requestHostNames(request) });
+    const posted = typeof input?.lang === "string" ? input.lang : "";
+    const cookieLang = (request.headers.get("cookie") ?? "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${LANG_COOKIE}=`))?.slice(LANG_COOKIE.length + 1) ?? "";
+    const language = isLang(posted) ? posted : isLang(cookieLang) ? cookieLang : "en";
+    const answer = await answerChat({ question, history, chart, lang: language, hosts: requestHostNames(request) });
     const inserted = await sql<{ id: string }>(
       `insert into chat_messages (id, customer_id, role, content, sources, created_at)
        select entries.id, c.id, entries.role, entries.content, entries.sources, clock_timestamp()

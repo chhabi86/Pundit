@@ -57,7 +57,7 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     calls.push({ url: String(target), body: String(options?.body), auth: headers.get("authorization") ?? "" });
     const text = calls.length === 1
       ? `लग्न १ मा छ। [PDF p. ${page}]`
-      : "Your lagna is Leo.";
+      : "तपाईंको लग्न सिंह हो।";
     return Response.json({
       status: "completed",
       output: [
@@ -83,9 +83,8 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
 
     const loose = await message(json({ question: "What is my lagna?", lang: "ne" }, cookie));
     assert.equal(loose.status, 200);
-    const loosePayload = await loose.json() as { answer: string; sources: number[] };
-    assert.match(loosePayload.answer, /lagna/i);
-    assert.doesNotMatch(loosePayload.answer, /[०-९]/);
+    assert.match(calls.at(-1)?.body ?? "", /Always answer in Nepali/);
+    assert.match(calls.at(-1)?.body ?? "", /Nepali Devanagari digits/);
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -43,12 +43,12 @@ test("what does this do sends the Jupiter and Mercury dasha facts to the model",
     const answer = await answerChat({ question: "what does this do?", history, chart, lang: "ne" });
     assert.match(answer.text, /Jupiter mahadasha/);
     assert.match(answer.text, /Jyotih Sara/);
-    assert.doesNotMatch(answer.text, /[\u0900-\u097F]/);
     assert.match(body, /uchcha/);
     assert.match(body, /navamsha/);
     assert.match(body, /currentPratyantar/);
     assert.match(body, /Never say that no reliable basis was found/);
-    assert.match(body, /in English/);
+    assert.match(body, /Always answer in Nepali/);
+    assert.match(body, /Nepali Devanagari digits/);
     assert.match(body, /3 to 5 plain sentences/);
   } finally {
     globalThis.fetch = originalFetch;

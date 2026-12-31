@@ -37,9 +37,8 @@ const PLANET_BY_EN: Record<string, string> = {
   Ketu: "ketu",
 };
 
-export function replyLanguage(question: string, pageLang: Lang): Lang {
-  if (/[\u0900-\u097F]/.test(question)) return pageLang === "hi" ? "hi" : "ne";
-  return "en";
+export function replyLanguage(_question: string, pageLang: Lang): Lang {
+  return pageLang;
 }
 
 function lordInfo(lord: string | undefined) {
