@@ -46,7 +46,7 @@ export default async function EkadashiPage({ searchParams }: { searchParams: Pro
         {placeLabel(place, lang)} · {place.timeZone}
       </p>
       <EkadashiYearSelect lang={lang} year={bounds.year} years={years} />
-      <div className="ekadashi-list">
+      <div className="ekadashi-list event-list">
         {rows.map((row) => (
           <article key={`${row.day}-${row.kind}-${row.ekadashiTithi}`} className="card ekadashi-card p-4">
             <p className="text-sm font-semibold text-gold">

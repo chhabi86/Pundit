@@ -39,11 +39,13 @@ export async function POST(request: Request) {
   }
 
   const ipHash = hashIp(clientIp(request));
-  if (await rateLimited(ipHash, "provider-request", 5)) {
+  const contactHash = hashIp(parsed.contact);
+  if ((await rateLimited(ipHash, "provider-request", 5)) || (await rateLimited(contactHash, "provider-request-contact", 3))) {
     return NextResponse.json({ error: apiError(lang, "errorRate") }, { status: 429 });
   }
   const issued = await issuePremiumCode({ contact: parsed.contact, kind: parsed.kind, purpose: "provider" });
   await recordSubmission(ipHash, "provider-request");
+  await recordSubmission(contactHash, "provider-request-contact");
   const phone = parsed.kind === "phone";
   return NextResponse.json({
     ok: true,
