@@ -67,9 +67,26 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     });
   };
   try {
-    const reply = await message(json({ question: "मेरो लग्न के हो?", lang: "ne" }, cookie));
-    assert.equal(reply.status, 200);
-    const payload = await reply.json() as { answer: string };
+    const { GET: poll } = await import("../src/app/api/chat/message/[jobId]/route");
+    const { runChatJob } = await import("../src/lib/chat-job");
+    async function answer(question: string) {
+      const reply = await message(json({ question, lang: "ne" }, cookie));
+      assert.equal(reply.status, 200);
+      const started = await reply.json() as { jobId: string; status: string };
+      assert.equal(started.status, "pending");
+      assert.ok(started.jobId);
+      await runChatJob(started.jobId);
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        const done = await poll(new Request(`http://localhost/api/chat/message/${started.jobId}`, { headers: { cookie } }), { params: Promise.resolve({ jobId: started.jobId }) });
+        assert.equal(done.status, 200);
+        const payload = await done.json() as { status: string; answer?: string };
+        if (payload.status === "done" && payload.answer) return { answer: payload.answer };
+        if (payload.status === "failed") throw new Error("chat job failed");
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error("chat job did not finish");
+    }
+    const payload = await answer("मेरो लग्न के हो?");
     assert.match(payload.answer, /लग्न/);
     assert.doesNotMatch(payload.answer, /[0-9]/);
     assert.equal(calls.length, 1);
@@ -81,8 +98,7 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     const tooLong = await message(json({ question: "क".repeat(1001), lang: "ne" }, cookie));
     assert.equal(tooLong.status, 400);
 
-    const loose = await message(json({ question: "What is my lagna?", lang: "ne" }, cookie));
-    assert.equal(loose.status, 200);
+    await answer("What is my lagna?");
     assert.match(calls.at(-1)?.body ?? "", /Always answer in Nepali/);
     assert.match(calls.at(-1)?.body ?? "", /Nepali Devanagari digits/);
   } finally {

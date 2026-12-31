@@ -9,6 +9,7 @@ import { localDate } from "../src/lib/localtime";
 import { LaganPersonalForm } from "../src/components/LaganPersonalForm";
 import { birthChart, birthDetailsSubmitted, personalChudaFail, personalPasniFail, readBirth } from "../src/lib/jyotish/personal-sait";
 import { bsToAd } from "../src/lib/jyotish/sambat";
+import { cityBirthPlace } from "../src/lib/birth-place";
 import { placeById } from "../src/lib/places";
 
 const child = {
@@ -118,15 +119,24 @@ test("personal form restores submitted birth details", () => {
   assert.match(html, /value="2026-06-15"/);
   assert.match(html, /value="10:00"/);
   assert.match(html, /value="etna-oh"/);
-  assert.match(html, /Ohio, United States/);
-  const rejected = renderToStaticMarkup(createElement(LaganPersonalForm, {
-    lang: "en",
-    year: 2083,
-    month: 10,
-    values: { pasniPlaceQuery: "Kathmandu valley" },
-  }));
-  assert.match(rejected, /value="Kathmandu valley"/);
-  assert.match(rejected, /name="pasniPlaceQuery" value="Kathmandu valley"/);
+  assert.match(html, /Ohio/);
+  assert.match(html, /America\/New_York/);
+  assert.match(html, /readOnly="" name="pasniTz"/);
+  assert.doesNotMatch(html, /name="pasniLat"[^>]*inputMode/);
+  assert.doesNotMatch(html, /Latitude/);
+  assert.doesNotMatch(html, /Longitude/);
+  const city = readBirth({
+    pasniDate: "2026-06-15",
+    pasniTime: "10:00",
+    pasniPlace: "city:4509177",
+  }, "pasni");
+  assert.ok(city);
+  assert.equal(city.placeId, "city:4509177");
+  assert.equal(city.timeZone, "America/New_York");
+  const columbus = cityBirthPlace("city:4509177");
+  assert.ok(columbus);
+  assert.equal(city.latitude, columbus.latitude);
+  assert.equal(city.longitude, columbus.longitude);
   assert.match(html, /value="girl"/);
   assert.match(html, /name="chudaPregnant"/);
   assert.match(html, /checked/);
@@ -134,8 +144,8 @@ test("personal form restores submitted birth details", () => {
   assert.match(html, /value="east"/);
   assert.match(html, /Generate personalized sait/);
   assert.match(html, />Clear</);
-  assert.match(html, /aria-labelledby="pasni-place-label"/);
-  assert.match(html, /id="pasni-place-label"/);
+  assert.match(html, /id="pasni-country"/);
+  assert.match(html, /id="pasni-city"/);
   assert.match(html, /<details class="lagan-card" open/);
 });
 
@@ -145,6 +155,10 @@ test("family detail cards stay collapsed until they have entered values", () => 
   assert.match(html, /Pasni details/);
   assert.doesNotMatch(html, /<details class="lagan-card" open/);
   assert.match(html, /lagan-card-chevron/);
+  assert.match(html, /id="bride-country"/);
+  assert.match(html, /id="groom-city"/);
+  assert.match(html, /id="brata-tz"/);
+  assert.doesNotMatch(html, /Type a country or place/);
 });
 
 test("a personalized month with no remaining dates still explains the empty list", () => {

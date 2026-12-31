@@ -5,7 +5,7 @@ import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { PremiumAccessForm } from "@/components/PremiumAccessForm";
 import { messages } from "@/lib/i18n";
 import type { PremiumFeature } from "@/lib/premium";
-import { placeById, placeLabel } from "@/lib/places";
+import { birthPlaceLabel } from "@/lib/birth-place-client";
 import type { Lang } from "@/lib/site";
 
 type Person = {
@@ -89,9 +89,11 @@ export function MatchForm({
       setError(m.errorGeneric);
       return;
     }
+    const groomPlace = String(data.get("groom_place") ?? "");
+    const bridePlace = String(data.get("bride_place") ?? "");
     setCalculatedPlaces({
-      groom: String(data.get("groom_place") ?? ""),
-      bride: String(data.get("bride_place") ?? ""),
+      groom: await birthPlaceLabel(groomPlace, lang),
+      bride: await birthPlaceLabel(bridePlace, lang),
     });
     setResult(payload);
   }
@@ -135,8 +137,8 @@ export function MatchForm({
       {result ? (
         <section className="card p-6">
           <p className="text-sm text-muted">
-            {m.calculatedFor}: {m.groom}: {placeLabel(placeById(calculatedPlaces?.groom ?? ""), lang)} · {m.bride}:{" "}
-            {placeLabel(placeById(calculatedPlaces?.bride ?? ""), lang)}
+            {m.calculatedFor}: {m.groom}: {calculatedPlaces?.groom} · {m.bride}:{" "}
+            {calculatedPlaces?.bride}
           </p>
           <p className={`match-verdict match-verdict-${result.verdict}`}>
             {ne ? result.verdictNe : result.verdictEn}

@@ -4,6 +4,7 @@ export type Place = {
   countryNe: string;
   city: string;
   cityNe: string;
+  cityHi?: string;
   latitude: number;
   longitude: number;
   elevationMeters: number;
@@ -2768,7 +2769,7 @@ const COUNTRY_HI: Record<string, string> = {
 
 export function placeLabel(place: Place, lang: "en" | "ne" | "hi"): string {
   if (lang === "ne") return `${place.cityNe}, ${place.countryNe}`;
-  if (lang === "hi") return `${place.cityNe}, ${COUNTRY_HI[place.country] ?? place.countryNe}`;
+  if (lang === "hi") return `${place.cityHi ?? place.cityNe}, ${COUNTRY_HI[place.country] ?? place.countryNe}`;
   return `${place.city}, ${place.country}`;
 }
 

@@ -41,6 +41,7 @@ const COPY = {
     busy: "Please wait…",
     error: "Something went wrong. Please try again.",
     unavailable: "The chat service is temporarily unavailable. Please try again.",
+    timeout: "The answer took too long. Please try again.",
     premium: "Detailed kundali access is required for chat.",
   },
   ne: {
@@ -68,6 +69,7 @@ const COPY = {
     busy: "कृपया पर्खनुहोस्…",
     error: "केही समस्या भयो। पुनः प्रयास गर्नुहोस्।",
     unavailable: "कुराकानी सेवा अहिले उपलब्ध छैन। पुनः प्रयास गर्नुहोस्।",
+    timeout: "जवाफ आउन धेरै समय लाग्यो। पुनः प्रयास गर्नुहोस्।",
     premium: "कुराकानीका लागि विस्तृत कुण्डली पहुँच चाहिन्छ।",
   },
   hi: {
@@ -95,13 +97,14 @@ const COPY = {
     busy: "कृपया प्रतीक्षा करें…",
     error: "कुछ गलत हुआ। फिर प्रयास करें।",
     unavailable: "बातचीत सेवा अभी उपलब्ध नहीं है। फिर प्रयास करें।",
+    timeout: "उत्तर आने में बहुत समय लगा। फिर प्रयास करें।",
     premium: "बातचीत के लिए विस्तृत कुंडली की पहुँच चाहिए।",
   },
 } as const;
 
 function chartHeader(data: ChatData, lang: Lang) {
   const place = PLACES.find((item) => item.id === data.birth?.placeId);
-  const placeText = place ? placeLabel(place, lang) : data.chart?.calculatedFor ?? "";
+  const placeText = data.chart?.calculatedFor || (place ? placeLabel(place, lang) : "");
   const lagna = lang === "en" ? data.chart?.lagna.en : data.chart?.lagna.ne;
   const nakshatra = lang === "en" ? data.chart?.moonNakshatra.en : data.chart?.moonNakshatra.ne;
   const pada = data.chart?.moonPada == null ? "" : lang === "en" ? String(data.chart.moonPada) : neDigits(data.chart.moonPada);
@@ -110,11 +113,13 @@ function chartHeader(data: ChatData, lang: Lang) {
   return [placeText, lagna ? `${lagnaLabel} ${lagna}` : "", nakshatra ? `${nakLabel} ${nakshatra}${pada ? ` ${pada}` : ""}` : ""].filter(Boolean).join(" · ");
 }
 
-async function requestJson(path: string, method = "GET", data?: object, unavailable = "The chat service is temporarily unavailable. Please try again.") {
-  const response = await fetch(path, {
+async function requestJson(path: string, method = "GET", data?: object, unavailable = "The chat service is temporarily unavailable. Please try again.", lang = "en") {
+  const url = `${path}${path.includes("?") ? "&" : "?"}lang=${encodeURIComponent(lang)}`;
+  const payload = data ? { ...data, lang } : undefined;
+  const response = await fetch(url, {
     method,
-    headers: data ? { "content-type": "application/json" } : undefined,
-    body: data ? JSON.stringify(data) : undefined,
+    headers: payload ? { "content-type": "application/json" } : undefined,
+    body: payload ? JSON.stringify(payload) : undefined,
     cache: "no-store",
   });
   return readChatJson(response, unavailable);
@@ -148,11 +153,11 @@ export function ChatDock({ lang }: { lang: Lang }) {
     setLoading(true);
     setError("");
     try {
-      let result = await requestJson("/api/chat", "GET", undefined, t.unavailable) as unknown as ChatData;
+      let result = await requestJson("/api/chat", "GET", undefined, t.unavailable, lang) as unknown as ChatData;
       const handoff = readKundliChatBirth();
       if (handoff && !sameKundliChatBirth(result.birth, handoff)) {
-        await requestJson("/api/chat", "POST", { ...handoff, consent: true }, t.unavailable);
-        result = await requestJson("/api/chat", "GET", undefined, t.unavailable) as unknown as ChatData;
+        await requestJson("/api/chat", "POST", { ...handoff, consent: true }, t.unavailable, lang);
+        result = await requestJson("/api/chat", "GET", undefined, t.unavailable, lang) as unknown as ChatData;
       }
       setData(result);
       setDate(result.birth?.date ?? handoff?.date ?? "");
@@ -241,10 +246,23 @@ export function ChatDock({ lang }: { lang: Lang }) {
     const questionText = text.trim();
     if (!questionText || !data?.birth) return;
     void run(async () => {
-      const result = await requestJson("/api/chat/message", "POST", { question: questionText, lang }, t.unavailable) as { answer: string; sources: number[] };
+      const started = await requestJson("/api/chat/message", "POST", { question: questionText, lang }, t.unavailable, lang) as { jobId?: string };
+      if (!started.jobId) throw new Error(t.unavailable);
+      const deadline = Date.now() + 90_000;
+      let result: { status?: string; answer?: string; sources?: number[]; error?: string } | null = null;
+      while (Date.now() < deadline) {
+        const polled = await requestJson(`/api/chat/message/${started.jobId}`, "GET", undefined, t.unavailable, lang) as { status?: string; answer?: string; sources?: number[]; error?: string };
+        if (polled.status === "done" && polled.answer) {
+          result = polled;
+          break;
+        }
+        if (polled.status === "failed") throw new Error(polled.error || t.unavailable);
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+      if (!result?.answer) throw new Error(t.timeout);
       setData({
         ...data,
-        messages: [...data.messages, { role: "user", content: questionText, sources: [] }, { role: "assistant", content: result.answer, sources: result.sources }],
+        messages: [...data.messages, { role: "user", content: questionText, sources: [] }, { role: "assistant", content: result.answer, sources: result.sources ?? [] }],
       });
       setQuestion("");
     });
@@ -276,11 +294,11 @@ export function ChatDock({ lang }: { lang: Lang }) {
               event.preventDefault();
               void run(async () => {
                 if (!sent) {
-                  await requestJson("/api/chat/auth/request", "POST", { email }, t.unavailable);
+                  await requestJson("/api/chat/auth/request", "POST", { email }, t.unavailable, lang);
                   setSent(true);
                   return;
                 }
-                await requestJson("/api/chat/auth/verify", "POST", { email, code }, t.unavailable);
+                await requestJson("/api/chat/auth/verify", "POST", { email, code }, t.unavailable, lang);
                 setCode("");
                 await load();
               });
@@ -296,7 +314,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
             <form className="chat-form" onSubmit={(event: FormEvent) => {
               event.preventDefault();
               void run(async () => {
-                await requestJson("/api/chat", "POST", { date, time, placeId, consent }, t.unavailable);
+                await requestJson("/api/chat", "POST", { date, time, placeId, consent }, t.unavailable, lang);
                 await load();
               });
             }}>
@@ -305,6 +323,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
               <label>{t.place}
                 <select required value={placeId} onChange={(event) => setPlaceId(event.target.value)}>
                   <option value="">{t.select}</option>
+                  {placeId.startsWith("city:") ? <option value={placeId}>{data?.chart?.calculatedFor || placeId}</option> : null}
                   {PLACES.map((place) => <option key={place.id} value={place.id}>{placeLabel(place, lang)}</option>)}
                 </select>
               </label>
@@ -330,7 +349,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
                 <label>{t.question}<textarea maxLength={1000} rows={2} value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
                 <button type="submit" disabled={busy || !question.trim()}>{busy ? t.busy : t.send}</button>
               </form>
-              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST", undefined, t.unavailable); setData(null); setSent(false); await load(); })}>{t.signout}</button>
+              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST", undefined, t.unavailable, lang); setData(null); setSent(false); await load(); })}>{t.signout}</button>
             </>
           ) : null}
         </div>
