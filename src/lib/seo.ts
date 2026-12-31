@@ -49,6 +49,10 @@ const PAGES: Record<string, Record<"en" | "ne", Copy>> = {
       title: "Kundli and Cheena – Mandav Panchang",
       description: "Mandav Panchang calculates a kundli and traditional Nepali cheena with lagna, graha positions, and dasha for the birth date, time, and place.",
     },
+    "/chat": {
+      en: { title: "Kundli Assistant – Mandav Panchang", description: "Calculate your kundli and ask the AI assistant questions." },
+      ne: { title: "कुण्डली सहायक – माण्डव पञ्चाङ्ग", description: "कुण्डली बनाउनुहोस् र एआई सहायकसँग प्रश्न सोध्नुहोस्।" },
+    },
     ne: {
       title: "कुण्डली र चिना – माण्डव पञ्चाङ्ग",
       description: "माण्डव पञ्चाङ्गले जन्म मिति, समय र स्थानअनुसार लग्न, ग्रहस्थिति र दशासहित कुण्डली र परम्परागत नेपाली चिना निकाल्छ।",
@@ -252,6 +256,7 @@ const PAGES_HI: Record<string, Copy> = {
   "/rashifal": { title: "आज का राशिफल – माण्डव पंचांग", description: "माण्डव पंचांग के आज के राशिफल में बारहों राशियों का दैनिक फल, रंग और चुने स्थान की टिप्पणी पढ़ें।" },
   "/lagan": { title: "लग्न और साइत – माण्डव पंचांग", description: "माण्डव पंचांग में मुहूर्त-भास्कर और ज्योतिःसार के अनुसार इस महीने के लग्न और साइत देखें।" },
   "/kundli": { title: "कुंडली और चीना – माण्डव पंचांग", description: "माण्डव पंचांग जन्म तिथि, समय और स्थान से लग्न, ग्रह स्थिति और दशा सहित कुंडली और पारंपरिक चीना निकालता है।" },
+  "/chat": { title: "कुंडली सहायक – माण्डव पंचांग", description: "कुंडली बनाएँ और एआई सहायक से प्रश्न पूछें।" },
   "/matching": { title: "कुंडली मिलान – माण्डव पंचांग", description: "माण्डव पंचांग ज्योतिःसार गुण मिलान से दो कुंडलियाँ मिलाता है, दोष और कुल अंक सहित।" },
   "/festivals": { title: "पर्व – माण्डव पंचांग", description: "माण्डव पंचांग में वर्ष के पर्व, स्थानीय तिथि, तिथि का समय और चुने स्थान का साइत देखें।" },
   "/ekadashi": { title: "एकादशी तिथि और पारण – माण्डव पंचांग", description: "माण्डव पंचांग में चुने स्थान के स्थानीय सूर्योदय से विक्रम संवत् की एकादशी, घड़ी-पल, दशमी वेध और पारण देखें।" },

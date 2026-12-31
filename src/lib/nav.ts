@@ -82,6 +82,7 @@ export function chromeHrefs() {
 export function breadcrumbsFor(path: string, lang: Lang) {
   const home = { href: "/", label: lang === "hi" ? "होम" : lang === "ne" ? "गृहपृष्ठ" : "Home" };
   if (path === "/") return [home];
+  if (path === "/chat") return [home, { href: "/chat", label: lang === "hi" ? "कुंडली सहायक" : lang === "ne" ? "कुण्डली सहायक" : "Kundli assistant" }];
   const item = PRIMARY_NAV.find((candidate) => path === candidate.href || (candidate.href !== "/" && path.startsWith(`${candidate.href}/`)));
   const extra = FOOTER_LINKS.find((candidate) => path === candidate.href || path.startsWith(`${candidate.href}/`));
   const current = item ?? extra;

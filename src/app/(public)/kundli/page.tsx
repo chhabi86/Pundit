@@ -9,6 +9,7 @@ import { computeKundli } from "@/lib/jyotish/chart";
 import { getPremiumViewer } from "@/lib/premium";
 import { showPremiumPrintSignature } from "@/lib/premium-signature";
 import { pageMetadata } from "@/lib/seo";
+import Link from "next/link";
 
 export function generateMetadata() {
   return pageMetadata("/kundli");
@@ -43,6 +44,9 @@ export default async function KundliPage() {
   return (
     <section className="shell py-12">
       <PageBanner title={t(lang, "kundliTitle")} lead={t(lang, "kundliLead")} />
+      <Link className="btn btn-ghost mt-4" href="/chat">
+        {lang === "ne" ? "कुण्डली सहायकसँग कुरा गर्नुहोस्" : lang === "hi" ? "कुंडली सहायक से बात करें" : "Chat with the kundli assistant"}
+      </Link>
       <div className="mt-8">
         <KundliForm
           key={place.id}

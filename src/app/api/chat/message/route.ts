@@ -1,0 +1,74 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { answerChat, OpenAIRequestError } from "@/lib/chat-ai";
+import { chatCustomer } from "@/lib/chat-auth";
+import { chatChart } from "@/lib/chat-chart";
+import { sql } from "@/lib/db";
+import { viewerHasFeature } from "@/lib/premium";
+import { isLang } from "@/lib/site";
+import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
+
+export async function POST(request: Request) {
+  const customer = await chatCustomer(request);
+  if (!customer) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+  if (!(await viewerHasFeature(request, "kundli_detail"))) {
+    return NextResponse.json({ error: "Detailed kundli access is required for chat." }, { status: 403 });
+  }
+  if (!customer.birth_date || !customer.birth_time || !customer.place_id) {
+    return NextResponse.json({ error: "Enter your birth details first." }, { status: 400 });
+  }
+  const body: unknown = await request.json().catch(() => null);
+  const input = body as { question?: unknown; lang?: unknown } | null;
+  const question = typeof input?.question === "string" ? input.question.trim() : "";
+  if (!question || question.length > 2000) return NextResponse.json({ error: "Enter a question of at most 2,000 characters." }, { status: 400 });
+  if (!process.env.OPENAI_API_KEY?.trim()) return NextResponse.json({ error: "Chat is not configured yet." }, { status: 503 });
+  const ip = hashIp(clientIp(request));
+  const user = hashIp(customer.id);
+  if (await rateLimited(ip, "chat-message-ip", 30) || await rateLimited(user, "chat-message-user", 20)) {
+    return NextResponse.json({ error: "Too many messages. Please try again later." }, { status: 429 });
+  }
+  await recordSubmission(ip, "chat-message-ip");
+  await recordSubmission(user, "chat-message-user");
+  const history = await sql<{ role: "user" | "assistant"; content: string }>(
+    `select role, content from
+      (select role, content, created_at, sequence_number from chat_messages where customer_id = $1 order by created_at desc, sequence_number desc limit 10) recent
+     order by created_at, sequence_number`,
+    [customer.id],
+  );
+  try {
+    const chart = chatChart(customer.birth_date, customer.birth_time, customer.place_id);
+    const language = typeof input?.lang === "string" ? input.lang : "";
+    const answer = await answerChat({ question, history, chart, lang: isLang(language) ? language : "en" });
+    const inserted = await sql<{ id: string }>(
+      `insert into chat_messages (id, customer_id, role, content, sources, created_at)
+       select entries.id, c.id, entries.role, entries.content, entries.sources, clock_timestamp()
+       from chat_customers c cross join
+         (values ($1::text, 'user', $3::text, '[]', 0), ($4::text, 'assistant', $5::text, $6::text, 1))
+         as entries(id, role, content, sources, position)
+       where c.id = $2 and c.birth_date = $7 and c.birth_time = $8 and c.place_id = $9
+       order by entries.position
+       returning id`,
+      [randomUUID(), customer.id, question, randomUUID(), answer.text, JSON.stringify(answer.sources),
+        customer.birth_date, customer.birth_time, customer.place_id],
+    );
+    if (inserted.length !== 2) throw new Error("Chat details changed before the answer was saved");
+    return NextResponse.json({ answer: answer.text, sources: answer.sources });
+  } catch (error) {
+    console.error("Chat response failed:", error instanceof Error ? error.message : "unknown error");
+    if (error instanceof OpenAIRequestError) {
+      if (error.status === 401) {
+        return NextResponse.json({ error: "AI authentication failed. Check the configured OpenAI API key." }, { status: 502 });
+      }
+      if (error.status === 403 || error.status === 404) {
+        return NextResponse.json({ error: "The configured AI model is unavailable. Check your model access and configuration." }, { status: 502 });
+      }
+      if (error.status === 429) {
+        return NextResponse.json({ error: "The AI service rate limit or quota was reached. Check your API usage and billing." }, { status: 502 });
+      }
+    }
+    if (error instanceof Error && error.name === "TimeoutError") {
+      return NextResponse.json({ error: "The AI service timed out. Please try again." }, { status: 504 });
+    }
+    return NextResponse.json({ error: "The answer could not be generated. Please try again." }, { status: 502 });
+  }
+}

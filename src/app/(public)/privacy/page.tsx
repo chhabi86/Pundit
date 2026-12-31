@@ -40,6 +40,7 @@ export default async function PrivacyPage() {
             <p className="mt-2">माण्डव पंचांग पंचांग, राशिफल, लग्न, कुंडली और स्थानीय ज्योतिष सेवा देता है। संपर्क: {email}, {digits(phone, true)}।</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">वेबसाइट क्या रखती है</h2>
             <p className="mt-2">भाषा और स्थान की पसंद कुकी में रहती है। प्रश्न, बुकिंग, पंजीकरण या कुंडली फ़ॉर्म में भेजा नाम, जन्म विवरण और संपर्क सेवा देने के लिए उपयोग होता है। ये विवरण बेचे नहीं जाते।</p>
+            <p className="mt-2">कुंडली सहायक साइन-इन ईमेल, जन्म विवरण और बातचीत आपके हटाने तक सहेजता है। उत्तर बनाने के लिए प्रश्न, कुंडली के तथ्य, हाल के संदेश और पुस्तक के अंश OpenAI को भेजे जाते हैं। OpenAI अपनी डेटा नीति के अनुसार जानकारी रख सकता है। सहायक पृष्ठ से खाता और बातचीत हटाई जा सकती है।</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">मोबाइल ऐप</h2>
             <p className="mt-2">ऐप mandavpanchang.com खोलता है। स्थान की अनुमति दें तो पंचांग और लग्न के लिए निकटतम सूचीबद्ध स्थान चुना जाता है। स्थान सर्वर पर अलग इतिहास के रूप में नहीं रखा जाता। राशिफल सूचना फ़ोन पर ही तय होती है। साझा बटन आपके चुने पृष्ठ का लिंक भेजता है।</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">आपके अधिकार</h2>
@@ -51,6 +52,7 @@ export default async function PrivacyPage() {
             <p className="mt-2">माण्डव पञ्चाङ्गले नेपाली पात्रो, राशिफल, लगन, कुण्डली र स्थानीय ज्योतिष सेवा दिन्छ। सम्पर्क: {email}, {digits(phone, true)}।</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">वेबसाइटले के राख्छ</h2>
             <p className="mt-2">भाषा र स्थानको छनोट कुकीमा रहन्छ। प्रश्न, बुकिङ, दर्ता र कुण्डली फारममा तपाईंले पठाएको नाम, जन्म विवरण र सम्पर्क विवरण सेवा दिन प्रयोग हुन्छ। यी विवरण बेचिँदैनन्।</p>
+            <p className="mt-2">कुण्डली सहायकले प्रवेश इमेल, जन्म विवरण र कुराकानी तपाईंले नमेटाएसम्म राख्छ। जवाफ बनाउन प्रश्न, कुण्डलीका तथ्य, हालका सन्देश र पुस्तकका अंश OpenAI मा पठाइन्छ। OpenAI ले आफ्नो डेटा नीतिअनुसार जानकारी राख्न सक्छ। सहायक पृष्ठबाट खाता र कुराकानी मेटाउन सकिन्छ।</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">मोबाइल एप</h2>
             <p className="mt-2">एपले mandavpanchang.com खोल्छ। स्थान अनुमति दिए पात्रो र लगनका लागि नजिकको सूचीकृत स्थान छानिन्छ। स्थान सर्भरमा छुट्टै इतिहासका रूपमा राखिँदैन। राशिफल सूचना फोनमै तालिकाबद्ध हुन्छ। साझा बटनले तपाईंले रोजेको पृष्ठको लिंक पठाउँछ।</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">तपाईंका अधिकार</h2>
@@ -62,6 +64,7 @@ export default async function PrivacyPage() {
             <p className="mt-2">Mandav Panchang publishes the Nepali patro, rashifal, lagan, kundli, and local Jyotish services. Contact: {email}, {phone}.</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">What the website keeps</h2>
             <p className="mt-2">Language and place choices are stored in cookies. If you send a question, booking, registration, or kundli form, the name, birth details, and contact details you enter are used to provide that service. Those details are not sold.</p>
+            <p className="mt-2">The kundli assistant stores your sign-in email, birth details, and conversation until you delete them. To generate answers, it sends your questions, chart facts, recent messages, and relevant book passages to OpenAI. You can delete the account and conversation from the assistant page. OpenAI may retain data under its own data controls.</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">Mobile apps</h2>
             <p className="mt-2">The apps open mandavpanchang.com. If you allow location, the app chooses the nearest listed place for Patro and Lagan. Location is not kept as a separate history on the server. Rashifal reminders are scheduled on the phone. The share button sends the link of the page you chose.</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">Your choices</h2>

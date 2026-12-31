@@ -11,11 +11,13 @@ import { getPremiumViewer } from "@/lib/premium";
 import { showPremiumPrintSignature } from "@/lib/premium-signature";
 import { getProfile } from "@/lib/profile";
 import { ensureRecentDays } from "@/lib/rashifal";
+import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
+  const isChat = (await headers()).get("x-mandav-path") === "/chat";
   const place = await getPlace();
   await ensureRecentDays().catch(() => undefined);
   const profile = await getProfile();
@@ -26,7 +28,7 @@ export default async function PublicLayout({ children }: { children: React.React
     premier: false,
     expiresAt: null,
   }));
-  const signedPrint = showPremiumPrintSignature(premium);
+  const signedPrint = !isChat && showPremiumPrintSignature(premium);
 
   return (
     <div lang={lang} className={lang === "ne" ? "lang-ne" : lang === "hi" ? "lang-hi" : undefined}>
@@ -56,7 +58,7 @@ export default async function PublicLayout({ children }: { children: React.React
         />
       ) : null}
       <PremiumPrintSignature lang={lang} show={signedPrint} />
-      <ApprovalBanner lang={lang} placement="footer" />
+      {!isChat ? <ApprovalBanner lang={lang} placement="footer" /> : null}
       <Footer
         lang={lang}
         profile={profile}
