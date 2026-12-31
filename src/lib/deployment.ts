@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 
 export const DEV_HOST = "bajgain-jotish-dev.apps.grok.bot";
 export const DEV_MAIL_TO = "chhabisharma02@gmail.com";
-export const DEV_FIXED_CHAT_CODE = "123456";
 const PROD_HOSTS = ["bajgain-jotish.apps.grok.bot", "mandavpanchang.com", "www.mandavpanchang.com"];
 
 export function isDevHost(host: string | null | undefined) {
@@ -27,10 +26,11 @@ export function requestHostNames(request: Request) {
   ];
 }
 
-export function devFixedChatCodeEnabled(hosts: Array<string | null | undefined>) {
-  if (hosts.some((host) => isProdHost(host))) return false;
+export function devChatCodeRevealEnabled(hosts: Array<string | null | undefined>) {
+  const names = hosts.map((host) => hostName(host)).filter(Boolean);
+  if (names.length === 0) return false;
+  if (names.some((host) => isProdHost(host))) return false;
   if (process.env.MANDAV_DEPLOYMENT?.trim().toLowerCase() === "dev") return true;
-  if (hosts.some((host) => isDevHost(host))) return true;
   const devSecret = Boolean(process.env.DEV_MANDAV_WORKER_SECRET?.trim());
   const prodSecret = Boolean(process.env.MANDAV_WORKER_SECRET?.trim());
   return devSecret && !prodSecret;

@@ -121,7 +121,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
-  const [devFixedCode, setDevFixedCode] = useState(false);
+  const [devCode, setDevCode] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [placeId, setPlaceId] = useState("");
@@ -183,7 +183,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
     setEmail("");
     setCode("");
     setSent(false);
-    setDevFixedCode(false);
+    setDevCode("");
     setError("");
     if (pendingEmail) {
       void fetch("/api/chat/auth/reset", {
@@ -252,7 +252,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
               void run(async () => {
                 if (!sent) {
                   const result = await requestJson("/api/chat/auth/request", "POST", { email });
-                  setDevFixedCode(result.devFixedCode === true);
+                  setDevCode(typeof result.devCode === "string" && /^\d{6}$/.test(result.devCode) ? result.devCode : "");
                   setSent(true);
                   return;
                 }
@@ -264,7 +264,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
               <label>{t.email}<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
               {sent ? <label>{t.code}<input inputMode="numeric" required value={code} onChange={(event) => setCode(event.target.value)} /></label> : null}
               {sent ? <p>{t.sent}</p> : null}
-              {sent && devFixedCode ? <p className="chat-dev-code">Dev: code is 123456</p> : null}
+              {sent && devCode ? <p className="chat-dev-code">Dev only: your code is {devCode}</p> : null}
               <button type="submit" disabled={busy}>{sent ? t.verify : t.sendCode}</button>
               {sent ? <button type="button" className="chat-signout" disabled={busy} onClick={resetPendingSignIn}>{t.startOver}</button> : null}
             </form>

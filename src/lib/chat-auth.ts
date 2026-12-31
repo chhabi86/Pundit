@@ -1,6 +1,5 @@
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { sql } from "./db";
-import { DEV_FIXED_CHAT_CODE } from "./deployment";
 import { cookieOptions, hashToken } from "./premium";
 
 export const CHAT_COOKIE = "mandav_chat";
@@ -23,31 +22,31 @@ export async function clearPendingChatCodes(email: string) {
   );
 }
 
-export async function issueChatCode(email: string, fixedCode = false) {
-  const code = fixedCode ? DEV_FIXED_CHAT_CODE : String(randomInt(0, 1_000_000)).padStart(6, "0");
+export async function issueChatCode(email: string) {
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const salt = randomBytes(32).toString("hex");
   await sql(
     `insert into chat_codes (id, email, code_hash, salt, delivery_code, expires_at)
      values ($1, $2, $3, $4, $5, $6)`,
     [randomUUID(), email, codeHash(salt, code), salt, code, new Date(Date.now() + 10 * 60_000).toISOString()],
   );
+  return code;
 }
 
-export async function verifyChatCode(email: string, code: string, acceptDevCode = false) {
-  const rows = await sql<{ id: string; salt: string; code_hash: string }>(
-    `select id, salt, code_hash from chat_codes where email = $1 order by created_at desc, id desc limit 1`,
+export async function verifyChatCode(email: string, code: string) {
+  const rows = await sql<{ id: string; salt: string }>(
+    `select id, salt from chat_codes where email = $1 order by created_at desc, id desc limit 1`,
     [email],
   );
   const row = rows[0];
   if (!row) return null;
-  const accepted = row.code_hash === codeHash(row.salt, code) || (acceptDevCode && code === DEV_FIXED_CHAT_CODE);
   const matched = await sql<{ id: string; used_at: string | null }>(
     `update chat_codes set attempts = attempts + 1,
-       used_at = case when $2 then now() else null end,
-       delivery_code = case when $2 then null else delivery_code end
+       used_at = case when code_hash = $2 then now() else null end,
+       delivery_code = case when code_hash = $2 then null else delivery_code end
      where id = $1 and used_at is null and expires_at > now() and attempts < 5
      returning id, used_at::text as used_at`,
-    [row.id, accepted],
+    [row.id, codeHash(row.salt, code)],
   );
   const result = matched[0];
   if (!result?.used_at) return null;
