@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { cityByGeonameId, cityName, cityPlaceId, geonameIdFromPlaceId, placeIdForCity, searchCities } from "@/lib/geonames-cities";
+import { cityExamplePlaceholder } from "@/lib/city-devanagari";
+import { cityByGeonameId, cityName, cityPlaceId, exampleCity, geonameIdFromPlaceId, placeIdForCity, searchCities } from "@/lib/geonames-cities";
 import { placeById } from "@/lib/places";
 import { isLang } from "@/lib/site";
 
@@ -18,7 +19,11 @@ export async function GET(request: Request) {
   const query = (url.searchParams.get("q") ?? "").slice(0, 80);
   if (!placeId) return NextResponse.json({ cities: [] });
   const cities = searchCities(placeId, query).map((city) => serialize(city, lang, placeId));
-  return NextResponse.json({ cities });
+  const example = exampleCity(placeId);
+  return NextResponse.json({
+    cities,
+    example: example ? cityExamplePlaceholder(localizeDigits(cityName(example, lang), lang), lang) : "",
+  });
 }
 
 function localizeDigits(text: string, lang: "en" | "ne" | "hi") {

@@ -26,6 +26,7 @@ export function BirthPlaceFields({
   const [cityQuery, setCityQuery] = useState("");
   const [cityId, setCityId] = useState(startCity ? placeId : "");
   const [hits, setHits] = useState<CityHit[]>([]);
+  const [example, setExample] = useState("");
   const [open, setOpen] = useState(false);
   const countries = useMemo(() => countriesInOrder(), []);
   const places = PLACES.filter((place) => place.country === country);
@@ -57,7 +58,10 @@ export function BirthPlaceFields({
     const handle = window.setTimeout(() => {
       void fetch(`/api/cities?placeId=${encodeURIComponent(stateId)}&q=${encodeURIComponent(cityQuery)}&lang=${lang}`)
         .then((response) => response.json())
-        .then((payload: { cities?: CityHit[] }) => setHits(payload.cities ?? []))
+        .then((payload: { cities?: CityHit[]; example?: string }) => {
+          setHits(payload.cities ?? []);
+          if (payload.example) setExample(payload.example);
+        })
         .catch(() => setHits([]));
     }, 180);
     return () => window.clearTimeout(handle);
@@ -68,6 +72,7 @@ export function BirthPlaceFields({
     setCityId("");
     setCityQuery("");
     setHits([]);
+    setExample("");
     onPlaceChange?.(nextId);
   }
 
@@ -128,7 +133,7 @@ export function BirthPlaceFields({
           type="search"
           autoComplete="off"
           value={cityQuery}
-          placeholder={m.cityPlaceholder}
+          placeholder={example || m.cityPlaceholder}
           onFocus={() => setOpen(true)}
           onChange={(event) => {
             setCityQuery(event.target.value);

@@ -43,6 +43,7 @@ export function LaganPlaceFields({
   const [lon, setLon] = useState(startState ? String(startState.longitude) : "");
   const [tz, setTz] = useState(startState?.timeZone ?? "");
   const [hits, setHits] = useState<CityHit[]>([]);
+  const [example, setExample] = useState("");
   const [open, setOpen] = useState(false);
   const countries = useMemo(() => countriesInOrder(), []);
   const places = PLACES.filter((place) => place.country === country);
@@ -80,7 +81,10 @@ export function LaganPlaceFields({
     const handle = window.setTimeout(() => {
       void fetch(`/api/cities?placeId=${encodeURIComponent(stateId)}&q=${encodeURIComponent(cityQuery)}&lang=${lang}`)
         .then((response) => response.json())
-        .then((payload: { cities?: CityHit[] }) => setHits(payload.cities ?? []))
+        .then((payload: { cities?: CityHit[]; example?: string }) => {
+          setHits(payload.cities ?? []);
+          if (payload.example) setExample(payload.example);
+        })
         .catch(() => setHits([]));
     }, 180);
     return () => window.clearTimeout(handle);
@@ -93,6 +97,7 @@ export function LaganPlaceFields({
     setCityId("");
     setCityQuery("");
     setHits([]);
+    setExample("");
     setLat(String(place.latitude));
     setLon(String(place.longitude));
     setTz(place.timeZone);
@@ -113,6 +118,7 @@ export function LaganPlaceFields({
     setCityId("");
     setCityQuery("");
     setHits([]);
+    setExample("");
     setLat("");
     setLon("");
     setTz("");
@@ -179,7 +185,7 @@ export function LaganPlaceFields({
           autoComplete="off"
           disabled={!stateId}
           value={cityQuery}
-          placeholder={m.cityPlaceholder}
+          placeholder={example || m.cityPlaceholder}
           onFocus={() => setOpen(true)}
           onChange={(event) => {
             setCityQuery(event.target.value);

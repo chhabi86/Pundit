@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { birthPlaceFromId, isKnownBirthPlace } from "../src/lib/birth-place";
-import { searchCities } from "../src/lib/geonames-cities";
+import { cityExamplePlaceholder } from "../src/lib/city-devanagari";
+import { cityName, exampleCity, searchCities } from "../src/lib/geonames-cities";
 import { isKnownPlace } from "../src/lib/places";
 
 const samples = [
@@ -44,4 +45,39 @@ test("a selected city sets coordinates and the IANA offset for the birth date", 
 test("Nepali city search can match the alternate name", () => {
   const hits = searchCities("np-bagmati", "काठमाडौं");
   assert.ok(hits.some((city) => city.id === "1283240" && city.ne === "काठमाडौं"));
+});
+
+test("Nepali and Hindi pages show Devanagari city names, and English stays Latin", () => {
+  const ohio = ["Columbus", "Cleveland", "Cincinnati", "Toledo", "Akron"];
+  const nepali = ["कोलम्बस", "क्लिभल्याण्ड", "सिनसिनाटी", "टोलेडो", "एक्रन"];
+  for (const [index, query] of ohio.entries()) {
+    const hit = searchCities("etna-oh", query).find((city) => city.name === query);
+    assert.ok(hit, query);
+    assert.equal(cityName(hit, "en"), query);
+    assert.equal(cityName(hit, "ne"), nepali[index]);
+    assert.match(cityName(hit, "hi"), /[\u0900-\u097F]/);
+    assert.doesNotMatch(cityName(hit, "ne"), /[A-Za-z]/);
+  }
+  const hindiColumbus = searchCities("etna-oh", "Columbus").find((city) => city.name === "Columbus");
+  assert.ok(hindiColumbus);
+  assert.equal(cityName(hindiColumbus, "hi"), "कोलंबस");
+});
+
+test("city search matches English and Devanagari typing", () => {
+  assert.ok(searchCities("etna-oh", "Columbus").some((city) => city.name === "Columbus"));
+  assert.ok(searchCities("etna-oh", "कोलम्बस").some((city) => city.name === "Columbus"));
+  assert.ok(searchCities("etna-oh", "कोलंबस").some((city) => city.name === "Columbus"));
+  assert.ok(searchCities("etna-oh", "क्लिभ").some((city) => city.name === "Cleveland"));
+});
+
+test("Ohio city placeholder is Columbus and is not a selected city", () => {
+  const example = exampleCity("etna-oh");
+  assert.ok(example);
+  assert.equal(example.name, "Columbus");
+  assert.equal(cityExamplePlaceholder(cityName(example, "en"), "en"), "e.g. Columbus");
+  assert.equal(cityExamplePlaceholder(cityName(example, "ne"), "ne"), "उदा. कोलम्बस");
+  assert.equal(cityExamplePlaceholder(cityName(example, "hi"), "hi"), "उदा. कोलंबस");
+  const california = exampleCity("us-ca");
+  assert.ok(california);
+  assert.notEqual(california.name, "");
 });
