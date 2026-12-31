@@ -26,13 +26,20 @@ export function requestHostNames(request: Request) {
   ];
 }
 
+function deploymentName() {
+  return process.env.MANDAV_DEPLOYMENT?.trim().toLowerCase() ?? "";
+}
+
 export function devChatCodeRevealEnabled(hosts: Array<string | null | undefined>) {
   const names = hosts.map((host) => hostName(host)).filter(Boolean);
   if (names.length === 0) return false;
   if (names.some((host) => isProdHost(host))) return false;
-  if (process.env.MANDAV_DEPLOYMENT?.trim().toLowerCase() === "dev") return true;
-  const devSecret = Boolean(process.env.DEV_MANDAV_WORKER_SECRET?.trim());
+  const deployment = deploymentName();
+  if (deployment === "prod" || deployment === "production") return false;
   const prodSecret = Boolean(process.env.MANDAV_WORKER_SECRET?.trim());
+  if (prodSecret && deployment !== "dev") return false;
+  if (deployment === "dev") return true;
+  const devSecret = Boolean(process.env.DEV_MANDAV_WORKER_SECRET?.trim());
   return devSecret && !prodSecret;
 }
 
@@ -45,8 +52,13 @@ export async function requestHost() {
 }
 
 export async function isDevSite() {
-  if (process.env.MANDAV_DEPLOYMENT?.trim() === "dev") return true;
-  return isDevHost(await requestHost());
+  const host = await requestHost();
+  if (isProdHost(host)) return false;
+  const deployment = deploymentName();
+  if (deployment === "prod" || deployment === "production") return false;
+  if (process.env.MANDAV_WORKER_SECRET?.trim() && deployment !== "dev") return false;
+  if (deployment === "dev") return true;
+  return isDevHost(host);
 }
 
 export async function siteAdminKey() {

@@ -1,14 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { answerChat, GrokRequestError, grokConfigured } from "@/lib/chat-ai";
+import { answerChat, GrokRequestError, grokConfigured, grokModel } from "@/lib/chat-ai";
 import { chatCustomer } from "@/lib/chat-auth";
 import { chatChart } from "@/lib/chat-chart";
 import { sql } from "@/lib/db";
+import { devChatCodeRevealEnabled, requestHostNames } from "@/lib/deployment";
 import { viewerHasFeature } from "@/lib/premium";
 import { isLang } from "@/lib/site";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 
 const MAX_QUESTION = 1000;
+export const maxDuration = 60;
+
+function failureReason(error: unknown) {
+  if (error instanceof GrokRequestError) return error.message;
+  if (error instanceof Error) return error.message.replace(/Bearer\s+\S+/gi, "Bearer [redacted]").slice(0, 180);
+  return "unknown error";
+}
 
 export async function POST(request: Request) {
   const customer = await chatCustomer(request);
@@ -33,13 +41,13 @@ export async function POST(request: Request) {
   }
   await recordSubmission(ip, "chat-message-ip");
   await recordSubmission(user, "chat-message-user");
-  const history = await sql<{ role: "user" | "assistant"; content: string }>(
-    `select role, content from
-      (select role, content, created_at, sequence_number from chat_messages where customer_id = $1 order by created_at desc, sequence_number desc limit 10) recent
-     order by created_at, sequence_number`,
-    [customer.id],
-  );
   try {
+    const history = await sql<{ role: "user" | "assistant"; content: string }>(
+      `select role, content from
+        (select role, content, created_at, sequence_number from chat_messages where customer_id = $1 order by created_at desc, sequence_number desc limit 10) recent
+       order by created_at, sequence_number`,
+      [customer.id],
+    );
     const chart = chatChart(customer.birth_date, customer.birth_time, customer.place_id);
     const language = typeof input?.lang === "string" ? input.lang : "";
     const answer = await answerChat({ question, history, chart, lang: isLang(language) ? language : "en" });
@@ -58,28 +66,36 @@ export async function POST(request: Request) {
     if (inserted.length !== 2) throw new Error("Chat details changed before the answer was saved");
     return NextResponse.json({ answer: answer.text, sources: answer.sources });
   } catch (error) {
-    console.error("Chat response failed:", error instanceof Error ? error.message : "unknown error");
+    const reason = failureReason(error);
+    console.error("chat_answer_failed", {
+      reason,
+      name: error instanceof Error ? error.name : "unknown",
+      status: error instanceof GrokRequestError ? error.status : undefined,
+      model: grokModel(),
+    });
+    const devDetail = devChatCodeRevealEnabled(requestHostNames(request)) ? reason : "";
+    const withDetail = (message: string) => devDetail ? `${message} (${devDetail})` : message;
     if (error instanceof GrokRequestError) {
       const creditFailure = error.status === 402 || (error.status === 403 && /credit|billing|spending limit/i.test(error.detail));
       if (creditFailure) {
-        return NextResponse.json({ error: "Grok credits are unavailable. Check billing in the Grok Console." }, { status: 502 });
+        return NextResponse.json({ error: withDetail("Grok credits are unavailable. Check billing in the Grok Console.") }, { status: 502 });
       }
       if (error.status === 401) {
-        return NextResponse.json({ error: "AI authentication failed. Check the configured Grok API key." }, { status: 502 });
+        return NextResponse.json({ error: withDetail("AI authentication failed. Check the configured Grok API key.") }, { status: 502 });
       }
       if (error.status === 403 || error.status === 404) {
-        return NextResponse.json({ error: "The configured AI model is unavailable. Check the model setting." }, { status: 502 });
+        return NextResponse.json({ error: withDetail("The configured AI model is unavailable. Check the model setting.") }, { status: 502 });
       }
       if (error.status === 400) {
-        return NextResponse.json({ error: "Grok rejected the chat request. Check the model name and request settings." }, { status: 502 });
+        return NextResponse.json({ error: withDetail("Grok rejected the chat request. Check the model name and request settings.") }, { status: 502 });
       }
       if (error.status === 429) {
-        return NextResponse.json({ error: "The AI service rate limit was reached. Please try again later." }, { status: 502 });
+        return NextResponse.json({ error: withDetail("The AI service rate limit was reached. Please try again later.") }, { status: 502 });
       }
     }
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
-      return NextResponse.json({ error: "The AI service timed out. Please try again." }, { status: 504 });
+      return NextResponse.json({ error: withDetail("The AI service timed out. Please try again.") }, { status: 504 });
     }
-    return NextResponse.json({ error: "The answer could not be generated. Please try again." }, { status: 502 });
+    return NextResponse.json({ error: withDetail("The answer could not be generated. Please try again.") }, { status: 502 });
   }
 }

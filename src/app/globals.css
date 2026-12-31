@@ -72,13 +72,6 @@ a { color: inherit; }
 }
 .patro-legend-swatch.patro-day-active { background: var(--indigo); }
 .patro-agenda { display: none; }
-.home-today { padding-top: 1.2rem; }
-.home-today-card { padding: 1rem 1.1rem; }
-.home-today h2 { margin: 0; color: var(--indigo); font-family: var(--font-serif), serif; font-size: 1.6rem; }
-.home-today-place { margin: 0.25rem 0 0.7rem; color: var(--muted); }
-.home-today dl { display: grid; gap: 0.55rem 1rem; margin: 0; }
-.home-today dt { color: var(--muted); font-size: 0.78rem; }
-.home-today dd { margin: 0.1rem 0 0; }
 .lagan-jumps { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.8rem; }
 .lagan-jumps a {
   border: 1px solid var(--line);
@@ -88,9 +81,6 @@ a { color: inherit; }
   text-decoration: none;
 }
 .event-list .card, .event-list .ekadashi-card { border-color: var(--mp-border); }
-@media (min-width: 768px) {
-  .home-today dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
 @media (max-width: 767px) {
   .patro-page .patro-agenda {
     display: grid;

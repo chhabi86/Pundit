@@ -85,6 +85,41 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     const unpaid = await message(json({ question: "मेरो लग्न के हो?", lang: "ne" }, cookie));
     assert.equal(unpaid.status, 502);
     assert.match((await unpaid.json() as { error: string }).error, /credits/i);
+
+    let looseCalls = 0;
+    globalThis.fetch = async () => {
+      looseCalls += 1;
+      const text = looseCalls === 1
+        ? "{\"keywords\":[\"लग्न\"],\"needsBook\":false}"
+        : "Lagna is in the chart. [PDF p. 999]";
+      return Response.json({ choices: [{ message: { content: text } }] });
+    };
+    const loose = await message(json({ question: "What is my lagna?", lang: "en" }, cookie));
+    assert.equal(loose.status, 200);
+    const loosePayload = await loose.json() as { answer: string; sources: number[] };
+    assert.match(loosePayload.answer, /Lagna is in the chart/);
+    assert.doesNotMatch(loosePayload.answer, /PDF p/);
+    assert.deepEqual(loosePayload.sources, []);
+
+    globalThis.fetch = async () => Response.json({ status: "completed", output: [] });
+    const failed = await message(json({ question: "What is my lagna?", lang: "en" }, cookie));
+    assert.equal(failed.status, 502);
+    assert.equal((await failed.json() as { error: string }).error, "The answer could not be generated. Please try again.");
+
+    process.env.MANDAV_DEPLOYMENT = "dev";
+    const devFail = await message(new Request("http://bajgain-jotish-dev.apps.grok.bot/api/chat/message", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, host: "bajgain-jotish-dev.apps.grok.bot" },
+      body: JSON.stringify({ question: "What is my lagna?", lang: "en" }),
+    }));
+    assert.match((await devFail.json() as { error: string }).error, /Grok returned no answer/);
+    const prodFail = await message(new Request("http://mandavpanchang.com/api/chat/message", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, host: "mandavpanchang.com" },
+      body: JSON.stringify({ question: "What is my lagna?", lang: "en" }),
+    }));
+    assert.equal((await prodFail.json() as { error: string }).error, "The answer could not be generated. Please try again.");
+    delete process.env.MANDAV_DEPLOYMENT;
   } finally {
     globalThis.fetch = originalFetch;
   }

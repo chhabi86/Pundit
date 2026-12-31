@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-test("home keeps the month Patro and adds a Today summary", () => {
+test("home keeps the month Patro and does not add a Today summary", () => {
   const home = readFileSync(new URL("../src/app/(public)/page.tsx", import.meta.url), "utf8");
-  assert.match(home, /HomeToday/);
+  assert.doesNotMatch(home, /HomeToday/);
   assert.match(home, /PatroCalendar/);
   assert.match(home, /sidebar/);
 });

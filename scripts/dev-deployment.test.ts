@@ -30,6 +30,14 @@ test("dev reveals a chat code only with an explicit dev signal and no production
   assert.equal(isProdHost("mandavpanchang.com"), true);
   assert.equal(devChatCodeRevealEnabled(["bajgain-jotish.apps.grok.bot"]), false);
   assert.equal(devChatCodeRevealEnabled(["bajgain-jotish-dev.apps.grok.bot", "www.mandavpanchang.com"]), false);
+  process.env.MANDAV_DEPLOYMENT = "production";
+  process.env.DEV_MANDAV_WORKER_SECRET = "dev-worker";
+  delete process.env.MANDAV_WORKER_SECRET;
+  assert.equal(devChatCodeRevealEnabled(["bajgain-jotish-dev.apps.grok.bot"]), false);
+  assert.equal(devChatCodeRevealEnabled(["localhost"]), false);
+  process.env.MANDAV_DEPLOYMENT = "dev";
+  assert.equal(isProdHost("www.mandavpanchang.com"), true);
+  assert.equal(isProdHost("bajgain-jotish.apps.grok.bot"), true);
   if (previousFlag === undefined) delete process.env.MANDAV_DEPLOYMENT;
   else process.env.MANDAV_DEPLOYMENT = previousFlag;
   if (previousDevSecret === undefined) delete process.env.DEV_MANDAV_WORKER_SECRET;
