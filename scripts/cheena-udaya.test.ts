@@ -71,14 +71,14 @@ test("after-midnight birth stays on the previous sunrise day", () => {
   const nepali = renderToStaticMarkup(
     createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang: "ne" }),
   );
-  const text = nepali.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ");
+  const text = nepali.replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   assert.doesNotMatch(text, /[0-9]/);
-  assert.match(nepali, /तिथौ <b>८<\/b>/);
-  assert.match(nepali, /नक्षत्रे <b>आर्द्रा<\/b>/);
+  assert.match(text, /तिथौ ७ सप्तमी तिथि घटी ३८ पला ३२ परतो ८ अष्टमी तिथौ जन्म/);
+  assert.match(text, /नक्षत्रे ५ मृगशिरा नक्षत्र घटी २५ पला ५० परतो ६ आर्द्रा नक्षत्रे जन्म/);
   assert.match(nepali, /प्रातोदया इष्टकाल/);
-  assert.match(nepali, /<b>पर<\/b>/);
+  assert.match(text, /परतो ८ अष्टमी तिथौ जन्म/);
+  assert.match(text, /परतो ६ आर्द्रा नक्षत्रे जन्म/);
   assert.doesNotMatch(nepali, /तस्य पर|तस्या पर|उदय तिथि|उदय नक्षत्र/);
-  assert.doesNotMatch(nepali, /मृगशिरा/);
-  assert.match(nepali, /चिनाको दिन <b>२०२६-१०-०२<\/b>/);
-  assert.match(nepali, /घडीको मिति <b>२०२६-१०-०३<\/b>/);
+  assert.match(nepali, /चिनाको दिन <b><span class="china-num">२०२६-१०-०२<\/span><\/b>/);
+  assert.match(nepali, /घडीको मिति <b><span class="china-num">२०२६-१०-०३<\/span><\/b>/);
 });
