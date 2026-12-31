@@ -1,4 +1,5 @@
 import { birthPlaceFromId } from "./birth-place";
+import { buildChatKundali } from "./chat-kundali";
 import { computeKundli, kundliText } from "./jyotish/chart";
 import { localDate, localTime, localToUtc, nowInZone, zoneOffsetMs } from "./localtime";
 import { isDate, isTime } from "./validate";
@@ -59,5 +60,6 @@ export function chatChart(date: string, time: string, placeId: string) {
           vara: chart.china.vara,
         }
       : null,
+    kundali: buildChatKundali(date, time, placeId),
   };
 }
