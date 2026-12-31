@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { readChatJson } from "@/lib/chat-http";
+import { KUNDLI_CHAT_HANDOFF_EVENT, readKundliChatBirth, sameKundliChatBirth } from "@/lib/kundli-chat-handoff";
 import { neDigits } from "@/lib/jyotish/sambat";
 import { PLACES, placeLabel } from "@/lib/places";
 import type { Lang } from "@/lib/site";
@@ -147,11 +148,16 @@ export function ChatDock({ lang }: { lang: Lang }) {
     setLoading(true);
     setError("");
     try {
-      const result = await requestJson("/api/chat", "GET", undefined, t.unavailable) as unknown as ChatData;
+      let result = await requestJson("/api/chat", "GET", undefined, t.unavailable) as unknown as ChatData;
+      const handoff = readKundliChatBirth();
+      if (handoff && !sameKundliChatBirth(result.birth, handoff)) {
+        await requestJson("/api/chat", "POST", { ...handoff, consent: true }, t.unavailable);
+        result = await requestJson("/api/chat", "GET", undefined, t.unavailable) as unknown as ChatData;
+      }
       setData(result);
-      setDate(result.birth?.date ?? "");
-      setTime(result.birth?.time ?? "");
-      setPlaceId(result.birth?.placeId ?? "");
+      setDate(result.birth?.date ?? handoff?.date ?? "");
+      setTime(result.birth?.time ?? handoff?.time ?? "");
+      setPlaceId(result.birth?.placeId ?? handoff?.placeId ?? "");
       setLocked(false);
     } catch (caught) {
       const status = (caught as { status?: number }).status;
@@ -172,8 +178,15 @@ export function ChatDock({ lang }: { lang: Lang }) {
     function onKey(event: globalThis.KeyboardEvent) {
       if (event.key === "Escape") closeChat();
     }
+    function onHandoff() {
+      void load();
+    }
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener(KUNDLI_CHAT_HANDOFF_EVENT, onHandoff);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener(KUNDLI_CHAT_HANDOFF_EVENT, onHandoff);
+    };
   }, [open]);
 
   function trap(event: KeyboardEvent<HTMLDivElement>) {
