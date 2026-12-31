@@ -125,6 +125,15 @@ export function luckyColour(day: string, rashi: number) {
   return RASHI_COLOR[(rashi + dayNumber(day)) % RASHI_COLOR.length] ?? RASHI_COLOR[0];
 }
 
+/** Colour named in a stored Rashifal sentence, so an archived label matches that sentence. */
+export function colourNamedInBody(body: string) {
+  return RASHI_COLOR.find((color) =>
+    body.includes(`शुभ रङ ${color.ne}`) ||
+    body.includes(`शुभ रंग ${color.hi}`) ||
+    body.includes(`Lucky colour ${color.en}`),
+  ) ?? null;
+}
+
 export function luckyNumber(day: string, moonNak: number, rashi: number) {
   return ((moonNak + rashi + dayNumber(day)) % 9) + 1;
 }

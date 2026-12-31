@@ -8,7 +8,7 @@ import { computeDayRashifal } from "@/lib/jyotish/rashifal";
 import { getPlace } from "@/lib/place";
 import { DEFAULT_PLACE_ID } from "@/lib/places";
 import { ensureDay, getDayWithEntries } from "@/lib/rashifal";
-import { luckyColour } from "@/lib/jyotish/rashifal";
+import { colourNamedInBody, luckyColour } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
 
 const ELEMENT: Record<string, string> = {
@@ -84,7 +84,8 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
       <div className="mt-8 grid gap-4">
         {record.entries.map((entry) => {
           const rashi = RASHIS.find((item) => item.id === entry.rashi);
-          const color = luckyColour(date, RASHIS.findIndex((item) => item.id === entry.rashi));
+          const shown = lang === "hi" ? (hindiByRashi.get(entry.rashi) ?? entry.body_ne) : lang === "ne" ? entry.body_ne : entry.body_en;
+          const color = colourNamedInBody(shown) ?? luckyColour(date, RASHIS.findIndex((item) => item.id === entry.rashi));
           return (
             <article key={entry.rashi} className={`card rashi-card rashi-${ELEMENT[entry.rashi] ?? "fire"} p-5`}>
               <h2 className="font-serif text-3xl text-indigo">
