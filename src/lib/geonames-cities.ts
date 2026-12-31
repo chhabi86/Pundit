@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import path from "node:path";
 import placeAdmin from "../../data/place-admin.json";
+import { hasDevanagari, transliterateCityName } from "./city-devanagari";
 
 export type GeoCity = {
   id: string;
@@ -75,9 +76,14 @@ export function placeIdForCity(city: GeoCity) {
 }
 
 export function cityName(city: GeoCity, lang: "en" | "ne" | "hi") {
-  if (lang === "ne" && city.ne) return city.ne;
-  if (lang === "hi" && city.hi) return city.hi;
-  return city.name;
+  if (lang === "en") return city.name;
+  const alternate = lang === "ne" ? city.ne : city.hi;
+  if (alternate && hasDevanagari(alternate)) return alternate;
+  return transliterateCityName(city.name, lang);
+}
+
+function searchKeys(city: GeoCity) {
+  return [city.name, city.ascii, city.ne, city.hi, cityName(city, "ne"), cityName(city, "hi")];
 }
 
 function fold(value: string) {
@@ -92,13 +98,29 @@ export function searchCities(placeId: string, query: string, limit = 12) {
   const matches = (cities ?? []).filter((city) => {
     if (city.country !== admin.country || city.admin1 !== admin.admin1) return false;
     if (!needle) return true;
-    return [city.name, city.ascii, city.ne, city.hi].some((value) => fold(value).includes(needle));
+    return searchKeys(city).some((value) => fold(value).includes(needle));
   });
   matches.sort((left, right) => {
-    const leftPrefix = needle && [left.name, left.ascii, left.ne, left.hi].some((value) => fold(value).startsWith(needle)) ? 1 : 0;
-    const rightPrefix = needle && [right.name, right.ascii, right.ne, right.hi].some((value) => fold(value).startsWith(needle)) ? 1 : 0;
+    const leftPrefix = needle && searchKeys(left).some((value) => fold(value).startsWith(needle)) ? 1 : 0;
+    const rightPrefix = needle && searchKeys(right).some((value) => fold(value).startsWith(needle)) ? 1 : 0;
     if (leftPrefix !== rightPrefix) return rightPrefix - leftPrefix;
     return right.population - left.population;
   });
   return matches.slice(0, limit);
+}
+
+export function exampleCity(placeId: string) {
+  const admin = adminForPlace(placeId);
+  if (!admin) return null;
+  loadCities();
+  if (admin.country === "US" && admin.admin1 === "OH") {
+    const columbus = byId?.get("4509177");
+    if (columbus) return columbus;
+  }
+  let best: GeoCity | null = null;
+  for (const city of cities ?? []) {
+    if (city.country !== admin.country || city.admin1 !== admin.admin1) continue;
+    if (!best || city.population > best.population) best = city;
+  }
+  return best;
 }

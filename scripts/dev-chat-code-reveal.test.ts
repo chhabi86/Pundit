@@ -38,7 +38,11 @@ test("dev chat sign-in shows the random code only on the requesting dev response
   assert.equal((await prodHost.json() as { devCode?: string }).devCode, undefined);
 
   const devEmail = `dev-reveal-${Date.now()}@example.invalid`;
-  const dev = await requestCode(json(devEmail, "localhost", "203.0.113.12"));
+  const local = await requestCode(json(`local-${Date.now()}@example.invalid`, "localhost", "203.0.113.15"));
+  assert.equal(local.status, 200);
+  assert.equal((await local.json() as { devCode?: string }).devCode, undefined);
+
+  const dev = await requestCode(json(devEmail, "bajgain-jotish-dev.apps.grok.bot", "203.0.113.12"));
   assert.equal(dev.status, 200);
   const revealed = (await dev.json() as { devCode?: string }).devCode;
   assert.match(revealed ?? "", /^\d{6}$/);
@@ -48,7 +52,7 @@ test("dev chat sign-in shows the random code only on the requesting dev response
   assert.equal((await verify(verifyJson(devEmail, spaced))).status, 200);
 
   const expiredEmail = `dev-expired-${Date.now()}@example.invalid`;
-  const expired = await requestCode(json(expiredEmail, "localhost", "203.0.113.13"));
+  const expired = await requestCode(json(expiredEmail, "bajgain-jotish-dev.apps.grok.bot", "203.0.113.13"));
   const expiredCode = (await expired.json() as { devCode?: string }).devCode;
   assert.ok(expiredCode);
   await sql("update chat_codes set expires_at = now() - interval '1 minute' where email = $1", [expiredEmail]);
@@ -56,9 +60,9 @@ test("dev chat sign-in shows the random code only on the requesting dev response
 
   const limitedEmail = `dev-limit-${Date.now()}@example.invalid`;
   for (let i = 0; i < 3; i += 1) {
-    assert.equal((await requestCode(json(limitedEmail, "localhost", "203.0.113.14"))).status, 200);
+    assert.equal((await requestCode(json(limitedEmail, "bajgain-jotish-dev.apps.grok.bot", "203.0.113.14"))).status, 200);
   }
-  assert.equal((await requestCode(json(limitedEmail, "localhost", "203.0.113.14"))).status, 429);
+  assert.equal((await requestCode(json(limitedEmail, "bajgain-jotish-dev.apps.grok.bot", "203.0.113.14"))).status, 429);
 
   delete process.env.MANDAV_DEPLOYMENT;
   delete process.env.DEV_MANDAV_WORKER_SECRET;

@@ -34,6 +34,7 @@ export function devChatCodeRevealEnabled(hosts: Array<string | null | undefined>
   const names = hosts.map((host) => hostName(host)).filter(Boolean);
   if (names.length === 0) return false;
   if (names.some((host) => isProdHost(host))) return false;
+  if (!names.some((host) => isDevHost(host))) return false;
   const deployment = deploymentName();
   if (deployment === "prod" || deployment === "production") return false;
   const prodSecret = Boolean(process.env.MANDAV_WORKER_SECRET?.trim());

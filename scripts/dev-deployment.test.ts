@@ -20,13 +20,16 @@ test("dev reveals a chat code only with an explicit dev signal and no production
   assert.equal(devChatCodeRevealEnabled(["localhost"]), false);
   assert.equal(devChatCodeRevealEnabled(["bajgain-jotish-dev.apps.grok.bot"]), false);
   process.env.MANDAV_DEPLOYMENT = "DEV";
-  assert.equal(devChatCodeRevealEnabled(["localhost"]), true);
+  assert.equal(devChatCodeRevealEnabled(["localhost"]), false);
+  assert.equal(devChatCodeRevealEnabled(["bajgain-jotish-dev.apps.grok.bot"]), true);
   assert.equal(devChatCodeRevealEnabled(["mandavpanchang.com"]), false);
   delete process.env.MANDAV_DEPLOYMENT;
   process.env.DEV_MANDAV_WORKER_SECRET = "dev-worker";
-  assert.equal(devChatCodeRevealEnabled(["internal-provider-host"]), true);
+  assert.equal(devChatCodeRevealEnabled(["internal-provider-host"]), false);
+  assert.equal(devChatCodeRevealEnabled(["bajgain-jotish-dev.apps.grok.bot"]), true);
   process.env.MANDAV_WORKER_SECRET = "prod-worker";
   assert.equal(devChatCodeRevealEnabled(["internal-provider-host"]), false);
+  assert.equal(devChatCodeRevealEnabled(["bajgain-jotish-dev.apps.grok.bot"]), false);
   assert.equal(isProdHost("mandavpanchang.com"), true);
   assert.equal(devChatCodeRevealEnabled(["bajgain-jotish.apps.grok.bot"]), false);
   assert.equal(devChatCodeRevealEnabled(["bajgain-jotish-dev.apps.grok.bot", "www.mandavpanchang.com"]), false);
