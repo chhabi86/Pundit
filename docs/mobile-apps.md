@@ -33,7 +33,7 @@ Run that after changing `capacitor.config.ts`, plugins, or the files in `mobile/
 2. Open `mobile/ios/App/App.xcodeproj` in Xcode. If Xcode asks for packages, let it resolve the Swift packages.
 3. Select the App target, open Signing & Capabilities, and choose your Team. Confirm the bundle id is `com.mandavpanchang.app`.
 4. In Signing & Capabilities, confirm Associated Domains contains `applinks:mandavpanchang.com`.
-5. Replace `TEAMID` in `public/.well-known/apple-app-site-association` with your Apple Team ID, then publish the website so `https://mandavpanchang.com/.well-known/apple-app-site-association` serves that file.
+5. The Apple Team ID is `V5AT5QWJ6R`, and the app ID is `V5AT5QWJ6R.com.mandavpanchang.app`. After the website is published, `https://mandavpanchang.com/.well-known/apple-app-site-association` must serve that app ID.
 6. Choose a connected iPhone or a simulator and press Run to try the app.
 7. Set the version to 1.0.0 and the build number to 1, or a higher build number for a later upload.
 8. Choose Product > Archive. In the Organizer, choose Distribute App, then App Store Connect, and upload.
