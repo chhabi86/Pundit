@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { answerChat, GrokRequestError, grokConfigured, grokModel } from "@/lib/chat-ai";
+import { answerChat, chatModelReady, GrokRequestError, grokModel } from "@/lib/chat-ai";
+import { chatProvider, openaiModel } from "@/lib/chat-provider";
 import { chatCustomer } from "@/lib/chat-auth";
 import { chatChart } from "@/lib/chat-chart";
 import { sql } from "@/lib/db";
 import { devChatCodeRevealEnabled, requestHostNames } from "@/lib/deployment";
 import { viewerHasFeature } from "@/lib/premium";
-import { isLang } from "@/lib/site";
+import { isLang, LANG_COOKIE } from "@/lib/site";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 
 const MAX_QUESTION = 1000;
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
   if (!question || question.length > MAX_QUESTION) {
     return NextResponse.json({ error: "Enter a question of at most 1,000 characters." }, { status: 400 });
   }
-  if (!grokConfigured()) return NextResponse.json({ error: "Chat is not configured yet." }, { status: 503 });
+  if (!chatModelReady(requestHostNames(request))) return NextResponse.json({ error: "Chat is not configured yet." }, { status: 503 });
   const ip = hashIp(clientIp(request));
   const user = hashIp(customer.id);
   if (await rateLimited(ip, "chat-message-ip", 20) || await rateLimited(user, "chat-message-user", 12)) {
@@ -49,8 +50,10 @@ export async function POST(request: Request) {
       [customer.id],
     );
     const chart = chatChart(customer.birth_date, customer.birth_time, customer.place_id);
-    const language = typeof input?.lang === "string" ? input.lang : "";
-    const answer = await answerChat({ question, history, chart, lang: isLang(language) ? language : "en" });
+    const posted = typeof input?.lang === "string" ? input.lang : "";
+    const cookieLang = (request.headers.get("cookie") ?? "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${LANG_COOKIE}=`))?.slice(LANG_COOKIE.length + 1) ?? "";
+    const language = isLang(posted) ? posted : isLang(cookieLang) ? cookieLang : "en";
+    const answer = await answerChat({ question, history, chart, lang: language, hosts: requestHostNames(request) });
     const inserted = await sql<{ id: string }>(
       `insert into chat_messages (id, customer_id, role, content, sources, created_at)
        select entries.id, c.id, entries.role, entries.content, entries.sources, clock_timestamp()
@@ -64,30 +67,34 @@ export async function POST(request: Request) {
         customer.birth_date, customer.birth_time, customer.place_id],
     );
     if (inserted.length !== 2) throw new Error("Chat details changed before the answer was saved");
-    return NextResponse.json({ answer: answer.text, sources: answer.sources });
+    const devDetail = devChatCodeRevealEnabled(requestHostNames(request));
+    return NextResponse.json(devDetail
+      ? { answer: answer.text, sources: answer.sources, provider: answer.provider, model: answer.model }
+      : { answer: answer.text, sources: answer.sources });
   } catch (error) {
     const reason = failureReason(error);
     console.error("chat_answer_failed", {
       reason,
       name: error instanceof Error ? error.name : "unknown",
       status: error instanceof GrokRequestError ? error.status : undefined,
-      model: grokModel(),
+      provider: chatProvider(requestHostNames(request)),
+      model: chatProvider(requestHostNames(request)) === "openai" ? openaiModel() : grokModel(),
     });
     const devDetail = devChatCodeRevealEnabled(requestHostNames(request)) ? reason : "";
     const withDetail = (message: string) => devDetail ? `${message} (${devDetail})` : message;
     if (error instanceof GrokRequestError) {
-      const creditFailure = error.status === 402 || (error.status === 403 && /credit|billing|spending limit/i.test(error.detail));
+      const creditFailure = error.status === 402 || /insufficient_quota|credit|billing|spending limit/i.test(error.detail);
       if (creditFailure) {
-        return NextResponse.json({ error: withDetail("Grok credits are unavailable. Check billing in the Grok Console.") }, { status: 502 });
+        return NextResponse.json({ error: withDetail("AI credits are unavailable. Check billing for the configured chat provider.") }, { status: 502 });
       }
       if (error.status === 401) {
-        return NextResponse.json({ error: withDetail("AI authentication failed. Check the configured Grok API key.") }, { status: 502 });
+        return NextResponse.json({ error: withDetail("AI authentication failed. Check the configured chat API key.") }, { status: 502 });
       }
       if (error.status === 403 || error.status === 404) {
         return NextResponse.json({ error: withDetail("The configured AI model is unavailable. Check the model setting.") }, { status: 502 });
       }
       if (error.status === 400) {
-        return NextResponse.json({ error: withDetail("Grok rejected the chat request. Check the model name and request settings.") }, { status: 502 });
+        return NextResponse.json({ error: withDetail("The AI service rejected the chat request. Check the model name and request settings.") }, { status: 502 });
       }
       if (error.status === 429) {
         return NextResponse.json({ error: withDetail("The AI service rate limit was reached. Please try again later.") }, { status: 502 });

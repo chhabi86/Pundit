@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { neDigits } from "@/lib/jyotish/sambat";
 import { PLACES, placeLabel } from "@/lib/places";
 import type { Lang } from "@/lib/site";
 
@@ -93,6 +94,17 @@ const COPY = {
   },
 } as const;
 
+function chartHeader(data: ChatData, lang: Lang) {
+  const place = PLACES.find((item) => item.id === data.birth?.placeId);
+  const placeText = place ? placeLabel(place, lang) : data.chart?.calculatedFor ?? "";
+  const lagna = lang === "en" ? data.chart?.lagna.en : data.chart?.lagna.ne;
+  const nakshatra = lang === "en" ? data.chart?.moonNakshatra.en : data.chart?.moonNakshatra.ne;
+  const pada = data.chart?.moonPada == null ? "" : lang === "en" ? String(data.chart.moonPada) : neDigits(data.chart.moonPada);
+  const lagnaLabel = lang === "en" ? "Lagna" : lang === "hi" ? "लग्न" : "लग्न";
+  const nakLabel = lang === "en" ? "Nakshatra" : lang === "hi" ? "नक्षत्र" : "नक्षत्र";
+  return [placeText, lagna ? `${lagnaLabel} ${lagna}` : "", nakshatra ? `${nakLabel} ${nakshatra}${pada ? ` ${pada}` : ""}` : ""].filter(Boolean).join(" · ");
+}
+
 async function requestJson(path: string, method = "GET", data?: object) {
   const response = await fetch(path, {
     method,
@@ -121,7 +133,6 @@ export function ChatDock({ lang }: { lang: Lang }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
-  const [devCode, setDevCode] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [placeId, setPlaceId] = useState("");
@@ -183,7 +194,6 @@ export function ChatDock({ lang }: { lang: Lang }) {
     setEmail("");
     setCode("");
     setSent(false);
-    setDevCode("");
     setError("");
     if (pendingEmail) {
       void fetch("/api/chat/auth/reset", {
@@ -251,8 +261,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
               event.preventDefault();
               void run(async () => {
                 if (!sent) {
-                  const result = await requestJson("/api/chat/auth/request", "POST", { email });
-                  setDevCode(typeof result.devCode === "string" && /^\d{6}$/.test(result.devCode) ? result.devCode : "");
+                  await requestJson("/api/chat/auth/request", "POST", { email });
                   setSent(true);
                   return;
                 }
@@ -264,7 +273,6 @@ export function ChatDock({ lang }: { lang: Lang }) {
               <label>{t.email}<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
               {sent ? <label>{t.code}<input inputMode="numeric" required value={code} onChange={(event) => setCode(event.target.value)} /></label> : null}
               {sent ? <p>{t.sent}</p> : null}
-              {sent && devCode ? <p className="chat-dev-code">Dev only: your code is {devCode}</p> : null}
               <button type="submit" disabled={busy}>{sent ? t.verify : t.sendCode}</button>
               {sent ? <button type="button" className="chat-signout" disabled={busy} onClick={resetPendingSignIn}>{t.startOver}</button> : null}
             </form>
@@ -291,7 +299,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
           ) : null}
           {!loading && !locked && data?.birth ? (
             <>
-              <p className="chat-birth">{data.chart?.calculatedFor} · {lang === "en" ? data.chart?.lagna.en : data.chart?.lagna.ne}</p>
+              <p className="chat-birth">{chartHeader(data, lang)}</p>
               <div className="chat-starters">
                 {t.starters.map((starter) => (
                   <button key={starter} type="button" disabled={busy} onClick={() => ask(starter)}>{starter}</button>
@@ -307,7 +315,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
                 <label>{t.question}<textarea maxLength={1000} rows={2} value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
                 <button type="submit" disabled={busy || !question.trim()}>{busy ? t.busy : t.send}</button>
               </form>
-              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST"); setData(null); setSent(false); })}>{t.signout}</button>
+              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST"); setData(null); setSent(false); await load(); })}>{t.signout}</button>
             </>
           ) : null}
         </div>
