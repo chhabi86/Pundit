@@ -96,7 +96,7 @@ export function signedInOwner(
 export async function getAdminAccess(headerSource?: Headers): Promise<AdminAccess> {
   const hdrs = headerSource ?? (await headers());
   const identity = await getIdentity(hdrs);
-  if (signedInOwner(identity, await storedOwnerUserId())) {
+  if (identity.verified && signedInOwner(identity, await storedOwnerUserId())) {
     return {
       ok: true,
       label: identity.name || "Owner",
