@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
+import { writeKundliChatBirth } from "@/lib/kundli-chat-handoff";
 import { ChinaScroll } from "@/components/ChinaScroll";
 import { KundliReport } from "@/components/KundliReport";
 import { PremiumAccessForm } from "@/components/PremiumAccessForm";
@@ -126,7 +127,7 @@ export function KundliForm({
   const edited = useRef(false);
   const requestId = useRef(0);
 
-  async function calculate(nextDate: string, nextTime: string, nextPlaceId: string, nextNames = names) {
+  async function calculate(nextDate: string, nextTime: string, nextPlaceId: string, nextNames = names, rememberForChat = false) {
     const id = ++requestId.current;
     setError("");
     setLoading(true);
@@ -151,6 +152,7 @@ export function KundliForm({
     }
     setView("cheena");
     setChart(payload);
+    if (rememberForChat) writeKundliChatBirth({ date: nextDate, time: nextTime, placeId: nextPlaceId });
   }
 
   useEffect(() => {
@@ -167,7 +169,7 @@ export function KundliForm({
       child: String(data.get("child_name") ?? ""),
       father: String(data.get("father_name") ?? ""),
       mother: String(data.get("mother_name") ?? ""),
-    });
+    }, true);
   }
 
   function followPlace(nextPlaceId: string) {

@@ -28,7 +28,7 @@ test("Loho follows the Bikram Sambat year from 2077 मुषा", () => {
 });
 
 test("the Loho order is the 12-year cycle and the index is a modular formula", () => {
-  assert.equal(LOHO_BOUNDARY, "baisakh-1");
+  assert.equal(LOHO_BOUNDARY, "lhosar");
   assert.deepEqual(LOHO.map((animal) => animal.ne), CYCLE);
   assert.equal(LOHO_ANCHOR_BS, 2077);
   for (let year = 2077 - 36; year <= 2077 + 36; year += 1) {
@@ -65,8 +65,27 @@ test("every Patro year from the calendar start through three further cycles stay
     assert.equal(adToBs(previousEnd).year, year);
   }
   assert.equal(lohoYearForDay(bsToAd(2077, 1, 1)), 2077);
-  assert.equal(lohoForBsYear(lohoYearForDay(bsToAd(2076, 12, 30))).ne, "सुगुर");
+  assert.equal(lohoForBsYear(lohoYearForDay(bsToAd(2076, 12, 30))).ne, "मुषा");
   assert.equal(lohoForBsYear(lohoYearForDay(bsToAd(2077, 1, 1))).ne, "मुषा");
+});
+
+test("the lho changes on Poush 15, not on Baisakh 1", () => {
+  assert.equal(bsToAd(2082, 9, 14), "2025-12-29");
+  assert.equal(bsToAd(2082, 9, 15), "2025-12-30");
+  assert.equal(bsToAd(2083, 9, 14), "2026-12-29");
+  assert.equal(bsToAd(2083, 9, 15), "2026-12-30");
+  assert.equal(lohoYearForDay("2025-12-29"), 2082);
+  assert.equal(lohoForBsYear(lohoYearForDay("2025-12-29")).ne, "सर्प");
+  assert.equal(lohoYearForDay("2025-12-30"), 2083);
+  assert.equal(lohoForBsYear(lohoYearForDay("2025-12-30")).ne, "घोडा");
+  assert.equal(lohoYearForDay("2026-12-29"), 2083);
+  assert.equal(lohoForBsYear(lohoYearForDay("2026-12-29")).ne, "घोडा");
+  assert.equal(lohoYearForDay("2026-12-30"), 2084);
+  assert.equal(lohoForBsYear(lohoYearForDay("2026-12-30")).ne, "भेडा");
+  assert.equal(lohoYearForDay("2026-12-31"), 2084);
+  assert.equal(lohoForBsYear(lohoYearForDay("2026-12-31")).en, "Sheep");
+  assert.equal(lohoForBsYear(lohoYearForDay(bsToAd(2083, 1, 1))).ne, "घोडा");
+  assert.equal(lohoForBsYear(lohoYearForDay(bsToAd(2084, 9, 15))).ne, "वानर");
 });
 
 test("a negative remainder still lands on a cycle animal", () => {
@@ -84,9 +103,11 @@ test("the April 1943 English view uses Bikram Sambat 2000", () => {
 });
 
 test("an AD month uses the Bikram Sambat year covering most of that month", () => {
-  assert.equal(majorityBsYear(adMonthDays(2026, 12)), 2083);
   assert.equal(majorityBsYear(adMonthDays(2026, 4)), 2083);
   assert.equal(majorityBsYear(adMonthDays(2027, 4)), 2084);
   assert.equal(lohoBannerLabel(majorityBsYear(adMonthDays(2026, 4)), "en"), "Loho: Horse (घोडा)");
   assert.equal(lohoBannerLabel(majorityBsYear(adMonthDays(2027, 4)), "ne"), "लोहो: भेडा");
+  assert.equal(lohoBannerLabel(lohoYearForDay("2026-12-31"), "en"), "Loho: Sheep (भेडा)");
+  assert.equal(lohoBannerLabel(lohoYearForDay("2026-12-31"), "ne"), "लोहो: भेडा");
+  assert.equal(majorityBsYear(adMonthDays(2026, 12)), 2083);
 });

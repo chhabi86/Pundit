@@ -5,11 +5,14 @@ export const LOHO_ANCHOR_BS = 2077;
 
 /**
  * The one switch for when the Loho year changes.
- * "baisakh-1" keeps the current rule: the Loho year is the Bikram Sambat year,
- * which changes on Baisakh 1. Set this to "lhosar" later, and teach
- * lohoYearForDay the Lhosar date, without changing the Patro callers.
+ * "lhosar" changes the animal on Poush 15, the Gurung Tamu Lhosar date.
+ * "baisakh-1" keeps the older rule, where the Loho year is the Bikram Sambat year.
  */
-export const LOHO_BOUNDARY: "baisakh-1" | "lhosar" = "baisakh-1";
+export const LOHO_BOUNDARY: "baisakh-1" | "lhosar" = "lhosar";
+
+/** Poush is the ninth Bikram Sambat month. The lho changes on day 15. */
+export const LOHO_LHO_MONTH = 9;
+export const LOHO_LHO_DAY = 15;
 
 export const LOHO = [
   { ne: "मुषा", en: "Mouse" },
@@ -26,23 +29,25 @@ export const LOHO = [
   { ne: "सुगुर", en: "Pig" },
 ] as const;
 
+function lhoYearFromBsDate(bsYear: number, month: number, day: number) {
+  if (month > LOHO_LHO_MONTH || (month === LOHO_LHO_MONTH && day >= LOHO_LHO_DAY)) return bsYear + 1;
+  return bsYear;
+}
+
 /**
- * Year whose Loho applies for a Bikram Sambat year.
- * Under the Baisakh 1 boundary this is the Bikram Sambat year itself.
+ * Year whose Loho applies.
+ * Callers that already resolved a Lhosar year pass that year through.
+ * Date-based callers should use lohoYearForDay.
  */
 export function lohoYear(bsYear: number) {
-  if (LOHO_BOUNDARY !== "baisakh-1") {
-    throw new Error("Loho Lhosar boundary needs a date. Use lohoYearForDay.");
-  }
   return bsYear;
 }
 
 /** Loho year for one civil day, using the configured boundary. */
 export function lohoYearForDay(adDay: string) {
-  if (LOHO_BOUNDARY !== "baisakh-1") {
-    throw new Error("Loho Lhosar boundary is not configured yet.");
-  }
-  return adToBs(adDay).year;
+  const bs = adToBs(adDay);
+  if (LOHO_BOUNDARY === "baisakh-1") return bs.year;
+  return lhoYearFromBsDate(bs.year, bs.month, bs.day);
 }
 
 export function lohoIndex(bsYear: number) {
@@ -54,7 +59,11 @@ export function lohoForBsYear(bsYear: number) {
   return LOHO[lohoIndex(bsYear) - 1];
 }
 
-/** Bikram Sambat year covering most days of an AD month. A tie keeps the later year. */
+export function lohoForDay(adDay: string) {
+  return lohoForBsYear(lohoYearForDay(adDay));
+}
+
+/** Loho year covering most days of an AD month. A tie keeps the later year. */
 export function majorityBsYear(days: string[]) {
   const counts = new Map<number, number>();
   for (const day of days) {
