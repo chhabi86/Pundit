@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Cormorant_Garamond, Noto_Sans_Devanagari, Source_Sans_3 } from "next/font/google";
 import { getLang } from "@/lib/lang";
+import { isMandavNativeApp } from "@/lib/native-app";
+import { NativeAppBannerGuard } from "@/components/NativeAppBannerGuard";
 import { brandName, pageCopy, websiteJsonLd } from "@/lib/seo";
 import { isDevSite } from "@/lib/deployment";
 import { ensureDevSeed } from "@/lib/dev-seed";
@@ -48,6 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const lang = await getLang();
+  const inNativeApp = isMandavNativeApp((await headers()).get("user-agent"));
   await ensureDevSeed().catch(() => undefined);
   return (
     <html lang={lang} data-scroll-behavior="smooth">
@@ -58,10 +62,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="apple-itunes-app" content="app-id=6854829125" />
+        {inNativeApp ? null : <meta name="apple-itunes-app" content="app-id=6854829125" />}
       </head>
       <body className={`${sans.variable} ${serif.variable} ${nepali.variable} antialiased`}>
         {(await isDevSite()) ? <p className="dev-banner">DEV / TEST SITE</p> : null}
+        <NativeAppBannerGuard />
         {children}
       </body>
     </html>
