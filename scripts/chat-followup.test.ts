@@ -47,6 +47,8 @@ test("the follow-up chat turn sends history, dasha lords, and the page language"
   const { POST: verify } = await import("../src/app/api/chat/auth/verify/route");
   const { POST } = await import("../src/app/api/chat/route");
   const { POST: message } = await import("../src/app/api/chat/message/route");
+  const { GET: poll } = await import("../src/app/api/chat/message/[jobId]/route");
+  const { runChatJob } = await import("../src/lib/chat-job");
   const { listChatCodeOutbox } = await import("../src/lib/chat-auth");
   const email = `followup-${Date.now()}@example.invalid`;
   const json = (body: object, cookie = "") => new Request("http://localhost/api/chat/message", {
@@ -84,14 +86,27 @@ test("the follow-up chat turn sends history, dasha lords, and the page language"
     });
   };
   try {
-    for (const question of ["what is my lagna?", "what dasa do I have currently?"]) {
+    async function answer(question: string) {
       const reply = await message(json({ question, lang: "ne" }, cookie));
       assert.equal(reply.status, 200);
+      const started = await reply.json() as { jobId: string };
+      await runChatJob(started.jobId);
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        const done = await poll(new Request(`http://localhost/api/chat/message/${started.jobId}`, { headers: { cookie } }), { params: Promise.resolve({ jobId: started.jobId }) });
+        assert.equal(done.status, 200);
+        const payload = await done.json() as { answer: string; status: string };
+        if (payload.status === "done") return payload;
+        if (payload.status === "failed") throw new Error("chat job failed");
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error("chat job did not finish");
+    }
+    for (const question of ["what is my lagna?", "what dasa do I have currently?"]) {
+      const payload = await answer(question);
+      assert.equal(payload.status, "done");
       assert.match(bodies.at(-1) ?? "", /Always answer in Nepali/);
     }
-    const follow = await message(json({ question: "What it does?", lang: "ne" }, cookie));
-    assert.equal(follow.status, 200);
-    const payload = await follow.json() as { answer: string };
+    const payload = await answer("What it does?");
     assert.match(payload.answer, /Jyotih Sara/);
     assert.match(payload.answer, /mahadasha/);
     assert.doesNotMatch(payload.answer, /भरपर्दो आधार भेटिएन/);

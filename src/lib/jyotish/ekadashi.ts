@@ -8,7 +8,7 @@
  * split follows Dharmasindhu and Nirnaya Sindhu where that book is silent.
  */
 
-import { addDays, formatLocal, weekdayIndex } from "../localtime";
+import { addDays, formatLocal, localDate, weekdayIndex } from "../localtime";
 import type { Place } from "../places";
 import { BS_END_YEAR, BS_START_YEAR } from "./bs-calendar";
 import { sunriseAt } from "./ephemeris";
@@ -335,4 +335,15 @@ export function ekadashiForYear(place: Place, start: string, end: string): Ekada
     day = addDays(day, 1);
   }
   return rows.sort((a, b) => a.day.localeCompare(b.day) || a.kind.localeCompare(b.kind));
+}
+
+export function placeLocalDate(place: Place, now = new Date()) {
+  return localDate(now, place.timeZone);
+}
+
+export function orderEkadashiRows<T extends { day: string; kind: string }>(rows: T[], today: string): T[] {
+  const byDate = (a: T, b: T) => a.day.localeCompare(b.day) || a.kind.localeCompare(b.kind);
+  const upcoming = rows.filter((row) => row.day >= today).sort(byDate);
+  const past = rows.filter((row) => row.day < today).sort(byDate);
+  return [...upcoming, ...past];
 }

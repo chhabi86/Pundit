@@ -1,3 +1,4 @@
+import { cityBirthPlace } from "../birth-place";
 import { localToUtc } from "../localtime";
 import { isKnownPlace, placeById, type Place } from "../places";
 import { isDate, isTime } from "../validate";
@@ -229,6 +230,8 @@ export function readBirth(params: Record<string, string | undefined>, prefix: st
     if (!(latText && lonText && Number.isFinite(lat) && Number.isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 && tz)) return null;
     return { date, time, placeId: placeId || "custom", latitude: lat, longitude: lon, timeZone: tz };
   }
+  const city = cityBirthPlace(placeId);
+  if (city) return { date, time, placeId, latitude: city.latitude, longitude: city.longitude, timeZone: city.timeZone };
   if (!isKnownPlace(placeId)) return null;
   const place = placeById(placeId);
   return { date, time, placeId, latitude: place.latitude, longitude: place.longitude, timeZone: place.timeZone };

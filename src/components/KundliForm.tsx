@@ -9,7 +9,7 @@ import { PremiumAccessForm } from "@/components/PremiumAccessForm";
 import { messages } from "@/lib/i18n";
 import type { PremiumFeature } from "@/lib/premium";
 import { nowInZone } from "@/lib/localtime";
-import { placeById, placeLabel } from "@/lib/places";
+import { birthPlaceLabel, birthPlaceZone } from "@/lib/birth-place-client";
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
 import type { Lang } from "@/lib/site";
 
@@ -143,7 +143,7 @@ export function KundliForm({
     });
     const payload = (await response.json().catch(() => null)) as (Chart & { calculatedFor?: string | null }) | null;
     if (id !== requestId.current) return;
-    setCalculatedFor(placeLabel(placeById(nextPlaceId), lang));
+    setCalculatedFor(await birthPlaceLabel(nextPlaceId, lang));
     setLoading(false);
     if (!response.ok || !payload || !payload.lagnaRashi) {
       setChart(null);
@@ -175,11 +175,13 @@ export function KundliForm({
   function followPlace(nextPlaceId: string) {
     setBirthPlaceId(nextPlaceId);
     if (edited.current) return;
-    const next = nowInZone(placeById(nextPlaceId).timeZone);
-    setDate(next.date);
-    setTime(next.time);
-    setForNow(true);
-    void calculate(next.date, next.time, nextPlaceId, { child: "", father: "", mother: "" });
+    void birthPlaceZone(nextPlaceId).then((timeZone) => {
+      const next = nowInZone(timeZone);
+      setDate(next.date);
+      setTime(next.time);
+      setForNow(true);
+      void calculate(next.date, next.time, nextPlaceId, { child: "", father: "", mother: "" });
+    });
   }
 
   function printCheena() {

@@ -67,7 +67,7 @@ export function Footer({
       </div>
       <div className="site-footer-base py-4 text-center text-sm">
         © {usesDevanagari(lang) ? String(new Date().getFullYear()).replace(/\d/g, (digit) => "०१२३४५६७८९"[Number(digit)]) : new Date().getFullYear()}{" "}
-        {brandName(lang)}. {rights}.
+        {brandName(lang)}. {rights}. City search uses GeoNames (CC BY 4.0).
       </div>
     </footer>
   );

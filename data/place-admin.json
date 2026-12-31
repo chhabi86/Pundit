@@ -1,0 +1,982 @@
+{
+  "etna-oh": {
+    "country": "US",
+    "admin1": "OH"
+  },
+  "us-al": {
+    "country": "US",
+    "admin1": "AL"
+  },
+  "us-ak": {
+    "country": "US",
+    "admin1": "AK"
+  },
+  "us-az": {
+    "country": "US",
+    "admin1": "AZ"
+  },
+  "us-ar": {
+    "country": "US",
+    "admin1": "AR"
+  },
+  "us-ca": {
+    "country": "US",
+    "admin1": "CA"
+  },
+  "us-co": {
+    "country": "US",
+    "admin1": "CO"
+  },
+  "us-ct": {
+    "country": "US",
+    "admin1": "CT"
+  },
+  "us-de": {
+    "country": "US",
+    "admin1": "DE"
+  },
+  "us-dc": {
+    "country": "US",
+    "admin1": "DC"
+  },
+  "us-fl": {
+    "country": "US",
+    "admin1": "FL"
+  },
+  "us-ga": {
+    "country": "US",
+    "admin1": "GA"
+  },
+  "us-hi": {
+    "country": "US",
+    "admin1": "HI"
+  },
+  "us-id": {
+    "country": "US",
+    "admin1": "ID"
+  },
+  "us-il": {
+    "country": "US",
+    "admin1": "IL"
+  },
+  "us-in": {
+    "country": "US",
+    "admin1": "IN"
+  },
+  "us-ia": {
+    "country": "US",
+    "admin1": "IA"
+  },
+  "us-ks": {
+    "country": "US",
+    "admin1": "KS"
+  },
+  "us-ky": {
+    "country": "US",
+    "admin1": "KY"
+  },
+  "us-la": {
+    "country": "US",
+    "admin1": "LA"
+  },
+  "us-me": {
+    "country": "US",
+    "admin1": "ME"
+  },
+  "us-md": {
+    "country": "US",
+    "admin1": "MD"
+  },
+  "us-ma": {
+    "country": "US",
+    "admin1": "MA"
+  },
+  "us-mi": {
+    "country": "US",
+    "admin1": "MI"
+  },
+  "us-mn": {
+    "country": "US",
+    "admin1": "MN"
+  },
+  "us-ms": {
+    "country": "US",
+    "admin1": "MS"
+  },
+  "us-mo": {
+    "country": "US",
+    "admin1": "MO"
+  },
+  "us-mt": {
+    "country": "US",
+    "admin1": "MT"
+  },
+  "us-ne": {
+    "country": "US",
+    "admin1": "NE"
+  },
+  "us-nv": {
+    "country": "US",
+    "admin1": "NV"
+  },
+  "us-nh": {
+    "country": "US",
+    "admin1": "NH"
+  },
+  "us-nj": {
+    "country": "US",
+    "admin1": "NJ"
+  },
+  "us-nm": {
+    "country": "US",
+    "admin1": "NM"
+  },
+  "us-ny": {
+    "country": "US",
+    "admin1": "NY"
+  },
+  "us-nc": {
+    "country": "US",
+    "admin1": "NC"
+  },
+  "us-nd": {
+    "country": "US",
+    "admin1": "ND"
+  },
+  "us-ok": {
+    "country": "US",
+    "admin1": "OK"
+  },
+  "us-or": {
+    "country": "US",
+    "admin1": "OR"
+  },
+  "us-pa": {
+    "country": "US",
+    "admin1": "PA"
+  },
+  "us-ri": {
+    "country": "US",
+    "admin1": "RI"
+  },
+  "us-sc": {
+    "country": "US",
+    "admin1": "SC"
+  },
+  "us-sd": {
+    "country": "US",
+    "admin1": "SD"
+  },
+  "us-tn": {
+    "country": "US",
+    "admin1": "TN"
+  },
+  "us-tx": {
+    "country": "US",
+    "admin1": "TX"
+  },
+  "us-ut": {
+    "country": "US",
+    "admin1": "UT"
+  },
+  "us-vt": {
+    "country": "US",
+    "admin1": "VT"
+  },
+  "us-va": {
+    "country": "US",
+    "admin1": "VA"
+  },
+  "us-wa": {
+    "country": "US",
+    "admin1": "WA"
+  },
+  "us-wv": {
+    "country": "US",
+    "admin1": "WV"
+  },
+  "us-wi": {
+    "country": "US",
+    "admin1": "WI"
+  },
+  "us-wy": {
+    "country": "US",
+    "admin1": "WY"
+  },
+  "in-ap": {
+    "country": "IN",
+    "admin1": "02"
+  },
+  "in-ar": {
+    "country": "IN",
+    "admin1": "30"
+  },
+  "in-as": {
+    "country": "IN",
+    "admin1": "03"
+  },
+  "in-br": {
+    "country": "IN",
+    "admin1": "34"
+  },
+  "in-cg": {
+    "country": "IN",
+    "admin1": "37"
+  },
+  "in-ga": {
+    "country": "IN",
+    "admin1": "33"
+  },
+  "in-gj": {
+    "country": "IN",
+    "admin1": "09"
+  },
+  "in-hr": {
+    "country": "IN",
+    "admin1": "10"
+  },
+  "in-hp": {
+    "country": "IN",
+    "admin1": "11"
+  },
+  "in-jh": {
+    "country": "IN",
+    "admin1": "38"
+  },
+  "in-ka": {
+    "country": "IN",
+    "admin1": "19"
+  },
+  "in-kl": {
+    "country": "IN",
+    "admin1": "13"
+  },
+  "in-mp": {
+    "country": "IN",
+    "admin1": "35"
+  },
+  "in-mh": {
+    "country": "IN",
+    "admin1": "16"
+  },
+  "in-mn": {
+    "country": "IN",
+    "admin1": "17"
+  },
+  "in-ml": {
+    "country": "IN",
+    "admin1": "18"
+  },
+  "in-mz": {
+    "country": "IN",
+    "admin1": "31"
+  },
+  "in-nl": {
+    "country": "IN",
+    "admin1": "20"
+  },
+  "in-od": {
+    "country": "IN",
+    "admin1": "21"
+  },
+  "in-pb": {
+    "country": "IN",
+    "admin1": "23"
+  },
+  "in-rj": {
+    "country": "IN",
+    "admin1": "24"
+  },
+  "in-sk": {
+    "country": "IN",
+    "admin1": "29"
+  },
+  "in-tn": {
+    "country": "IN",
+    "admin1": "25"
+  },
+  "in-tg": {
+    "country": "IN",
+    "admin1": "40"
+  },
+  "in-tr": {
+    "country": "IN",
+    "admin1": "26"
+  },
+  "in-up": {
+    "country": "IN",
+    "admin1": "36"
+  },
+  "in-uk": {
+    "country": "IN",
+    "admin1": "39"
+  },
+  "in-wb": {
+    "country": "IN",
+    "admin1": "28"
+  },
+  "in-an": {
+    "country": "IN",
+    "admin1": "01"
+  },
+  "in-ch": {
+    "country": "IN",
+    "admin1": "05"
+  },
+  "in-dh": {
+    "country": "IN",
+    "admin1": "52"
+  },
+  "in-dl": {
+    "country": "IN",
+    "admin1": "07"
+  },
+  "in-jk": {
+    "country": "IN",
+    "admin1": "12"
+  },
+  "in-la": {
+    "country": "IN",
+    "admin1": "41"
+  },
+  "in-ld": {
+    "country": "IN",
+    "admin1": "14"
+  },
+  "in-py": {
+    "country": "IN",
+    "admin1": "22"
+  },
+  "np-koshi": {
+    "country": "NP",
+    "admin1": "1"
+  },
+  "np-madhesh": {
+    "country": "NP",
+    "admin1": "2"
+  },
+  "np-bagmati": {
+    "country": "NP",
+    "admin1": "3"
+  },
+  "np-gandaki": {
+    "country": "NP",
+    "admin1": "4"
+  },
+  "np-lumbini": {
+    "country": "NP",
+    "admin1": "5"
+  },
+  "np-karnali": {
+    "country": "NP",
+    "admin1": "6"
+  },
+  "np-sudurpashchim": {
+    "country": "NP",
+    "admin1": "7"
+  },
+  "bt-thimphu": {
+    "country": "BT",
+    "admin1": "20"
+  },
+  "bt-bumthang": {
+    "country": "BT",
+    "admin1": "05"
+  },
+  "bt-chhukha": {
+    "country": "BT",
+    "admin1": "06"
+  },
+  "bt-dagana": {
+    "country": "BT",
+    "admin1": "08"
+  },
+  "bt-gasa": {
+    "country": "BT",
+    "admin1": "23"
+  },
+  "bt-haa": {
+    "country": "BT",
+    "admin1": "10"
+  },
+  "bt-lhuentse": {
+    "country": "BT",
+    "admin1": "11"
+  },
+  "bt-mongar": {
+    "country": "BT",
+    "admin1": "12"
+  },
+  "bt-paro": {
+    "country": "BT",
+    "admin1": "13"
+  },
+  "bt-pemagatshel": {
+    "country": "BT",
+    "admin1": "14"
+  },
+  "bt-punakha": {
+    "country": "BT",
+    "admin1": "15"
+  },
+  "bt-samdrupjongkhar": {
+    "country": "BT",
+    "admin1": "17"
+  },
+  "bt-samtse": {
+    "country": "BT",
+    "admin1": "16"
+  },
+  "bt-sarpang": {
+    "country": "BT",
+    "admin1": "09"
+  },
+  "bt-trashigang": {
+    "country": "BT",
+    "admin1": "19"
+  },
+  "bt-trashiyangtse": {
+    "country": "BT",
+    "admin1": "24"
+  },
+  "bt-trongsa": {
+    "country": "BT",
+    "admin1": "21"
+  },
+  "bt-tsirang": {
+    "country": "BT",
+    "admin1": "07"
+  },
+  "bt-wangdue": {
+    "country": "BT",
+    "admin1": "22"
+  },
+  "bt-zhemgang": {
+    "country": "BT",
+    "admin1": "18"
+  },
+  "bd-barishal": {
+    "country": "BD",
+    "admin1": "85"
+  },
+  "bd-chattogram": {
+    "country": "BD",
+    "admin1": "84"
+  },
+  "bd-dhaka": {
+    "country": "BD",
+    "admin1": "81"
+  },
+  "bd-khulna": {
+    "country": "BD",
+    "admin1": "82"
+  },
+  "bd-mymensingh": {
+    "country": "BD",
+    "admin1": "H"
+  },
+  "bd-rajshahi": {
+    "country": "BD",
+    "admin1": "83"
+  },
+  "bd-rangpur": {
+    "country": "BD",
+    "admin1": "87"
+  },
+  "bd-sylhet": {
+    "country": "BD",
+    "admin1": "86"
+  },
+  "pk-ba": {
+    "country": "PK",
+    "admin1": "02"
+  },
+  "pk-kp": {
+    "country": "PK",
+    "admin1": "03"
+  },
+  "pk-pb": {
+    "country": "PK",
+    "admin1": "04"
+  },
+  "pk-sd": {
+    "country": "PK",
+    "admin1": "05"
+  },
+  "pk-is": {
+    "country": "PK",
+    "admin1": "08"
+  },
+  "pk-jk": {
+    "country": "PK",
+    "admin1": "06"
+  },
+  "pk-gb": {
+    "country": "PK",
+    "admin1": "07"
+  },
+  "id-ac": {
+    "country": "ID",
+    "admin1": "01"
+  },
+  "id-ba": {
+    "country": "ID",
+    "admin1": "02"
+  },
+  "id-bt": {
+    "country": "ID",
+    "admin1": "33"
+  },
+  "id-be": {
+    "country": "ID",
+    "admin1": "03"
+  },
+  "id-jt": {
+    "country": "ID",
+    "admin1": "07"
+  },
+  "id-kt": {
+    "country": "ID",
+    "admin1": "13"
+  },
+  "id-pt": {
+    "country": "ID",
+    "admin1": "PT"
+  },
+  "id-st": {
+    "country": "ID",
+    "admin1": "21"
+  },
+  "id-ji": {
+    "country": "ID",
+    "admin1": "08"
+  },
+  "id-ki": {
+    "country": "ID",
+    "admin1": "14"
+  },
+  "id-nt": {
+    "country": "ID",
+    "admin1": "18"
+  },
+  "id-go": {
+    "country": "ID",
+    "admin1": "34"
+  },
+  "id-pe": {
+    "country": "ID",
+    "admin1": "PE"
+  },
+  "id-jk": {
+    "country": "ID",
+    "admin1": "04"
+  },
+  "id-ja": {
+    "country": "ID",
+    "admin1": "05"
+  },
+  "id-la": {
+    "country": "ID",
+    "admin1": "15"
+  },
+  "id-ma": {
+    "country": "ID",
+    "admin1": "28"
+  },
+  "id-ku": {
+    "country": "ID",
+    "admin1": "42"
+  },
+  "id-mu": {
+    "country": "ID",
+    "admin1": "29"
+  },
+  "id-sa": {
+    "country": "ID",
+    "admin1": "31"
+  },
+  "id-su": {
+    "country": "ID",
+    "admin1": "26"
+  },
+  "id-pa": {
+    "country": "ID",
+    "admin1": "36"
+  },
+  "id-ri": {
+    "country": "ID",
+    "admin1": "37"
+  },
+  "id-kr": {
+    "country": "ID",
+    "admin1": "37"
+  },
+  "id-ks": {
+    "country": "ID",
+    "admin1": "12"
+  },
+  "id-ps": {
+    "country": "ID",
+    "admin1": "PS"
+  },
+  "id-sn": {
+    "country": "ID",
+    "admin1": "38"
+  },
+  "id-ss": {
+    "country": "ID",
+    "admin1": "32"
+  },
+  "id-sg": {
+    "country": "ID",
+    "admin1": "22"
+  },
+  "id-pd": {
+    "country": "ID",
+    "admin1": "PD"
+  },
+  "id-jb": {
+    "country": "ID",
+    "admin1": "30"
+  },
+  "id-kb": {
+    "country": "ID",
+    "admin1": "11"
+  },
+  "id-nb": {
+    "country": "ID",
+    "admin1": "17"
+  },
+  "id-pb": {
+    "country": "ID",
+    "admin1": "39"
+  },
+  "id-sr": {
+    "country": "ID",
+    "admin1": "41"
+  },
+  "id-sb": {
+    "country": "ID",
+    "admin1": "24"
+  },
+  "id-yo": {
+    "country": "ID",
+    "admin1": "10"
+  },
+  "id-bb": {
+    "country": "ID",
+    "admin1": "35"
+  },
+  "lk-cp": {
+    "country": "LK",
+    "admin1": "29"
+  },
+  "lk-ep": {
+    "country": "LK",
+    "admin1": "37"
+  },
+  "lk-nc": {
+    "country": "LK",
+    "admin1": "30"
+  },
+  "lk-np": {
+    "country": "LK",
+    "admin1": "38"
+  },
+  "lk-nw": {
+    "country": "LK",
+    "admin1": "32"
+  },
+  "lk-sg": {
+    "country": "LK",
+    "admin1": "33"
+  },
+  "lk-sp": {
+    "country": "LK",
+    "admin1": "34"
+  },
+  "lk-uv": {
+    "country": "LK",
+    "admin1": "35"
+  },
+  "lk-wp": {
+    "country": "LK",
+    "admin1": "36"
+  },
+  "my-jh": {
+    "country": "MY",
+    "admin1": "01"
+  },
+  "my-kd": {
+    "country": "MY",
+    "admin1": "02"
+  },
+  "my-kn": {
+    "country": "MY",
+    "admin1": "03"
+  },
+  "my-ml": {
+    "country": "MY",
+    "admin1": "04"
+  },
+  "my-ns": {
+    "country": "MY",
+    "admin1": "05"
+  },
+  "my-ph": {
+    "country": "MY",
+    "admin1": "06"
+  },
+  "my-pn": {
+    "country": "MY",
+    "admin1": "09"
+  },
+  "my-pk": {
+    "country": "MY",
+    "admin1": "07"
+  },
+  "my-pl": {
+    "country": "MY",
+    "admin1": "08"
+  },
+  "my-sb": {
+    "country": "MY",
+    "admin1": "16"
+  },
+  "my-sr": {
+    "country": "MY",
+    "admin1": "11"
+  },
+  "my-sl": {
+    "country": "MY",
+    "admin1": "12"
+  },
+  "my-tr": {
+    "country": "MY",
+    "admin1": "13"
+  },
+  "my-kl": {
+    "country": "MY",
+    "admin1": "14"
+  },
+  "my-lb": {
+    "country": "MY",
+    "admin1": "15"
+  },
+  "my-pj": {
+    "country": "MY",
+    "admin1": "17"
+  },
+  "gb-eng": {
+    "country": "GB",
+    "admin1": "ENG"
+  },
+  "gb-sct": {
+    "country": "GB",
+    "admin1": "SCT"
+  },
+  "gb-wls": {
+    "country": "GB",
+    "admin1": "WLS"
+  },
+  "gb-nir": {
+    "country": "GB",
+    "admin1": "NIR"
+  },
+  "ae-az": {
+    "country": "AE",
+    "admin1": "01"
+  },
+  "ae-du": {
+    "country": "AE",
+    "admin1": "03"
+  },
+  "ae-sh": {
+    "country": "AE",
+    "admin1": "06"
+  },
+  "ae-aj": {
+    "country": "AE",
+    "admin1": "02"
+  },
+  "ae-uq": {
+    "country": "AE",
+    "admin1": "07"
+  },
+  "ae-rk": {
+    "country": "AE",
+    "admin1": "05"
+  },
+  "ae-fu": {
+    "country": "AE",
+    "admin1": "04"
+  },
+  "au-nsw": {
+    "country": "AU",
+    "admin1": "02"
+  },
+  "au-vic": {
+    "country": "AU",
+    "admin1": "07"
+  },
+  "au-qld": {
+    "country": "AU",
+    "admin1": "04"
+  },
+  "au-wa": {
+    "country": "AU",
+    "admin1": "08"
+  },
+  "au-sa": {
+    "country": "AU",
+    "admin1": "05"
+  },
+  "au-tas": {
+    "country": "AU",
+    "admin1": "06"
+  },
+  "au-act": {
+    "country": "AU",
+    "admin1": "01"
+  },
+  "au-nt": {
+    "country": "AU",
+    "admin1": "03"
+  },
+  "ca-ab": {
+    "country": "CA",
+    "admin1": "01"
+  },
+  "ca-bc": {
+    "country": "CA",
+    "admin1": "02"
+  },
+  "ca-mb": {
+    "country": "CA",
+    "admin1": "03"
+  },
+  "ca-nb": {
+    "country": "CA",
+    "admin1": "04"
+  },
+  "ca-nl": {
+    "country": "CA",
+    "admin1": "05"
+  },
+  "ca-ns": {
+    "country": "CA",
+    "admin1": "07"
+  },
+  "ca-on": {
+    "country": "CA",
+    "admin1": "08"
+  },
+  "ca-pe": {
+    "country": "CA",
+    "admin1": "09"
+  },
+  "ca-qc": {
+    "country": "CA",
+    "admin1": "10"
+  },
+  "ca-sk": {
+    "country": "CA",
+    "admin1": "11"
+  },
+  "ca-nt": {
+    "country": "CA",
+    "admin1": "13"
+  },
+  "ca-nu": {
+    "country": "CA",
+    "admin1": "14"
+  },
+  "ca-yt": {
+    "country": "CA",
+    "admin1": "12"
+  },
+  "dk-84": {
+    "country": "DK",
+    "admin1": "17"
+  },
+  "dk-82": {
+    "country": "DK",
+    "admin1": "18"
+  },
+  "dk-81": {
+    "country": "DK",
+    "admin1": "19"
+  },
+  "dk-85": {
+    "country": "DK",
+    "admin1": "20"
+  },
+  "dk-83": {
+    "country": "DK",
+    "admin1": "21"
+  },
+  "nz-auk": {
+    "country": "NZ",
+    "admin1": "E7"
+  },
+  "nz-bop": {
+    "country": "NZ",
+    "admin1": "E8"
+  },
+  "nz-can": {
+    "country": "NZ",
+    "admin1": "E9"
+  },
+  "nz-gis": {
+    "country": "NZ",
+    "admin1": "F1"
+  },
+  "nz-hkb": {
+    "country": "NZ",
+    "admin1": "F2"
+  },
+  "nz-mwt": {
+    "country": "NZ",
+    "admin1": "F3"
+  },
+  "nz-mbh": {
+    "country": "NZ",
+    "admin1": "F4"
+  },
+  "nz-nsn": {
+    "country": "NZ",
+    "admin1": "F5"
+  },
+  "nz-ntl": {
+    "country": "NZ",
+    "admin1": "F6"
+  },
+  "nz-ota": {
+    "country": "NZ",
+    "admin1": "F7"
+  },
+  "nz-stl": {
+    "country": "NZ",
+    "admin1": "F8"
+  },
+  "nz-tki": {
+    "country": "NZ",
+    "admin1": "F9"
+  },
+  "nz-tas": {
+    "country": "NZ",
+    "admin1": "TAS"
+  },
+  "nz-wko": {
+    "country": "NZ",
+    "admin1": "G1"
+  },
+  "nz-wgn": {
+    "country": "NZ",
+    "admin1": "G2"
+  },
+  "nz-wtc": {
+    "country": "NZ",
+    "admin1": "G3"
+  }
+}
