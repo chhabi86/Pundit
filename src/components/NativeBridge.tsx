@@ -73,7 +73,7 @@ export function NativeBridge({ lang }: { lang: Lang }) {
     if ((path === "/patro" || path === "/lagan" || path.startsWith("/patro") || path.startsWith("/lagan")) && !sessionStorage.getItem("mandav-located")) {
       sessionStorage.setItem("mandav-located", "1");
       void (async () => {
-        await plugin("Geolocation", "requestPermissions");
+        await plugin("Geolocation", "requestPermissions", { permissions: ["location"] });
         const position = (await plugin("Geolocation", "getCurrentPosition", { enableHighAccuracy: false, timeout: 12000 })) as
           | { coords?: { latitude: number; longitude: number } }
           | null;

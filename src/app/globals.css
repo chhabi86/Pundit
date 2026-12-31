@@ -270,10 +270,14 @@ a { color: inherit; }
   font-weight: 600;
 }
 
+.brand-mark {
+  display: block;
+}
+
 @media (max-width: 430px) {
-  header .brand-lockup svg {
-    width: 30px;
-    height: 30px;
+  header .brand-mark {
+    width: 36px;
+    height: 36px;
   }
 
   header .brand-title {
