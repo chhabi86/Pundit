@@ -66,7 +66,10 @@ export async function POST(request: Request) {
         customer.birth_date, customer.birth_time, customer.place_id],
     );
     if (inserted.length !== 2) throw new Error("Chat details changed before the answer was saved");
-    const response = NextResponse.json({ answer: answer.text, sources: answer.sources });
+    const devDetail = devChatCodeRevealEnabled(requestHostNames(request));
+    const response = NextResponse.json(devDetail
+      ? { answer: answer.text, sources: answer.sources, provider: answer.provider, model: answer.model }
+      : { answer: answer.text, sources: answer.sources });
     if (opened.setCookie) response.cookies.set(CHAT_COOKIE, opened.setCookie.token, opened.setCookie.options);
     return response;
   } catch (error) {
@@ -75,12 +78,13 @@ export async function POST(request: Request) {
       reason,
       name: error instanceof Error ? error.name : "unknown",
       status: error instanceof GrokRequestError ? error.status : undefined,
+      provider: chatProvider(requestHostNames(request)),
       model: chatProvider(requestHostNames(request)) === "openai" ? openaiModel() : grokModel(),
     });
     const devDetail = devChatCodeRevealEnabled(requestHostNames(request)) ? reason : "";
     const withDetail = (message: string) => devDetail ? `${message} (${devDetail})` : message;
     if (error instanceof GrokRequestError) {
-      const creditFailure = error.status === 402 || (error.status === 403 && /credit|billing|spending limit/i.test(error.detail));
+      const creditFailure = error.status === 402 || /insufficient_quota|credit|billing|spending limit/i.test(error.detail);
       if (creditFailure) {
         return NextResponse.json({ error: withDetail("AI credits are unavailable. Check billing for the configured chat provider.") }, { status: 502 });
       }

@@ -96,6 +96,8 @@ test("an OpenAI chat call uses the Responses API and the configured model", asyn
     assert.match(body, /"model":"gpt-6.2-sol"/);
     assert.match(body, /"effort":"medium"/);
     assert.equal(answer.text, "Per Jyotih Sara, Jupiter is exalted.");
+    assert.equal(answer.provider, "openai");
+    assert.equal(answer.model, "gpt-6.2-sol");
   } finally {
     globalThis.fetch = previousFetch;
     if (previousDeployment === undefined) delete process.env.MANDAV_DEPLOYMENT;
@@ -106,6 +108,47 @@ test("an OpenAI chat call uses the Responses API and the configured model", asyn
     else process.env.OPENAI_API_KEY = previousKey;
     if (previousModel === undefined) delete process.env.OPENAI_CHAT_MODEL;
     else process.env.OPENAI_CHAT_MODEL = previousModel;
+  }
+});
+
+test("an OpenAI quota error keeps the error type and does not include the key", async () => {
+  const previousFetch = globalThis.fetch;
+  const previousDeployment = process.env.MANDAV_DEPLOYMENT;
+  const previousProvider = process.env.CHAT_PROVIDER;
+  const previousKey = process.env.OPENAI_API_KEY;
+  process.env.MANDAV_DEPLOYMENT = "dev";
+  process.env.CHAT_PROVIDER = "openai";
+  process.env.OPENAI_API_KEY = "test-openai-key";
+  globalThis.fetch = async () => Response.json({
+    error: { type: "insufficient_quota", code: "insufficient_quota", message: "You exceeded your current quota." },
+  }, { status: 429 });
+  try {
+    const { answerChat, GrokRequestError } = await import("../src/lib/chat-ai");
+    const { chatChart } = await import("../src/lib/chat-chart");
+    await assert.rejects(
+      () => answerChat({
+        question: "what is my current dasa",
+        history: [],
+        chart: chatChart("2003-06-01", "13:00", "us-ak"),
+        lang: "en",
+        hosts: ["bajgain-jotish-dev.apps.grok.bot"],
+      }),
+      (error: unknown) => {
+        assert.ok(error instanceof GrokRequestError);
+        assert.equal(error.provider, "openai");
+        assert.match(error.detail, /insufficient_quota/);
+        assert.doesNotMatch(error.detail, /test-openai-key/);
+        return true;
+      },
+    );
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousDeployment === undefined) delete process.env.MANDAV_DEPLOYMENT;
+    else process.env.MANDAV_DEPLOYMENT = previousDeployment;
+    if (previousProvider === undefined) delete process.env.CHAT_PROVIDER;
+    else process.env.CHAT_PROVIDER = previousProvider;
+    if (previousKey === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = previousKey;
   }
 });
 
