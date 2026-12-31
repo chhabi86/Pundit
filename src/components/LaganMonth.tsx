@@ -60,7 +60,7 @@ function MuhuratList({ rows, lang }: { rows: MuhuratRow[]; lang: Lang }) {
 function Section({ title, rows, lang, note, empty, tone }: { title: string; rows: MuhuratRow[]; lang: Lang; note?: string; empty?: string; tone: string }) {
   if (!rows.length && !empty) return null;
   return (
-    <section className={`muhurta-${tone}`}>
+    <section id={`lagan-${tone}`} className={`muhurta-${tone}`}>
       <h3>{title}</h3>
       {note ? <p className="patro-muhurat-note">{note}</p> : null}
       {rows.length ? <MuhuratList rows={rows} lang={lang} /> : <p className="patro-muhurat-note">{empty}</p>}
