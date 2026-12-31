@@ -5,12 +5,18 @@ import type { buildChina } from "@/lib/jyotish/china";
 import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { PremiumPrintSignature } from "@/components/PremiumPrintSignature";
 import {
+  cheenaBhuktaLine,
+  cheenaEnglishAngaLine,
+  cheenaKarana,
   cheenaKaranaLine,
   cheenaLagnaLine,
   cheenaNakshatraLine,
+  cheenaNumber,
   cheenaRashiLine,
   cheenaTithiLine,
   cheenaYogaLine,
+  CHEENA_NAKSHATRA,
+  CHEENA_YOGA,
 } from "@/lib/jyotish/cheena-lines";
 import { splitCheenaNumbers } from "@/lib/jyotish/cheena-numbers";
 import { neDigits } from "@/lib/jyotish/sambat";
@@ -275,11 +281,11 @@ export function ChinaScroll({
             <p>(रात्रौ गत घटी <b>{china.ratrau ? `${china.ratrau.ghati} पला ${china.ratrau.pala}` : "—"}</b>) प्रातोदया इष्टकाल घटी <b>{china.pratodaya.ghati}</b> पला <b>{china.pratodaya.pala}</b></p>
             <p><b>{hi ? (china.dayBirth ? "दिन" : "रात") : china.dayBirth ? "दिनको" : "राती"}</b> <b>{china.clock}</b> {hi ? "बजे" : "बजे"}</p>
             <p>{cheenaLagnaLine(china)}</p>
-            <p>{cheenaTithiLine({ lunarMonth: china.lunarMonth, paksha: china.paksha, tithiNumber: china.tithi, tithiName: china.birthTithi, end: china.tithiEnd, choice: china.tithiChoice })}</p>
-            <p>{cheenaNakshatraLine({ name: china.nakshatra, end: china.nakshatraEnd, choice: china.nakChoice })}</p>
-            <p>सो नक्षत्र भुक्त <b>{china.bhukta}</b> भोग्या <b>{china.bhogya}</b> भभोग <b>{china.bhabhoga}</b></p>
-            <p>{cheenaYogaLine({ name: china.yoga, end: china.yogaEnd, choice: china.yogaChoice })}</p>
-            <p>{cheenaKaranaLine({ name: china.karana, end: china.karanaEnd, choice: china.karanaChoice })}</p>
+            <p>{cheenaTithiLine({ lunarMonth: china.lunarMonth, paksha: china.udayaPaksha, tithiNumber: china.udayaTithi, tithiName: china.udayaTithiName, end: china.tithiEnd, choice: china.tithiChoice, birthNumber: china.tithi, birthName: china.birthTithi })}</p>
+            <p>{cheenaNakshatraLine({ name: china.udayaNakshatra, end: china.nakshatraEnd, choice: china.nakChoice, birthName: china.birthNakshatra })}</p>
+            <p>{cheenaBhuktaLine({ name: china.birthNakshatra, bhukta: china.bhuktaParts, bhogya: china.bhogyaParts, bhabhoga: china.bhabhogaParts })}</p>
+            <p>{cheenaYogaLine({ name: china.udayaYoga, end: china.yogaEnd, choice: china.yogaChoice, birthName: china.birthYoga })}</p>
+            <p>{cheenaKaranaLine({ name: china.udayaKarana, end: china.karanaEnd, choice: china.karanaChoice, birthName: china.birthKarana })}</p>
             <p>श्री सूर्ये <b>{china.ayana}</b> ऋतौ <b>{china.ritu}</b></p>
             <p>दिनमान <b>{china.dinaman}</b> रात्रीप्रमाण <b>{china.ratriman}</b> अहोरात्र घटी ६० पला ००</p>
             <p>{cheenaRashiLine(china)}</p>
@@ -296,11 +302,11 @@ export function ChinaScroll({
             <p>Birth time <b>{china.clockEn}</b> · {china.dayBirth ? "Day birth" : "Night birth"} · Pratodaya ishtakala <b>{china.pratodayaEn.ghati}</b> ghati <b>{china.pratodayaEn.pala}</b> pala</p>
             {china.ratrauEn ? <p>Night elapsed <b>{china.ratrauEn.ghati}</b> ghati <b>{china.ratrauEn.pala}</b> pala</p> : null}
             <p>Lagna <b>{china.lagnaEn}</b> <b>{china.lagnaDegreeEn}</b> · Navamsha <b>{china.navamshaEn}</b> · Drekkana <b>{china.drekkanaEn}</b> · Hora <b>{china.horaEn}</b></p>
-            <p>Paksha <b>{china.pakshaEn}</b> · Tithi <b>{china.tithiEn}</b> · <b>{china.tithiEndEn}</b> · <b>{china.tithiChoice}</b></p>
-            <p>Nakshatra <b>{china.nakshatraEn}</b> pada <b>{china.padaEn}</b> · <b>{china.nakshatraEndEn}</b> · <b>{china.nakChoice}</b></p>
-            <p>Nakshatra elapsed <b>{china.bhuktaEn}</b> · remaining <b>{china.bhogyaEn}</b> · full span <b>{china.bhabhogaEn}</b></p>
-            <p>Yoga <b>{china.yogaEn}</b> · <b>{china.yogaEndEn}</b> · <b>{china.yogaChoice}</b></p>
-            <p>Karana <b>{china.karanaEn}</b> · <b>{china.karanaEndEn}</b> · <b>{china.karanaChoice}</b></p>
+            <p>Paksha <b>{china.udayaPakshaEn}</b> · {cheenaEnglishAngaLine({ label: "Tithi", number: china.udayaTithiEn, name: china.udayaTithiNameEn, end: china.tithiEnd, choice: china.tithiChoice, birthNumber: china.tithiEn, birthName: china.birthTithiEn })}</p>
+            <p>{cheenaEnglishAngaLine({ label: "Nakshatra", number: cheenaNumber(CHEENA_NAKSHATRA, china.udayaNakshatra).latin, name: china.udayaNakshatraEn, end: china.nakshatraEnd, choice: china.nakChoice, birthNumber: cheenaNumber(CHEENA_NAKSHATRA, china.birthNakshatra).latin, birthName: china.birthNakshatraEn })} · pada <b>{china.padaEn}</b></p>
+            <p>{china.birthNakshatraEn} nakshatra elapsed <b>{china.bhuktaEn}</b> · remaining <b>{china.bhogyaEn}</b> · full span <b>{china.bhabhogaEn}</b></p>
+            <p>{cheenaEnglishAngaLine({ label: "Yoga", number: cheenaNumber(CHEENA_YOGA, china.udayaYoga).latin, name: china.udayaYogaEn, end: china.yogaEnd, choice: china.yogaChoice, birthNumber: cheenaNumber(CHEENA_YOGA, china.birthYoga).latin, birthName: china.birthYogaEn })}</p>
+            <p>{cheenaEnglishAngaLine({ label: "Karana", number: cheenaKarana(china.udayaKarana).latin, name: china.udayaKaranaEn, end: china.karanaEnd, choice: china.karanaChoice, birthNumber: cheenaKarana(china.birthKarana).latin, birthName: china.birthKaranaEn })}</p>
             <p>Ayana <b>{china.ayanaEn}</b> · Season <b>{china.rituEn}</b></p>
             <p>Dinaman <b>{china.dinamanEn}</b> · Ratriman <b>{china.ratrimanEn}</b></p>
             <p>Moon rashi <b>{china.moonRashiEn}</b> · Varna <b>{china.varnaEn}</b> · Yoni <b>{china.yoniEn}</b> · Vaira <b>{china.vairaEn}</b> · Gana <b>{china.ganaEn}</b> · Nadi <b>{china.nadiEn}</b></p>
@@ -361,7 +367,7 @@ export function ChinaScroll({
         <LotusChart title={ne ? "राशि" : "Rashi"} houses={china.moonChart} lang={lang} />
         <LotusChart title={ne ? "होरा कुण्डली" : "Hora"} houses={china.horaChart} lang={lang} />
         <LotusChart title={ne ? "द्रेष्काण कुण्डली" : "Drekkana"} houses={china.drekkanaChart} lang={lang} />
-        <LotusChart title={ne ? "नवांश कुण्डली" : "Navamsha"} houses={china.navamshaChart} lang={lang} />
+        <LotusChart title={ne ? "अंश (नवांश) कुण्डली" : "Navamsha"} houses={china.navamshaChart} lang={lang} />
       </div>
       {ne ? null : (
         <p className="china-dasha-note">Merc Mercury · Jup Jupiter · Ven Venus · Sat Saturn</p>

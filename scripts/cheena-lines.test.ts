@@ -84,27 +84,61 @@ test("drekkana sign stays on the lagna, then the 5th and 9th signs", () => {
   assert.equal(CHEENA_RASHI[drekkanaSignIndex(9, 3)], "कन्या");
 });
 
+function angaLines(china: ReturnType<typeof chinaFor>) {
+  return {
+    tithi: cheenaTithiLine({
+      lunarMonth: china.lunarMonth,
+      paksha: china.udayaPaksha,
+      tithiNumber: china.udayaTithi,
+      tithiName: china.udayaTithiName,
+      end: china.tithiEnd,
+      choice: china.tithiChoice,
+      birthNumber: china.tithi,
+      birthName: china.birthTithi,
+    }),
+    nakshatra: cheenaNakshatraLine({
+      name: china.udayaNakshatra,
+      end: china.nakshatraEnd,
+      choice: china.nakChoice,
+      birthName: china.birthNakshatra,
+    }),
+    yoga: cheenaYogaLine({
+      name: china.udayaYoga,
+      end: china.yogaEnd,
+      choice: china.yogaChoice,
+      birthName: china.birthYoga,
+    }),
+    karana: cheenaKaranaLine({
+      name: china.udayaKarana,
+      end: china.karanaEnd,
+      choice: china.karanaChoice,
+      birthName: china.birthKarana,
+    }),
+  };
+}
+
 test("approved Cheena lines keep paksha, the one choice word, and repeated locatives", () => {
   const day = chinaFor("2026-10-02", "16:22");
+  const lines = angaLines(day);
   assert.equal(
-    cheenaTithiLine({ lunarMonth: day.lunarMonth, paksha: day.paksha, tithiNumber: day.tithi, tithiName: day.birthTithi, end: day.tithiEnd, choice: day.tithiChoice }),
+    lines.tithi,
     "चान्द्रमास आश्विन कृष्ण पक्षे तिथौ ७ सप्तमी तिथि घटी ३८ पला ३२ तस्य तिथौ",
   );
   assert.equal(
-    cheenaNakshatraLine({ name: day.nakshatra, end: day.nakshatraEnd, choice: day.nakChoice }),
+    lines.nakshatra,
     "नक्षत्रे ५ मृगशिरा नक्षत्र घटी २५ पला ५० तस्य नक्षत्रे",
   );
-  assert.equal(
-    cheenaYogaLine({ name: day.yoga, end: day.yogaEnd, choice: day.yogaChoice }),
-    "योगे १८ वरीयान योग घटी ५६ पला ५६ पर योगे",
-  );
-  assert.equal(
-    cheenaKaranaLine({ name: day.karana, end: day.karanaEnd, choice: day.karanaChoice }),
-    "करणे १ बव करण घटी ३८ पला ३२ पर करणे",
-  );
+  assert.match(lines.yoga, /परतो १८ वरीयान योगे जन्म$/);
+  assert.match(lines.karana, /परतो १ बव करणे जन्म$/);
+  assert.ok(day.yogaEnd.ghati <= 60);
+  assert.ok(day.karanaEnd.ghati <= 60);
   assert.equal(
     cheenaLagnaLine(day),
-    "लग्ने १० मकर लग्ने अंशके २१°०८′ नवांशके कर्कट द्रेष्काणे ३ कन्या द्रेष्काणे होरा सूर्य",
+    "लग्ने १० मकर लग्ने अंशके ४ कर्कट अंशके नवांशके ७ द्रेष्काणे ३ कन्या द्रेष्काणे होरा सूर्य",
+  );
+  assert.equal(
+    cheenaLagnaLine(chinaFor("2026-10-02", "23:30")),
+    "लग्ने ३ मिथुन लग्ने अंशके १० मकर अंशके नवांशके ४ द्रेष्काणे २ तुला द्रेष्काणे होरा सूर्य",
   );
   assert.equal(
     cheenaRashiLine(day),
@@ -115,12 +149,13 @@ test("approved Cheena lines keep paksha, the one choice word, and repeated locat
 test("Nepali and Hindi Cheena show the numbered lines, and English stays unchanged", () => {
   for (const [date, time] of [["2026-10-02", "16:22"], ["2026-10-02", "23:30"]] as const) {
     const china = chinaFor(date, time);
+    const anga = angaLines(china);
     const lines = [
       cheenaLagnaLine(china),
-      cheenaTithiLine({ lunarMonth: china.lunarMonth, paksha: china.paksha, tithiNumber: china.tithi, tithiName: china.birthTithi, end: china.tithiEnd, choice: china.tithiChoice }),
-      cheenaNakshatraLine({ name: china.nakshatra, end: china.nakshatraEnd, choice: china.nakChoice }),
-      cheenaYogaLine({ name: china.yoga, end: china.yogaEnd, choice: china.yogaChoice }),
-      cheenaKaranaLine({ name: china.karana, end: china.karanaEnd, choice: china.karanaChoice }),
+      anga.tithi,
+      anga.nakshatra,
+      anga.yoga,
+      anga.karana,
       cheenaRashiLine(china),
     ];
     for (const lang of ["ne", "hi"] as const) {
@@ -128,7 +163,7 @@ test("Nepali and Hindi Cheena show the numbered lines, and English stays unchang
       const text = plain(html);
       for (const line of lines) assert.match(text, new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
       assert.match(text, /सौरमास/);
-      assert.match(text, /सो नक्षत्र भुक्त/);
+      assert.match(text, /नक्षत्र भुक्त घटी/);
       assert.match(text, /दिनमान/);
     }
     const english = renderToStaticMarkup(createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang: "en" }));

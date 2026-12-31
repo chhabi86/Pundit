@@ -36,7 +36,7 @@ export function cheenaNumber(list: readonly string[], name: string, aliases: Rec
   const canonical = aliases[name] ?? name;
   const index = list.indexOf(canonical);
   if (index < 0) throw new Error(`Unknown Cheena name: ${name}`);
-  return { number: neDigits(index + 1), name: canonical };
+  return { number: neDigits(index + 1), latin: String(index + 1), name: canonical };
 }
 
 export function cheenaKarana(name: string) {
@@ -57,12 +57,13 @@ export function drekkanaSignIndex(lagnaRashi: number, drekkana: number) {
   return (lagnaRashi + step) % 12;
 }
 
-function choiceWord(choice: string) {
-  return choice === "para" ? "पर" : "तस्य";
-}
-
 function ghatiPala(end: { ghati: string | number; pala: string | number }) {
   return `घटी ${neDigits(end.ghati)} पला ${neDigits(String(end.pala).padStart(2, "0"))}`;
+}
+
+function angaTail(choice: string, birthNumber: string, birthName: string, locative: string) {
+  if (choice === "para") return `परतो ${birthNumber} ${birthName} ${locative} जन्म`;
+  return `तस्य ${locative}`;
 }
 
 function repeated(label: string, number: string, name: string, repeat: boolean) {
@@ -76,48 +77,84 @@ export function cheenaTithiLine(input: {
   tithiName: string;
   end: { ghati: string | number; pala: string | number };
   choice: string;
+  birthNumber: string;
+  birthName: string;
 }) {
-  return `चान्द्रमास ${input.lunarMonth} ${input.paksha} पक्षे तिथौ ${input.tithiNumber} ${input.tithiName} तिथि ${ghatiPala(input.end)} ${choiceWord(input.choice)} तिथौ`;
+  return `चान्द्रमास ${input.lunarMonth} ${input.paksha} पक्षे तिथौ ${input.tithiNumber} ${input.tithiName} तिथि ${ghatiPala(input.end)} ${angaTail(input.choice, input.birthNumber, input.birthName, "तिथौ")}`;
 }
 
 export function cheenaNakshatraLine(input: {
   name: string;
   end: { ghati: string | number; pala: string | number };
   choice: string;
+  birthName: string;
 }) {
   const item = cheenaNumber(CHEENA_NAKSHATRA, input.name);
-  return `नक्षत्रे ${item.number} ${item.name} नक्षत्र ${ghatiPala(input.end)} ${choiceWord(input.choice)} नक्षत्रे`;
+  const birth = cheenaNumber(CHEENA_NAKSHATRA, input.birthName);
+  return `नक्षत्रे ${item.number} ${item.name} नक्षत्र ${ghatiPala(input.end)} ${angaTail(input.choice, birth.number, birth.name, "नक्षत्रे")}`;
+}
+
+export function cheenaBhuktaLine(input: {
+  name: string;
+  bhukta: { ghati: number; pala: number };
+  bhogya: { ghati: number; pala: number };
+  bhabhoga: { ghati: number; pala: number };
+}) {
+  const part = (value: { ghati: number; pala: number }) => `घटी ${neDigits(value.ghati)} पला ${neDigits(String(value.pala).padStart(2, "0"))}`;
+  return `${input.name} नक्षत्र भुक्त ${part(input.bhukta)} भोग्या ${part(input.bhogya)} भभोग ${part(input.bhabhoga)}`;
 }
 
 export function cheenaYogaLine(input: {
   name: string;
   end: { ghati: string | number; pala: string | number };
   choice: string;
+  birthName: string;
 }) {
   const item = cheenaNumber(CHEENA_YOGA, input.name);
-  return `योगे ${item.number} ${item.name} योग ${ghatiPala(input.end)} ${choiceWord(input.choice)} योगे`;
+  const birth = cheenaNumber(CHEENA_YOGA, input.birthName);
+  return `योगे ${item.number} ${item.name} योग ${ghatiPala(input.end)} ${angaTail(input.choice, birth.number, birth.name, "योगे")}`;
 }
 
 export function cheenaKaranaLine(input: {
   name: string;
   end: { ghati: string | number; pala: string | number };
   choice: string;
+  birthName: string;
 }) {
   const item = cheenaKarana(input.name);
-  return `करणे ${item.number} ${item.name} करण ${ghatiPala(input.end)} ${choiceWord(input.choice)} करणे`;
+  const birth = cheenaKarana(input.birthName);
+  return `करणे ${item.number} ${item.name} करण ${ghatiPala(input.end)} ${angaTail(input.choice, birth.number, birth.name, "करणे")}`;
+}
+
+function englishTail(choice: string, birthNumber: string, birthName: string) {
+  return choice === "para" ? `parato ${birthNumber} ${birthName} at birth` : "tasya";
+}
+
+export function cheenaEnglishAngaLine(input: {
+  label: string;
+  number: string;
+  name: string;
+  end: { ghati: number; pala: number };
+  choice: string;
+  birthNumber: string;
+  birthName: string;
+}) {
+  const pala = String(input.end.pala).padStart(2, "0");
+  return `${input.label} ${input.number} ${input.name} · ${input.end.ghati} ghati ${pala} pala · ${englishTail(input.choice, input.birthNumber, input.birthName)}`;
 }
 
 export function cheenaLagnaLine(input: {
   lagna: string;
-  lagnaDegree: string;
   navamsha: string;
+  navamshaPada: string;
   drekkana: string;
   hora: string;
 }) {
   const lagna = cheenaRashi(input.lagna);
+  const amsha = cheenaRashi(input.navamsha);
   const drekkanaNumber = Number(String(input.drekkana).replace(/[०-९]/g, (digit) => String("०१२३४५६७८९".indexOf(digit))));
   const sign = CHEENA_RASHI[drekkanaSignIndex(RASHIS.findIndex((item) => item.ne === input.lagna), drekkanaNumber)];
-  return `लग्ने ${lagna.number} ${lagna.name} लग्ने अंशके ${input.lagnaDegree} नवांशके ${input.navamsha} द्रेष्काणे ${neDigits(drekkanaNumber)} ${sign} द्रेष्काणे होरा ${input.hora}`;
+  return `लग्ने ${lagna.number} ${lagna.name} लग्ने अंशके ${amsha.number} ${amsha.name} अंशके नवांशके ${input.navamshaPada} द्रेष्काणे ${neDigits(drekkanaNumber)} ${sign} द्रेष्काणे होरा ${input.hora}`;
 }
 
 export function cheenaRashiLine(input: {
