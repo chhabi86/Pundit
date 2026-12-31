@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { computeDayRashifal } from "@/lib/jyotish/rashifal";
 import { getPlace } from "@/lib/place";
 import { DEFAULT_PLACE_ID, placeLabel } from "@/lib/places";
+import { addDays } from "@/lib/localtime";
 import { currentRashifalDay, ensureRecentDays, getDayWithEntries, listPublishedDays } from "@/lib/rashifal";
 import { namaksharInNepali } from "@/lib/jyotish/constants";
 import { colourNamedInBody, luckyColour } from "@/lib/jyotish/rashifal";
@@ -35,7 +36,7 @@ export default async function RashifalPage() {
   const today = currentRashifalDay(place);
   let record = null as Awaited<ReturnType<typeof getDayWithEntries>>;
   if (place.id === DEFAULT_PLACE_ID) {
-    await ensureRecentDays();
+    await ensureRecentDays(8);
     record = await getDayWithEntries(today);
   } else {
     const computed = computeDayRashifal(today, place);
@@ -45,7 +46,10 @@ export default async function RashifalPage() {
       panchang: computed.panchang,
     };
   }
-  const archive = place.id === DEFAULT_PLACE_ID ? (await listPublishedDays(21)).filter((item) => item.day < today) : [];
+  const oldestListed = addDays(today, -7);
+  const archive = place.id === DEFAULT_PLACE_ID
+    ? (await listPublishedDays(14)).filter((item) => item.day < today && item.day >= oldestListed)
+    : [];
   const published = record?.day.status === "published";
   const hindiByRashi = new Map(
     lang === "hi" ? computeDayRashifal(today, place).entries.map((entry) => [entry.rashi, entry.body_hi]) : [],

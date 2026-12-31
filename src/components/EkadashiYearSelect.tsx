@@ -15,8 +15,8 @@ export function EkadashiYearSelect({ lang, year, years }: { lang: Lang; year: nu
   return (
     <div className="festival-years">
       <button type="button" className="btn" onClick={() => go(year - 1)}>{hi ? "पिछला वर्ष" : ne ? "अघिल्लो वर्ष" : "Previous year"}</button>
-      <label>
-        {ne ? "विक्रम संवत्" : "Vikram Samvat"}
+      <label className="festival-year-field">
+        <span>{ne ? "विक्रम संवत्" : "Vikram Samvat"}</span>
         <select value={year} onChange={(event) => go(Number(event.target.value))}>
           {years.map((item) => (
             <option key={item} value={item}>{digits(item)}</option>
