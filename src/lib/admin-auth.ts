@@ -62,10 +62,31 @@ export async function adminKeyMatches(candidate: string): Promise<boolean> {
   return timingSafeEqual(a, b);
 }
 
-function signedInOwner(identity: Awaited<ReturnType<typeof getIdentity>>): boolean {
+async function storedOwnerUserId(): Promise<number | null> {
+  const rows = await sql<{ value: string }>("select value from app_secrets where name = $1", ["owner_user_id"]);
+  const value = Number(rows[0]?.value);
+  return Number.isInteger(value) && value > 0 ? value : null;
+}
+
+/** Remember the signed-in owner after they prove the admin key. Later visits by that same person can open admin. */
+export async function rememberOwnerFromAdminKey(headerSource: Headers): Promise<void> {
+  const identity = await getIdentity(headerSource);
+  if (!identity.verified || identity.kind !== "person" || identity.userId <= 0) return;
+  if (identity.appVisibility !== "private") return;
+  await sql(
+    "insert into app_secrets (name, value) values ($1, $2) on conflict (name) do nothing",
+    ["owner_user_id", String(identity.userId)],
+  );
+}
+
+export function signedInOwner(
+  identity: Awaited<ReturnType<typeof getIdentity>>,
+  ownerUserId: number | null,
+): boolean {
   if (!identity.verified || identity.kind !== "person") return false;
   // Person identity is issued only for private and team apps. Public apps get no person header.
-  if (identity.appVisibility === "private") return true;
+  // A private app can be opened by invited viewers, so only the stored owner id counts.
+  if (identity.appVisibility === "private") return ownerUserId !== null && identity.userId === ownerUserId;
   if (identity.appVisibility === "team") {
     return !(requireTeamRole(identity, ["admin"]) instanceof Response);
   }
@@ -75,7 +96,7 @@ function signedInOwner(identity: Awaited<ReturnType<typeof getIdentity>>): boole
 export async function getAdminAccess(headerSource?: Headers): Promise<AdminAccess> {
   const hdrs = headerSource ?? (await headers());
   const identity = await getIdentity(hdrs);
-  if (signedInOwner(identity) && identity.verified) {
+  if (identity.verified && signedInOwner(identity, await storedOwnerUserId())) {
     return {
       ok: true,
       label: identity.name || "Owner",

@@ -4,6 +4,7 @@ import { RASHIS } from "../rashis";
 import { GRAHA_EN, GRAHA_NE, NAKSHATRAS, houseFrom, nakshatraIndex, padaIndex } from "./constants";
 import { grahaPositions, sunriseAt, sunsetAt } from "./ephemeris";
 import { adToBs, formatBs } from "./sambat";
+import { drekkanaNumber, horaIsSun, navamshaSign } from "./varga";
 
 const YEAR_MS = 365.25636 * 24 * 60 * 60 * 1000;
 
@@ -169,12 +170,6 @@ function iso(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
-function navamshaRashi(rashi: number, degree: number) {
-  const part = Math.min(8, Math.floor(degree / (30 / 9)));
-  const start = [0, 4, 8].includes(rashi) ? 0 : [1, 5, 9].includes(rashi) ? 9 : [2, 6, 10].includes(rashi) ? 6 : 3;
-  return (start + part) % 12;
-}
-
 function vargaOf(syllable: string) {
   const first = syllable[0] ?? "";
   if ("अआइईउऊएऐओऔअंअः".includes(first) || first === "अ") return { en: "Garuda", ne: "गरुड", index: 0 };
@@ -267,14 +262,9 @@ export function buildSaralReport(input: {
             ? { en: "Vaishya", ne: "वैश्य" }
             : { en: "Shudra", ne: "शूद्र" },
       direction: ({ surya: "East", shukra: "South-east", mangal: "South", rahu: "South-west", shani: "West", chandra: "North-west", budha: "North", guru: "North-east", ketu: "—" } as Record<string, string>)[graha.id],
-      navamsha: navamshaRashi(graha.rashi, graha.degree),
-      drekkana: Math.floor(graha.degree / 10) + 1,
-      hora: (() => {
-        const odd = graha.rashi % 2 === 0;
-        const firstHalf = graha.degree < 15;
-        const sunHora = odd ? firstHalf : !firstHalf;
-        return sunHora ? { en: "Sun hora", ne: "सूर्य होरा" } : { en: "Moon hora", ne: "चन्द्र होरा" };
-      })(),
+      navamsha: navamshaSign(graha.rashi, graha.degree),
+      drekkana: drekkanaNumber(graha.degree),
+      hora: horaIsSun(graha.rashi, graha.degree) ? { en: "Sun hora", ne: "सूर्य होरा" } : { en: "Moon hora", ne: "चन्द्र होरा" },
     };
   });
 
@@ -402,13 +392,9 @@ export function buildSaralReport(input: {
     bhabhoga,
     varga,
     loho: ["मुषा", "गाई", "बाघ", "बिरालो", "गरुड", "सर्प", "घोडा", "भेडा", "वानर", "चरा", "कुकुर", "सुगुर"],
-    lagnaNavamsha: navamshaRashi(input.lagnaRashi, input.lagnaDegree),
-    lagnaDrekkana: Math.floor(input.lagnaDegree / 10) + 1,
-    lagnaHora: (() => {
-      const odd = input.lagnaRashi % 2 === 0;
-      const sunHora = odd ? input.lagnaDegree < 15 : input.lagnaDegree >= 15;
-      return sunHora ? { en: "Sun hora", ne: "सूर्य होरा" } : { en: "Moon hora", ne: "चन्द्र होरा" };
-    })(),
+    lagnaNavamsha: navamshaSign(input.lagnaRashi, input.lagnaDegree),
+    lagnaDrekkana: drekkanaNumber(input.lagnaDegree),
+    lagnaHora: horaIsSun(input.lagnaRashi, input.lagnaDegree) ? { en: "Sun hora", ne: "सूर्य होरा" } : { en: "Moon hora", ne: "चन्द्र होरा" },
     grahas,
     japa: [
       { id: "ganesh", en: "Ganesh", ne: "गणेश", count: 1000 },

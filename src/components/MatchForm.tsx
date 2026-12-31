@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { PremiumAccessForm } from "@/components/PremiumAccessForm";
 import { messages } from "@/lib/i18n";
@@ -197,7 +196,6 @@ export function MatchForm({
           )}
         </section>
       ) : null}
-      {result ? <ApprovalBanner lang={lang} placement="results" /> : null}
     </div>
   );
 }

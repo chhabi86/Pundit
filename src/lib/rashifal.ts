@@ -150,7 +150,7 @@ export async function ensureDay(day: string): Promise<RashifalDay> {
     [day],
   );
   if (existing[0]) {
-    const staleGenerated = existing[0].source === "generated" && existing[0].engine !== RASHIFAL_ENGINE;
+    const staleGenerated = existing[0].source === "generated" && existing[0].engine !== RASHIFAL_ENGINE && day >= "2026-12-30";
     await storeComputed(existing[0].id, day, staleGenerated);
     const refreshed = await sql<RashifalDay>(
       "select id, day, status, source, published_at, panchang_json, sunrise_npt, engine from rashifal_days where id = $1",
@@ -174,7 +174,7 @@ export async function ensureDay(day: string): Promise<RashifalDay> {
       [day],
     );
     if (!raced[0]) throw new Error("Could not prepare rashifal");
-    await storeComputed(raced[0].id, day, raced[0].source === "generated" && raced[0].engine !== RASHIFAL_ENGINE);
+    await storeComputed(raced[0].id, day, raced[0].source === "generated" && raced[0].engine !== RASHIFAL_ENGINE && day >= "2026-12-30");
     return raced[0];
   }
   await storeComputed(id, day, true);

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -153,7 +152,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             ) : (
               <p className="card mt-6 p-5">{t(lang, "rashifalPending")}</p>
             )}
-            <ApprovalBanner lang={lang} placement="results" />
           </section>
         </div>
 
