@@ -5,6 +5,8 @@ test("dev chat sign-in accepts 123456 only with the dev flag, and keeps expiry a
   process.env.DATABASE_URL = "";
   Object.assign(process.env, { NODE_ENV: "production" });
   delete process.env.MANDAV_DEPLOYMENT;
+  delete process.env.DEV_MANDAV_WORKER_SECRET;
+  delete process.env.MANDAV_WORKER_SECRET;
   const { POST: requestCode } = await import("../src/app/api/chat/auth/request/route");
   const { POST: verify } = await import("../src/app/api/chat/auth/verify/route");
   const { listChatCodeOutbox } = await import("../src/lib/chat-auth");
@@ -15,9 +17,9 @@ test("dev chat sign-in accepts 123456 only with the dev flag, and keeps expiry a
     headers: { "content-type": "application/json", host, "x-forwarded-for": ip },
     body: JSON.stringify({ email }),
   });
-  const verifyJson = (email: string, code: string) => new Request("http://localhost/api/chat/auth/verify", {
+  const verifyJson = (email: string, code: string, host = "localhost") => new Request(`http://${host}/api/chat/auth/verify`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", host },
     body: JSON.stringify({ email, code }),
   });
 
@@ -36,7 +38,7 @@ test("dev chat sign-in accepts 123456 only with the dev flag, and keeps expiry a
   const prodDelivery = (await listChatCodeOutbox()).find((entry) => entry.email === prodEmail);
   assert.ok(prodDelivery);
   if (prodDelivery.delivery_code !== "123456") {
-    assert.equal((await verify(verifyJson(prodEmail, "123456"))).status, 400);
+    assert.equal((await verify(verifyJson(prodEmail, "123456", "mandavpanchang.com"))).status, 400);
   }
 
   const devEmail = `dev-fixed-${Date.now()}@example.invalid`;
@@ -45,7 +47,25 @@ test("dev chat sign-in accepts 123456 only with the dev flag, and keeps expiry a
   assert.equal((await dev.json() as { devFixedCode?: boolean }).devFixedCode, true);
   const devDelivery = (await listChatCodeOutbox()).find((entry) => entry.email === devEmail);
   assert.equal(devDelivery?.delivery_code, "123456");
-  assert.equal((await verify(verifyJson(devEmail, "123456"))).status, 200);
+  assert.equal((await verify(verifyJson(devEmail, "१२३ ४५६", "bajgain-jotish-dev.apps.grok.bot"))).status, 200);
+
+  delete process.env.MANDAV_DEPLOYMENT;
+  process.env.DEV_MANDAV_WORKER_SECRET = "dev-worker";
+  const proxyEmail = `dev-proxy-${Date.now()}@example.invalid`;
+  const proxy = await requestCode(json(proxyEmail, "internal-provider-host", "203.0.113.15"));
+  assert.equal(proxy.status, 200);
+  assert.equal((await proxy.json() as { devFixedCode?: boolean }).devFixedCode, true);
+  assert.equal((await listChatCodeOutbox()).find((entry) => entry.email === proxyEmail)?.delivery_code, "123456");
+  const staleEmail = `dev-stale-${Date.now()}@example.invalid`;
+  const { issueChatCode } = await import("../src/lib/chat-auth");
+  await issueChatCode(staleEmail, false);
+  const stale = (await listChatCodeOutbox()).find((entry) => entry.email === staleEmail);
+  assert.ok(stale);
+  if (stale.delivery_code !== "123456") {
+    assert.equal((await verify(verifyJson(staleEmail, "123456", "internal-provider-host"))).status, 200);
+  }
+  delete process.env.DEV_MANDAV_WORKER_SECRET;
+  process.env.MANDAV_DEPLOYMENT = "dev";
 
   const expiredEmail = `dev-expired-${Date.now()}@example.invalid`;
   assert.equal((await requestCode(json(expiredEmail, "localhost", "203.0.113.13"))).status, 200);
@@ -59,4 +79,6 @@ test("dev chat sign-in accepts 123456 only with the dev flag, and keeps expiry a
   assert.equal((await requestCode(json(limitedEmail, "localhost", "203.0.113.14"))).status, 429);
 
   delete process.env.MANDAV_DEPLOYMENT;
+  delete process.env.DEV_MANDAV_WORKER_SECRET;
+  delete process.env.MANDAV_WORKER_SECRET;
 });

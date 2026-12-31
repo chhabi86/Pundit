@@ -11,7 +11,7 @@ function codeHash(salt: string, code: string) {
 }
 
 export function latinChatCode(code: string) {
-  return code.replace(/[०-९]/g, (digit) => String("०१२३४५६७८९".indexOf(digit)));
+  return code.replace(/[०-९]/g, (digit) => String("०१२३४५६७८९".indexOf(digit))).replace(/\D/g, "");
 }
 
 export async function clearPendingChatCodes(email: string) {
@@ -33,20 +33,21 @@ export async function issueChatCode(email: string, fixedCode = false) {
   );
 }
 
-export async function verifyChatCode(email: string, code: string) {
-  const rows = await sql<{ id: string; salt: string }>(
-    `select id, salt from chat_codes where email = $1 order by created_at desc, id desc limit 1`,
+export async function verifyChatCode(email: string, code: string, acceptDevCode = false) {
+  const rows = await sql<{ id: string; salt: string; code_hash: string }>(
+    `select id, salt, code_hash from chat_codes where email = $1 order by created_at desc, id desc limit 1`,
     [email],
   );
   const row = rows[0];
   if (!row) return null;
+  const accepted = row.code_hash === codeHash(row.salt, code) || (acceptDevCode && code === DEV_FIXED_CHAT_CODE);
   const matched = await sql<{ id: string; used_at: string | null }>(
     `update chat_codes set attempts = attempts + 1,
-       used_at = case when code_hash = $2 then now() else null end,
-       delivery_code = case when code_hash = $2 then null else delivery_code end
+       used_at = case when $2 then now() else null end,
+       delivery_code = case when $2 then null else delivery_code end
      where id = $1 and used_at is null and expires_at > now() and attempts < 5
      returning id, used_at::text as used_at`,
-    [row.id, codeHash(row.salt, code)],
+    [row.id, accepted],
   );
   const result = matched[0];
   if (!result?.used_at) return null;

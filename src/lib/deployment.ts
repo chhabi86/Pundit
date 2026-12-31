@@ -28,8 +28,12 @@ export function requestHostNames(request: Request) {
 }
 
 export function devFixedChatCodeEnabled(hosts: Array<string | null | undefined>) {
-  if (process.env.MANDAV_DEPLOYMENT?.trim() !== "dev") return false;
-  return !hosts.some((host) => isProdHost(host));
+  if (hosts.some((host) => isProdHost(host))) return false;
+  if (process.env.MANDAV_DEPLOYMENT?.trim().toLowerCase() === "dev") return true;
+  if (hosts.some((host) => isDevHost(host))) return true;
+  const devSecret = Boolean(process.env.DEV_MANDAV_WORKER_SECRET?.trim());
+  const prodSecret = Boolean(process.env.MANDAV_WORKER_SECRET?.trim());
+  return devSecret && !prodSecret;
 }
 
 export async function requestHost() {
