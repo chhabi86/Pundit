@@ -6,9 +6,8 @@ import { getPlace } from "@/lib/place";
 import { DEFAULT_PLACE_ID, placeLabel } from "@/lib/places";
 import { currentRashifalDay, ensureRecentDays, getDayWithEntries, listPublishedDays } from "@/lib/rashifal";
 import { namaksharInNepali } from "@/lib/jyotish/constants";
-import { RASHI_COLOR } from "@/lib/jyotish/rashifal";
+import { colourNamedInBody, luckyColour } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
-import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { PageBanner } from "@/components/PageBanner";
 import { neDigits } from "@/lib/jyotish/sambat";
 import { formatGregorian } from "@/lib/patro-day";
@@ -66,7 +65,8 @@ export default async function RashifalPage() {
         <div className="mt-8 grid gap-4">
           {record.entries.map((entry) => {
             const rashi = RASHIS.find((item) => item.id === entry.rashi);
-            const color = RASHI_COLOR[RASHIS.findIndex((item) => item.id === entry.rashi)] ?? RASHI_COLOR[0];
+            const shown = lang === "hi" ? (hindiByRashi.get(entry.rashi) ?? entry.body_ne) : lang === "ne" ? entry.body_ne : entry.body_en;
+            const color = colourNamedInBody(shown) ?? luckyColour(today, RASHIS.findIndex((item) => item.id === entry.rashi));
             return (
               <article key={entry.rashi} className={`card rashi-card rashi-${ELEMENT[entry.rashi] ?? "fire"} p-5`} id={entry.rashi}>
                 <h2 className="font-serif text-3xl text-indigo">
@@ -112,7 +112,6 @@ export default async function RashifalPage() {
           ))}
         </ul>
       </div>
-      <ApprovalBanner lang={lang} placement="results" />
     </section>
   );
 }

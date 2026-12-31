@@ -2,10 +2,38 @@ import { headers } from "next/headers";
 
 export const DEV_HOST = "bajgain-jotish-dev.apps.grok.bot";
 export const DEV_MAIL_TO = "chhabisharma02@gmail.com";
+const PROD_HOSTS = ["bajgain-jotish.apps.grok.bot", "mandavpanchang.com", "www.mandavpanchang.com"];
 
 export function isDevHost(host: string | null | undefined) {
-  const name = (host ?? "").split(":")[0]?.trim().toLowerCase() ?? "";
+  const name = hostName(host);
   return name === DEV_HOST || name.endsWith(`.${DEV_HOST}`);
+}
+
+export function isProdHost(host: string | null | undefined) {
+  const name = hostName(host);
+  return PROD_HOSTS.some((prod) => name === prod || name.endsWith(`.${prod}`));
+}
+
+function hostName(host: string | null | undefined) {
+  return (host ?? "").split(",")[0]?.split(":")[0]?.trim().toLowerCase() ?? "";
+}
+
+export function requestHostNames(request: Request) {
+  return [
+    request.headers.get("host"),
+    request.headers.get("x-forwarded-host"),
+    new URL(request.url).host,
+  ];
+}
+
+export function devChatCodeRevealEnabled(hosts: Array<string | null | undefined>) {
+  const names = hosts.map((host) => hostName(host)).filter(Boolean);
+  if (names.length === 0) return false;
+  if (names.some((host) => isProdHost(host))) return false;
+  if (process.env.MANDAV_DEPLOYMENT?.trim().toLowerCase() === "dev") return true;
+  const devSecret = Boolean(process.env.DEV_MANDAV_WORKER_SECRET?.trim());
+  const prodSecret = Boolean(process.env.MANDAV_WORKER_SECRET?.trim());
+  return devSecret && !prodSecret;
 }
 
 export async function requestHost() {
