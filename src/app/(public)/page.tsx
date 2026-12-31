@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AppStoreBadge } from "@/components/AppStoreBadge";
 import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -99,6 +100,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 {t(lang, "navTemples")}
               </Link>
             </div>
+            <AppStoreBadge label={t(lang, "getTheApp")} alt={t(lang, "appStoreBadgeAlt")} />
           </div>
         </div>
       </section>
