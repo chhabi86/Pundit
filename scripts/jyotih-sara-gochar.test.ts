@@ -30,7 +30,7 @@ const CHANDRA = [
 ];
 
 test("engine version regenerates cached rashifal", () => {
-  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v7");
+  assert.equal(RASHIFAL_ENGINE, "jyotih-sara-gochar-v8");
 });
 
 test("Jyotih Sara gives twelve house results for all nine grahas", () => {
@@ -161,4 +161,19 @@ test("rashifal prose does not repeat the same money or opposition theme", () => 
     colors.add(color);
   }
   assert.equal(colors.size, 12, "each rashi should have its own lucky colour");
+});
+
+test("consecutive rashifal days do not repeat the same text for any rashi", () => {
+  const place = placeById("etna-oh");
+  const days = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"];
+  let previous = computeDayRashifal(days[0], place);
+  for (const day of days.slice(1)) {
+    const current = computeDayRashifal(day, place);
+    for (let index = 0; index < 12; index += 1) {
+      assert.notEqual(current.entries[index].body_ne, previous.entries[index].body_ne, `${day} ${current.entries[index].rashi} ne`);
+      assert.notEqual(current.entries[index].body_en, previous.entries[index].body_en, `${day} ${current.entries[index].rashi} en`);
+      assert.notEqual(current.entries[index].body_hi, previous.entries[index].body_hi, `${day} ${current.entries[index].rashi} hi`);
+    }
+    previous = current;
+  }
 });
