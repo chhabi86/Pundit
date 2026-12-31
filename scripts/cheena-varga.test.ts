@@ -6,7 +6,7 @@ import { ChinaScroll } from "../src/components/ChinaScroll";
 import { birthPlaceFromId } from "../src/lib/birth-place";
 import { computeKundli } from "../src/lib/jyotish/chart";
 import { cheenaLagnaLine, drekkanaSignIndex } from "../src/lib/jyotish/cheena-lines";
-import { drekkanaNumber, drekkanaSign, horaSign, navamshaSign } from "../src/lib/jyotish/varga";
+import { drekkanaNumber, drekkanaSign, horaSign, navamshaPada, navamshaSign } from "../src/lib/jyotish/varga";
 import { RASHIS } from "../src/lib/rashis";
 
 const NAVAMSHA = 30 / 9;
@@ -39,6 +39,9 @@ test("drekkana boundaries stay on the sign, then the 5th and the 9th", () => {
 });
 
 test("navamsha boundaries fall every 3 degrees 20 minutes", () => {
+  assert.equal(navamshaPada(0), 1);
+  assert.equal(navamshaPada(NAVAMSHA), 2);
+  assert.equal(navamshaPada(29.999), 9);
   assert.equal(navamshaSign(0, 0), 0);
   assert.equal(navamshaSign(0, NAVAMSHA - 1e-6), 0);
   assert.equal(navamshaSign(0, NAVAMSHA), 1);
@@ -82,14 +85,14 @@ test("the Cheena varga charts use the lagna division as the ascendant and match 
     } else {
       assert.match(html, /होरा कुण्डली/);
       assert.match(html, /द्रेष्काण कुण्डली/);
-      assert.doesNotMatch(html, /अंश कुण्डली/);
-      assert.match(html, /नवांश कुण्डली/);
+      assert.doesNotMatch(html, />अंश कुण्डली</);
+      assert.match(html, /अंश \(नवांश\) कुण्डली/);
     }
     const lagnaAt = html.indexOf(lang === "en" ? ">Lagna<" : ">लग्न<");
     const rashiAt = html.indexOf(lang === "en" ? ">Rashi<" : ">राशि<");
     const horaAt = html.indexOf(lang === "en" ? ">Hora<" : ">होरा कुण्डली<");
     const drekkanaAt = html.indexOf(lang === "en" ? ">Drekkana<" : ">द्रेष्काण कुण्डली<");
-    const navamshaAt = html.indexOf(lang === "en" ? ">Navamsha<" : ">नवांश कुण्डली<");
+    const navamshaAt = html.indexOf(lang === "en" ? ">Navamsha<" : ">अंश (नवांश) कुण्डली<");
     assert.ok(lagnaAt < rashiAt && rashiAt < horaAt && horaAt < drekkanaAt && drekkanaAt < navamshaAt);
   }
 });
