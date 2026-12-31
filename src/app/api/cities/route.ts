@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { cityByGeonameId, cityName, cityPlaceId, geonameIdFromPlaceId, searchCities } from "@/lib/geonames-cities";
+import { cityByGeonameId, cityName, cityPlaceId, geonameIdFromPlaceId, placeIdForCity, searchCities } from "@/lib/geonames-cities";
 import { placeById } from "@/lib/places";
 import { isLang } from "@/lib/site";
 
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   if (geonameId) {
     const city = cityByGeonameId(geonameId);
     if (!city) return NextResponse.json({ error: "City not found" }, { status: 404 });
-    return NextResponse.json({ city: serialize(city, lang) });
+    return NextResponse.json({ city: serialize(city, lang, placeIdForCity(city) ?? undefined) });
   }
   const placeId = url.searchParams.get("placeId") ?? "";
   const query = (url.searchParams.get("q") ?? "").slice(0, 80);
@@ -27,7 +27,8 @@ function localizeDigits(text: string, lang: "en" | "ne" | "hi") {
 }
 
 function serialize(city: NonNullable<ReturnType<typeof cityByGeonameId>>, lang: "en" | "ne" | "hi", placeId?: string) {
-  const parent = placeId ? placeById(placeId) : null;
+  const found = placeId ? placeById(placeId) : null;
+  const parent = found && found.id === placeId ? found : null;
   return {
     id: cityPlaceId(city.id),
     name: localizeDigits(cityName(city, lang), lang),
