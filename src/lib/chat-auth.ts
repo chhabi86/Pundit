@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
 import { sql } from "./db";
+import { DEV_FIXED_CHAT_CODE } from "./deployment";
 import { cookieOptions, hashToken } from "./premium";
 
 export const CHAT_COOKIE = "mandav_chat";
@@ -22,8 +23,8 @@ export async function clearPendingChatCodes(email: string) {
   );
 }
 
-export async function issueChatCode(email: string) {
-  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+export async function issueChatCode(email: string, fixedCode = false) {
+  const code = fixedCode ? DEV_FIXED_CHAT_CODE : String(randomInt(0, 1_000_000)).padStart(6, "0");
   const salt = randomBytes(32).toString("hex");
   await sql(
     `insert into chat_codes (id, email, code_hash, salt, delivery_code, expires_at)

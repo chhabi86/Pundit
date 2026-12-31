@@ -2,10 +2,34 @@ import { headers } from "next/headers";
 
 export const DEV_HOST = "bajgain-jotish-dev.apps.grok.bot";
 export const DEV_MAIL_TO = "chhabisharma02@gmail.com";
+export const DEV_FIXED_CHAT_CODE = "123456";
+const PROD_HOSTS = ["bajgain-jotish.apps.grok.bot", "mandavpanchang.com", "www.mandavpanchang.com"];
 
 export function isDevHost(host: string | null | undefined) {
-  const name = (host ?? "").split(":")[0]?.trim().toLowerCase() ?? "";
+  const name = hostName(host);
   return name === DEV_HOST || name.endsWith(`.${DEV_HOST}`);
+}
+
+export function isProdHost(host: string | null | undefined) {
+  const name = hostName(host);
+  return PROD_HOSTS.some((prod) => name === prod || name.endsWith(`.${prod}`));
+}
+
+function hostName(host: string | null | undefined) {
+  return (host ?? "").split(",")[0]?.split(":")[0]?.trim().toLowerCase() ?? "";
+}
+
+export function requestHostNames(request: Request) {
+  return [
+    request.headers.get("host"),
+    request.headers.get("x-forwarded-host"),
+    new URL(request.url).host,
+  ];
+}
+
+export function devFixedChatCodeEnabled(hosts: Array<string | null | undefined>) {
+  if (process.env.MANDAV_DEPLOYMENT?.trim() !== "dev") return false;
+  return !hosts.some((host) => isProdHost(host));
 }
 
 export async function requestHost() {

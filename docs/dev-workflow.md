@@ -29,6 +29,7 @@ The owner can view or rotate those values in Apps > App Secrets (https://cursor.
 - Dev sends `noindex, nofollow`, and `robots.txt` disallows the whole site.
 - The moderation webhook is not called from dev.
 - Outgoing dev email in the Worker outbox is addressed only to `chhabisharma02@gmail.com`. The subject starts with the original recipient, for example `[DEV → andaniys@gmail.com]`.
+- Chat sign-in on dev uses the fixed code `123456` only when `MANDAV_DEPLOYMENT` is `dev` and the request host is not a production domain. Production keeps random emailed codes. The code still expires after 10 minutes, and the existing rate limits still apply.
 - Dev does not load a Web Analytics beacon.
 - `bajgain_place` and `bajgain_lang` stay the same cookie names.
 
