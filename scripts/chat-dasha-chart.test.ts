@@ -45,9 +45,11 @@ test("what does this do sends the Jupiter and Mercury dasha facts to the model",
     assert.match(answer.text, /Jyotih Sara/);
     assert.doesNotMatch(answer.text, /[\u0900-\u097F]/);
     assert.match(body, /uchcha/);
-    assert.match(body, /wealth and grain/);
-    assert.match(body, /gold, gems/);
+    assert.match(body, /navamsha/);
+    assert.match(body, /currentPratyantar/);
+    assert.match(body, /Never say that no reliable basis was found/);
     assert.match(body, /in English/);
+    assert.match(body, /3 to 5 plain sentences/);
   } finally {
     globalThis.fetch = originalFetch;
   }

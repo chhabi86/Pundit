@@ -99,7 +99,8 @@ test("the follow-up chat turn sends history, dasha lords, and an English answer 
     assert.doesNotMatch(payload.answer, /[\u0900-\u097F]/);
     assert.match(bodies.at(-1) ?? "", /What it does/);
     assert.match(bodies.at(-1) ?? "", new RegExp(live.dasha.mahadasha.lord));
-    assert.match(bodies.at(-1) ?? "", /Answer in 3 to 6 plain sentences, in English/);
+    assert.match(bodies.at(-1) ?? "", /one short paragraph of 3 to 5 plain sentences/);
+    assert.match(bodies.at(-1) ?? "", /"max_output_tokens":900/);
   } finally {
     globalThis.fetch = originalFetch;
   }

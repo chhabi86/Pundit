@@ -76,7 +76,8 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     assert.match(calls[0].url, /api\.grok\.com\/v1\/responses/);
     assert.equal(calls[0].auth, "Bearer test-key-not-real");
     assert.doesNotMatch(calls[0].body, /test-key-not-real/);
-    assert.match(calls[0].body, /analysis/);
+    assert.match(calls[0].body, /kundali/);
+    assert.match(calls[0].body, /max_output_tokens/);
     const tooLong = await message(json({ question: "क".repeat(1001), lang: "ne" }, cookie));
     assert.equal(tooLong.status, 400);
 
