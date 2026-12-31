@@ -5,7 +5,7 @@ const association = {
     apps: [],
     details: [
       {
-        appID: "TEAMID.com.mandavpanchang.app",
+        appID: "V5AT5QWJ6R.com.mandavpanchang.app",
         paths: ["*"],
       },
     ],
