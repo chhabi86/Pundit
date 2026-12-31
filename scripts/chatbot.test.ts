@@ -56,9 +56,15 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     const headers = new Headers(options?.headers);
     calls.push({ url: String(target), body: String(options?.body), auth: headers.get("authorization") ?? "" });
     const text = calls.length === 1
-      ? JSON.stringify({ keywords: "गोचरफलम् सूर्य", needsBook: true })
+      ? "Search terms:\n```json\n{\"keywords\":\"गोचरफलम् सूर्य\",\"needsBook\":true}\n```"
       : `लग्न 1 मा छ। [PDF p. ${page}]`;
-    return Response.json({ status: "completed", output: [{ content: [{ type: "output_text", text }] }] });
+    return Response.json({
+      status: "completed",
+      output: [
+        { type: "reasoning", summary: [{ type: "summary_text", text: "thinking" }] },
+        { type: "message", role: "assistant", content: [{ type: "output_text", text }] },
+      ],
+    });
   };
   try {
     const reply = await message(json({ question: "मेरो लग्न के हो?", lang: "ne" }, cookie));
@@ -75,6 +81,10 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     assert.ok(calls[1].body.includes("Lagna:"));
     const tooLong = await message(json({ question: "क".repeat(1001), lang: "ne" }, cookie));
     assert.equal(tooLong.status, 400);
+    globalThis.fetch = async () => Response.json({ code: "personal-team-blocked:spending-limit", error: "You have run out of credits" }, { status: 402 });
+    const unpaid = await message(json({ question: "मेरो लग्न के हो?", lang: "ne" }, cookie));
+    assert.equal(unpaid.status, 502);
+    assert.match((await unpaid.json() as { error: string }).error, /credits/i);
   } finally {
     globalThis.fetch = originalFetch;
   }

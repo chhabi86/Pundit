@@ -60,17 +60,24 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Chat response failed:", error instanceof Error ? error.message : "unknown error");
     if (error instanceof GrokRequestError) {
+      const creditFailure = error.status === 402 || (error.status === 403 && /credit|billing|spending limit/i.test(error.detail));
+      if (creditFailure) {
+        return NextResponse.json({ error: "Grok credits are unavailable. Check billing in the Grok Console." }, { status: 502 });
+      }
       if (error.status === 401) {
         return NextResponse.json({ error: "AI authentication failed. Check the configured Grok API key." }, { status: 502 });
       }
       if (error.status === 403 || error.status === 404) {
         return NextResponse.json({ error: "The configured AI model is unavailable. Check the model setting." }, { status: 502 });
       }
+      if (error.status === 400) {
+        return NextResponse.json({ error: "Grok rejected the chat request. Check the model name and request settings." }, { status: 502 });
+      }
       if (error.status === 429) {
         return NextResponse.json({ error: "The AI service rate limit was reached. Please try again later." }, { status: 502 });
       }
     }
-    if (error instanceof Error && error.name === "TimeoutError") {
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
       return NextResponse.json({ error: "The AI service timed out. Please try again." }, { status: 504 });
     }
     return NextResponse.json({ error: "The answer could not be generated. Please try again." }, { status: 502 });
