@@ -1203,7 +1203,6 @@ a { color: inherit; }
 .chat-close, .chat-signout { border: 0; background: transparent; color: #861F36; font-weight: 700; }
 .chat-lead, .chat-birth { margin: 0; color: #1C2541; font-size: 0.92rem; }
 .chat-error { margin: 0; color: #861F36; }
-.chat-dev-code { margin: 0; color: #1C2541; font-size: 0.82rem; }
 .chat-form { display: grid; gap: 0.45rem; }
 .chat-form label { display: grid; gap: 0.2rem; font-size: 0.86rem; font-weight: 700; }
 .chat-form input, .chat-form select, .chat-form textarea {

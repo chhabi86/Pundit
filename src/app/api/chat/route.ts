@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { CHAT_COOKIE, chatCustomer } from "@/lib/chat-auth";
+import { CHAT_COOKIE, openChatCustomer } from "@/lib/chat-auth";
 import { chatChart } from "@/lib/chat-chart";
 import { sql } from "@/lib/db";
 import { viewerHasFeature } from "@/lib/premium";
@@ -7,7 +7,8 @@ import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean } from "@/lib/validate";
 
 export async function GET(request: Request) {
-  const customer = await chatCustomer(request);
+  const opened = await openChatCustomer(request);
+  const customer = opened.customer;
   if (!customer) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   if (!(await viewerHasFeature(request, "kundli_detail"))) {
     return NextResponse.json({ error: "Detailed kundli access is required for chat." }, { status: 403 });
@@ -18,16 +19,19 @@ export async function GET(request: Request) {
   );
   const chart = customer.birth_date && customer.birth_time && customer.place_id
     ? chatChart(customer.birth_date, customer.birth_time, customer.place_id) : null;
-  return NextResponse.json({
+  const response = NextResponse.json({
     email: customer.email,
     birth: chart ? { date: customer.birth_date, time: customer.birth_time, placeId: customer.place_id } : null,
     chart: chart ? { calculatedFor: chart.calculatedFor, lagna: chart.lagna, moonNakshatra: chart.moonNakshatra, moonPada: chart.moonPada } : null,
     messages: messages.map((message) => ({ ...message, sources: JSON.parse(message.sources) })),
   }, { headers: { "Cache-Control": "no-store" } });
+  if (opened.setCookie) response.cookies.set(CHAT_COOKIE, opened.setCookie.token, opened.setCookie.options);
+  return response;
 }
 
 export async function POST(request: Request) {
-  const customer = await chatCustomer(request);
+  const opened = await openChatCustomer(request);
+  const customer = opened.customer;
   if (!customer) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   if (!(await viewerHasFeature(request, "kundli_detail"))) {
     return NextResponse.json({ error: "Detailed kundli access is required for chat." }, { status: 403 });
@@ -59,13 +63,16 @@ export async function POST(request: Request) {
   } else {
     await sql("update chat_customers set birth_date = $1, birth_time = $2, place_id = $3 where id = $4", [date, time, placeId, customer.id]);
   }
-  return NextResponse.json({
+  const response = NextResponse.json({
     chart: { calculatedFor: chart.calculatedFor, lagna: chart.lagna, moonNakshatra: chart.moonNakshatra, moonPada: chart.moonPada },
   });
+  if (opened.setCookie) response.cookies.set(CHAT_COOKIE, opened.setCookie.token, opened.setCookie.options);
+  return response;
 }
 
 export async function DELETE(request: Request) {
-  const customer = await chatCustomer(request);
+  const opened = await openChatCustomer(request);
+  const customer = opened.customer;
   if (!customer) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   await sql("delete from chat_codes where email = $1", [customer.email]);
   await sql("delete from chat_customers where id = $1", [customer.id]);

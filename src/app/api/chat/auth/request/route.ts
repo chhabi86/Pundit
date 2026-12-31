@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { issueChatCode } from "@/lib/chat-auth";
-import { devChatCodeRevealEnabled, requestHostNames } from "@/lib/deployment";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { clean, isEmail } from "@/lib/validate";
 
@@ -15,9 +14,8 @@ export async function POST(request: Request) {
   }
   await recordSubmission(ip, "chat-code");
   await recordSubmission(contact, "chat-code-contact");
-  const code = await issueChatCode(email);
-  const reveal = devChatCodeRevealEnabled(requestHostNames(request));
-  return NextResponse.json(reveal ? { ok: true, devCode: code } : { ok: true }, {
+  await issueChatCode(email);
+  return NextResponse.json({ ok: true }, {
     headers: { "Cache-Control": "no-store" },
   });
 }

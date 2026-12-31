@@ -30,6 +30,15 @@ function deploymentName() {
   return process.env.MANDAV_DEPLOYMENT?.trim().toLowerCase() ?? "";
 }
 
+export function devChatSkipSignInEnabled(hosts: Array<string | null | undefined>) {
+  const names = hosts.map((host) => hostName(host)).filter(Boolean);
+  if (names.some((host) => isProdHost(host))) return false;
+  const deployment = deploymentName();
+  if (deployment === "prod" || deployment === "production") return false;
+  if (process.env.MANDAV_WORKER_SECRET?.trim()) return false;
+  return deployment === "dev";
+}
+
 export function devChatCodeRevealEnabled(hosts: Array<string | null | undefined>) {
   const names = hosts.map((host) => hostName(host)).filter(Boolean);
   if (names.length === 0) return false;

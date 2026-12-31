@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("dev chat sign-in shows the random code only on the requesting dev response", async () => {
+test("chat sign-in never returns the code in the response", async () => {
   process.env.DATABASE_URL = "";
   Object.assign(process.env, { NODE_ENV: "production" });
   delete process.env.MANDAV_DEPLOYMENT;
@@ -40,16 +40,17 @@ test("dev chat sign-in shows the random code only on the requesting dev response
   const devEmail = `dev-reveal-${Date.now()}@example.invalid`;
   const dev = await requestCode(json(devEmail, "localhost", "203.0.113.12"));
   assert.equal(dev.status, 200);
-  const revealed = (await dev.json() as { devCode?: string }).devCode;
+  assert.equal((await dev.json() as { devCode?: string }).devCode, undefined);
+  const revealed = (await listChatCodeOutbox()).find((entry) => entry.email === devEmail)?.delivery_code;
   assert.match(revealed ?? "", /^\d{6}$/);
-  assert.equal((await listChatCodeOutbox()).find((entry) => entry.email === devEmail)?.delivery_code, revealed);
   assert.equal((await verify(verifyJson(devEmail, "000000"))).status, 400);
   const spaced = `${revealed?.slice(0, 3)} ${revealed?.slice(3)}`;
   assert.equal((await verify(verifyJson(devEmail, spaced))).status, 200);
 
   const expiredEmail = `dev-expired-${Date.now()}@example.invalid`;
   const expired = await requestCode(json(expiredEmail, "localhost", "203.0.113.13"));
-  const expiredCode = (await expired.json() as { devCode?: string }).devCode;
+  assert.equal((await expired.json() as { devCode?: string }).devCode, undefined);
+  const expiredCode = (await listChatCodeOutbox()).find((entry) => entry.email === expiredEmail)?.delivery_code;
   assert.ok(expiredCode);
   await sql("update chat_codes set expires_at = now() - interval '1 minute' where email = $1", [expiredEmail]);
   assert.equal((await verify(verifyJson(expiredEmail, expiredCode))).status, 400);

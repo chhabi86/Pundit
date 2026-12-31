@@ -1,5 +1,7 @@
 import { createHash, randomBytes, randomInt, randomUUID } from "node:crypto";
+import { getIdentity } from "../../cursor/identity";
 import { sql } from "./db";
+import { devChatSkipSignInEnabled, requestHostNames } from "./deployment";
 import { cookieOptions, hashToken } from "./premium";
 
 export const CHAT_COOKIE = "mandav_chat";
@@ -60,6 +62,29 @@ export async function verifyChatCode(email: string, code: string) {
     hashToken(token), customers[0].id, new Date(Date.now() + SESSION_SECONDS * 1000).toISOString(),
   ]);
   return { token, options: cookieOptions(SESSION_SECONDS) };
+}
+
+const DEV_OWNER_EMAIL = "dev-owner@mandav.local";
+
+export async function openChatCustomer(request: Request) {
+  const existing = await chatCustomer(request);
+  if (existing) return { customer: existing, setCookie: null as null | { token: string; options: ReturnType<typeof cookieOptions> } };
+  if (!devChatSkipSignInEnabled(requestHostNames(request))) return { customer: null, setCookie: null };
+  const identity = await getIdentity(request);
+  const email = identity.verified && identity.kind === "person" && identity.emailVerified && identity.email
+    ? identity.email.trim().toLowerCase()
+    : DEV_OWNER_EMAIL;
+  const customers = await sql<{ id: string; email: string; birth_date: string | null; birth_time: string | null; place_id: string | null }>(
+    `insert into chat_customers (id, email) values ($1, $2)
+     on conflict (email) do update set email = excluded.email
+     returning id, email, birth_date, birth_time, place_id`,
+    [randomUUID(), email],
+  );
+  const token = randomBytes(32).toString("hex");
+  await sql("insert into chat_sessions (token_hash, customer_id, expires_at) values ($1, $2, $3)", [
+    hashToken(token), customers[0].id, new Date(Date.now() + SESSION_SECONDS * 1000).toISOString(),
+  ]);
+  return { customer: customers[0], setCookie: { token, options: cookieOptions(SESSION_SECONDS) } };
 }
 
 export async function chatCustomer(request: Request) {

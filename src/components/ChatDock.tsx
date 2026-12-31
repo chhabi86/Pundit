@@ -121,7 +121,6 @@ export function ChatDock({ lang }: { lang: Lang }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
-  const [devCode, setDevCode] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [placeId, setPlaceId] = useState("");
@@ -183,7 +182,6 @@ export function ChatDock({ lang }: { lang: Lang }) {
     setEmail("");
     setCode("");
     setSent(false);
-    setDevCode("");
     setError("");
     if (pendingEmail) {
       void fetch("/api/chat/auth/reset", {
@@ -251,8 +249,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
               event.preventDefault();
               void run(async () => {
                 if (!sent) {
-                  const result = await requestJson("/api/chat/auth/request", "POST", { email });
-                  setDevCode(typeof result.devCode === "string" && /^\d{6}$/.test(result.devCode) ? result.devCode : "");
+                  await requestJson("/api/chat/auth/request", "POST", { email });
                   setSent(true);
                   return;
                 }
@@ -264,7 +261,6 @@ export function ChatDock({ lang }: { lang: Lang }) {
               <label>{t.email}<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
               {sent ? <label>{t.code}<input inputMode="numeric" required value={code} onChange={(event) => setCode(event.target.value)} /></label> : null}
               {sent ? <p>{t.sent}</p> : null}
-              {sent && devCode ? <p className="chat-dev-code">Dev only: your code is {devCode}</p> : null}
               <button type="submit" disabled={busy}>{sent ? t.verify : t.sendCode}</button>
               {sent ? <button type="button" className="chat-signout" disabled={busy} onClick={resetPendingSignIn}>{t.startOver}</button> : null}
             </form>
@@ -307,7 +303,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
                 <label>{t.question}<textarea maxLength={1000} rows={2} value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
                 <button type="submit" disabled={busy || !question.trim()}>{busy ? t.busy : t.send}</button>
               </form>
-              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST"); setData(null); setSent(false); })}>{t.signout}</button>
+              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST"); setData(null); setSent(false); await load(); })}>{t.signout}</button>
             </>
           ) : null}
         </div>

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { answerChat, GrokRequestError, grokConfigured, grokModel } from "@/lib/chat-ai";
-import { chatCustomer } from "@/lib/chat-auth";
+import { CHAT_COOKIE, openChatCustomer } from "@/lib/chat-auth";
 import { chatChart } from "@/lib/chat-chart";
 import { sql } from "@/lib/db";
 import { devChatCodeRevealEnabled, requestHostNames } from "@/lib/deployment";
@@ -19,7 +19,8 @@ function failureReason(error: unknown) {
 }
 
 export async function POST(request: Request) {
-  const customer = await chatCustomer(request);
+  const opened = await openChatCustomer(request);
+  const customer = opened.customer;
   if (!customer) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   if (!(await viewerHasFeature(request, "kundli_detail"))) {
     return NextResponse.json({ error: "Detailed kundli access is required for chat." }, { status: 403 });
@@ -64,7 +65,9 @@ export async function POST(request: Request) {
         customer.birth_date, customer.birth_time, customer.place_id],
     );
     if (inserted.length !== 2) throw new Error("Chat details changed before the answer was saved");
-    return NextResponse.json({ answer: answer.text, sources: answer.sources });
+    const response = NextResponse.json({ answer: answer.text, sources: answer.sources });
+    if (opened.setCookie) response.cookies.set(CHAT_COOKIE, opened.setCookie.token, opened.setCookie.options);
+    return response;
   } catch (error) {
     const reason = failureReason(error);
     console.error("chat_answer_failed", {
