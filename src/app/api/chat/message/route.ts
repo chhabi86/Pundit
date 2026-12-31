@@ -20,6 +20,20 @@ function failureReason(error: unknown) {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await handleChatMessage(request);
+  } catch (error) {
+    console.error("chat_answer_failed", {
+      reason: failureReason(error),
+      name: error instanceof Error ? error.name : "unknown",
+      provider: chatProvider(requestHostNames(request)),
+      model: chatProvider(requestHostNames(request)) === "openai" ? openaiModel() : grokModel(),
+    });
+    return NextResponse.json({ error: "The answer could not be generated. Please try again." }, { status: 502 });
+  }
+}
+
+async function handleChatMessage(request: Request) {
   const customer = await chatCustomer(request);
   if (!customer) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   if (!(await viewerHasFeature(request, "kundli_detail"))) {
@@ -53,7 +67,13 @@ export async function POST(request: Request) {
     const posted = typeof input?.lang === "string" ? input.lang : "";
     const cookieLang = (request.headers.get("cookie") ?? "").split(";").map((part) => part.trim()).find((part) => part.startsWith(`${LANG_COOKIE}=`))?.slice(LANG_COOKIE.length + 1) ?? "";
     const language = isLang(posted) ? posted : isLang(cookieLang) ? cookieLang : "en";
+    const started = Date.now();
     const answer = await answerChat({ question, history, chart, lang: language, hosts: requestHostNames(request) });
+    console.info("chat_answer_ok", {
+      provider: answer.provider,
+      model: answer.model,
+      ms: Date.now() - started,
+    });
     const inserted = await sql<{ id: string }>(
       `insert into chat_messages (id, customer_id, role, content, sources, created_at)
        select entries.id, c.id, entries.role, entries.content, entries.sources, clock_timestamp()
