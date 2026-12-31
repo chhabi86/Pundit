@@ -134,7 +134,11 @@ test("approved Cheena lines keep paksha, the one choice word, and repeated locat
   assert.ok(day.karanaEnd.ghati <= 60);
   assert.equal(
     cheenaLagnaLine(day),
-    "लग्ने १० मकर लग्ने अंशके २१°०८′ नवांशके कर्कट द्रेष्काणे ३ कन्या द्रेष्काणे होरा सूर्य",
+    "लग्ने १० मकर लग्ने अंशके ४ कर्कट अंशके नवांशके ७ द्रेष्काणे ३ कन्या द्रेष्काणे होरा सूर्य",
+  );
+  assert.equal(
+    cheenaLagnaLine(chinaFor("2026-10-02", "23:30")),
+    "लग्ने ३ मिथुन लग्ने अंशके १० मकर अंशके नवांशके ४ द्रेष्काणे २ तुला द्रेष्काणे होरा सूर्य",
   );
   assert.equal(
     cheenaRashiLine(day),

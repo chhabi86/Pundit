@@ -145,15 +145,16 @@ export function cheenaEnglishAngaLine(input: {
 
 export function cheenaLagnaLine(input: {
   lagna: string;
-  lagnaDegree: string;
   navamsha: string;
+  navamshaPada: string;
   drekkana: string;
   hora: string;
 }) {
   const lagna = cheenaRashi(input.lagna);
+  const amsha = cheenaRashi(input.navamsha);
   const drekkanaNumber = Number(String(input.drekkana).replace(/[०-९]/g, (digit) => String("०१२३४५६७८९".indexOf(digit))));
   const sign = CHEENA_RASHI[drekkanaSignIndex(RASHIS.findIndex((item) => item.ne === input.lagna), drekkanaNumber)];
-  return `लग्ने ${lagna.number} ${lagna.name} लग्ने अंशके ${input.lagnaDegree} नवांशके ${input.navamsha} द्रेष्काणे ${neDigits(drekkanaNumber)} ${sign} द्रेष्काणे होरा ${input.hora}`;
+  return `लग्ने ${lagna.number} ${lagna.name} लग्ने अंशके ${amsha.number} ${amsha.name} अंशके नवांशके ${input.navamshaPada} द्रेष्काणे ${neDigits(drekkanaNumber)} ${sign} द्रेष्काणे होरा ${input.hora}`;
 }
 
 export function cheenaRashiLine(input: {
