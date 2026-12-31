@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { chatChart } from "../src/lib/chat-chart";
+import { searchBook } from "../src/lib/chat-retrieval";
+
+test("chat chart uses the existing kundali calculator and rejects bad birth times", () => {
+  assert.throws(() => chatChart("2000-02-30", "12:00", "us-ny"), /valid birth/);
+  assert.throws(() => chatChart("2024-03-10", "02:30", "us-ny"), /ambiguous or does not exist/);
+  const chart = chatChart("1994-04-14", "06:30", "np-bagmati");
+  assert.ok(chart.positions.length > 0);
+  assert.match(chart.summary, /Lagna:/);
+  assert.ok(chart.china);
+});
+
+test("book retrieval returns relevant PDF pages", () => {
+  const found = searchBook("गोचरफलम् सूर्य");
+  assert.ok(found.length > 0);
+  assert.ok(found.some((page) => page.text.includes("सूर्य")));
+});
+
+test("chat answers through Grok, keeps the key off the request body, and uses Devanagari digits", async () => {
+  process.env.DATABASE_URL = "";
+  process.env.GROK_API_KEY = "test-key-not-real";
+  process.env.GROK_CHAT_MODEL = "grok-4.3";
+  const { POST: requestCode } = await import("../src/app/api/chat/auth/request/route");
+  const { POST: verify } = await import("../src/app/api/chat/auth/verify/route");
+  const { POST } = await import("../src/app/api/chat/route");
+  const { POST: message } = await import("../src/app/api/chat/message/route");
+  const { listChatCodeOutbox } = await import("../src/lib/chat-auth");
+  const email = "chat-test@example.invalid";
+  const json = (body: object, cookie = "") => new Request("http://localhost/api/chat", {
+    method: "POST",
+    headers: { "content-type": "application/json", cookie },
+    body: JSON.stringify(body),
+  });
+  assert.equal((await requestCode(json({ email }))).status, 200);
+  const delivery = (await listChatCodeOutbox()).find((entry) => entry.email === email);
+  assert.ok(delivery);
+  const signedIn = await verify(json({ email, code: delivery.delivery_code }));
+  assert.equal(signedIn.status, 200);
+  const cookie = signedIn.headers.get("set-cookie")?.split(";")[0];
+  assert.ok(cookie);
+  assert.equal((await POST(json({ date: "1994-04-14", time: "06:30", placeId: "np-bagmati", consent: true }, cookie))).status, 200);
+  const page = searchBook("गोचरफलम् सूर्य")[0].page;
+  const originalFetch = globalThis.fetch;
+  const calls: { url: string; body: string; auth: string }[] = [];
+  globalThis.fetch = async (target, options) => {
+    const headers = new Headers(options?.headers);
+    calls.push({ url: String(target), body: String(options?.body), auth: headers.get("authorization") ?? "" });
+    const text = calls.length === 1
+      ? JSON.stringify({ keywords: "गोचरफलम् सूर्य", needsBook: true })
+      : `लग्न 1 मा छ। [PDF p. ${page}]`;
+    return Response.json({ status: "completed", output: [{ content: [{ type: "output_text", text }] }] });
+  };
+  try {
+    const reply = await message(json({ question: "मेरो लग्न के हो?", lang: "ne" }, cookie));
+    assert.equal(reply.status, 200);
+    const payload = await reply.json() as { answer: string };
+    assert.match(payload.answer, /१/);
+    assert.doesNotMatch(payload.answer, /[0-9]/);
+    assert.equal(calls.length, 2);
+    assert.ok(calls.every((call) => call.url === "https://api.grok.com/v1/responses"));
+    assert.ok(calls.every((call) => call.auth === "Bearer test-key-not-real"));
+    assert.ok(calls.every((call) => call.body.includes("grok-4.3")));
+    assert.ok(calls.every((call) => !call.body.includes("test-key-not-real")));
+    assert.ok(calls[1].body.includes("Nepali"));
+    assert.ok(calls[1].body.includes("Lagna:"));
+    const tooLong = await message(json({ question: "क".repeat(1001), lang: "ne" }, cookie));
+    assert.equal(tooLong.status, 400);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

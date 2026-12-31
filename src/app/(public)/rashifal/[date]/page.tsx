@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { namaksharInNepali } from "@/lib/jyotish/constants";
@@ -9,7 +8,7 @@ import { computeDayRashifal } from "@/lib/jyotish/rashifal";
 import { getPlace } from "@/lib/place";
 import { DEFAULT_PLACE_ID } from "@/lib/places";
 import { ensureDay, getDayWithEntries } from "@/lib/rashifal";
-import { RASHI_COLOR } from "@/lib/jyotish/rashifal";
+import { colourNamedInBody, luckyColour } from "@/lib/jyotish/rashifal";
 import { RASHIS } from "@/lib/rashis";
 
 const ELEMENT: Record<string, string> = {
@@ -85,7 +84,8 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
       <div className="mt-8 grid gap-4">
         {record.entries.map((entry) => {
           const rashi = RASHIS.find((item) => item.id === entry.rashi);
-          const color = RASHI_COLOR[RASHIS.findIndex((item) => item.id === entry.rashi)] ?? RASHI_COLOR[0];
+          const shown = lang === "hi" ? (hindiByRashi.get(entry.rashi) ?? entry.body_ne) : lang === "ne" ? entry.body_ne : entry.body_en;
+          const color = colourNamedInBody(shown) ?? luckyColour(date, RASHIS.findIndex((item) => item.id === entry.rashi));
           return (
             <article key={entry.rashi} className={`card rashi-card rashi-${ELEMENT[entry.rashi] ?? "fire"} p-5`}>
               <h2 className="font-serif text-3xl text-indigo">
@@ -114,7 +114,6 @@ export default async function RashifalDayPage({ params }: { params: Promise<{ da
           );
         })}
       </div>
-      <ApprovalBanner lang={lang} placement="results" />
     </section>
   );
 }
