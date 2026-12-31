@@ -58,6 +58,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="apple-itunes-app" content="app-id=6854829125" />
       </head>
       <body className={`${sans.variable} ${serif.variable} ${nepali.variable} antialiased`}>
         {(await isDevSite()) ? <p className="dev-banner">DEV / TEST SITE</p> : null}
