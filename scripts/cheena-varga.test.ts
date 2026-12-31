@@ -6,7 +6,7 @@ import { ChinaScroll } from "../src/components/ChinaScroll";
 import { birthPlaceFromId } from "../src/lib/birth-place";
 import { computeKundli } from "../src/lib/jyotish/chart";
 import { cheenaLagnaLine, drekkanaSignIndex } from "../src/lib/jyotish/cheena-lines";
-import { drekkanaNumber, drekkanaSign, horaSign, navamshaSign } from "../src/lib/jyotish/varga";
+import { drekkanaNumber, drekkanaSign, horaSign, navamshaPada, navamshaSign } from "../src/lib/jyotish/varga";
 import { RASHIS } from "../src/lib/rashis";
 
 const NAVAMSHA = 30 / 9;
@@ -39,6 +39,9 @@ test("drekkana boundaries stay on the sign, then the 5th and the 9th", () => {
 });
 
 test("navamsha boundaries fall every 3 degrees 20 minutes", () => {
+  assert.equal(navamshaPada(0), 1);
+  assert.equal(navamshaPada(NAVAMSHA), 2);
+  assert.equal(navamshaPada(29.999), 9);
   assert.equal(navamshaSign(0, 0), 0);
   assert.equal(navamshaSign(0, NAVAMSHA - 1e-6), 0);
   assert.equal(navamshaSign(0, NAVAMSHA), 1);
@@ -69,32 +72,27 @@ test("the Cheena varga charts use the lagna division as the ascendant and match 
   assert.equal(china.horaChart[0].rashiNumber, String(horaSign(lagnaRashi, lagnaDegree) + 1));
   assert.equal(china.drekkanaChart[0].rashiNumber, String(drekkanaSign(lagnaRashi, lagnaDegree) + 1));
   assert.equal(china.navamshaChart[0].rashiNumber, String(navamshaSign(lagnaRashi, lagnaDegree) + 1));
-  assert.equal(china.amshaChart[0].rashiNumber, china.lagnaChart[0].rashiNumber);
   assert.equal(RASHIS[Number(china.drekkanaChart[0].rashiNumber) - 1].ne, cheenaLagnaLine(china).match(/द्रेष्काणे [०-९]+ (\S+) द्रेष्काणे/)?.[1]);
   assert.equal(china.navamsha, RASHIS[Number(china.navamshaChart[0].rashiNumber) - 1].ne);
-  assert.match(china.amshaChart[0].planets[0], new RegExp(`^ल ${china.lagnaDegree}$`));
-  assert.ok(china.amshaChart.some((house) => house.planets.some((planet) => planet.includes("°"))));
 
   for (const lang of ["ne", "hi", "en"] as const) {
     const html = renderToStaticMarkup(createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang }));
     if (lang === "en") {
       assert.match(html, /Hora/);
       assert.match(html, /Drekkana/);
-      assert.match(html, /Degree/);
+      assert.doesNotMatch(html, />Degree</);
       assert.match(html, /Navamsha/);
-      assert.match(html, /La /);
     } else {
       assert.match(html, /होरा कुण्डली/);
       assert.match(html, /द्रेष्काण कुण्डली/);
-      assert.match(html, /अंश कुण्डली/);
-      assert.match(html, /नवांश कुण्डली/);
+      assert.doesNotMatch(html, />अंश कुण्डली</);
+      assert.match(html, /अंश \(नवांश\) कुण्डली/);
     }
     const lagnaAt = html.indexOf(lang === "en" ? ">Lagna<" : ">लग्न<");
     const rashiAt = html.indexOf(lang === "en" ? ">Rashi<" : ">राशि<");
     const horaAt = html.indexOf(lang === "en" ? ">Hora<" : ">होरा कुण्डली<");
     const drekkanaAt = html.indexOf(lang === "en" ? ">Drekkana<" : ">द्रेष्काण कुण्डली<");
-    const degreeAt = html.indexOf(lang === "en" ? ">Degree<" : ">अंश कुण्डली<");
-    const navamshaAt = html.indexOf(lang === "en" ? ">Navamsha<" : ">नवांश कुण्डली<");
-    assert.ok(lagnaAt < rashiAt && rashiAt < horaAt && horaAt < drekkanaAt && drekkanaAt < degreeAt && degreeAt < navamshaAt);
+    const navamshaAt = html.indexOf(lang === "en" ? ">Navamsha<" : ">अंश (नवांश) कुण्डली<");
+    assert.ok(lagnaAt < rashiAt && rashiAt < horaAt && horaAt < drekkanaAt && drekkanaAt < navamshaAt);
   }
 });

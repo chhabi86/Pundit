@@ -64,7 +64,8 @@ test("Nepali, Hindi, and English Cheena paint every digit run red and keep рд░рд
       assert.ok(numbers.includes(china.bsYear));
       assert.ok(numbers.includes(china.bsDay));
       assert.ok(numbers.includes(china.clock));
-      assert.ok(numbers.includes(china.lagnaDegree));
+      assert.ok(numbers.includes(china.navamshaPada));
+      assert.doesNotMatch(text, new RegExp(china.lagnaDegree.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
       assert.ok(numbers.includes(china.pada));
     }
   }

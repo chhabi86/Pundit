@@ -367,8 +367,7 @@ export function ChinaScroll({
         <LotusChart title={ne ? "राशि" : "Rashi"} houses={china.moonChart} lang={lang} />
         <LotusChart title={ne ? "होरा कुण्डली" : "Hora"} houses={china.horaChart} lang={lang} />
         <LotusChart title={ne ? "द्रेष्काण कुण्डली" : "Drekkana"} houses={china.drekkanaChart} lang={lang} />
-        <LotusChart title={ne ? "अंश कुण्डली" : "Degree"} houses={china.amshaChart} lang={lang} />
-        <LotusChart title={ne ? "नवांश कुण्डली" : "Navamsha"} houses={china.navamshaChart} lang={lang} />
+        <LotusChart title={ne ? "अंश (नवांश) कुण्डली" : "Navamsha"} houses={china.navamshaChart} lang={lang} />
       </div>
       {ne ? null : (
         <p className="china-dasha-note">Merc Mercury · Jup Jupiter · Ven Venus · Sat Saturn</p>

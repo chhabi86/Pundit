@@ -24,3 +24,8 @@ export function navamshaSign(rashi: number, degree: number) {
   const start = [0, 4, 8].includes(rashi) ? 0 : [1, 5, 9].includes(rashi) ? 9 : [2, 6, 10].includes(rashi) ? 6 : 3;
   return (start + part) % 12;
 }
+
+/** Navamsha number 1–9 within the sign. Saral Jyotish uses this as नवांश, and the navamsha sign as अंश. */
+export function navamshaPada(degree: number) {
+  return Math.min(8, Math.floor(degree / (30 / 9))) + 1;
+}

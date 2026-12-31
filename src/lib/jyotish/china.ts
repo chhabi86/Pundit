@@ -20,7 +20,7 @@ import { ghadiPala, roundedGhadiPala } from "./panchang";
 import { adToBs, BS_MONTHS_EN, BS_MONTHS_NE, purnimantaMonthAt } from "./sambat";
 import { rituForSunRashi } from "./patro-day-details";
 import { HODA_EN, buildSaralReport } from "./saral-kundli";
-import { drekkanaSign, horaSign, navamshaSign } from "./varga";
+import { drekkanaSign, horaSign, navamshaPada, navamshaSign } from "./varga";
 
 type Saral = ReturnType<typeof buildSaralReport>;
 
@@ -408,6 +408,8 @@ export function buildChina(input: {
     lagnaDegreeEn: lagnaDegreeLatin,
     navamsha: RASHIS[input.saral.lagnaNavamsha].ne,
     navamshaEn: RASHIS[input.saral.lagnaNavamsha].en,
+    navamshaPada: neNum(navamshaPada(input.lagnaDegree)),
+    navamshaPadaEn: String(navamshaPada(input.lagnaDegree)),
     drekkana: neNum(input.saral.lagnaDrekkana),
     drekkanaEn: String(input.saral.lagnaDrekkana),
     hora: input.saral.lagnaHora.ne.includes("सूर्य") ? "सूर्य" : "चन्द्र",
