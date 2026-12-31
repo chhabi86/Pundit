@@ -56,8 +56,8 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     const headers = new Headers(options?.headers);
     calls.push({ url: String(target), body: String(options?.body), auth: headers.get("authorization") ?? "" });
     const text = calls.length === 1
-      ? "Search terms:\n```json\n{\"keywords\":\"गोचरफलम् सूर्य\",\"needsBook\":true}\n```"
-      : `लग्न 1 मा छ। [PDF p. ${page}]`;
+      ? `लग्न १ मा छ। [PDF p. ${page}]`
+      : "Your lagna is Leo.";
     return Response.json({
       status: "completed",
       output: [
@@ -72,14 +72,18 @@ test("chat answers through Grok, keeps the key off the request body, and uses De
     const payload = await reply.json() as { answer: string };
     assert.match(payload.answer, /लग्न/);
     assert.doesNotMatch(payload.answer, /[0-9]/);
-    assert.equal(calls.length, 0);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].url, /api\.grok\.com\/v1\/responses/);
+    assert.equal(calls[0].auth, "Bearer test-key-not-real");
+    assert.doesNotMatch(calls[0].body, /test-key-not-real/);
+    assert.match(calls[0].body, /analysis/);
     const tooLong = await message(json({ question: "क".repeat(1001), lang: "ne" }, cookie));
     assert.equal(tooLong.status, 400);
 
     const loose = await message(json({ question: "What is my lagna?", lang: "ne" }, cookie));
     assert.equal(loose.status, 200);
     const loosePayload = await loose.json() as { answer: string; sources: number[] };
-    assert.match(loosePayload.answer, /Your lagna is/);
+    assert.match(loosePayload.answer, /lagna/i);
     assert.doesNotMatch(loosePayload.answer, /[०-९]/);
   } finally {
     globalThis.fetch = originalFetch;

@@ -25,19 +25,30 @@ test("the sample Leo chart records each graha's sign, house, and dignity", () =>
   assert.ok(INDEX_GAPS.some((gap) => /Guru dasha/.test(gap)));
 });
 
-test("what does this do answers in English from the Jupiter and Mercury dasha results", async () => {
+test("what does this do sends the Jupiter and Mercury dasha facts to the model", async () => {
   const history = [
     { role: "user" as const, content: "what is my current dasa" },
     { role: "assistant" as const, content: "तपाईंको हालको महादशा गुरु र अन्तर्दशा बुध हो।" },
   ];
-  const answer = await answerChat({ question: "what does this do?", history, chart, lang: "ne" });
-  assert.match(answer.text, /Jupiter mahadasha/);
-  assert.match(answer.text, /Mercury antardasha/);
-  assert.match(answer.text, /Jyotih Sara/);
-  assert.match(answer.text, /wealth and grain/);
-  assert.match(answer.text, /gold, gems/);
-  assert.match(answer.text, /exalted/);
-  assert.doesNotMatch(answer.text, /[\u0900-\u097F]/);
-  assert.doesNotMatch(answer.text, /does not give a result for Guru/);
-  assert.doesNotMatch(answer.text, /आधार भेटिएन/);
+  process.env.GROK_API_KEY = "test-key-not-real";
+  const originalFetch = globalThis.fetch;
+  let body = "";
+  globalThis.fetch = async (_target, options) => {
+    body = String(options?.body);
+    return Response.json({
+      output: [{ type: "message", content: [{ type: "output_text", text: "Per Jyotih Sara, Jupiter mahadasha with Mercury antardasha brings wealth and grain." }] }],
+    });
+  };
+  try {
+    const answer = await answerChat({ question: "what does this do?", history, chart, lang: "ne" });
+    assert.match(answer.text, /Jupiter mahadasha/);
+    assert.match(answer.text, /Jyotih Sara/);
+    assert.doesNotMatch(answer.text, /[\u0900-\u097F]/);
+    assert.match(body, /uchcha/);
+    assert.match(body, /wealth and grain/);
+    assert.match(body, /gold, gems/);
+    assert.match(body, /in English/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
