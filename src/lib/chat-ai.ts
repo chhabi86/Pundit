@@ -119,7 +119,7 @@ Use the whole supplied kundali. Jyotih Sara passages are the primary reference: 
 If the book has no exact line for this question, still answer. Reason from the combination of grahas, lagna, houses, lords, dignity, aspects, conjunctions, vargas, and the current dasha.
 Never say that no reliable basis was found for a chart question.
 Resolve a short follow-up from the recent chat turns.
-Answer in ${languageName(lang)}. ${digits}
+Always answer in ${languageName(lang)}. This site language overrides the question language and the language of earlier messages. Even if the question or the conversation history is in another language, the answer must be in ${languageName(lang)}. ${digits}
 ${detail
     ? "The user asked for more detail, so you may write a longer plain answer, still without headings or bullet lists."
     : "Keep the answer short and human. Identify the main theme and write one short paragraph of 3 to 5 plain sentences. Lead with the main takeaway, then briefly why, naming the key graha, house, or dasha in plain words, then what it means in ordinary life. No headings, bullet lists, or technical dumps. Avoid jargon unless you explain it in a few words. Give longer detail only if the user explicitly asks."}

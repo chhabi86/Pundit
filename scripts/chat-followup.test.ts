@@ -22,9 +22,10 @@ const chart = {
   dasha: { mahadasha: { lord: "guru" }, antardasha: { lord: "budha" } },
 };
 
-test("an English follow-up is answered in English and resolved against the current dasha", () => {
-  assert.equal(replyLanguage("What it does?", "ne"), "en");
-  assert.equal(replyLanguage("मेरो लग्न के हो?", "ne"), "ne");
+test("an English follow-up keeps the page language and resolves against the current dasha", () => {
+  assert.equal(replyLanguage("What it does?", "ne"), "ne");
+  assert.equal(replyLanguage("मेरो लग्न के हो?", "en"), "en");
+  assert.equal(replyLanguage("मेरो लग्न के हो?", "hi"), "hi");
   const resolved = resolveQuestion("What it does?", history, chart);
   assert.match(resolved, /Jupiter mahadasha/);
   assert.match(resolved, /Mercury antardasha/);
@@ -38,7 +39,7 @@ test("an English follow-up is answered in English and resolved against the curre
   assert.ok(searchBook(query, 8, ["दशाफल"]).length > 0);
 });
 
-test("the follow-up chat turn sends history, dasha lords, and an English answer request", async () => {
+test("the follow-up chat turn sends history, dasha lords, and the page language", async () => {
   process.env.DATABASE_URL = "";
   Object.assign(process.env, { NODE_ENV: "production" });
   process.env.GROK_API_KEY = "test-key-not-real";
@@ -86,9 +87,7 @@ test("the follow-up chat turn sends history, dasha lords, and an English answer 
     for (const question of ["what is my lagna?", "what dasa do I have currently?"]) {
       const reply = await message(json({ question, lang: "ne" }, cookie));
       assert.equal(reply.status, 200);
-      const payload = await reply.json() as { answer: string };
-      assert.match(payload.answer, /[A-Za-z]/);
-      assert.doesNotMatch(payload.answer, /[\u0900-\u097F]/);
+      assert.match(bodies.at(-1) ?? "", /Always answer in Nepali/);
     }
     const follow = await message(json({ question: "What it does?", lang: "ne" }, cookie));
     assert.equal(follow.status, 200);
@@ -96,7 +95,8 @@ test("the follow-up chat turn sends history, dasha lords, and an English answer 
     assert.match(payload.answer, /Jyotih Sara/);
     assert.match(payload.answer, /mahadasha/);
     assert.doesNotMatch(payload.answer, /भरपर्दो आधार भेटिएन/);
-    assert.doesNotMatch(payload.answer, /[\u0900-\u097F]/);
+    assert.match(bodies.at(-1) ?? "", /Always answer in Nepali/);
+    assert.match(bodies.at(-1) ?? "", /overrides the question language/);
     assert.match(bodies.at(-1) ?? "", /What it does/);
     assert.match(bodies.at(-1) ?? "", new RegExp(live.dasha.mahadasha.lord));
     assert.match(bodies.at(-1) ?? "", /one short paragraph of 3 to 5 plain sentences/);
