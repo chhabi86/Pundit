@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminKeyMatches, configuredAdminKey, issueAdminCookie, requestIsSameOrigin } from "@/lib/admin-auth";
+import { adminKeyMatches, configuredAdminKey, issueAdminCookie, rememberOwnerFromAdminKey, requestIsSameOrigin } from "@/lib/admin-auth";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { ADMIN_COOKIE } from "@/lib/site";
 
@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     await recordSubmission(ipHash, "admin-login");
     return NextResponse.json({ error: "The admin key was not accepted" }, { status: 401 });
   }
+  await rememberOwnerFromAdminKey(request.headers);
   const response = NextResponse.json({ ok: true });
   response.cookies.set(ADMIN_COOKIE, await issueAdminCookie(), {
     httpOnly: true,

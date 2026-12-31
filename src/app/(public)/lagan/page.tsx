@@ -1,4 +1,3 @@
-import { ApprovalBanner } from "@/components/ApprovalBanner";
 import { LaganMonth } from "@/components/LaganMonth";
 import { LaganPersonalForm } from "@/components/LaganPersonalForm";
 import { birthChart, birthDetailsSubmitted, readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
@@ -62,7 +61,7 @@ export default async function LaganPage({
   return (
     <div className="shell py-8">
       <PageBanner title={hi ? "लग्न और साइत" : ne ? "लगन र साइत" : "Lagan & Sait"} />
-      <p className="mt-2 text-sm text-muted">{placeLabel(place, lang)}</p>
+      <p className="mt-2 text-sm text-muted">{placeLabel(place, lang)} · {place.timeZone}</p>
       <p className="mt-4 max-w-3xl leading-7">
         {hi
           ? "ये इस महीने के मुख्य और प्रमाणित लग्न तथा साइत हैं, जो पूरी तरह मुहूर्त-भास्कर और ज्योतिःसार पर आधारित हैं। कुछ अपवादों के साथ और लग्न, साइत या अन्य तिथि चाहिए तो अपने स्थानीय ज्योतिषी या पुरोहित से परामर्श लें।"
@@ -79,7 +78,6 @@ export default async function LaganPage({
       <div className="mt-6">
         <LaganMonth lang={lang} place={place} day={day} personal={personal} invalidPersonal={invalidPersonal} />
       </div>
-      <ApprovalBanner lang={lang} placement="results" />
     </div>
   );
 }

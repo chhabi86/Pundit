@@ -16,9 +16,11 @@ import {
   norm360,
 } from "./constants";
 import { grahaPositions, sunriseAt, sunsetAt } from "./ephemeris";
+import { ghadiPala, roundedGhadiPala } from "./panchang";
 import { adToBs, BS_MONTHS_EN, BS_MONTHS_NE, purnimantaMonthAt } from "./sambat";
 import { rituForSunRashi } from "./patro-day-details";
 import { HODA_EN, buildSaralReport } from "./saral-kundli";
+import { drekkanaSign, horaSign, navamshaPada, navamshaSign } from "./varga";
 
 type Saral = ReturnType<typeof buildSaralReport>;
 
@@ -164,8 +166,13 @@ function findEnd(start: Date, indexAt: (date: Date) => number) {
 }
 
 function ghatiFrom(sunrise: Date, event: Date) {
-  const totalPala = Math.max(0, Math.round((event.getTime() - sunrise.getTime()) / 24000));
-  return { ghati: Math.floor(totalPala / 60), pala: totalPala % 60 };
+  const value = ghadiPala(sunrise, event);
+  return { ghati: value.ghadi, pala: value.pala };
+}
+
+function carriedGhati(value: { ghati: number; pala: number }) {
+  const carried = roundedGhadiPala(value.ghati * 60 + value.pala);
+  return { ghati: carried.ghadi, pala: carried.pala };
 }
 
 function ghatiText(value: { ghati: number; pala: number }) {
@@ -308,12 +315,19 @@ export function buildChina(input: {
   const dinaman = ghatiFrom(sunrise, sunset);
   const ratriman = ghatiFrom(sunset, nextSunrise);
 
-  const houses = (startRashi: number) =>
+  const mark = (graha: (typeof input.positions)[number], short: Record<string, string>, retro: string) =>
+    `${short[graha.id]}${graha.retrograde || graha.id === "rahu" || graha.id === "ketu" ? retro : ""}`;
+  const degreeLabel = (graha: (typeof input.positions)[number], nepali: boolean) => {
+    const sidereal = graha.sidereal ?? graha.rashi * 30 + graha.degree;
+    const spashta = spashtaFromSidereal(sidereal);
+    const amsha = nepali ? neNum(spashta.amsha) : String(spashta.amsha);
+    const kala = nepali ? neNum(pad2(spashta.kala)) : pad2(spashta.kala);
+    return `${amsha}°${kala}′`;
+  };
+  const houses = (startRashi: number, signOf: (graha: (typeof input.positions)[number]) => number = (graha) => graha.rashi) =>
     Array.from({ length: 12 }, (_, house) => {
       const rashi = (startRashi + house) % 12;
-      const occupants = input.positions.filter((graha) => graha.rashi === rashi);
-      const mark = (graha: (typeof occupants)[number], short: Record<string, string>, retro: string) =>
-        `${short[graha.id]}${graha.retrograde || graha.id === "rahu" || graha.id === "ketu" ? retro : ""}`;
+      const occupants = input.positions.filter((graha) => signOf(graha) === rashi);
       return {
         house: neNum(house + 1),
         houseEn: String(house + 1),
@@ -324,6 +338,19 @@ export function buildChina(input: {
         planetsEn: occupants.map((graha) => mark(graha, GRAHA_SHORT_EN, "R")),
       };
     });
+  const lagnaDegreeNe = `${neNum(lagnaDeg)}°${neNum(String(lagnaMinutes).padStart(2, "0"))}′`;
+  const lagnaDegreeLatin = `${lagnaDeg}°${String(lagnaMinutes).padStart(2, "0")}′`;
+  const amshaHouses = houses(input.lagnaRashi).map((house, index) => {
+    const rashi = (input.lagnaRashi + index) % 12;
+    const occupants = input.positions.filter((graha) => graha.rashi === rashi);
+    const planets = occupants.map((graha) => `${mark(graha, GRAHA_SHORT, "व")} ${degreeLabel(graha, true)}`);
+    const planetsEn = occupants.map((graha) => `${mark(graha, GRAHA_SHORT_EN, "R")} ${degreeLabel(graha, false)}`);
+    if (index === 0) {
+      planets.unshift(`ल ${lagnaDegreeNe}`);
+      planetsEn.unshift(`La ${lagnaDegreeLatin}`);
+    }
+    return { ...house, planets, planetsEn, stack: true };
+  });
 
   const tithiEndGhati = ghatiFrom(sunrise, tithiEnd);
   const nakEndGhati = ghatiFrom(sunrise, nakEnd);
@@ -333,11 +360,8 @@ export function buildChina(input: {
   const birthNakEnd = findEnd(input.when, (date) => nakshatraIndex(sunMoon(date).moon));
   const birthYogaEnd = findEnd(input.when, yogaIndex);
   const birthKaranaEnd = findEnd(input.when, karanaIndex);
-  const birthTithiEndGhati = ghatiFrom(sunrise, birthTithiEnd);
-  const birthNakEndGhati = ghatiFrom(sunrise, birthNakEnd);
-  const birthYogaEndGhati = ghatiFrom(sunrise, birthYogaEnd);
-  const birthKaranaEndGhati = ghatiFrom(sunrise, birthKaranaEnd);
   const tithiNumber = (index: number) => (index % 15) + 1;
+  const ratrauGhati = input.saral.dayBirth ? null : ghatiFrom(sunset, input.when);
   const nextBirthTithi = tithiIndex(new Date(birthTithiEnd.getTime() + 60000));
   const nextBirthNak = nakshatraIndex(sunMoon(new Date(birthNakEnd.getTime() + 60000)).moon);
   const nextBirthYoga = yogaIndex(new Date(birthYogaEnd.getTime() + 60000));
@@ -361,11 +385,11 @@ export function buildChina(input: {
     vara: VARA_NE[weekdayIndex(vedicDay)],
     varaEn: VARA_EN[weekdayIndex(vedicDay)],
     dayBirth: input.saral.dayBirth,
-    ratrau: input.saral.ratrau
-      ? { ghati: neNum(input.saral.ratrau.ghati), pala: neNum(input.saral.ratrau.pala.toFixed(0)) }
+    ratrau: ratrauGhati
+      ? { ghati: neNum(ratrauGhati.ghati), pala: neNum(String(ratrauGhati.pala).padStart(2, "0")) }
       : null,
-    ratrauEn: input.saral.ratrau
-      ? { ghati: String(input.saral.ratrau.ghati), pala: String(Math.round(input.saral.ratrau.pala)) }
+    ratrauEn: ratrauGhati
+      ? { ghati: String(ratrauGhati.ghati), pala: String(ratrauGhati.pala).padStart(2, "0") }
       : null,
     pratodaya: {
       ghati: neNum(ishta.ghati),
@@ -380,10 +404,12 @@ export function buildChina(input: {
     clockEn: input.time,
     lagna: RASHIS[input.lagnaRashi].ne,
     lagnaEn: RASHIS[input.lagnaRashi].en,
-    lagnaDegree: `${neNum(lagnaDeg)}°${neNum(String(lagnaMinutes).padStart(2, "0"))}′`,
-    lagnaDegreeEn: `${lagnaDeg}°${String(lagnaMinutes).padStart(2, "0")}′`,
+    lagnaDegree: lagnaDegreeNe,
+    lagnaDegreeEn: lagnaDegreeLatin,
     navamsha: RASHIS[input.saral.lagnaNavamsha].ne,
     navamshaEn: RASHIS[input.saral.lagnaNavamsha].en,
+    navamshaPada: neNum(navamshaPada(input.lagnaDegree)),
+    navamshaPadaEn: String(navamshaPada(input.lagnaDegree)),
     drekkana: neNum(input.saral.lagnaDrekkana),
     drekkanaEn: String(input.saral.lagnaDrekkana),
     hora: input.saral.lagnaHora.ne.includes("सूर्य") ? "सूर्य" : "चन्द्र",
@@ -392,10 +418,22 @@ export function buildChina(input: {
     lunarMonthEn: lunar.lunarEn,
     paksha: birthTithi < 15 ? "शुक्ल" : "कृष्ण",
     pakshaEn: birthTithi < 15 ? "Shukla" : "Krishna",
+    udayaPaksha: tithi < 15 ? "शुक्ल" : "कृष्ण",
+    udayaPakshaEn: tithi < 15 ? "Shukla" : "Krishna",
+    udayaTithi: neNum(tithiNumber(tithi)),
+    udayaTithiEn: String(tithiNumber(tithi)),
+    udayaTithiName: TITHI_NE[tithi],
+    udayaTithiNameEn: TITHI_EN[tithi],
+    udayaNakshatra: NAKSHATRAS[udayaNak].ne,
+    udayaNakshatraEn: NAKSHATRAS[udayaNak].en,
+    udayaYoga: YOGA_NE[yoga],
+    udayaYogaEn: YOGA_EN[yoga],
+    udayaKarana: karanaNe(karana),
+    udayaKaranaEn: karanaEn(karana),
     tithi: neNum(tithiNumber(birthTithi)),
     tithiEn: String(tithiNumber(birthTithi)),
-    tithiEnd: birthTithiEndGhati,
-    tithiEndEn: latinGhati(birthTithiEndGhati),
+    tithiEnd: tithiEndGhati,
+    tithiEndEn: latinGhati(tithiEndGhati),
     nextTithi: neNum(tithiNumber(nextBirthTithi)),
     nextTithiEn: String(tithiNumber(nextBirthTithi)),
     birthTithi: TITHI_NE[birthTithi],
@@ -405,8 +443,8 @@ export function buildChina(input: {
     tithiCompareEn: compareEn("tithi", String(tithiNumber(tithi)), tithiEndGhati, tithiChoice),
     nakshatra: NAKSHATRAS[nak].ne,
     nakshatraEn: NAKSHATRAS[nak].en,
-    nakshatraEnd: birthNakEndGhati,
-    nakshatraEndEn: latinGhati(birthNakEndGhati),
+    nakshatraEnd: nakEndGhati,
+    nakshatraEndEn: latinGhati(nakEndGhati),
     nextNakshatra: NAKSHATRAS[nextBirthNak].ne,
     nextNakshatraEn: NAKSHATRAS[nextBirthNak].en,
     birthNakshatra: NAKSHATRAS[nak].ne,
@@ -414,16 +452,19 @@ export function buildChina(input: {
     nakChoice,
     nakCompareNe: compareNe("नक्षत्र", NAKSHATRAS[udayaNak].ne, nakEndGhati, nakChoice),
     nakCompareEn: compareEn("nakshatra", NAKSHATRAS[udayaNak].en, nakEndGhati, nakChoice),
-    bhukta: ghatiText({ ghati: input.saral.bhukta.ghati, pala: Math.round(input.saral.bhukta.pala) }),
-    bhogya: ghatiText({ ghati: input.saral.bhogya.ghati, pala: Math.round(input.saral.bhogya.pala) }),
-    bhabhoga: ghatiText({ ghati: input.saral.bhabhoga.ghati, pala: Math.round(input.saral.bhabhoga.pala) }),
-    bhuktaEn: latinGhati({ ghati: input.saral.bhukta.ghati, pala: Math.round(input.saral.bhukta.pala) }),
-    bhogyaEn: latinGhati({ ghati: input.saral.bhogya.ghati, pala: Math.round(input.saral.bhogya.pala) }),
-    bhabhogaEn: latinGhati({ ghati: input.saral.bhabhoga.ghati, pala: Math.round(input.saral.bhabhoga.pala) }),
+    bhukta: ghatiText(carriedGhati(input.saral.bhukta)),
+    bhogya: ghatiText(carriedGhati(input.saral.bhogya)),
+    bhabhoga: ghatiText(carriedGhati(input.saral.bhabhoga)),
+    bhuktaParts: carriedGhati(input.saral.bhukta),
+    bhogyaParts: carriedGhati(input.saral.bhogya),
+    bhabhogaParts: carriedGhati(input.saral.bhabhoga),
+    bhuktaEn: latinGhati(carriedGhati(input.saral.bhukta)),
+    bhogyaEn: latinGhati(carriedGhati(input.saral.bhogya)),
+    bhabhogaEn: latinGhati(carriedGhati(input.saral.bhabhoga)),
     yoga: YOGA_NE[birthYoga],
     yogaEn: YOGA_EN[birthYoga],
-    yogaEnd: birthYogaEndGhati,
-    yogaEndEn: latinGhati(birthYogaEndGhati),
+    yogaEnd: yogaEndGhati,
+    yogaEndEn: latinGhati(yogaEndGhati),
     nextYoga: YOGA_NE[nextBirthYoga],
     nextYogaEn: YOGA_EN[nextBirthYoga],
     birthYoga: YOGA_NE[birthYoga],
@@ -433,8 +474,8 @@ export function buildChina(input: {
     yogaCompareEn: compareEn("yoga", YOGA_EN[yoga], yogaEndGhati, yogaChoice),
     karana: karanaNe(birthKarana),
     karanaEn: karanaEn(birthKarana),
-    karanaEnd: birthKaranaEndGhati,
-    karanaEndEn: latinGhati(birthKaranaEndGhati),
+    karanaEnd: karanaEndGhati,
+    karanaEndEn: latinGhati(karanaEndGhati),
     nextKarana: karanaNe(nextBirthKarana),
     nextKaranaEn: karanaEn(nextBirthKarana),
     birthKarana: karanaNe(birthKarana),
@@ -498,6 +539,10 @@ export function buildChina(input: {
     }),
     lagnaChart: houses(input.lagnaRashi),
     moonChart: houses(input.moonRashi),
+    horaChart: houses(horaSign(input.lagnaRashi, input.lagnaDegree), (graha) => horaSign(graha.rashi, graha.degree)),
+    drekkanaChart: houses(drekkanaSign(input.lagnaRashi, input.lagnaDegree), (graha) => drekkanaSign(graha.rashi, graha.degree)),
+    amshaChart: amshaHouses,
+    navamshaChart: houses(navamshaSign(input.lagnaRashi, input.lagnaDegree), (graha) => navamshaSign(graha.rashi, graha.degree)),
     tribhagiSamanya: samanyaColumns(input.saral.tribhagi, (id) => GRAHA_SHORT[id] ?? id).map((column, index) => ({
       short: column.short,
       shortEn: GRAHA_SHORT_EN[input.saral.tribhagi[index].lord] ?? column.short,

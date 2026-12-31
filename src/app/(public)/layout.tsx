@@ -1,4 +1,5 @@
 import { ApprovalBanner } from "@/components/ApprovalBanner";
+import { ChatDock } from "@/components/ChatDock";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { NativeBridge } from "@/components/NativeBridge";
@@ -65,6 +66,7 @@ export default async function PublicLayout({ children }: { children: React.React
         adminLink={t(lang, "adminLink")}
         contact={t(lang, "navContact")}
       />
+      <ChatDock lang={lang} />
     </div>
   );
 }

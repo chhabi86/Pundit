@@ -1,0 +1,327 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { PLACES, placeLabel } from "@/lib/places";
+import type { Lang } from "@/lib/site";
+
+type Message = { role: "user" | "assistant"; content: string; sources: number[] };
+type ChatData = {
+  email: string;
+  birth: { date: string; time: string; placeId: string } | null;
+  chart: { calculatedFor: string; lagna: { en: string; ne: string }; moonNakshatra: { en: string; ne: string }; moonPada: number } | null;
+  messages: Message[];
+};
+
+const COPY = {
+  en: {
+    open: "Open kundali chat",
+    close: "Close chat",
+    title: "Kundali chat",
+    lead: "Ask about the kundali calculated for your birth details.",
+    starters: ["What is my lagna?", "Which dasha am I in now?", "What is my Moon nakshatra?"],
+    email: "Email address",
+    sendCode: "Send sign-in code",
+    code: "Six-digit email code",
+    verify: "Sign in",
+    sent: "Check your email for a code. It expires in 10 minutes.",
+    date: "Birth date",
+    time: "Birth time",
+    place: "Birthplace",
+    select: "Choose a birthplace",
+    consent: "I agree to store my email, birth details, and chat until I delete them, and to send my question, kundali facts, and recent messages to Grok to write the answer.",
+    save: "Use this kundali",
+    question: "Your question",
+    send: "Send",
+    empty: "Choose a question or ask your own.",
+    signout: "Sign out",
+    startOver: "Use a different email",
+    busy: "Please wait…",
+    error: "Something went wrong. Please try again.",
+    premium: "Detailed kundali access is required for chat.",
+  },
+  ne: {
+    open: "कुण्डली कुराकानी खोल्नुहोस्",
+    close: "कुराकानी बन्द गर्नुहोस्",
+    title: "कुण्डली कुराकानी",
+    lead: "आफ्नो जन्म विवरणबाट बनेको कुण्डलीबारे सोध्नुहोस्।",
+    starters: ["मेरो लग्न के हो?", "अहिले कुन दशा चलिरहेको छ?", "मेरो चन्द्र नक्षत्र के हो?"],
+    email: "इमेल ठेगाना",
+    sendCode: "प्रवेश कोड पठाउनुहोस्",
+    code: "छ अङ्कको इमेल कोड",
+    verify: "प्रवेश गर्नुहोस्",
+    sent: "इमेलमा आएको कोड हेर्नुहोस्। यो १० मिनेटमा समाप्त हुन्छ।",
+    date: "जन्म मिति",
+    time: "जन्म समय",
+    place: "जन्मस्थान",
+    select: "जन्मस्थान छान्नुहोस्",
+    consent: "मेरो इमेल, जन्म विवरण र कुराकानी नमेटाएसम्म राख्न तथा जवाफका लागि प्रश्न, कुण्डलीका तथ्य र हालका सन्देश Grok मा पठाउन म सहमत छु।",
+    save: "यो कुण्डली प्रयोग गर्नुहोस्",
+    question: "तपाईंको प्रश्न",
+    send: "पठाउनुहोस्",
+    empty: "प्रश्न छान्नुहोस् वा आफैं सोध्नुहोस्।",
+    signout: "बाहिर निस्कनुहोस्",
+    startOver: "अर्को इमेल प्रयोग गर्नुहोस्",
+    busy: "कृपया पर्खनुहोस्…",
+    error: "केही समस्या भयो। पुनः प्रयास गर्नुहोस्।",
+    premium: "कुराकानीका लागि विस्तृत कुण्डली पहुँच चाहिन्छ।",
+  },
+  hi: {
+    open: "कुंडली बातचीत खोलें",
+    close: "बातचीत बंद करें",
+    title: "कुंडली बातचीत",
+    lead: "अपने जन्म विवरण से बनी कुंडली के बारे में पूछें।",
+    starters: ["मेरा लग्न क्या है?", "अभी कौन सी दशा चल रही है?", "मेरा चंद्र नक्षत्र क्या है?"],
+    email: "ईमेल पता",
+    sendCode: "साइन-इन कोड भेजें",
+    code: "छह अंकों का ईमेल कोड",
+    verify: "साइन इन करें",
+    sent: "ईमेल में कोड देखें। यह १० मिनट में समाप्त होगा।",
+    date: "जन्म तिथि",
+    time: "जन्म समय",
+    place: "जन्मस्थान",
+    select: "जन्मस्थान चुनें",
+    consent: "मैं ईमेल, जन्म विवरण और बातचीत हटाने तक सहेजने और उत्तर के लिए प्रश्न, कुंडली के तथ्य और हाल के संदेश Grok को भेजने के लिए सहमत हूँ।",
+    save: "यह कुंडली उपयोग करें",
+    question: "आपका प्रश्न",
+    send: "भेजें",
+    empty: "प्रश्न चुनें या स्वयं पूछें।",
+    signout: "साइन आउट",
+    startOver: "दूसरा ईमेल उपयोग करें",
+    busy: "कृपया प्रतीक्षा करें…",
+    error: "कुछ गलत हुआ। फिर प्रयास करें।",
+    premium: "बातचीत के लिए विस्तृत कुंडली की पहुँच चाहिए।",
+  },
+} as const;
+
+async function requestJson(path: string, method = "GET", data?: object) {
+  const response = await fetch(path, {
+    method,
+    headers: data ? { "content-type": "application/json" } : undefined,
+    body: data ? JSON.stringify(data) : undefined,
+    cache: "no-store",
+  });
+  const result = await response.json() as { error?: string } & Record<string, unknown>;
+  if (!response.ok) throw Object.assign(new Error(result.error || "Request failed"), { status: response.status });
+  return result;
+}
+
+export function ChatDock({ lang }: { lang: Lang }) {
+  const t = COPY[lang];
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const emailRef = useRef("");
+  const signedInRef = useRef(false);
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<ChatData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [locked, setLocked] = useState(false);
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [sent, setSent] = useState(false);
+  const [devCode, setDevCode] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [placeId, setPlaceId] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [question, setQuestion] = useState("");
+  emailRef.current = email;
+  signedInRef.current = Boolean(data);
+
+  async function load() {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await requestJson("/api/chat") as unknown as ChatData;
+      setData(result);
+      setDate(result.birth?.date ?? "");
+      setTime(result.birth?.time ?? "");
+      setPlaceId(result.birth?.placeId ?? "");
+      setLocked(false);
+    } catch (caught) {
+      const status = (caught as { status?: number }).status;
+      if (status === 401) setData(null);
+      else if (status === 403) setLocked(true);
+      else setError(caught instanceof Error ? caught.message : t.error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    void load();
+    const panel = panelRef.current;
+    const focusable = panel?.querySelector<HTMLElement>("button, input, select, textarea");
+    focusable?.focus();
+    function onKey(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") closeChat();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  function trap(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Tab" || !panelRef.current) return;
+    const items = [...panelRef.current.querySelectorAll<HTMLElement>("button, input, select, textarea")].filter((item) => !item.hasAttribute("disabled"));
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function resetPendingSignIn() {
+    const pendingEmail = emailRef.current;
+    setEmail("");
+    setCode("");
+    setSent(false);
+    setDevCode("");
+    setError("");
+    if (pendingEmail) {
+      void fetch("/api/chat/auth/reset", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: pendingEmail }),
+      }).catch(() => undefined);
+    }
+  }
+
+  function closeChat() {
+    setOpen(false);
+    if (!signedInRef.current) resetPendingSignIn();
+    buttonRef.current?.focus();
+  }
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : t.error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function ask(text: string) {
+    const questionText = text.trim();
+    if (!questionText || !data?.birth) return;
+    void run(async () => {
+      const result = await requestJson("/api/chat/message", "POST", { question: questionText, lang }) as { answer: string; sources: number[] };
+      setData({
+        ...data,
+        messages: [...data.messages, { role: "user", content: questionText, sources: [] }, { role: "assistant", content: result.answer, sources: result.sources }],
+      });
+      setQuestion("");
+    });
+  }
+
+  return (
+    <div className="chat-dock">
+      {open ? (
+        <div
+          ref={panelRef}
+          className="chat-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          onKeyDown={trap}
+        >
+          <div className="chat-panel-head">
+            <h2 id={titleId}>{t.title}</h2>
+            <button type="button" className="chat-close" onClick={closeChat}>
+              {t.close}
+            </button>
+          </div>
+          <p className="chat-lead">{t.lead}</p>
+          {error ? <p role="alert" className="chat-error">{error}</p> : null}
+          {loading ? <p role="status">{t.busy}</p> : null}
+          {locked ? <p>{t.premium}</p> : null}
+          {!loading && !locked && !data ? (
+            <form className="chat-form" onSubmit={(event: FormEvent) => {
+              event.preventDefault();
+              void run(async () => {
+                if (!sent) {
+                  const result = await requestJson("/api/chat/auth/request", "POST", { email });
+                  setDevCode(typeof result.devCode === "string" && /^\d{6}$/.test(result.devCode) ? result.devCode : "");
+                  setSent(true);
+                  return;
+                }
+                await requestJson("/api/chat/auth/verify", "POST", { email, code });
+                setCode("");
+                await load();
+              });
+            }}>
+              <label>{t.email}<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+              {sent ? <label>{t.code}<input inputMode="numeric" required value={code} onChange={(event) => setCode(event.target.value)} /></label> : null}
+              {sent ? <p>{t.sent}</p> : null}
+              {sent && devCode ? <p className="chat-dev-code">Dev only: your code is {devCode}</p> : null}
+              <button type="submit" disabled={busy}>{sent ? t.verify : t.sendCode}</button>
+              {sent ? <button type="button" className="chat-signout" disabled={busy} onClick={resetPendingSignIn}>{t.startOver}</button> : null}
+            </form>
+          ) : null}
+          {!loading && !locked && data && !data.birth ? (
+            <form className="chat-form" onSubmit={(event: FormEvent) => {
+              event.preventDefault();
+              void run(async () => {
+                await requestJson("/api/chat", "POST", { date, time, placeId, consent });
+                await load();
+              });
+            }}>
+              <label>{t.date}<input type="date" required value={date} onChange={(event) => setDate(event.target.value)} /></label>
+              <label>{t.time}<input type="time" required value={time} onChange={(event) => setTime(event.target.value)} /></label>
+              <label>{t.place}
+                <select required value={placeId} onChange={(event) => setPlaceId(event.target.value)}>
+                  <option value="">{t.select}</option>
+                  {PLACES.map((place) => <option key={place.id} value={place.id}>{placeLabel(place, lang)}</option>)}
+                </select>
+              </label>
+              <label className="chat-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />{t.consent}</label>
+              <button type="submit" disabled={busy || !consent}>{t.save}</button>
+            </form>
+          ) : null}
+          {!loading && !locked && data?.birth ? (
+            <>
+              <p className="chat-birth">{data.chart?.calculatedFor} · {lang === "en" ? data.chart?.lagna.en : data.chart?.lagna.ne}</p>
+              <div className="chat-starters">
+                {t.starters.map((starter) => (
+                  <button key={starter} type="button" disabled={busy} onClick={() => ask(starter)}>{starter}</button>
+                ))}
+              </div>
+              <div className="chat-log" aria-live="polite">
+                {data.messages.length === 0 ? <p>{t.empty}</p> : null}
+                {data.messages.map((message, index) => (
+                  <p key={`${message.role}-${index}`} className={message.role === "user" ? "chat-user" : "chat-assistant"}>{message.content}</p>
+                ))}
+              </div>
+              <form className="chat-form" onSubmit={(event: FormEvent) => { event.preventDefault(); ask(question); }}>
+                <label>{t.question}<textarea maxLength={1000} rows={2} value={question} onChange={(event) => setQuestion(event.target.value)} /></label>
+                <button type="submit" disabled={busy || !question.trim()}>{busy ? t.busy : t.send}</button>
+              </form>
+              <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST"); setData(null); setSent(false); })}>{t.signout}</button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+      <button
+        ref={buttonRef}
+        type="button"
+        className="chat-fab"
+        aria-expanded={open}
+        aria-label={open ? t.close : t.open}
+        onClick={() => { if (open) closeChat(); else setOpen(true); }}
+      >
+        <span aria-hidden="true">✦</span>
+      </button>
+    </div>
+  );
+}

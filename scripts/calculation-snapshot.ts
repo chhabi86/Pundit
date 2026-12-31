@@ -15,7 +15,7 @@ import {
   personalPasniFail,
   windowInstant,
 } from "../src/lib/jyotish/personal-sait";
-import { computeDayRashifal, RASHI_COLOR } from "../src/lib/jyotish/rashifal";
+import { computeDayRashifal, luckyColour, luckyNumber } from "../src/lib/jyotish/rashifal";
 import { bsMonthLength, bsToAd } from "../src/lib/jyotish/sambat";
 import { nakshatraIndex } from "../src/lib/jyotish/constants";
 import { sunriseAt } from "../src/lib/jyotish/ephemeris";
@@ -326,8 +326,8 @@ export function collectCalculationSnapshots() {
       entries: rashifal.entries.map((entry, index) => ({
         rashi: entry.rashi,
         namakshar: entry.namakshar,
-        luckyNumber: ((moonNak + index) % 9) + 1,
-        luckyColor: RASHI_COLOR[index]?.en ?? "",
+        luckyNumber: luckyNumber(normal, moonNak, index),
+        luckyColor: luckyColour(normal, index).en,
       })),
     },
     unusedSydney: sydney.id,
