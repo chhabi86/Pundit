@@ -454,7 +454,6 @@ export function ChinaScroll({
       <div className="china-charts">
         <LotusChart title={ne ? "लग्न" : "Lagna"} houses={china.lagnaChart} lang={lang} />
         <LotusChart title={ne ? "राशि" : "Rashi"} houses={china.moonChart} lang={lang} />
-        <LotusChart title={ne ? "होरा कुण्डली" : "Hora"} houses={china.horaChart} lang={lang} />
         <LotusChart title={ne ? "द्रेष्काण कुण्डली" : "Drekkana"} houses={china.drekkanaChart} lang={lang} />
         <LotusChart title={ne ? "अंश (नवांश) कुण्डली" : "Navamsha"} houses={china.navamshaChart} lang={lang} />
       </div>

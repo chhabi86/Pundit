@@ -94,7 +94,8 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(nepali, /योगिनी दशा/);
   assert.match(nepali, /विंशोत्तरी दशा/);
   assert.match(nepali, /ग्रह स्पष्ट/);
-  assert.match(nepali, /होरा कुण्डली/);
+  assert.doesNotMatch(nepali, /होरा कुण्डली/);
+  assert.match(nepali, /होरा /);
   assert.match(nepali, /द्रेष्काण कुण्डली/);
   assert.doesNotMatch(nepali, />अंश कुण्डली</);
   assert.match(nepali, /अंश \(नवांश\) कुण्डली/);

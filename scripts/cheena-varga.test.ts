@@ -78,21 +78,21 @@ test("the Cheena varga charts use the lagna division as the ascendant and match 
   for (const lang of ["ne", "hi", "en"] as const) {
     const html = renderToStaticMarkup(createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang }));
     if (lang === "en") {
-      assert.match(html, /Hora/);
+      assert.doesNotMatch(html, />Hora</);
       assert.match(html, /Drekkana/);
       assert.doesNotMatch(html, />Degree</);
       assert.match(html, /Navamsha/);
     } else {
-      assert.match(html, /होरा कुण्डली/);
+      assert.doesNotMatch(html, /होरा कुण्डली/);
       assert.match(html, /द्रेष्काण कुण्डली/);
       assert.doesNotMatch(html, />अंश कुण्डली</);
       assert.match(html, /अंश \(नवांश\) कुण्डली/);
     }
+    assert.match(html, lang === "en" ? /Hora <b>/ : /होरा /);
     const lagnaAt = html.indexOf(lang === "en" ? ">Lagna<" : ">लग्न<");
     const rashiAt = html.indexOf(lang === "en" ? ">Rashi<" : ">राशि<");
-    const horaAt = html.indexOf(lang === "en" ? ">Hora<" : ">होरा कुण्डली<");
     const drekkanaAt = html.indexOf(lang === "en" ? ">Drekkana<" : ">द्रेष्काण कुण्डली<");
     const navamshaAt = html.indexOf(lang === "en" ? ">Navamsha<" : ">अंश (नवांश) कुण्डली<");
-    assert.ok(lagnaAt < rashiAt && rashiAt < horaAt && horaAt < drekkanaAt && drekkanaAt < navamshaAt);
+    assert.ok(lagnaAt < rashiAt && rashiAt < drekkanaAt && drekkanaAt < navamshaAt);
   }
 });
