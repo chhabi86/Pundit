@@ -104,7 +104,7 @@ const COPY = {
 
 function chartHeader(data: ChatData, lang: Lang) {
   const place = PLACES.find((item) => item.id === data.birth?.placeId);
-  const placeText = place ? placeLabel(place, lang) : data.chart?.calculatedFor ?? "";
+  const placeText = data.chart?.calculatedFor || (place ? placeLabel(place, lang) : "");
   const lagna = lang === "en" ? data.chart?.lagna.en : data.chart?.lagna.ne;
   const nakshatra = lang === "en" ? data.chart?.moonNakshatra.en : data.chart?.moonNakshatra.ne;
   const pada = data.chart?.moonPada == null ? "" : lang === "en" ? String(data.chart.moonPada) : neDigits(data.chart.moonPada);
@@ -323,6 +323,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
               <label>{t.place}
                 <select required value={placeId} onChange={(event) => setPlaceId(event.target.value)}>
                   <option value="">{t.select}</option>
+                  {placeId.startsWith("city:") ? <option value={placeId}>{data?.chart?.calculatedFor || placeId}</option> : null}
                   {PLACES.map((place) => <option key={place.id} value={place.id}>{placeLabel(place, lang)}</option>)}
                 </select>
               </label>
