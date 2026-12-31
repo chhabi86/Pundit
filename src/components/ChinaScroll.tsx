@@ -16,9 +16,13 @@ import {
   cheenaTithiLine,
   cheenaYogaLine,
   CHEENA_NAKSHATRA,
+  CHEENA_RASHI,
   CHEENA_YOGA,
+  cheenaYoni,
+  drekkanaSignIndex,
 } from "@/lib/jyotish/cheena-lines";
-import { splitCheenaNumbers } from "@/lib/jyotish/cheena-numbers";
+import { splitCheenaNumbers, splitCheenaValues } from "@/lib/jyotish/cheena-numbers";
+import { RASHIS } from "@/lib/rashis";
 import { neDigits } from "@/lib/jyotish/sambat";
 import type { Lang } from "@/lib/site";
 
@@ -68,6 +72,88 @@ function paintCheenaNumbers(node: ReactNode): ReactNode {
 
 function CheenaNumbers({ children }: { children: ReactNode }) {
   return <>{paintCheenaNumbers(children)}</>;
+}
+
+function drekkanaSignName(china: China) {
+  const drekkanaNumber = Number(String(china.drekkana).replace(/[०-९]/g, (digit) => String("०१२३४५६७८९".indexOf(digit))));
+  return CHEENA_RASHI[drekkanaSignIndex(RASHIS.findIndex((item) => item.ne === china.lagna), drekkanaNumber)] ?? "";
+}
+
+function cheenaValueNames(china: China, lang: Lang) {
+  if (lang === "en") {
+    return [
+      china.bsMonthEn,
+      china.lunarMonthEn,
+      china.varaEn,
+      china.dayBirth ? "Day birth" : "Night birth",
+      china.lagnaEn,
+      china.navamshaEn,
+      china.horaEn,
+      china.udayaPakshaEn,
+      china.udayaTithiNameEn,
+      china.birthTithiEn,
+      china.udayaNakshatraEn,
+      china.birthNakshatraEn,
+      china.udayaYogaEn,
+      china.birthYogaEn,
+      china.udayaKaranaEn,
+      china.birthKaranaEn,
+      china.ayanaEn,
+      china.rituEn,
+      china.moonRashiEn,
+      china.varnaEn,
+      china.yoniEn,
+      china.vairaEn,
+      china.ganaEn,
+      china.nadiEn,
+    ];
+  }
+  return [
+    china.bsMonth,
+    china.vara,
+    lang === "hi" ? (china.dayBirth ? "दिन" : "रात") : china.dayBirth ? "दिनको" : "राती",
+    china.lagna,
+    china.navamsha,
+    drekkanaSignName(china),
+    china.hora,
+    china.lunarMonth,
+    china.udayaPaksha,
+    china.udayaTithiName,
+    china.birthTithi,
+    china.udayaNakshatra,
+    china.birthNakshatra,
+    china.udayaYoga,
+    china.birthYoga,
+    cheenaKarana(china.udayaKarana).name,
+    cheenaKarana(china.birthKarana).name,
+    china.ayana,
+    china.ritu,
+    china.moonRashi,
+    china.varna,
+    cheenaYoni(china.yoni).name,
+    cheenaYoni(china.vaira).name,
+    china.gana,
+    china.nadi,
+  ];
+}
+
+function paintCheenaValues(node: ReactNode, values: readonly string[]): ReactNode {
+  if (node == null || typeof node === "boolean") return node;
+  if (typeof node === "string" || typeof node === "number") {
+    const parts = splitCheenaValues(String(node), values);
+    if (parts.length === 1 && !parts[0].value) return parts[0].text;
+    return parts.map((part, index) => (part.value ? <b key={index}>{part.text}</b> : part.text));
+  }
+  if (Array.isArray(node)) {
+    return node.map((child, index) => <Fragment key={index}>{paintCheenaValues(child, values)}</Fragment>);
+  }
+  if (isValidElement(node)) {
+    if (node.type === "b") return node;
+    const child = (node.props as { children?: ReactNode }).children;
+    if (child == null) return node;
+    return cloneElement(node, undefined, paintCheenaValues(child, values));
+  }
+  return node;
 }
 
 const HOUSE_POS = [
@@ -164,7 +250,7 @@ function LotusChart({
           const stack = ("stack" in house && house.stack) || planets.length > 2;
           return (
             <g key={`${title}-${index}`}>
-              <text x={x} y={y - 10} textAnchor="middle" fontSize="8" fill="#9e2a2b">
+              <text x={x} y={y - 10} textAnchor="middle" fontSize="8" fontWeight="700" fill="#9e2a2b">
                 {ne ? house.rashi : house.rashiNumber}
               </text>
               {stack
@@ -274,47 +360,50 @@ export function ChinaScroll({
       </p>
       <div className="china-lines">
         <CheenaNumbers>
-        {ne ? (
-          <>
-            <p>श्री शालिवाहनीय नृपवर शाके <b>{china.shaka}</b> श्री विक्रमादित्य राजेण श्री संवत् <b>{china.bsYear}</b> साल्</p>
-            <p>सौरमास <b>{china.bsMonth}</b> दिनगता <b>{china.bsDay}</b> गते <b>{china.vara}</b> वासरे</p>
-            <p>(रात्रौ गत घटी <b>{china.ratrau ? `${china.ratrau.ghati} पला ${china.ratrau.pala}` : "—"}</b>) प्रातोदया इष्टकाल घटी <b>{china.pratodaya.ghati}</b> पला <b>{china.pratodaya.pala}</b></p>
-            <p><b>{hi ? (china.dayBirth ? "दिन" : "रात") : china.dayBirth ? "दिनको" : "राती"}</b> <b>{china.clock}</b> {hi ? "बजे" : "बजे"}</p>
-            <p>{cheenaLagnaLine(china)}</p>
-            <p>{cheenaTithiLine({ lunarMonth: china.lunarMonth, paksha: china.udayaPaksha, tithiNumber: china.udayaTithi, tithiName: china.udayaTithiName, end: china.tithiEnd, choice: china.tithiChoice, birthNumber: china.tithi, birthName: china.birthTithi })}</p>
-            <p>{cheenaNakshatraLine({ name: china.udayaNakshatra, end: china.nakshatraEnd, choice: china.nakChoice, birthName: china.birthNakshatra })}</p>
-            <p>{cheenaBhuktaLine({ name: china.birthNakshatra, bhukta: china.bhuktaParts, bhogya: china.bhogyaParts, bhabhoga: china.bhabhogaParts })}</p>
-            <p>{cheenaYogaLine({ name: china.udayaYoga, end: china.yogaEnd, choice: china.yogaChoice, birthName: china.birthYoga })}</p>
-            <p>{cheenaKaranaLine({ name: china.udayaKarana, end: china.karanaEnd, choice: china.karanaChoice, birthName: china.birthKarana })}</p>
-            <p>श्री सूर्ये <b>{china.ayana}</b> ऋतौ <b>{china.ritu}</b></p>
-            <p>दिनमान <b>{china.dinaman}</b> रात्रीप्रमाण <b>{china.ratriman}</b> अहोरात्र घटी ६० पला ००</p>
-            <p>{cheenaRashiLine(china)}</p>
-            <p>श्रीमत् <b>{china.country}</b> देशे <b>{china.place}</b> ग्रामस्थाने जन्म</p>
-            <p>श्री पिता नाम <b>{fatherName.trim() || blank}</b> माता नाम <b>{motherName.trim() || blank}</b></p>
-            <p>सो नक्षत्रे चरणे <b>{china.pada}</b> नाम <b>{nameLine}</b></p>
-            <p>{hi ? "चीना का दिन" : "चिनाको दिन"} <b>{neDigits(china.birthDate)}</b>{china.clockDateDiffers ? <> · {hi ? "घड़ी की तिथि" : "घडीको मिति"} <b>{neDigits(china.clockDate)}</b></> : null}</p>
-          </>
-        ) : (
-          <>
-            <p>Shri Shalivahana Shaka <b>{china.shakaEn}</b> · Shri Vikramaditya Samvat <b>{china.bsYearEn}</b></p>
-            <p>Cheena day <b>{china.birthDateEn}</b>{china.clockDateDiffers ? <> · Clock date <b>{china.clockDateEn}</b></> : null}</p>
-            <p>Solar month <b>{china.bsMonthEn}</b> · Lunar month <b>{china.lunarMonthEn}</b> · Weekday <b>{china.varaEn}</b></p>
-            <p>Birth time <b>{china.clockEn}</b> · {china.dayBirth ? "Day birth" : "Night birth"} · Pratodaya ishtakala <b>{china.pratodayaEn.ghati}</b> ghati <b>{china.pratodayaEn.pala}</b> pala</p>
-            {china.ratrauEn ? <p>Night elapsed <b>{china.ratrauEn.ghati}</b> ghati <b>{china.ratrauEn.pala}</b> pala</p> : null}
-            <p>Lagna <b>{china.lagnaEn}</b> <b>{china.lagnaDegreeEn}</b> · Navamsha <b>{china.navamshaEn}</b> · Drekkana <b>{china.drekkanaEn}</b> · Hora <b>{china.horaEn}</b></p>
-            <p>Paksha <b>{china.udayaPakshaEn}</b> · {cheenaEnglishAngaLine({ label: "Tithi", number: china.udayaTithiEn, name: china.udayaTithiNameEn, end: china.tithiEnd, choice: china.tithiChoice, birthNumber: china.tithiEn, birthName: china.birthTithiEn })}</p>
-            <p>{cheenaEnglishAngaLine({ label: "Nakshatra", number: cheenaNumber(CHEENA_NAKSHATRA, china.udayaNakshatra).latin, name: china.udayaNakshatraEn, end: china.nakshatraEnd, choice: china.nakChoice, birthNumber: cheenaNumber(CHEENA_NAKSHATRA, china.birthNakshatra).latin, birthName: china.birthNakshatraEn })} · pada <b>{china.padaEn}</b></p>
-            <p>{china.birthNakshatraEn} nakshatra elapsed <b>{china.bhuktaEn}</b> · remaining <b>{china.bhogyaEn}</b> · full span <b>{china.bhabhogaEn}</b></p>
-            <p>{cheenaEnglishAngaLine({ label: "Yoga", number: cheenaNumber(CHEENA_YOGA, china.udayaYoga).latin, name: china.udayaYogaEn, end: china.yogaEnd, choice: china.yogaChoice, birthNumber: cheenaNumber(CHEENA_YOGA, china.birthYoga).latin, birthName: china.birthYogaEn })}</p>
-            <p>{cheenaEnglishAngaLine({ label: "Karana", number: cheenaKarana(china.udayaKarana).latin, name: china.udayaKaranaEn, end: china.karanaEnd, choice: china.karanaChoice, birthNumber: cheenaKarana(china.birthKarana).latin, birthName: china.birthKaranaEn })}</p>
-            <p>Ayana <b>{china.ayanaEn}</b> · Season <b>{china.rituEn}</b></p>
-            <p>Dinaman <b>{china.dinamanEn}</b> · Ratriman <b>{china.ratrimanEn}</b></p>
-            <p>Moon rashi <b>{china.moonRashiEn}</b> · Varna <b>{china.varnaEn}</b> · Yoni <b>{china.yoniEn}</b> · Vaira <b>{china.vairaEn}</b> · Gana <b>{china.ganaEn}</b> · Nadi <b>{china.nadiEn}</b></p>
-            <p>Birth place <b>{china.placeEn}</b>, <b>{china.countryEn}</b></p>
-            <p>Father <b>{fatherName.trim() || blank}</b> · Mother <b>{motherName.trim() || blank}</b></p>
-            <p>Namakshar / Name <b>{nameLine}</b></p>
-          </>
-        )}
+        <p className="china-flow">
+        {(ne ? [
+            <>श्री शालिवाहनीय नृपवर शाके <b>{china.shaka}</b> श्री विक्रमादित्य राजेण श्री संवत् <b>{china.bsYear}</b> साल्</>,
+            <>सौरमास <b>{china.bsMonth}</b> दिनगता <b>{china.bsDay}</b> गते <b>{china.vara}</b> वासरे</>,
+            <>(रात्रौ गत घटी <b>{china.ratrau ? `${china.ratrau.ghati} पला ${china.ratrau.pala}` : "—"}</b>) प्रातोदया इष्टकाल घटी <b>{china.pratodaya.ghati}</b> पला <b>{china.pratodaya.pala}</b></>,
+            <><b>{hi ? (china.dayBirth ? "दिन" : "रात") : china.dayBirth ? "दिनको" : "राती"}</b> <b>{china.clock}</b> {hi ? "बजे" : "बजे"}</>,
+            cheenaLagnaLine(china),
+            cheenaTithiLine({ lunarMonth: china.lunarMonth, paksha: china.udayaPaksha, tithiNumber: china.udayaTithi, tithiName: china.udayaTithiName, end: china.tithiEnd, choice: china.tithiChoice, birthNumber: china.tithi, birthName: china.birthTithi }),
+            cheenaNakshatraLine({ name: china.udayaNakshatra, end: china.nakshatraEnd, choice: china.nakChoice, birthName: china.birthNakshatra }),
+            cheenaBhuktaLine({ name: china.birthNakshatra, bhukta: china.bhuktaParts, bhogya: china.bhogyaParts, bhabhoga: china.bhabhogaParts }),
+            cheenaYogaLine({ name: china.udayaYoga, end: china.yogaEnd, choice: china.yogaChoice, birthName: china.birthYoga }),
+            cheenaKaranaLine({ name: china.udayaKarana, end: china.karanaEnd, choice: china.karanaChoice, birthName: china.birthKarana }),
+            <>श्री सूर्ये <b>{china.ayana}</b> ऋतौ <b>{china.ritu}</b></>,
+            <>दिनमान <b>{china.dinaman}</b> रात्रीप्रमाण <b>{china.ratriman}</b> अहोरात्र घटी ६० पला ००</>,
+            cheenaRashiLine(china),
+            <>श्रीमत् <b>{china.country}</b> देशे <b>{china.place}</b> ग्रामस्थाने जन्म</>,
+            <>श्री पिता नाम <b>{fatherName.trim() || blank}</b> माता नाम <b>{motherName.trim() || blank}</b></>,
+            <>सो नक्षत्रे चरणे <b>{china.pada}</b> नाम <b>{nameLine}</b></>,
+            <>{hi ? "चीना का दिन" : "चिनाको दिन"} <b>{neDigits(china.birthDate)}</b>{china.clockDateDiffers ? <> · {hi ? "घड़ी की तिथि" : "घडीको मिति"} <b>{neDigits(china.clockDate)}</b></> : null}</>,
+          ] : [
+            <>Shri Shalivahana Shaka <b>{china.shakaEn}</b> · Shri Vikramaditya Samvat <b>{china.bsYearEn}</b></>,
+            <>Cheena day <b>{china.birthDateEn}</b>{china.clockDateDiffers ? <> · Clock date <b>{china.clockDateEn}</b></> : null}</>,
+            <>Solar month <b>{china.bsMonthEn}</b> · Lunar month <b>{china.lunarMonthEn}</b> · Weekday <b>{china.varaEn}</b></>,
+            <>Birth time <b>{china.clockEn}</b> · {china.dayBirth ? "Day birth" : "Night birth"} · Pratodaya ishtakala <b>{china.pratodayaEn.ghati}</b> ghati <b>{china.pratodayaEn.pala}</b> pala</>,
+            ...(china.ratrauEn ? [<>Night elapsed <b>{china.ratrauEn.ghati}</b> ghati <b>{china.ratrauEn.pala}</b> pala</>] : []),
+            <>Lagna <b>{china.lagnaEn}</b> <b>{china.lagnaDegreeEn}</b> · Navamsha <b>{china.navamshaEn}</b> · Drekkana <b>{china.drekkanaEn}</b> · Hora <b>{china.horaEn}</b></>,
+            <>Paksha <b>{china.udayaPakshaEn}</b> · {cheenaEnglishAngaLine({ label: "Tithi", number: china.udayaTithiEn, name: china.udayaTithiNameEn, end: china.tithiEnd, choice: china.tithiChoice, birthNumber: china.tithiEn, birthName: china.birthTithiEn })}</>,
+            <>{cheenaEnglishAngaLine({ label: "Nakshatra", number: cheenaNumber(CHEENA_NAKSHATRA, china.udayaNakshatra).latin, name: china.udayaNakshatraEn, end: china.nakshatraEnd, choice: china.nakChoice, birthNumber: cheenaNumber(CHEENA_NAKSHATRA, china.birthNakshatra).latin, birthName: china.birthNakshatraEn })} · pada <b>{china.padaEn}</b></>,
+            <>{china.birthNakshatraEn} nakshatra elapsed <b>{china.bhuktaEn}</b> · remaining <b>{china.bhogyaEn}</b> · full span <b>{china.bhabhogaEn}</b></>,
+            cheenaEnglishAngaLine({ label: "Yoga", number: cheenaNumber(CHEENA_YOGA, china.udayaYoga).latin, name: china.udayaYogaEn, end: china.yogaEnd, choice: china.yogaChoice, birthNumber: cheenaNumber(CHEENA_YOGA, china.birthYoga).latin, birthName: china.birthYogaEn }),
+            cheenaEnglishAngaLine({ label: "Karana", number: cheenaKarana(china.udayaKarana).latin, name: china.udayaKaranaEn, end: china.karanaEnd, choice: china.karanaChoice, birthNumber: cheenaKarana(china.birthKarana).latin, birthName: china.birthKaranaEn }),
+            <>Ayana <b>{china.ayanaEn}</b> · Season <b>{china.rituEn}</b></>,
+            <>Dinaman <b>{china.dinamanEn}</b> · Ratriman <b>{china.ratrimanEn}</b></>,
+            <>Moon rashi <b>{china.moonRashiEn}</b> · Varna <b>{china.varnaEn}</b> · Yoni <b>{china.yoniEn}</b> · Vaira <b>{china.vairaEn}</b> · Gana <b>{china.ganaEn}</b> · Nadi <b>{china.nadiEn}</b></>,
+            <>Birth place <b>{china.placeEn}</b>, <b>{china.countryEn}</b></>,
+            <>Father <b>{fatherName.trim() || blank}</b> · Mother <b>{motherName.trim() || blank}</b></>,
+            <>Namakshar / Name <b>{nameLine}</b></>,
+          ]).map((line, index) => (
+            <Fragment key={index}>
+              {index > 0 ? " " : null}
+              {paintCheenaValues(line, cheenaValueNames(china, lang))}
+            </Fragment>
+          ))}
+        </p>
         </CheenaNumbers>
       </div>
       <div className="china-rule" />
@@ -337,7 +426,7 @@ export function ChinaScroll({
             <tr>
               <th scope="row">{ne ? "गत राशि" : "Gata Rashi"}</th>
               {china.grahas.map((graha) => (
-                <td key={`${graha.id}-rashi`}><CheenaNumbers>{ne ? graha.rashi : graha.rashiEn}</CheenaNumbers></td>
+                <td key={`${graha.id}-rashi`}><b><CheenaNumbers>{ne ? graha.rashi : graha.rashiEn}</CheenaNumbers></b></td>
               ))}
             </tr>
             <tr>
