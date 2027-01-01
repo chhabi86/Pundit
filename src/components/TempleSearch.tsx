@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DirectoryMap } from "@/components/DirectoryMap";
 import { DirectoryViewToggle, writeDirectoryView } from "@/components/DirectoryViewToggle";
 import { availableOnlineLabel, RegisteredCard } from "@/components/RegisteredCard";
+import { readBlockedProviders } from "@/lib/blocked-providers";
 import { messages } from "@/lib/i18n";
 import type { PublicListing } from "@/lib/directory-listings";
 import { directionsUrl, mapCopy, type MapMarker } from "@/lib/maps";
@@ -25,6 +26,7 @@ export function TempleSearch({ lang, placeId, initialView = "list" }: { lang: La
   const [result, setResult] = useState<SearchResult | null>(null);
   const [view, setView] = useState<"list" | "map">(initialView);
   const [desktop, setDesktop] = useState(false);
+  const [blocked, setBlocked] = useState<string[]>([]);
   const requestId = useMemo(() => ({ current: 0 }), []);
   const countries = useMemo(() => countriesInOrder(), []);
   const cities = PLACES.filter((place) => place.country === country);
@@ -51,6 +53,13 @@ export function TempleSearch({ lang, placeId, initialView = "list" }: { lang: La
       if (current === requestId.current) setPending(false);
     }
   }
+
+  useEffect(() => {
+    const syncBlocked = () => setBlocked(readBlockedProviders());
+    syncBlocked();
+    window.addEventListener("mandav-blocked-providers", syncBlocked);
+    return () => window.removeEventListener("mandav-blocked-providers", syncBlocked);
+  }, []);
 
   useEffect(() => {
     const next = PLACES.find((place) => place.id === placeId) ?? PLACES[0];
@@ -183,7 +192,7 @@ export function TempleSearch({ lang, placeId, initialView = "list" }: { lang: La
           <div className="grid gap-4">
             {result?.registered?.length ? (
               <div className="grid gap-4 md:grid-cols-2">
-                {result.registered.map((listing) => (
+                {result.registered.filter((listing) => !blocked.includes(listing.id)).map((listing) => (
                   <RegisteredCard key={listing.id} listing={listing} lang={lang} href={`/temples/${listing.id}`} />
                 ))}
               </div>
@@ -192,7 +201,7 @@ export function TempleSearch({ lang, placeId, initialView = "list" }: { lang: La
               <div id="available-online">
                 <h2 className="font-serif text-3xl text-indigo">{availableOnlineLabel(lang)}</h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  {result.virtual.map((listing) => (
+                  {result.virtual.filter((listing) => !blocked.includes(listing.id)).map((listing) => (
                     <RegisteredCard key={listing.id} listing={listing} lang={lang} href={`/temples/${listing.id}`} />
                   ))}
                 </div>

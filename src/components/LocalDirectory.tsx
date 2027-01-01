@@ -7,6 +7,7 @@ import { DirectoryViewToggle, writeDirectoryView } from "@/components/DirectoryV
 import { JyotishCard } from "@/components/JyotishCard";
 import { PanditCard } from "@/components/PanditCard";
 import { availableOnlineLabel, RegisteredCard } from "@/components/RegisteredCard";
+import { readBlockedProviders } from "@/lib/blocked-providers";
 import type { publicJyotish } from "@/lib/directory";
 import type { PublicListing } from "@/lib/directory-listings";
 import { RITUAL_OPTIONS, SERVICE_OPTIONS } from "@/lib/directory-options";
@@ -44,6 +45,7 @@ export function LocalDirectory({
   const [center, setCenter] = useState<{ latitude: number; longitude: number } | null>(null);
   const [view, setView] = useState<"list" | "map">(initialView);
   const [desktop, setDesktop] = useState(false);
+  const [blocked, setBlocked] = useState<string[]>([]);
   const [filter, setFilter] = useState("any");
   const countries = useMemo(() => countriesInOrder(), []);
   const cities = PLACES.filter((place) => place.country === country);
@@ -96,6 +98,13 @@ export function LocalDirectory({
     void runSearch(next.id, "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placeId, kind]);
+
+  useEffect(() => {
+    const syncBlocked = () => setBlocked(readBlockedProviders());
+    syncBlocked();
+    window.addEventListener("mandav-blocked-providers", syncBlocked);
+    return () => window.removeEventListener("mandav-blocked-providers", syncBlocked);
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 900px)");
@@ -233,7 +242,7 @@ export function LocalDirectory({
           <div className="grid gap-6">
             {registeredRows.length ? (
               <div className="grid gap-4 md:grid-cols-2">
-                {registeredRows.map((listing) => (
+                {registeredRows.filter((listing) => !blocked.includes(listing.id)).map((listing) => (
                   <RegisteredCard key={listing.id} listing={listing} lang={lang} href={profileHref(listing.id)} />
                 ))}
               </div>
@@ -243,7 +252,7 @@ export function LocalDirectory({
               <div id="available-online">
                 <h2 className="font-serif text-3xl text-indigo">{availableOnlineLabel(lang)}</h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  {virtualRows.map((listing) => (
+                  {virtualRows.filter((listing) => !blocked.includes(listing.id)).map((listing) => (
                     <RegisteredCard key={listing.id} listing={listing} lang={lang} href={profileHref(listing.id)} />
                   ))}
                 </div>

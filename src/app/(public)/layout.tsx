@@ -8,6 +8,8 @@ import { PremiumPrintSignature } from "@/components/PremiumPrintSignature";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
 import { getPlace } from "@/lib/place";
+import { headers } from "next/headers";
+import { isNativeAppUserAgent } from "@/lib/native-app";
 import { getPremiumViewer } from "@/lib/premium";
 import { showPremiumPrintSignature } from "@/lib/premium-signature";
 import { getProfile } from "@/lib/profile";
@@ -28,6 +30,7 @@ export default async function PublicLayout({ children }: { children: React.React
     expiresAt: null,
   }));
   const signedPrint = showPremiumPrintSignature(premium);
+  const hidePremium = isNativeAppUserAgent((await headers()).get("user-agent"));
 
   return (
     <div lang={lang} className={lang === "ne" ? "lang-ne" : lang === "hi" ? "lang-hi" : undefined}>
@@ -44,6 +47,7 @@ export default async function PublicLayout({ children }: { children: React.React
         placeLabel={t(lang, "placeLabel")}
         timeZoneLabel={lang === "hi" ? "समय क्षेत्र" : lang === "ne" ? "समय क्षेत्र" : "Time zone"}
         accountLabel={lang === "hi" ? "खाता" : lang === "ne" ? "खाता" : "Account"}
+        hidePremium={hidePremium}
       />
       <NativeBridge lang={lang} />
       <main id="content">{children}</main>
@@ -65,6 +69,7 @@ export default async function PublicLayout({ children }: { children: React.React
         rights={t(lang, "footerRights")}
         adminLink={t(lang, "adminLink")}
         contact={t(lang, "navContact")}
+        hidePremium={hidePremium}
       />
       <ChatDock lang={lang} />
     </div>

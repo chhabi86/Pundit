@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { CHAT_COOKIE, latinChatCode, verifyChatCode } from "@/lib/chat-auth";
+import { appReviewCodeMatches } from "@/lib/app-review";
+import { CHAT_COOKIE, latinChatCode, openChatSession, verifyChatCode } from "@/lib/chat-auth";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { chatError, chatRequestLang } from "@/lib/chat-errors";
 import { clean, isEmail } from "@/lib/validate";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: chatError(lang, "tooManyAttempts") }, { status: 429 });
   }
   await recordSubmission(ip, "chat-verify");
-  const session = await verifyChatCode(email, code);
+  const session = appReviewCodeMatches(email, code) ? await openChatSession(email) : await verifyChatCode(email, code);
   if (!session) return NextResponse.json({ error: chatError(lang, "badCode") }, { status: 400 });
   const response = NextResponse.json({ ok: true });
   response.cookies.set(CHAT_COOKIE, session.token, session.options);

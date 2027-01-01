@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { isNativeAppUserAgent } from "@/lib/native-app";
 import { sql } from "./db";
 import { isEmail, isPhone } from "./validate";
 
@@ -182,6 +183,23 @@ export async function sessionFromToken(token: string | undefined): Promise<{
 
 export async function getPremiumViewer(request?: Request): Promise<PremiumViewer> {
   const config = await getPremiumConfig();
+  let userAgent = request?.headers.get("user-agent") ?? "";
+  if (!request) {
+    try {
+      userAgent = (await headers()).get("user-agent") ?? "";
+    } catch {
+      userAgent = "";
+    }
+  }
+  if (isNativeAppUserAgent(userAgent)) {
+    return {
+      gating: false,
+      features: config.features,
+      unlocked: true,
+      premier: false,
+      expiresAt: null,
+    };
+  }
   const token = request
     ? cookieValue(request.headers.get("cookie"), PREMIUM_COOKIE)
     : (await cookies()).get(PREMIUM_COOKIE)?.value;

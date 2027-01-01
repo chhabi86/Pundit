@@ -289,6 +289,11 @@ export function RegisterForm({ lang, kind }: { lang: Lang; kind: "pandit" | "jyo
         <input type="checkbox" name="consent_public" required />
         {tx("I agree to show this information publicly after approval.", "स्वीकृत भएपछि मेरो विवरण सार्वजनिक गर्न सहमत छु।", "स्वीकृति के बाद यह जानकारी सार्वजनिक करने के लिए सहमत हूँ।")}
       </label>
+      <p className="text-sm">
+        <a href="/terms">{tx("Terms of Use", "प्रयोगका सर्त", "उपयोग की शर्तें")}</a>
+        {" · "}
+        {tx("Objectionable content is not allowed.", "आपत्तिको विषयवस्तु अनुमति छैन।", "आपत्तिजनक सामग्री की अनुमति नहीं है।")}
+      </p>
       {error ? <p role="alert">{error}</p> : null}
       <button className="btn btn-primary w-fit" type="submit" disabled={status === "sending"}>
         {tx("Submit registration", "दर्ता पठाउनुहोस्", "पंजीकरण भेजें")}

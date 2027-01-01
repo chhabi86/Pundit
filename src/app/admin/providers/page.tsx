@@ -19,12 +19,15 @@ export default async function AdminProvidersPage() {
   const templates = await sql<{ id: string; slug: string; name_en: string; engine: string }>(
     "select id, slug, name_en, engine from document_templates order by name_en",
   );
+  const reports = await sql<{ id: string; target_type: string; target_id: string; reason: string; note: string; excerpt: string; status: string }>(
+    "select id, target_type, target_id, reason, note, excerpt, status from content_reports order by created_at desc",
+  ).catch(() => []);
   return (
     <div>
       <h1 className="font-serif text-4xl text-indigo">Provider listings</h1>
       <p className="mt-2 text-muted">Approve listings, pictures, and temple pujas. Order requests are listed below.</p>
       <div className="mt-6">
-        <ProviderModeration offerings={offerings} images={images} pujas={pujas} orders={orders} templates={templates} />
+        <ProviderModeration offerings={offerings} images={images} pujas={pujas} orders={orders} templates={templates} reports={reports} />
       </div>
     </div>
   );
