@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { RASHIS } from "@/lib/rashis";
 import type { Lang } from "@/lib/site";
 
@@ -24,6 +25,7 @@ async function plugin(name: string, method: string, options?: unknown) {
 }
 
 export function NativeBridge({ lang }: { lang: Lang }) {
+  const pathname = usePathname();
   useEffect(() => {
     const cap = capacitor();
     if (!cap) return;
@@ -69,7 +71,7 @@ export function NativeBridge({ lang }: { lang: Lang }) {
     document.addEventListener("touchstart", onTouchStart, { passive: true });
     document.addEventListener("touchend", onTouchEnd);
 
-    const path = window.location.pathname;
+    const path = pathname || window.location.pathname;
     if ((path === "/patro" || path === "/lagan" || path.startsWith("/patro") || path.startsWith("/lagan")) && !sessionStorage.getItem("mandav-located")) {
       sessionStorage.setItem("mandav-located", "1");
       void (async () => {
@@ -150,7 +152,7 @@ export function NativeBridge({ lang }: { lang: Lang }) {
       document.querySelector(".native-share")?.remove();
       document.getElementById("native-reminder")?.remove();
     };
-  }, [lang]);
+  }, [lang, pathname]);
 
   return null;
 }

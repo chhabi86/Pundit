@@ -69,6 +69,7 @@ export function LaganPersonalForm({
   year,
   month,
   day,
+  rite = "all",
   values = {},
   defaultDate = "",
   defaultTime = "",
@@ -77,6 +78,7 @@ export function LaganPersonalForm({
   year: number;
   month: number;
   day?: string;
+  rite?: string;
   values?: FormValues;
   defaultDate?: string;
   defaultTime?: string;
@@ -88,7 +90,9 @@ export function LaganPersonalForm({
   const [eldest, setEldest] = useState(values.chudaEldest === "1");
   const [brideFirst, setBrideFirst] = useState(values.brideFirst === "1");
   const [groomFirst, setGroomFirst] = useState(values.groomFirst === "1");
-  const clearHref = ne ? `/lagan?bsYear=${year}&bsMonth=${month}${day ? `&day=${day}` : ""}` : `/lagan?adYear=${year}&adMonth=${month}${day ? `&day=${day}` : ""}`;
+  const riteQuery = rite && rite !== "all" ? `&rite=${rite}` : "";
+  const clearHref = ne ? `/lagan?bsYear=${year}&bsMonth=${month}${day ? `&day=${day}` : ""}${riteQuery}` : `/lagan?adYear=${year}&adMonth=${month}${day ? `&day=${day}` : ""}${riteQuery}`;
+  const showCard = (kind: string) => rite === "all" || rite === kind;
   const actions = (
     <div className="lagan-personal-actions">
       <button className="btn btn-primary" type="submit">{lang === "hi" ? "व्यक्तिगत साइत बनाएँ" : ne ? "व्यक्तिगत साइत बनाउनुहोस्" : "Generate personalized sait"}</button>
@@ -118,9 +122,10 @@ export function LaganPersonalForm({
       <input type="hidden" name={ne ? "bsYear" : "adYear"} value={year} />
       <input type="hidden" name={ne ? "bsMonth" : "adMonth"} value={month} />
       {day ? <input type="hidden" name="day" value={day} /> : null}
+      {rite && rite !== "all" ? <input type="hidden" name="rite" value={rite} /> : null}
       <p className="lagan-personal-lead">{tx("Family details are optional. When given, that muhurta's dates are rebuilt with the personal rules.", "पारिवारिक विवरण ऐच्छिक हो। दिएपछि सोही साइतका मिति व्यक्तिगत नियमले फेरि बन्छन्।", "पारिवारिक विवरण वैकल्पिक है। देने पर उसी साइत की तिथियाँ व्यक्तिगत नियमों से फिर बनती हैं।")}</p>
 
-      <Card title={tx("Pasni details", "पास्नी विवरण", "अन्नप्राशन विवरण")} open={filled(values, birthKeys("pasni")) || values.pasniSex === "girl"} actions={actions}>
+      {showCard("pasni") ? <Card title={tx("Pasni details", "पास्नी विवरण", "अन्नप्राशन विवरण")} open={filled(values, birthKeys("pasni")) || values.pasniSex === "girl"} actions={actions}>
         <BirthFields prefix="pasni" lang={lang} title={tx("Child", "बालक", "बालक")} values={values} defaultDate={defaultDate} defaultTime={defaultTime} />
         <div className="lagan-birth-grid">
           <Field label={tx("Sex", "लिङ्ग", "लिंग")}>
@@ -130,9 +135,9 @@ export function LaganPersonalForm({
             </select>
           </Field>
         </div>
-      </Card>
+      </Card> : null}
 
-      <Card title={tx("Chudakarma details", "चूडाकर्म विवरण", "चूड़ाकर्म विवरण")} open={filled(values, [...birthKeys("chuda"), "chudaPregnant", "chudaPregMonth", "chudaEldest"])} actions={actions}>
+      {showCard("chuda") ? <Card title={tx("Chudakarma details", "चूडाकर्म विवरण", "चूड़ाकर्म विवरण")} open={filled(values, [...birthKeys("chuda"), "chudaPregnant", "chudaPregMonth", "chudaEldest"])} actions={actions}>
         <BirthFields prefix="chuda" lang={lang} title={tx("Child", "बालक", "बालक")} values={values} defaultDate={defaultDate} defaultTime={defaultTime} />
         <div className="lagan-toggle-row">
           <Toggle name="chudaPregnant" label={tx("Mother is pregnant now", "आमा अहिले गर्भवती", "माता अभी गर्भवती हैं")} checked={pregnant} onChange={setPregnant} />
@@ -150,9 +155,9 @@ export function LaganPersonalForm({
             </Field>
           </div>
         ) : null}
-      </Card>
+      </Card> : null}
 
-      <Card title={tx("Griha Pravesh details", "गृहप्रवेश विवरण", "गृह प्रवेश विवरण")} open={filled(values, ["grihaDoor", "grihaHouse", ...birthKeys("owner")])} actions={actions}>
+      {showCard("griha") ? <Card title={tx("Griha Pravesh details", "गृहप्रवेश विवरण", "गृह प्रवेश विवरण")} open={filled(values, ["grihaDoor", "grihaHouse", ...birthKeys("owner")])} actions={actions}>
         <div className="lagan-birth-grid">
           <Field label={tx("Main door", "मुख्य ढोका", "मुख्य द्वार")}>
             <select name="grihaDoor" defaultValue={values.grihaDoor ?? ""}>
@@ -172,13 +177,13 @@ export function LaganPersonalForm({
           </Field>
         </div>
         <BirthFields prefix="owner" lang={lang} title={tx("Owner", "घरधनी", "गृहस्वामी")} values={values} defaultDate={defaultDate} defaultTime={defaultTime} />
-      </Card>
+      </Card> : null}
 
-      <Card title={tx("Bratabandha details", "व्रतबन्ध विवरण", "व्रतबंध विवरण")} open={filled(values, birthKeys("brata"))} actions={actions}>
+      {showCard("bratabandha") ? <Card title={tx("Bratabandha details", "व्रतबन्ध विवरण", "व्रतबंध विवरण")} open={filled(values, birthKeys("brata"))} actions={actions}>
         <BirthFields prefix="brata" lang={lang} title={tx("Boy", "बालक", "बालक")} values={values} defaultDate={defaultDate} defaultTime={defaultTime} />
-      </Card>
+      </Card> : null}
 
-      <Card title={tx("Bibaha details", "विवाह विवरण", "विवाह विवरण")} open={filled(values, [...birthKeys("bride"), ...birthKeys("groom"), "brideFirst", "groomFirst"])} actions={actions}>
+      {showCard("bibaha") ? <Card title={tx("Bibaha details", "विवाह विवरण", "विवाह विवरण")} open={filled(values, [...birthKeys("bride"), ...birthKeys("groom"), "brideFirst", "groomFirst"])} actions={actions}>
         <BirthFields prefix="bride" lang={lang} title={tx("Bride", "दुलही", "वधू")} values={values} defaultDate={defaultDate} defaultTime={defaultTime} />
         <div className="lagan-toggle-row">
           <Toggle name="brideFirst" label={tx("Bride is the first-born", "दुलही जेठी सन्तान", "वधू पहली संतान हैं")} checked={brideFirst} onChange={setBrideFirst} />
@@ -187,7 +192,7 @@ export function LaganPersonalForm({
         <div className="lagan-toggle-row">
           <Toggle name="groomFirst" label={tx("Groom is the first-born", "दुलहा जेठो सन्तान", "वर पहली संतान हैं")} checked={groomFirst} onChange={setGroomFirst} />
         </div>
-      </Card>
+      </Card> : null}
     </form>
   );
 }

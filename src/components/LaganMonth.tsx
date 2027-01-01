@@ -4,6 +4,12 @@ import { NAKSHATRAS, VARA_HI } from "@/lib/jyotish/constants";
 import { bestMuhuratPerDay, monthMuhurat, type MuhuratRow } from "@/lib/jyotish/lagan";
 import { monthSait, type SaitKind } from "@/lib/jyotish/jyotih-sara-sait";
 import {
+  missingLaganMessage,
+  riteRows,
+  upcomingRiteRows,
+} from "@/lib/lagan-filter";
+import type { LaganRite } from "@/lib/lagan-rites";
+import {
   birthChart,
   guruBala,
   personalBibahaFail,
@@ -123,7 +129,7 @@ function keepLagan(rows: MuhuratRow[], place: Place, kind: "bratabandha" | "biba
   });
 }
 
-export function LaganMonth({ lang, place, day, personal = {}, invalidPersonal = false }: { lang: Lang; place: Place; day: string; personal?: PersonalInput; invalidPersonal?: boolean }) {
+export function LaganMonth({ lang, place, day, personal = {}, invalidPersonal = false, rite = "all", selectedDate = "" }: { lang: Lang; place: Place; day: string; personal?: PersonalInput; invalidPersonal?: boolean; rite?: LaganRite | "all"; selectedDate?: string }) {
   const ne = lang !== "en";
   const hi = lang === "hi";
   const calendar = ne ? "bs" : "ad";
@@ -133,11 +139,27 @@ export function LaganMonth({ lang, place, day, personal = {}, invalidPersonal = 
   const personalized = hi ? "ये तिथियाँ दिए गए विवरण के अनुसार व्यक्तिगत रूप से निकाली गई हैं।" : ne ? "यी मिति दिइएको विवरणअनुसार व्यक्तिगत रूपमा निकालिएका हुन्।" : "Personalized for the details entered.";
   const noneLeft = hi ? "दिए गए विवरण के अनुसार इस महीने कोई तिथि शेष नहीं है।" : ne ? "दिइएको विवरणअनुसार यस महिना कुनै मिति बाँकी छैन।" : "No dates remain this month for the details entered.";
   const invalidNote = hi ? "जन्म विवरण अधूरा या अमान्य है, इसलिए व्यक्तिगत साइत नहीं निकाला गया। सामान्य तिथियाँ दिखाई गई हैं।" : ne ? "जन्म विवरण अधुरो वा अमान्य छ, त्यसैले व्यक्तिगत साइत निकालिएन। सामान्य मिति देखाइएका छन्।" : "The birth details are incomplete or invalid, so personalized sait was not calculated. The general dates are shown.";
-  const bratabandha = bestMuhuratPerDay(keepLagan(month.bratabandha, place, "bratabandha", personal));
-  const bibaha = bestMuhuratPerDay(keepLagan(month.bibaha, place, "bibaha", personal));
-  const griha = bestMuhuratPerDay(keepSait(sait.griha, place, "griha", personal));
-  const pasni = bestMuhuratPerDay(keepSait(sait.pasni, place, "pasni", personal));
-  const chuda = bestMuhuratPerDay(keepSait(sait.chuda, place, "chuda", personal));
+  const onDate = (rows: MuhuratRow[]) => (selectedDate ? rows.filter((row) => row.ad === selectedDate) : rows);
+  const bratabandha = onDate(bestMuhuratPerDay(keepLagan(month.bratabandha, place, "bratabandha", personal)));
+  const bibaha = onDate(bestMuhuratPerDay(keepLagan(month.bibaha, place, "bibaha", personal)));
+  const griha = onDate(bestMuhuratPerDay(keepSait(sait.griha, place, "griha", personal)));
+  const pasni = onDate(bestMuhuratPerDay(keepSait(sait.pasni, place, "pasni", personal)));
+  const chuda = onDate(bestMuhuratPerDay(keepSait(sait.chuda, place, "chuda", personal)));
+  const show = (kind: LaganRite) => rite === "all" || rite === kind;
+  const visibleCount = (show("bratabandha") ? bratabandha.length : 0) + (show("bibaha") ? bibaha.length : 0) + (show("griha") ? griha.length : 0) + (show("pasni") ? pasni.length : 0) + (show("chuda") ? chuda.length : 0);
+  const monthRows = rite === "all"
+    ? [
+        ...bestMuhuratPerDay(keepLagan(month.bratabandha, place, "bratabandha", personal)),
+        ...bestMuhuratPerDay(keepLagan(month.bibaha, place, "bibaha", personal)),
+        ...bestMuhuratPerDay(keepSait(sait.griha, place, "griha", personal)),
+        ...bestMuhuratPerDay(keepSait(sait.pasni, place, "pasni", personal)),
+        ...bestMuhuratPerDay(keepSait(sait.chuda, place, "chuda", personal)),
+      ]
+    : riteRows(rite, day, place, personal, calendar);
+  const fallbackRows = visibleCount ? [] : (selectedDate && monthRows.length ? monthRows : upcomingRiteRows(rite, place, selectedDate || day, personal, calendar));
+  const fallbackTitle = selectedDate && monthRows.length
+    ? (hi ? "इस महीने की उपलब्ध तिथियाँ" : ne ? "यस महिनाका उपलब्ध मिति" : "Available dates this month")
+    : (hi ? "आने वाली उपलब्ध तिथियाँ" : ne ? "आउँदा उपलब्ध मिति" : "Nearest upcoming dates");
   const shuddhi = [
     ...month.guru.map((event) => ({ key: `guru-${event.kind}-${event.ad}`, ne: event.kind === "asta" ? "बृहस्पति अस्त" : "बृहस्पति उदय", en: event.kind === "asta" ? "Jupiter setting" : "Jupiter rising", event })),
     ...month.shukra.map((event) => ({ key: `shukra-${event.kind}-${event.ad}`, ne: event.kind === "asta" ? "शुक्रास्त" : "शुक्रोदय", en: event.kind === "asta" ? "Venus setting" : "Venus rising", event })),
@@ -145,7 +167,7 @@ export function LaganMonth({ lang, place, day, personal = {}, invalidPersonal = 
   return (
     <div className="patro-muhurat-grid">
       {invalidPersonal ? <p className="patro-muhurat-note">{invalidNote}</p> : null}
-      {shuddhi.length || month.adhika ? (
+      {rite === "all" && (shuddhi.length || month.adhika) ? (
         <section className="muhurta-shuddhi">
           <h3>{hi ? `समय शुद्धि — ${monthName}` : ne ? `समय शुद्धि — ${monthName}` : `Samaya Shuddhi — ${monthName}`}</h3>
           {shuddhi.map((item) => (
@@ -154,11 +176,13 @@ export function LaganMonth({ lang, place, day, personal = {}, invalidPersonal = 
           {month.adhika ? <p>{hi ? "इस महीने अधिक मास है" : ne ? "अधिक मास यस महिना छ" : "Adhika Masa is present this month"}</p> : null}
         </section>
       ) : null}
-      <Section tone="brata" title={hi ? `व्रतबंध मुहूर्त — ${monthName}` : ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} empty={personal.bratabandha && month.bratabandha.length ? noneLeft : undefined} note={personal.bratabandha ? personalized : undefined} />
-      <Section tone="bibaha" title={hi ? `विवाह मुहूर्त — ${monthName}` : ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={bibaha} lang={lang} empty={personal.bibaha && month.bibaha.length ? noneLeft : undefined} note={personal.bibaha ? personalized : undefined} />
-      <Section tone="griha" title={hi ? `गृह प्रवेश — ${monthName}` : ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={griha} lang={lang} empty={personal.griha && sait.griha.length ? noneLeft : undefined} note={personal.griha ? personalized : undefined} />
-      <Section tone="pasni" title={hi ? `अन्नप्राशन — ${monthName}` : ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={pasni} lang={lang} empty={personal.pasni && sait.pasni.length ? noneLeft : undefined} note={personal.pasni ? personalized : undefined} />
-      <Section tone="chuda" title={hi ? `चूड़ाकर्म — ${monthName}` : ne ? `चूडाकर्म / छेवर — ${monthName}` : `Chudakarma / Chhewar — ${monthName}`} rows={chuda} lang={lang} empty={personal.chuda && sait.chuda.length ? noneLeft : undefined} note={personal.chuda ? personalized : undefined} />
+      {visibleCount === 0 && (rite !== "all" || selectedDate) ? <p className="lagan-empty">{missingLaganMessage(rite, lang, selectedDate, day)}</p> : null}
+      {show("bratabandha") ? <Section tone="brata" title={hi ? `व्रतबंध मुहूर्त — ${monthName}` : ne ? `व्रतबन्धमुहूर्त — ${monthName}` : `Bratabandha Muhurat — ${monthName}`} rows={bratabandha} lang={lang} empty={personal.bratabandha && month.bratabandha.length ? noneLeft : undefined} note={personal.bratabandha ? personalized : undefined} /> : null}
+      {show("bibaha") ? <Section tone="bibaha" title={hi ? `विवाह मुहूर्त — ${monthName}` : ne ? `विवाहमुहूर्त — ${monthName}` : `Bibaha Muhurat — ${monthName}`} rows={bibaha} lang={lang} empty={personal.bibaha && month.bibaha.length ? noneLeft : undefined} note={personal.bibaha ? personalized : undefined} /> : null}
+      {show("griha") ? <Section tone="griha" title={hi ? `गृह प्रवेश — ${monthName}` : ne ? `गृहप्रवेश — ${monthName}` : `Griha Pravesh — ${monthName}`} rows={griha} lang={lang} empty={personal.griha && sait.griha.length ? noneLeft : undefined} note={personal.griha ? personalized : undefined} /> : null}
+      {show("pasni") ? <Section tone="pasni" title={hi ? `अन्नप्राशन — ${monthName}` : ne ? `पास्नी / अन्नप्राशन — ${monthName}` : `Pasni / Annaprashan — ${monthName}`} rows={pasni} lang={lang} empty={personal.pasni && sait.pasni.length ? noneLeft : undefined} note={personal.pasni ? personalized : undefined} /> : null}
+      {show("chuda") ? <Section tone="chuda" title={hi ? `चूड़ाकर्म — ${monthName}` : ne ? `चूडाकर्म / छेवर — ${monthName}` : `Chudakarma / Chhewar — ${monthName}`} rows={chuda} lang={lang} empty={personal.chuda && sait.chuda.length ? noneLeft : undefined} note={personal.chuda ? personalized : undefined} /> : null}
+      {fallbackRows.length ? <Section tone="bibaha" title={fallbackTitle} rows={fallbackRows} lang={lang} /> : null}
     </div>
   );
 }

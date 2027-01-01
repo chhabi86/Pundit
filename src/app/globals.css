@@ -23,10 +23,12 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
 
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background:
     radial-gradient(900px 420px at 8% -8%, rgba(232, 122, 30, 0.22), transparent 52%),
     radial-gradient(760px 380px at 100% 0%, rgba(155, 28, 49, 0.12), transparent 48%),
@@ -945,7 +947,15 @@ a { color: inherit; }
 .patro-selected-date { margin: 0; color: #fff8f1; }
 .patro-selected-detail { margin: 0.1rem 0 0; color: #fff8f1; font-size: 0.82rem; line-height: 1.3; }
 .patro-loho { margin: 0.15rem 0 0; color: #fff8f1; font-size: 0.92rem; font-weight: 600; }
-.native-share { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; border: 0; border-radius: 999px; background: #9b1c31; color: #fff8f1; padding: 0.7rem 1rem; font-weight: 700; }
+.native-share { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: calc(4.7rem + env(safe-area-inset-bottom)); z-index: 41; border: 0; border-radius: 999px; background: #9b1c31; color: #fff8f1; padding: 0.7rem 1rem; font-weight: 700; }
+.lagan-page { padding-bottom: calc(8.5rem + env(safe-area-inset-bottom)); }
+.lagan-filter-row, .lagan-filter { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: end; max-width: 100%; }
+.lagan-filter label, .lagan-filter-row .patro-jump label { display: grid; gap: 0.2rem; min-width: 0; }
+.lagan-filter select, .lagan-filter input, .lagan-filter-row select { max-width: 100%; }
+.lagan-empty { margin: 0; padding: 0.7rem 0.8rem; border-left: 4px solid #9b1c31; background: #fff7f4; }
+.lagan-nearby { margin-top: 0.4rem; padding: 1rem; display: grid; gap: 0.45rem; }
+.lagan-nearby h2 { margin: 0; color: var(--indigo); font-size: 1.2rem; }
+.lagan-nearby p { margin: 0; }
 .native-reminder { display: grid; gap: 0.6rem; margin: 0 1rem 1rem; padding: 1rem; }
 .native-reminder label { display: grid; gap: 0.25rem; font-size: 0.9rem; }
 .native-reminder button { justify-self: start; }
@@ -1177,7 +1187,7 @@ a { color: inherit; }
   .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.chat-dock { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; }
+.chat-dock { position: fixed; right: max(0.75rem, env(safe-area-inset-right)); bottom: max(0.75rem, env(safe-area-inset-bottom)); z-index: 40; max-width: calc(100% - 1.5rem); }
 .chat-fab {
   width: 3.4rem;
   height: 3.4rem;
@@ -1198,7 +1208,7 @@ a { color: inherit; }
   bottom: 4.1rem;
   display: grid;
   gap: 0.65rem;
-  width: min(22.5rem, calc(100vw - 1.5rem));
+  width: min(22.5rem, calc(100% - 1.5rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
   max-height: min(34rem, calc(100vh - 6.5rem));
   overflow: auto;
   padding: 0.9rem;
