@@ -300,82 +300,6 @@ function DashaTable({
   );
 }
 
-function periodDates(
-  row: { startNe: string; endNe: string; startHi: string; endHi: string; startEn: string; endEn: string },
-  lang: Lang,
-) {
-  if (lang === "hi") return { start: row.startHi, end: row.endHi };
-  if (lang === "ne") return { start: row.startNe, end: row.endNe };
-  return { start: row.startEn, end: row.endEn };
-}
-
-function VimshottariPeriodTable({
-  periods,
-  lang,
-}: {
-  periods: China["vimshottariPeriods"];
-  lang: Lang;
-}) {
-  const hi = lang === "hi";
-  const ne = lang !== "en";
-  const title = hi ? "दशा–अंतर्दशा तालिका" : ne ? "दशा–अन्तरदशा तालिका" : "Dasha–Antardasha table";
-  const headers = hi
-    ? ["महादशा", "अंतर्दशा", "से", "तक"]
-    : ne
-      ? ["महादशा", "अन्तरदशा", "देखि", "सम्म"]
-      : ["Mahadasha", "Antardasha", "From", "To"];
-  const currentMark = ne ? "हाल" : "current";
-  return (
-    <div className="china-dasha china-dasha-periods">
-      <p className="china-dasha-sub">{title}</p>
-      <div className="china-dasha-scroll">
-        <table className="china-dasha-period-table">
-          <caption className="china-dasha-caption">{title}</caption>
-          <thead>
-            <tr>
-              {headers.map((header) => (
-                <th key={header} scope="col">{header}</th>
-              ))}
-            </tr>
-          </thead>
-          {periods.map((maha) => {
-            const mahaDates = periodDates(maha, lang);
-            const mahaName = ne ? maha.short : maha.nameEn;
-            return (
-              <tbody key={`${maha.lord}-${maha.startEn}`} className={maha.current ? "is-current-maha" : undefined}>
-                <tr className="china-dasha-maha">
-                  <th colSpan={4} scope="colgroup">
-                    <CheenaNumbers>
-                      {mahaName}: {mahaDates.start} – {mahaDates.end}
-                      {maha.current ? ` · ${currentMark}` : ""}
-                    </CheenaNumbers>
-                  </th>
-                </tr>
-                {maha.antardashas.map((antar) => {
-                  const antarDates = periodDates(antar, lang);
-                  return (
-                    <tr key={`${antar.lord}-${antar.startEn}`} className={antar.current ? "is-current" : undefined}>
-                      <td><CheenaNumbers>{mahaName}</CheenaNumbers></td>
-                      <td>
-                        <CheenaNumbers>
-                          {ne ? antar.short : antar.nameEn}
-                          {antar.current ? ` · ${currentMark}` : ""}
-                        </CheenaNumbers>
-                      </td>
-                      <td><CheenaNumbers>{antarDates.start}</CheenaNumbers></td>
-                      <td><CheenaNumbers>{antarDates.end}</CheenaNumbers></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            );
-          })}
-        </table>
-      </div>
-    </div>
-  );
-}
-
 function DashaSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="china-dasha-section">
@@ -602,8 +526,6 @@ export function ChinaScroll({
             ne ? [row.short, row.years, row.months] : [enGraha(row.shortEn), row.yearsEn, row.monthsEn],
           )}
         />
-        <div className="china-dasha-line" />
-        <VimshottariPeriodTable periods={china.vimshottariPeriods} lang={lang} />
       </DashaSection>
       {sample ? null : <ApprovalBanner lang={lang} placement="print" />}
       <PremiumPrintSignature lang={lang} show={signed && !sample} />
