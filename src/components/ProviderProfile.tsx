@@ -1,3 +1,4 @@
+import { BlockedProfileGate, ProviderSafety } from "@/components/ProviderSafety";
 import { ListingDetail } from "@/components/ListingDetail";
 import { ListingOfferings } from "@/components/ListingOfferings";
 import { ProfileMap } from "@/components/ProfileMap";
@@ -43,7 +44,9 @@ export async function ProviderProfile({
     : [];
 
   return (
+    <BlockedProfileGate listingId={listing.id} lang={lang} name={listing.full_name}>
     <div className="grid gap-4">
+      <ProviderSafety listingId={listing.id} lang={lang} name={listing.full_name} />
       {owner ? (
         <ProviderOwnerEditor
           lang={lang}
@@ -84,5 +87,6 @@ export async function ProviderProfile({
         </div>
       </div>
     </div>
+    </BlockedProfileGate>
   );
 }

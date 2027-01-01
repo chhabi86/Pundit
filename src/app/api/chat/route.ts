@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clearCookie, deleteChatAccount, PREMIUM_COOKIE } from "@/lib/account-delete";
 import { CHAT_COOKIE, chatCustomer } from "@/lib/chat-auth";
 import { chatChart } from "@/lib/chat-chart";
 import { sql } from "@/lib/db";
@@ -69,11 +70,10 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const customer = await chatCustomer(request);
+  const customer = await deleteChatAccount(request);
   if (!customer) return NextResponse.json({ error: chatError(chatRequestLang(request), "signIn") }, { status: 401 });
-  await sql("delete from chat_codes where email = $1", [customer.email]);
-  await sql("delete from chat_customers where id = $1", [customer.id]);
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(CHAT_COOKIE, "", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 });
+  response.cookies.set(CHAT_COOKIE, "", clearCookie());
+  response.cookies.set(PREMIUM_COOKIE, "", clearCookie());
   return response;
 }

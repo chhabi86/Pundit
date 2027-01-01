@@ -50,6 +50,10 @@ export async function verifyChatCode(email: string, code: string) {
   );
   const result = matched[0];
   if (!result?.used_at) return null;
+  return openChatSession(email);
+}
+
+export async function openChatSession(email: string) {
   const customers = await sql<{ id: string }>(
     `insert into chat_customers (id, email) values ($1, $2)
      on conflict (email) do update set email = excluded.email returning id`,
