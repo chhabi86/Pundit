@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ChinaScroll } from "../src/components/ChinaScroll";
 import { chatMarkdownParts } from "../src/lib/chat-markdown";
 import { computeKundli } from "../src/lib/jyotish/chart";
 import { buildChatKundali } from "../src/lib/chat-kundali";
@@ -93,6 +96,12 @@ test("the traditional chino carries BS dasha periods and marks the current ones"
   assert.equal(current?.antardashas.filter((row) => row.current).length, 1);
   assert.match(current?.startNe ?? "", /गते/);
   assert.equal(sample.china.birthDate.includes("चिनाको दिन"), false);
+  const nepali = renderToStaticMarkup(
+    createElement(ChinaScroll, { china: sample.china, childName: "", fatherName: "", motherName: "", lang: "ne", sample: true }),
+  );
+  assert.match(nepali, /china-dasha-period-table/);
+  assert.match(nepali, /<tbody class="is-current-maha">/);
+  assert.match(nepali, /<tr class="is-current">/);
 });
 
 test("chat markdown marks bold spans and leaves raw HTML as text", () => {

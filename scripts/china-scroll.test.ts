@@ -93,6 +93,16 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(nepali, /त्रिभागी दशा/);
   assert.match(nepali, /योगिनी दशा/);
   assert.match(nepali, /विंशोत्तरी दशा/);
+  assert.match(nepali, /विंशोत्तरी महादशा र अन्तरदशा/);
+  assert.match(nepali, /china-dasha-period-table/);
+  assert.match(nepali, />महादशा</);
+  assert.match(nepali, />अन्तरदशा</);
+  assert.match(nepali, />देखि</);
+  assert.match(nepali, />सम्म</);
+  assert.match(nepali, /china-dasha-maha/);
+  assert.equal((nepali.match(/china-dasha-maha/g) ?? []).length, 9);
+  assert.match(nepali, /<tr class="is-current">/);
+  assert.doesNotMatch(nepali, /china-dasha-antar/);
   assert.match(nepali, /ग्रह स्पष्ट/);
   assert.doesNotMatch(nepali, /होरा कुण्डली/);
   assert.match(nepali, /होरा /);
@@ -112,6 +122,17 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.equal(english.split("Date of birth").length, 2);
   assert.doesNotMatch(english, /Cheena day|Clock date/);
   assert.match(english, /Traditional|Graha Spashta|Tribhagi Dasha|Yogini Dasha|Vimshottari Dasha/);
+  assert.match(english, />Mahadasha</);
+  assert.match(english, />Antardasha</);
+  assert.match(english, />From</);
+  assert.match(english, />To</);
+  const hindi = renderToStaticMarkup(
+    createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang: "hi", sample: true }),
+  );
+  assert.match(hindi, /विंशोत्तरी महादशा और अंतर्दशा/);
+  assert.match(hindi, />अंतर्दशा</);
+  assert.match(hindi, />से</);
+  assert.match(hindi, />तक</);
   assert.match(english, /Asha/);
   assert.doesNotMatch(english, /परम्परागत नेपाली चिनाको नमुना/);
   assert.doesNotMatch(nepali, /[०-९]·[०-९]/);
