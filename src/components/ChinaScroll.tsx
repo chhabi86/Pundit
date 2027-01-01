@@ -318,7 +318,7 @@ function VimshottariPeriodTable({
 }) {
   const hi = lang === "hi";
   const ne = lang !== "en";
-  const title = hi ? "विंशोत्तरी महादशा और अंतर्दशा" : ne ? "विंशोत्तरी महादशा र अन्तरदशा" : "Vimshottari mahadasha and antardasha";
+  const title = hi ? "दशा–अंतर्दशा तालिका" : ne ? "दशा–अन्तरदशा तालिका" : "Dasha–Antardasha table";
   const headers = hi
     ? ["महादशा", "अंतर्दशा", "से", "तक"]
     : ne
@@ -356,7 +356,12 @@ function VimshottariPeriodTable({
                   return (
                     <tr key={`${antar.lord}-${antar.startEn}`} className={antar.current ? "is-current" : undefined}>
                       <td><CheenaNumbers>{mahaName}</CheenaNumbers></td>
-                      <td><CheenaNumbers>{ne ? antar.short : antar.nameEn}</CheenaNumbers></td>
+                      <td>
+                        <CheenaNumbers>
+                          {ne ? antar.short : antar.nameEn}
+                          {antar.current ? ` · ${currentMark}` : ""}
+                        </CheenaNumbers>
+                      </td>
                       <td><CheenaNumbers>{antarDates.start}</CheenaNumbers></td>
                       <td><CheenaNumbers>{antarDates.end}</CheenaNumbers></td>
                     </tr>

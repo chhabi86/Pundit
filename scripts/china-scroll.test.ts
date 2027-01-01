@@ -93,7 +93,10 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(nepali, /त्रिभागी दशा/);
   assert.match(nepali, /योगिनी दशा/);
   assert.match(nepali, /विंशोत्तरी दशा/);
-  assert.match(nepali, /विंशोत्तरी महादशा र अन्तरदशा/);
+  assert.match(nepali, /दशा–अन्तरदशा तालिका/);
+  assert.doesNotMatch(nepali, /विंशोत्तरी महादशा र अन्तरदशा/);
+  assert.ok(nepali.indexOf("विंशोत्तरी सामान्य") < nepali.indexOf("विंशोत्तरी भुक्त"));
+  assert.ok(nepali.indexOf("विंशोत्तरी भुक्त") < nepali.indexOf("दशा–अन्तरदशा तालिका"));
   assert.match(nepali, /china-dasha-period-table/);
   assert.match(nepali, />महादशा</);
   assert.match(nepali, />अन्तरदशा</);
@@ -129,7 +132,9 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   const hindi = renderToStaticMarkup(
     createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang: "hi", sample: true }),
   );
-  assert.match(hindi, /विंशोत्तरी महादशा और अंतर्दशा/);
+  assert.match(hindi, /दशा–अंतर्दशा तालिका/);
+  assert.doesNotMatch(hindi, /विंशोत्तरी महादशा और अंतर्दशा/);
+  assert.match(english, /Dasha–Antardasha table/);
   assert.match(hindi, />अंतर्दशा</);
   assert.match(hindi, />से</);
   assert.match(hindi, />तक</);
