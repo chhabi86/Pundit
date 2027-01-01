@@ -5,7 +5,7 @@ import { pageUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (await isDevSite()) return [];
-  const paths = ["/", "/patro", "/lagan", "/festivals", "/ekadashi", "/about", "/privacy", "/services", "/rashifal", "/kundli", "/matching", "/jyotish", "/jyotish/join", "/pandits", "/pandits/book", "/pandits/join", "/temples", "/register", "/register/pandit", "/register/jyotish", "/register/temple", "/ask", "/book", "/contact"];
+  const paths = ["/", "/patro", "/lagan", "/festivals", "/ekadashi", "/about", "/privacy", "/terms", "/services", "/rashifal", "/kundli", "/matching", "/jyotish", "/jyotish/join", "/pandits", "/pandits/book", "/pandits/join", "/temples", "/register", "/register/pandit", "/register/jyotish", "/register/temple", "/ask", "/book", "/contact"];
   const profiles = await listApprovedPaths().catch(() => []);
   return [...paths, ...profiles].flatMap((path) =>
     (["en", "ne", "hi"] as const).map((lang) => ({

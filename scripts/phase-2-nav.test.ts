@@ -48,7 +48,7 @@ test("the flat menu keeps the original production items, order, and labels", () 
   assert.equal(PRIMARY_NAV.find((item) => item.href === "/patro")?.ne, "नेपाली पात्रो");
   assert.equal(PRIMARY_NAV.find((item) => item.href === "/book")?.hi, "समय लें");
   const hrefs = new Set(chromeHrefs());
-  for (const href of ["/privacy", "/register", "/provider", "/kundli"]) {
+  for (const href of ["/privacy", "/terms", "/register", "/provider", "/kundli"]) {
     assert.equal(hrefs.has(href), true, href);
   }
   assert.deepEqual(

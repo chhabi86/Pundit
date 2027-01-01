@@ -31,6 +31,7 @@ export const ACCOUNT_LINKS: NavItem[] = [
 
 export const FOOTER_LINKS: NavItem[] = [
   { href: "/privacy", ne: "गोपनीयता नीति", en: "Privacy policy", hi: "गोपनीयता नीति" },
+  { href: "/terms", ne: "प्रयोगका सर्त", en: "Terms of Use", hi: "उपयोग की शर्तें" },
   { href: "/register", ne: "दर्ता गर्नुहोस्", en: "Register", hi: "पंजीकरण" },
   { href: "/provider", ne: "प्रदायक प्रवेश", en: "Provider sign-in", hi: "प्रदाता साइन-इन" },
   { href: "/kundli", ne: "प्रिमियम पहुँच", en: "Premium access", hi: "प्रीमियम पहुँच" },
@@ -55,6 +56,7 @@ export const EXISTING_PUBLIC_URLS = [
   "/book",
   "/contact",
   "/privacy",
+  "/terms",
   "/register",
   "/provider",
   "/pandits/book",

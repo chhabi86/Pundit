@@ -274,6 +274,20 @@ export function ProviderDashboard({
         ) : null}
       </form>
       {message ? <p role="status">{message}</p> : null}
+      <button
+        className="btn w-fit"
+        type="button"
+        onClick={() => {
+          const ok = window.confirm(hi ? "प्रदाता लॉगिन हटाएँ और सूची अप्रकाशित करें?" : ne ? "प्रदायक प्रवेश हटाएर सूची अप्रकाशित गर्ने?" : "Delete provider login and unpublish this listing?");
+          if (!ok) return;
+          void fetch("/api/provider/delete", { method: "POST" }).then((response) => {
+            if (response.ok) window.location.href = "/provider";
+            else setMessage(hi ? "खाता हटाया नहीं जा सका।" : ne ? "खाता मेटाउन सकिएन।" : "The account could not be deleted.");
+          });
+        }}
+      >
+        {hi ? "खाता हटाएँ" : ne ? "खाता मेटाउनुहोस्" : "Delete my account"}
+      </button>
     </div>
   );
 }
