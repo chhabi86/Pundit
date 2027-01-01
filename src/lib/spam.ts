@@ -19,11 +19,12 @@ export function honeypotFilled(value: unknown): boolean {
   return typeof value === "string" && value.trim() !== "";
 }
 
-export async function rateLimited(ipHash: string, kind: string, max = 8): Promise<boolean> {
+export async function rateLimited(ipHash: string, kind: string, max = 8, windowMinutes = 60): Promise<boolean> {
+  const minutes = Number.isFinite(windowMinutes) && windowMinutes > 0 ? Math.floor(windowMinutes) : 60;
   const rows = await sql<{ count: string }>(
     `select count(*)::text as count from submission_log
-     where ip_hash = $1 and kind = $2 and created_at > now() - interval '1 hour'`,
-    [ipHash, kind],
+     where ip_hash = $1 and kind = $2 and created_at > now() - ($3::text || ' minutes')::interval`,
+    [ipHash, kind, String(minutes)],
   );
   return Number(rows[0]?.count ?? 0) >= max;
 }
