@@ -1,3 +1,4 @@
+import { ContentReport } from "@/components/ContentReport";
 import { ContactLink } from "@/components/ContactLink";
 import type { PublicListing } from "@/lib/directory-listings";
 import { labelFor, RITUAL_OPTIONS, SERVICE_OPTIONS } from "@/lib/directory-options";
@@ -98,6 +99,7 @@ export function ListingDetail({
           <div className="provider-avatar provider-avatar-initials" aria-hidden="true">{initials(listing.full_name)}</div>
         )}
         <h1 className="font-serif text-4xl text-indigo">{listing.full_name}</h1>
+        {listing.photo_url ? <ContentReport lang={lang} targetType="image" targetId={listing.photo_url.split("/").pop() || listing.id} listingId={listing.id} excerpt={listing.full_name} /> : null}
         {listing.offers_online ? <p className="virtual-badge">{tx("Virtual", "भर्चुअल", "वर्चुअल")}</p> : null}
         {listing.deity ? <p className="provider-deity">{listing.deity}</p> : null}
         <div className="badge-row">
