@@ -29,6 +29,8 @@ export const hi: Record<MessageKey, string> = {
   ctaAsk: "प्रश्न पूछें",
   ctaBook: "ज्योतिष बुक करें",
   ctaRashifal: "आज का राशिफल पढ़ें",
+  getTheApp: "आईफ़ोन ऐप पाएँ",
+  appStoreBadgeAlt: "ऐप स्टोर से डाउनलोड करें",
   homeServicesTitle: "परामर्श",
   homeServicesLead: "हर बैठक आपके जन्म विवरण और आपके प्रश्न से तैयार होती है।",
   serviceReading: "कुंडली परामर्श",

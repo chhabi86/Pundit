@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { writeKundliChatBirth } from "@/lib/kundli-chat-handoff";
 import { ChinaScroll } from "@/components/ChinaScroll";
+import { KundliDashaGochar } from "@/components/KundliDashaGochar";
 import { KundliReport } from "@/components/KundliReport";
 import { PremiumAccessForm } from "@/components/PremiumAccessForm";
 import { messages } from "@/lib/i18n";
@@ -80,6 +81,14 @@ type Chart = {
     balanceYears: number;
     currentMahadasha: { lord: string; start: string; end: string };
     currentAntardasha: { lord: string; start: string; end: string };
+    currentPratyantar: { lord: string; start: string; end: string };
+    timeline: { lord: string; start: string; end: string; antardashas: { lord: string; start: string; end: string }[] }[];
+  };
+  gochar: {
+    asOf: string;
+    grahas: { id: string; sign: string; signNe: string; degree: number; houseFromLagna: number; houseFromMoon: number; retrograde: boolean }[];
+    sadeSati: "rising" | "peak" | "setting" | null;
+    dhaiya: boolean;
   };
   saral: Parameters<typeof KundliReport>[0]["report"] | null;
   china: China | null;
@@ -414,6 +423,14 @@ export function KundliForm({
             {m.currentAntardasha}: {grahaName(chart.dasha.currentAntardasha.lord, lang)},{" "}
             {neDigits(chart.dasha.currentAntardasha.start, ne)} – {neDigits(chart.dasha.currentAntardasha.end, ne)}.
           </p>
+          <KundliDashaGochar
+            timeline={chart.dasha.timeline}
+            currentMahadasha={chart.dasha.currentMahadasha}
+            currentAntardasha={chart.dasha.currentAntardasha}
+            currentPratyantar={chart.dasha.currentPratyantar}
+            gochar={chart.gochar}
+            lang={lang}
+          />
         </section>
       ) : null}
       {chart?.saral && view === "report" && !detailLocked ? <KundliReport report={chart.saral} lang={lang} /> : null}
