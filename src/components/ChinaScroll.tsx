@@ -524,6 +524,28 @@ export function ChinaScroll({
             ne ? [row.short, row.years, row.months] : [enGraha(row.shortEn), row.yearsEn, row.monthsEn],
           )}
         />
+        <div className="china-dasha-line" />
+        <div className="china-dasha china-dasha-periods">
+          <p className="china-dasha-sub">{hi ? "विंशोत्तरी महादशा और अंतर्दशा" : ne ? "विंशोत्तरी महादशा र अन्तरदशा" : "Vimshottari mahadasha and antardasha"}</p>
+          {china.vimshottariPeriods.map((maha) => (
+            <div key={`${maha.lord}-${maha.startEn}`} className={maha.current ? "china-dasha-period is-current" : "china-dasha-period"}>
+              <p>
+                <CheenaNumbers>
+                  {ne ? maha.short : maha.nameEn}: {hi ? `${maha.startHi} – ${maha.endHi}` : ne ? `${maha.startNe} – ${maha.endNe}` : `${maha.startEn} – ${maha.endEn}`}
+                  {maha.current ? (hi ? " · हाल" : ne ? " · हाल" : " · current") : ""}
+                </CheenaNumbers>
+              </p>
+              {maha.antardashas.map((antar) => (
+                <p key={`${antar.lord}-${antar.startEn}`} className={antar.current ? "china-dasha-antar is-current" : "china-dasha-antar"}>
+                  <CheenaNumbers>
+                    {ne ? antar.short : antar.nameEn}: {hi ? `${antar.startHi} – ${antar.endHi}` : ne ? `${antar.startNe} – ${antar.endNe}` : `${antar.startEn} – ${antar.endEn}`}
+                    {antar.current ? (hi ? " · हाल" : ne ? " · हाल" : " · current") : ""}
+                  </CheenaNumbers>
+                </p>
+              ))}
+            </div>
+          ))}
+        </div>
       </DashaSection>
       {sample ? null : <ApprovalBanner lang={lang} placement="print" />}
       <PremiumPrintSignature lang={lang} show={signed && !sample} />
