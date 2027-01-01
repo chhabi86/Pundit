@@ -32,6 +32,10 @@ test("an English question on a Nepali page asks for Nepali and Nepali digits", a
     assert.match(body, /Always answer in Nepali/);
     assert.match(body, /overrides the question language/);
     assert.match(body, /Nepali Devanagari digits/);
+    assert.match(body, /तपाईंको कुण्डली अनुसार/);
+    assert.match(body, /do not predict a date of death/);
+    assert.match(body, /do not give a medical or legal guarantee/);
+    assert.doesNotMatch(body, /financial guarantee/);
     assert.match(answer.text, /[\u0900-\u097F]/);
   } finally {
     globalThis.fetch = originalFetch;
@@ -52,6 +56,7 @@ test("a Nepali question on an English page asks for English and Latin digits", a
     await answerChat({ question: "मेरो हालको दशा के हो?", history: [], chart, lang: "en" });
     assert.match(body, /Always answer in English/);
     assert.match(body, /Latin digits/);
+    assert.match(body, /As per your kundali/);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -71,6 +76,7 @@ test("a Hindi page asks for Hindi and Devanagari digits", async () => {
     const answer = await answerChat({ question: "what is my current dasa", history: [], chart, lang: "hi" });
     assert.match(body, /Always answer in Hindi/);
     assert.match(body, /Nepali Devanagari digits/);
+    assert.match(body, /आपकी कुण्डली के अनुसार/);
     assert.match(answer.text, /[\u0900-\u097F]/);
   } finally {
     globalThis.fetch = originalFetch;

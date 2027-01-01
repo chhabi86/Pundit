@@ -118,6 +118,8 @@ test("the follow-up chat turn sends history, dasha lords, and the page language"
     assert.match(bodies.at(-1) ?? "", /favorable, mixed, or unfavorable/);
     assert.match(bodies.at(-1) ?? "", /Do not say the result is uncertain/);
     assert.match(bodies.at(-1) ?? "", /Do not add a closing line/);
+    assert.match(bodies.at(-1) ?? "", /Otherwise answer directly/);
+    assert.match(bodies.at(-1) ?? "", /self-harm/);
     assert.match(bodies.at(-1) ?? "", /"max_output_tokens":1200/);
   } finally {
     globalThis.fetch = originalFetch;
