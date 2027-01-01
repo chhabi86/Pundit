@@ -549,7 +549,7 @@ a { color: inherit; }
   width: 18%;
   color: #9e2a2b;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
 }
 .china-dasha .china-dasha-period-table td:nth-child(3),
 .china-dasha .china-dasha-period-table td:nth-child(4) { width: 32%; }
