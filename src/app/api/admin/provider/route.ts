@@ -22,6 +22,10 @@ export async function PATCH(request: Request) {
     await markOwnerDecision("temple_puja", id, status);
     return NextResponse.json({ ok: true });
   }
+  if (body.kind === "report" && id && status) {
+    await markOwnerDecision("content_report", id, status);
+    return NextResponse.json({ ok: true });
+  }
   if (body.kind === "template") {
     const slug = clean(body.slug, 40);
     const nameEn = clean(body.name_en, 80);

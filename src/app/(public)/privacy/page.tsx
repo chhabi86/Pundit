@@ -44,7 +44,7 @@ export default async function PrivacyPage() {
             <h2 className="mt-6 font-serif text-2xl text-indigo">मोबाइल ऐप</h2>
             <p className="mt-2">ऐप mandavpanchang.com खोलता है। स्थान की अनुमति दें तो पंचांग और लग्न के लिए निकटतम सूचीबद्ध स्थान चुना जाता है। स्थान सर्वर पर अलग इतिहास के रूप में नहीं रखा जाता। राशिफल सूचना फ़ोन पर ही तय होती है। साझा बटन आपके चुने पृष्ठ का लिंक भेजता है।</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">आपके अधिकार</h2>
-            <p className="mt-2">स्थान या सूचना की अनुमति फ़ोन की सेटिंग से बंद की जा सकती है। भेजा विवरण देखने या मिटाने के लिए {email} पर लिखें।</p>
+            <p className="mt-2">स्थान या सूचना की अनुमति फ़ोन की सेटिंग से बंद की जा सकती है। कुंडली चैट में साइन इन के बाद खाता हटाएँ बटन से खाता मिटाया जा सकता है। प्रदाता डैशबोर्ड पर भी खाता हटाएँ उपलब्ध है। अन्य विवरण के लिए {email} पर लिखें।</p>
           </>
         ) : ne ? (
           <>
@@ -56,7 +56,7 @@ export default async function PrivacyPage() {
             <h2 className="mt-6 font-serif text-2xl text-indigo">मोबाइल एप</h2>
             <p className="mt-2">एपले mandavpanchang.com खोल्छ। स्थान अनुमति दिए पात्रो र लगनका लागि नजिकको सूचीकृत स्थान छानिन्छ। स्थान सर्भरमा छुट्टै इतिहासका रूपमा राखिँदैन। राशिफल सूचना फोनमै तालिकाबद्ध हुन्छ। साझा बटनले तपाईंले रोजेको पृष्ठको लिंक पठाउँछ।</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">तपाईंका अधिकार</h2>
-            <p className="mt-2">स्थान वा सूचना अनुमति फोनको सेटिङबाट बन्द गर्न सकिन्छ। आफ्नो विवरण हेर्न वा मेटाउन {email} मा लेख्नुहोस्।</p>
+            <p className="mt-2">स्थान वा सूचना अनुमति फोनको सेटिङबाट बन्द गर्न सकिन्छ। कुण्डली कुराकानीमा प्रवेश गरेपछि खाता मेटाउनुहोस् बटनले खाता मेटाउँछ। प्रदायक ड्यासबोर्डमा पनि खाता मेटाउनुहोस् छ। अन्य विवरणका लागि {email} मा लेख्नुहोस्।</p>
           </>
         ) : (
           <>
@@ -68,7 +68,7 @@ export default async function PrivacyPage() {
             <h2 className="mt-6 font-serif text-2xl text-indigo">Mobile apps</h2>
             <p className="mt-2">The apps open mandavpanchang.com. If you allow location, the app chooses the nearest listed place for Patro and Lagan. Location is not kept as a separate history on the server. Rashifal reminders are scheduled on the phone. The share button sends the link of the page you chose.</p>
             <h2 className="mt-6 font-serif text-2xl text-indigo">Your choices</h2>
-            <p className="mt-2">You can turn off location or notification permission in the phone settings. To ask about or delete details you sent, write to {email}.</p>
+            <p className="mt-2">You can turn off location or notification permission in the phone settings. After kundali chat sign-in, Delete my account removes the chat account. A signed-in provider can use Delete my account on the provider dashboard. For other details, write to {email}.</p>
           </>
         )}
       </article>

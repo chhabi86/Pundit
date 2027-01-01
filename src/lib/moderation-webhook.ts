@@ -6,7 +6,8 @@ export type ModerationPingType =
   | "provider_offering"
   | "provider_image"
   | "temple_puja"
-  | "premium_request";
+  | "premium_request"
+  | "content_report";
 
 export function moderationWebhookUrl() {
   return process.env.MODERATION_WEBHOOK_URL?.trim() || "";

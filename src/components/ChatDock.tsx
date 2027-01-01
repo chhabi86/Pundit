@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import Link from "next/link";
 import { ChatMarkdown } from "@/components/ChatMarkdown";
+import { ContentReport } from "@/components/ContentReport";
 import { readChatJson } from "@/lib/chat-http";
 import { KUNDLI_CHAT_HANDOFF_EVENT, readKundliChatBirth, sameKundliChatBirth } from "@/lib/kundli-chat-handoff";
 import { neDigits } from "@/lib/jyotish/sambat";
@@ -38,6 +40,9 @@ const COPY = {
     send: "Send",
     empty: "Choose a question or ask your own.",
     signout: "Sign out",
+    deleteAccount: "Delete my account",
+    deleteConfirm: "Delete your chat account, birth details, and messages? This cannot be undone.",
+    terms: "Terms of Use",
     startOver: "Use a different email",
     busy: "Please wait…",
     error: "Something went wrong. Please try again.",
@@ -66,6 +71,9 @@ const COPY = {
     send: "पठाउनुहोस्",
     empty: "प्रश्न छान्नुहोस् वा आफैं सोध्नुहोस्।",
     signout: "बाहिर निस्कनुहोस्",
+    deleteAccount: "खाता मेटाउनुहोस्",
+    deleteConfirm: "कुराकानी खाता, जन्म विवरण र सन्देश मेटाउने? यो फिर्ता हुँदैन।",
+    terms: "प्रयोगका सर्त",
     startOver: "अर्को इमेल प्रयोग गर्नुहोस्",
     busy: "कृपया पर्खनुहोस्…",
     error: "केही समस्या भयो। पुनः प्रयास गर्नुहोस्।",
@@ -94,6 +102,9 @@ const COPY = {
     send: "भेजें",
     empty: "प्रश्न चुनें या स्वयं पूछें।",
     signout: "साइन आउट",
+    deleteAccount: "खाता हटाएँ",
+    deleteConfirm: "बातचीत खाता, जन्म विवरण और संदेश हटाएँ? यह वापस नहीं होगा।",
+    terms: "उपयोग की शर्तें",
     startOver: "दूसरा ईमेल उपयोग करें",
     busy: "कृपया प्रतीक्षा करें…",
     error: "कुछ गलत हुआ। फिर प्रयास करें।",
@@ -329,7 +340,15 @@ export function ChatDock({ lang }: { lang: Lang }) {
                 </select>
               </label>
               <label className="chat-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />{t.consent}</label>
+              <p><Link href="/terms">{t.terms}</Link></p>
               <button type="submit" disabled={busy || !consent}>{t.save}</button>
+              <button type="button" className="chat-signout" onClick={() => void run(async () => {
+                if (!window.confirm(t.deleteConfirm)) return;
+                await requestJson("/api/chat", "DELETE", undefined, t.unavailable, lang);
+                setData(null);
+                setSent(false);
+                setEmail("");
+              })}>{t.deleteAccount}</button>
             </form>
           ) : null}
           {!loading && !locked && data?.birth ? (
@@ -343,9 +362,12 @@ export function ChatDock({ lang }: { lang: Lang }) {
               <div className="chat-log" aria-live="polite">
                 {data.messages.length === 0 ? <p>{t.empty}</p> : null}
                 {data.messages.map((message, index) => (
-                  <p key={`${message.role}-${index}`} className={message.role === "user" ? "chat-user" : "chat-assistant"}>
-                    {message.role === "assistant" ? <ChatMarkdown text={message.content} /> : message.content}
-                  </p>
+                  <div key={`${message.role}-${index}`}>
+                    <p className={message.role === "user" ? "chat-user" : "chat-assistant"}>
+                      {message.role === "assistant" ? <ChatMarkdown text={message.content} /> : message.content}
+                    </p>
+                    {message.role === "assistant" ? <ContentReport lang={lang} targetType="chat_answer" targetId={`${data.email}-${index}`} excerpt={message.content.slice(0, 240)} /> : null}
+                  </div>
                 ))}
               </div>
               <form className="chat-form" onSubmit={(event: FormEvent) => { event.preventDefault(); ask(question); }}>
@@ -353,6 +375,13 @@ export function ChatDock({ lang }: { lang: Lang }) {
                 <button type="submit" disabled={busy || !question.trim()}>{busy ? t.busy : t.send}</button>
               </form>
               <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST", undefined, t.unavailable, lang); setData(null); setSent(false); await load(); })}>{t.signout}</button>
+              <button type="button" className="chat-signout" onClick={() => void run(async () => {
+                if (!window.confirm(t.deleteConfirm)) return;
+                await requestJson("/api/chat", "DELETE", undefined, t.unavailable, lang);
+                setData(null);
+                setSent(false);
+                setEmail("");
+              })}>{t.deleteAccount}</button>
             </>
           ) : null}
         </div>
