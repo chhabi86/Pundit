@@ -10,6 +10,7 @@ const LISTINGS = [
     bio: "Sample pandit for the dev site. Performs household rituals near Etna and Columbus.",
     languages: "Nepali, English",
     email: "dev-pandit-etna@example.com",
+    phone: "614-555-0142",
     country: "United States",
     region: "Ohio",
     city: "Etna",
@@ -28,6 +29,7 @@ const LISTINGS = [
     bio: "Sample Jyotish for the dev site. Kundli and matching near Columbus.",
     languages: "Nepali, Hindi, English",
     email: "dev-jyotish-columbus@example.com",
+    phone: "614-555-0188",
     country: "United States",
     region: "Ohio",
     city: "Columbus",
@@ -46,6 +48,7 @@ const LISTINGS = [
     bio: "Sample temple for the dev site near Columbus.",
     languages: "English",
     email: "dev-temple-columbus@example.com",
+    phone: "",
     country: "United States",
     region: "Ohio",
     city: "Columbus",
@@ -64,6 +67,7 @@ const LISTINGS = [
     bio: "Sample virtual pandit for the dev site. Offers online rituals from Kathmandu.",
     languages: "Nepali, English",
     email: "dev-pandit-virtual@example.com",
+    phone: "",
     country: "Nepal",
     region: "Bagmati",
     city: "Kathmandu",
@@ -81,10 +85,11 @@ export async function ensureDevSeed() {
   for (const row of LISTINGS) {
     await sql(
       `insert into directory_listings (
-        id, kind, roles, status, full_name, languages, bio, email, country, region, city, address,
-        rituals, services, offers_online, consent_public, show_email, latitude, longitude
-      ) values ($1,$2,$3,'approved',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true,false,$15,$16)
-      on conflict (id) do nothing`,
+        id, kind, roles, status, full_name, languages, bio, email, phone, country, region, city, address,
+        rituals, services, offers_online, consent_public, show_email, show_phone, latitude, longitude
+      ) values ($1,$2,$3,'approved',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,true,false,$16,$17,$18)
+      on conflict (id) do update set phone = excluded.phone, show_phone = excluded.show_phone
+      where directory_listings.phone is null or directory_listings.phone = ''`,
       [
         row.id,
         row.kind,
@@ -93,6 +98,7 @@ export async function ensureDevSeed() {
         row.languages,
         row.bio,
         row.email,
+        row.phone || null,
         row.country,
         row.region,
         row.city,
@@ -100,6 +106,7 @@ export async function ensureDevSeed() {
         row.rituals,
         row.services,
         row.offers_online,
+        Boolean(row.phone),
         row.latitude,
         row.longitude,
       ],

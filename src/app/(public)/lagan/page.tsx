@@ -1,5 +1,10 @@
+import { LaganFilter } from "@/components/LaganFilter";
 import { LaganMonth } from "@/components/LaganMonth";
+import { LaganNearby } from "@/components/LaganNearby";
 import { LaganPersonalForm } from "@/components/LaganPersonalForm";
+import { nearestApprovedGuide } from "@/lib/lagan-nearby";
+import { parseLaganDate, parseLaganRite } from "@/lib/lagan-filter";
+import { getProfile } from "@/lib/profile";
 import { birthChart, birthDetailsSubmitted, readBirth, type PersonalInput } from "@/lib/jyotish/personal-sait";
 import { PageBanner } from "@/components/PageBanner";
 import { PatroJump } from "@/components/PatroJump";
@@ -25,7 +30,11 @@ export default async function LaganPage({
   const lang = await getLang();
   const place = await getPlace();
   const params = await searchParams;
+  const selectedDate = parseLaganDate(params.day);
+  const rite = parseLaganRite(params.rite);
   const day = patroDayFromParams(params, vedicDay(place));
+  const profile = await getProfile();
+  const guide = await nearestApprovedGuide(place, lang);
   const now = nowInZone(place.timeZone);
   const bs = adToBs(day);
   const ne = lang === "ne";
@@ -59,9 +68,20 @@ export default async function LaganPage({
   };
 
   return (
-    <div className="shell py-8">
+    <div className="shell py-8 lagan-page">
       <PageBanner title={hi ? "लग्न और साइत" : ne ? "लगन र साइत" : "Lagan & Sait"} />
       <p className="mt-2 text-sm text-muted">{placeLabel(place, lang)} · {place.timeZone}</p>
+      <div className="mt-4 lagan-filter-row">
+        <LaganFilter
+          lang={lang}
+          rite={rite}
+          selectedDate={selectedDate}
+          year={lang === "en" ? Number(day.slice(0, 4)) : bs.year}
+          month={lang === "en" ? Number(day.slice(5, 7)) : bs.month}
+          extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && !["bsYear", "bsMonth", "adYear", "adMonth", "day", "rite"].includes(key)) as [string, string][]).toString()}
+        />
+        <PatroJump lang={lang} year={lang === "en" ? Number(day.slice(0, 4)) : bs.year} month={lang === "en" ? Number(day.slice(5, 7)) : bs.month} basePath="/lagan" startYear={lang === "en" ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={lang === "en" ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "adYear" && key !== "adMonth" && key !== "day") as [string, string][]).toString()} />
+      </div>
       <p className="mt-4 max-w-3xl leading-7">
         {hi
           ? "ये इस महीने के मुख्य और प्रमाणित लग्न तथा साइत हैं, जो पूरी तरह मुहूर्त-भास्कर और ज्योतिःसार पर आधारित हैं। कुछ अपवादों के साथ और लग्न, साइत या अन्य तिथि चाहिए तो अपने स्थानीय ज्योतिषी या पुरोहित से परामर्श लें।"
@@ -70,13 +90,13 @@ export default async function LaganPage({
           : "These are the main, verified lagan and sait for this month, purely based on Muhurta-Bhaskar and Jyotih Sara. If you want to explore more lagan and sait with some exceptions, or need other dates, please consult your local jyotish or priest."}
       </p>
       <div className="mt-4">
-        <PatroJump lang={lang} year={lang === "en" ? Number(day.slice(0, 4)) : bs.year} month={lang === "en" ? Number(day.slice(5, 7)) : bs.month} basePath="/lagan" startYear={lang === "en" ? Number(AD_TABLE_START.slice(0, 4)) : BS_START_YEAR} endYear={lang === "en" ? Number(AD_TABLE_END.slice(0, 4)) : BS_END_YEAR} extraQuery={new URLSearchParams(Object.entries(params).filter(([key, value]) => value && key !== "bsYear" && key !== "bsMonth" && key !== "adYear" && key !== "adMonth" && key !== "day") as [string, string][]).toString()} />
-      </div>
-      <div className="mt-4">
-        <LaganPersonalForm key={place.id} lang={lang} year={lang === "en" ? Number(day.slice(0, 4)) : bs.year} month={lang === "en" ? Number(day.slice(5, 7)) : bs.month} day={day} values={params} defaultDate={now.date} defaultTime={now.time} />
+        <LaganPersonalForm key={place.id} lang={lang} year={lang === "en" ? Number(day.slice(0, 4)) : bs.year} month={lang === "en" ? Number(day.slice(5, 7)) : bs.month} day={selectedDate || undefined} rite={rite} values={params} defaultDate={now.date} defaultTime={now.time} />
       </div>
       <div className="mt-6">
-        <LaganMonth lang={lang} place={place} day={day} personal={personal} invalidPersonal={invalidPersonal} />
+        <LaganMonth lang={lang} place={place} day={day} personal={personal} invalidPersonal={invalidPersonal} rite={rite} selectedDate={selectedDate} />
+      </div>
+      <div className="mt-6">
+        <LaganNearby lang={lang} guide={guide} phone={profile.phone} email={profile.email} />
       </div>
     </div>
   );
