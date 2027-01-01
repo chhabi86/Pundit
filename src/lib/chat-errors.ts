@@ -41,6 +41,11 @@ const COPY = {
     ne: "धेरै पटक प्रयास भयो। पछि फेरि प्रयास गर्नुहोस्।",
     hi: "बहुत बार प्रयास हुआ। बाद में फिर प्रयास करें।",
   },
+  reviewTooManyAttempts: {
+    en: "Too many attempts, try again in a few minutes",
+    ne: "धेरै पटक प्रयास भयो, केही मिनेटपछि फेरि प्रयास गर्नुहोस्",
+    hi: "बहुत बार प्रयास हुआ, कुछ मिनट बाद फिर प्रयास करें",
+  },
   credits: {
     en: "AI credits are unavailable. Check billing for the configured chat provider.",
     ne: "एआई क्रेडिट उपलब्ध छैन। च्याट सेवाको बिलिङ जाँच गर्नुहोस्।",

@@ -15,15 +15,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: chatError(lang, "code") }, { status: 400 });
   }
   const reviewLogin = isAppReviewEmail(email) && Boolean(appReviewCode());
-  if (!reviewLogin) {
-    const ip = hashIp(clientIp(request));
-    if (await rateLimited(ip, "chat-verify", 15)) {
-      return NextResponse.json({ error: chatError(lang, "tooManyAttempts") }, { status: 429 });
+  const ip = hashIp(clientIp(request));
+  const contact = hashIp(email);
+  if (reviewLogin) {
+    if (await rateLimited(ip, "chat-review-verify", 10, 15) || await rateLimited(contact, "chat-review-verify-email", 10, 15)) {
+      return NextResponse.json({ error: chatError(lang, "reviewTooManyAttempts") }, { status: 429 });
     }
+  } else if (await rateLimited(ip, "chat-verify", 15)) {
+    return NextResponse.json({ error: chatError(lang, "tooManyAttempts") }, { status: 429 });
+  } else {
     await recordSubmission(ip, "chat-verify");
   }
   const session = appReviewCodeMatches(email, code) ? await openChatSession(email) : await verifyChatCode(email, code);
-  if (!session) return NextResponse.json({ error: chatError(lang, "badCode") }, { status: 400 });
+  if (!session) {
+    if (reviewLogin) {
+      await recordSubmission(ip, "chat-review-verify");
+      await recordSubmission(contact, "chat-review-verify-email");
+    }
+    return NextResponse.json({ error: chatError(lang, "badCode") }, { status: 400 });
+  }
   const response = NextResponse.json({ ok: true });
   response.cookies.set(CHAT_COOKIE, session.token, session.options);
   return response;
