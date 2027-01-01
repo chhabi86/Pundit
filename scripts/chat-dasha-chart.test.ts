@@ -46,10 +46,12 @@ test("what does this do sends the Jupiter and Mercury dasha facts to the model",
     assert.match(body, /uchcha/);
     assert.match(body, /navamsha/);
     assert.match(body, /currentPratyantar/);
+    assert.match(body, /houseFromMoon/);
     assert.match(body, /Never say that no reliable basis was found/);
     assert.match(body, /Always answer in Nepali/);
     assert.match(body, /Nepali Devanagari digits/);
-    assert.match(body, /3 to 5 plain sentences/);
+    assert.match(body, /तपाईंको कुण्डली अनुसार/);
+    assert.match(body, /Do not add a closing line/);
   } finally {
     globalThis.fetch = originalFetch;
   }

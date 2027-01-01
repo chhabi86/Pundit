@@ -114,8 +114,13 @@ test("the follow-up chat turn sends history, dasha lords, and the page language"
     assert.match(bodies.at(-1) ?? "", /overrides the question language/);
     assert.match(bodies.at(-1) ?? "", /What it does/);
     assert.match(bodies.at(-1) ?? "", new RegExp(live.dasha.mahadasha.lord));
-    assert.match(bodies.at(-1) ?? "", /one short paragraph of 3 to 5 plain sentences/);
-    assert.match(bodies.at(-1) ?? "", /"max_output_tokens":900/);
+    assert.match(bodies.at(-1) ?? "", /तपाईंको कुण्डली अनुसार/);
+    assert.match(bodies.at(-1) ?? "", /favorable, mixed, or unfavorable/);
+    assert.match(bodies.at(-1) ?? "", /Do not say the result is uncertain/);
+    assert.match(bodies.at(-1) ?? "", /Do not add a closing line/);
+    assert.match(bodies.at(-1) ?? "", /Otherwise answer directly/);
+    assert.match(bodies.at(-1) ?? "", /self-harm/);
+    assert.match(bodies.at(-1) ?? "", /"max_output_tokens":1200/);
   } finally {
     globalThis.fetch = originalFetch;
   }
