@@ -505,6 +505,13 @@ a { color: inherit; }
 .china-dasha-note { text-align: center; color: #5e564c; margin: 0.1rem 0 0.3rem; font-size: 0.82rem; }
 .china-swipe-hint { display: none; text-align: center; color: #5e564c; margin: 0.2rem 0 0.4rem; font-size: 0.78rem; }
 .china-dasha-line { border-top: 1px solid #9e2a2b; margin: 0.15rem 0 0.35rem; }
+.china-dasha-periods { text-align: left; }
+.china-dasha-period { margin: 0.35rem 0 0.55rem; }
+.china-dasha-period > p { margin: 0; color: #9e2a2b; font-weight: 700; }
+.china-dasha-antar { margin: 0.05rem 0 0.05rem 1rem; color: #2a2118; font-size: 0.92rem; }
+.china-dasha-period.is-current,
+.china-dasha-antar.is-current { font-weight: 700; }
+.china-dasha-antar.is-current { color: #9e2a2b; }
 .china-dasha-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .china-dasha table { width: 100%; min-width: 34rem; border-collapse: collapse; table-layout: auto; }
 .kundli-stack, .kundli-stack > *, .china-live { min-width: 0; max-width: 100%; }
