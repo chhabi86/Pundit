@@ -2,7 +2,7 @@ import { birthPlaceFromId } from "./birth-place";
 import { computeKundli } from "./jyotish/chart";
 import { dignityOf, GRAHA_LABEL, type Dignity, type GrahaId } from "./jyotish/chat-analysis";
 import { NAKSHATRAS, nakshatraIndex, padaIndex } from "./jyotish/constants";
-import { aspectsFrom } from "./jyotish/ephemeris";
+import { aspectsFrom, grahaPositions } from "./jyotish/ephemeris";
 import { drekkanaSign, navamshaSign } from "./jyotish/varga";
 import { RASHIS } from "./rashis";
 
@@ -120,6 +120,10 @@ export function buildChatKundali(date: string, time: string, placeId: string) {
   });
   const china = chart.china;
   const currentAntar = chart.dasha.currentAntardasha;
+  const transitAt = new Date();
+  const transits = grahaPositions(transitAt);
+  const shaniTransit = transits.find((item) => item.id === "shani");
+  const shaniMoonHouse = shaniTransit ? ((shaniTransit.rashi - moon.rashi + 12) % 12) + 1 : 0;
   return {
     birth: {
       date,
@@ -145,6 +149,19 @@ export function buildChatKundali(date: string, time: string, placeId: string) {
       const together = grahas.filter((graha) => graha.sign === sign).map((graha) => graha.id);
       return together.length > 1 ? [{ sign, grahas: together }] : [];
     }),
+    gochar: {
+      asOf: transitAt.toISOString().slice(0, 10),
+      grahas: transits.map((item) => ({
+        id: item.id,
+        sign: RASHIS[item.rashi].en,
+        degree: round(item.degree),
+        houseFromLagna: ((item.rashi - lagnaSign + 12) % 12) + 1,
+        houseFromMoon: ((item.rashi - moon.rashi + 12) % 12) + 1,
+        retrograde: item.retrograde,
+      })),
+      sadeSati: shaniMoonHouse === 12 ? "rising" : shaniMoonHouse === 1 ? "peak" : shaniMoonHouse === 2 ? "setting" : null,
+      dhaiya: shaniMoonHouse === 8,
+    },
     yogas: chart.saral ? {
       beneficsInKendra: chart.saral.highlights.beneficsInKendra,
       maleficsInUpachaya: chart.saral.highlights.maleficsUpachaya,

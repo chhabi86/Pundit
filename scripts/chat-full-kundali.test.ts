@@ -50,6 +50,9 @@ test("the chat kundali carries the downloadable chart fields", () => {
   assert.equal(kundali.dasha.currentAntardasha.lord, "budha");
   assert.ok(kundali.dasha.currentPratyantar.lord);
   assert.ok(kundali.yogas);
+  assert.equal(kundali.gochar.grahas.length, 9);
+  assert.ok(kundali.gochar.asOf);
+  assert.ok(kundali.gochar.grahas.every((graha) => graha.houseFromLagna >= 1 && graha.houseFromMoon >= 1));
 });
 
 test("a career question sends the whole kundali and does not use the refusal line", async () => {
@@ -75,8 +78,11 @@ test("a career question sends the whole kundali and does not use the refusal lin
     assert.match(body, /navamsha/);
     assert.match(body, /cheena/);
     assert.match(body, /currentPratyantar/);
-    assert.match(body, /3 to 5 plain sentences/);
-    assert.match(body, /"max_output_tokens":900/);
+    assert.match(body, /As per your kundali/);
+    assert.match(body, /favorable, mixed, or unfavorable/);
+    assert.doesNotMatch(body, /3 to 5 plain sentences/);
+    assert.match(body, /"max_output_tokens":1200/);
+    assert.match(body, /gochar/);
     assert.match(body, /what is my current dasa/);
     assert.match(body, /how is my career/);
     assert.match(body, /Never say that no reliable basis was found/);
