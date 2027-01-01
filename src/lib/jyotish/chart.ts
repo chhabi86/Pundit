@@ -57,6 +57,7 @@ export function computeKundli(input: BirthInput) {
         lagnaDegree: lagna % 30,
         moonSidereal: moon.sidereal,
         positions,
+        dasha,
       })
     : null;
   const china =

@@ -44,6 +44,57 @@ test("today's gochar uses the chart lagna and Moon and is sent to chat", () => {
   assert.equal(chat.gochar.grahas.length, 9);
 });
 
+test("the report table and the dasha summary use the same antardasha periods", () => {
+  const examples = [
+    { date: "1971-02-15", time: "15:00" },
+    { date: "2024-06-06", time: "16:00" },
+  ];
+  for (const example of examples) {
+    const sample = computeKundli({
+      date: example.date,
+      time: example.time,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      utcOffsetMinutes: -300,
+      place,
+    });
+    assert.ok(sample.saral);
+    assert.equal(sample.saral.vimshottari.length, sample.dasha.timeline.length);
+    for (const [index, maha] of sample.dasha.timeline.entries()) {
+      const report = sample.saral.vimshottari[index];
+      assert.equal(report?.lord, maha.lord);
+      assert.equal(report?.start, maha.start);
+      assert.equal(report?.end, maha.end);
+      assert.deepEqual(
+        report?.antardashas.map((row) => ({ lord: row.lord, start: row.start, end: row.end })),
+        maha.antardashas,
+      );
+    }
+    const current = sample.saral.vimshottari.find((row) => row.start === sample.dasha.currentMahadasha.start);
+    const tableNow = current?.antardashas.find((row) => row.lord === sample.dasha.currentAntardasha.lord && row.start === sample.dasha.currentAntardasha.start);
+    assert.equal(tableNow?.lord, sample.dasha.currentAntardasha.lord);
+    assert.equal(sample.saral.currentAntar.lord, sample.dasha.currentAntardasha.lord);
+  }
+});
+
+test("the traditional chino carries BS dasha periods and marks the current ones", () => {
+  const sample = computeKundli({
+    date: "2024-06-06",
+    time: "16:00",
+    latitude: place.latitude,
+    longitude: place.longitude,
+    utcOffsetMinutes: -300,
+    place,
+  });
+  assert.ok(sample.china);
+  assert.equal(sample.china.vimshottariPeriods.length, 9);
+  assert.equal(sample.china.vimshottariPeriods.filter((row) => row.current).length, 1);
+  const current = sample.china.vimshottariPeriods.find((row) => row.current);
+  assert.equal(current?.antardashas.filter((row) => row.current).length, 1);
+  assert.match(current?.startNe ?? "", /गते/);
+  assert.equal(sample.china.birthDate.includes("चिनाको दिन"), false);
+});
+
 test("chat markdown marks bold spans and leaves raw HTML as text", () => {
   assert.deepEqual(chatMarkdownParts("**२०४७ नोभेम्बर ४** देखि"), [
     { type: "bold", value: "२०४७ नोभेम्बर ४" },

@@ -17,7 +17,7 @@ import {
 } from "./constants";
 import { grahaPositions, sunriseAt, sunsetAt } from "./ephemeris";
 import { ghadiPala, roundedGhadiPala } from "./panchang";
-import { adToBs, BS_MONTHS_EN, BS_MONTHS_NE, purnimantaMonthAt } from "./sambat";
+import { adToBs, BS_MONTHS_EN, BS_MONTHS_HI, BS_MONTHS_NE, purnimantaMonthAt } from "./sambat";
 import { rituForSunRashi } from "./patro-day-details";
 import { HODA_EN, buildSaralReport } from "./saral-kundli";
 import { drekkanaSign, horaSign, navamshaPada, navamshaSign } from "./varga";
@@ -239,6 +239,18 @@ function samanyaColumns(rows: { lord?: string; id?: string; years: number }[], s
     const age = splitMonths(running);
     return { short: short(id), years: span.years, months: span.months, ageYears: age.years, ageMonths: age.months };
   });
+}
+
+function bsPeriod(day: string) {
+  try {
+    const bs = adToBs(day);
+    const ne = `${neNum(bs.year)} ${BS_MONTHS_NE[bs.month - 1]} ${neNum(bs.day)} गते`;
+    const hi = `${neNum(bs.year)} ${BS_MONTHS_HI[bs.month - 1]} ${neNum(bs.day)}`;
+    const en = `${bs.day} ${BS_MONTHS_EN[bs.month - 1]} ${bs.year}`;
+    return { ne, hi, en };
+  } catch {
+    return { ne: `${neNum(day)} ईस्वी`, hi: `${neNum(day)} ई.`, en: day };
+  }
 }
 
 function bhuktaColumns(
@@ -627,6 +639,31 @@ export function buildChina(input: {
       samvat: `${column.endYear}/${neNum(column.endMonth)}`,
       endAd: column.endAd,
       endIso: column.endIso,
+    })),
+    vimshottariPeriods: input.saral.vimshottari.map((maha) => ({
+      lord: maha.lord,
+      short: GRAHA_SHORT[maha.lord] ?? maha.lord,
+      nameEn: GRAHA_EN[maha.lord] ?? maha.lord,
+      startNe: bsPeriod(maha.start).ne,
+      endNe: bsPeriod(maha.end).ne,
+      startHi: bsPeriod(maha.start).hi,
+      endHi: bsPeriod(maha.end).hi,
+      startEn: bsPeriod(maha.start).en,
+      endEn: bsPeriod(maha.end).en,
+      current: maha.lord === input.saral.currentVim.lord && maha.start === input.saral.currentVim.start,
+      antardashas: maha.antardashas.map((antar) => ({
+        lord: antar.lord,
+        short: GRAHA_SHORT[antar.lord] ?? antar.lord,
+        nameEn: GRAHA_EN[antar.lord] ?? antar.lord,
+        startNe: bsPeriod(antar.start).ne,
+        endNe: bsPeriod(antar.end).ne,
+        startHi: bsPeriod(antar.start).hi,
+        endHi: bsPeriod(antar.end).hi,
+        startEn: bsPeriod(antar.start).en,
+        endEn: bsPeriod(antar.end).en,
+        current: maha.lord === input.saral.currentVim.lord && maha.start === input.saral.currentVim.start
+          && antar.lord === input.saral.currentAntar.lord && antar.start === input.saral.currentAntar.start,
+      })),
     })),
   };
 }
