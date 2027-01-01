@@ -26,3 +26,52 @@ test("the review login stays off until APP_REVIEW_CODE is a six-digit secret", (
 test("content reports are a moderation type", () => {
   assert.equal(MODERATION_TYPES.includes("content_report"), true);
 });
+
+test("the review email can request and verify a code without rate limits or email", async () => {
+  process.env.DATABASE_URL = "";
+  Object.assign(process.env, { NODE_ENV: "production" });
+  const previous = process.env.APP_REVIEW_CODE;
+  process.env.APP_REVIEW_CODE = "482917";
+  const { POST: requestCode } = await import("../src/app/api/chat/auth/request/route");
+  const { POST: verify } = await import("../src/app/api/chat/auth/verify/route");
+  const { listChatCodeOutbox } = await import("../src/lib/chat-auth");
+  const ip = "203.0.113.80";
+  const requestReview = () => requestCode(new Request("http://localhost/api/chat/auth/request", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": ip },
+    body: JSON.stringify({ email: APP_REVIEW_EMAIL, lang: "en" }),
+  }));
+  for (let i = 0; i < 6; i += 1) {
+    const response = await requestReview();
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+  }
+  const queued = (await listChatCodeOutbox()).some((entry) => entry.email === APP_REVIEW_EMAIL);
+  assert.equal(queued, false);
+
+  const verifyReview = (code: string) => verify(new Request("http://localhost/api/chat/auth/verify", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": ip },
+    body: JSON.stringify({ email: APP_REVIEW_EMAIL, code, lang: "en" }),
+  }));
+  for (let i = 0; i < 16; i += 1) {
+    const response = await verifyReview("000000");
+    assert.equal(response.status, 400);
+  }
+  const signedIn = await verifyReview("482917");
+  assert.equal(signedIn.status, 200);
+
+  const other = `rate-${Date.now()}@example.invalid`;
+  let limited = false;
+  for (let i = 0; i < 4; i += 1) {
+    const response = await requestCode(new Request("http://localhost/api/chat/auth/request", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.81" },
+      body: JSON.stringify({ email: other, lang: "en" }),
+    }));
+    if (response.status === 429) limited = true;
+  }
+  assert.equal(limited, true);
+  if (previous === undefined) delete process.env.APP_REVIEW_CODE;
+  else process.env.APP_REVIEW_CODE = previous;
+});

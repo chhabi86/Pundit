@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { appReviewCodeMatches } from "@/lib/app-review";
+import { appReviewCode, appReviewCodeMatches, isAppReviewEmail } from "@/lib/app-review";
 import { CHAT_COOKIE, latinChatCode, openChatSession, verifyChatCode } from "@/lib/chat-auth";
 import { clientIp, hashIp, rateLimited, recordSubmission } from "@/lib/spam";
 import { chatError, chatRequestLang } from "@/lib/chat-errors";
@@ -14,11 +14,14 @@ export async function POST(request: Request) {
   if (!isEmail(email) || !/^\d{6}$/.test(code)) {
     return NextResponse.json({ error: chatError(lang, "code") }, { status: 400 });
   }
-  const ip = hashIp(clientIp(request));
-  if (await rateLimited(ip, "chat-verify", 15)) {
-    return NextResponse.json({ error: chatError(lang, "tooManyAttempts") }, { status: 429 });
+  const reviewLogin = isAppReviewEmail(email) && Boolean(appReviewCode());
+  if (!reviewLogin) {
+    const ip = hashIp(clientIp(request));
+    if (await rateLimited(ip, "chat-verify", 15)) {
+      return NextResponse.json({ error: chatError(lang, "tooManyAttempts") }, { status: 429 });
+    }
+    await recordSubmission(ip, "chat-verify");
   }
-  await recordSubmission(ip, "chat-verify");
   const session = appReviewCodeMatches(email, code) ? await openChatSession(email) : await verifyChatCode(email, code);
   if (!session) return NextResponse.json({ error: chatError(lang, "badCode") }, { status: 400 });
   const response = NextResponse.json({ ok: true });
