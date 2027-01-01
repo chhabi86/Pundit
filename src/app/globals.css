@@ -506,12 +506,79 @@ a { color: inherit; }
 .china-swipe-hint { display: none; text-align: center; color: #5e564c; margin: 0.2rem 0 0.4rem; font-size: 0.78rem; }
 .china-dasha-line { border-top: 1px solid #9e2a2b; margin: 0.15rem 0 0.35rem; }
 .china-dasha-periods { text-align: left; }
-.china-dasha-period { margin: 0.35rem 0 0.55rem; }
-.china-dasha-period > p { margin: 0; color: #9e2a2b; font-weight: 700; }
-.china-dasha-antar { margin: 0.05rem 0 0.05rem 1rem; color: #2a2118; font-size: 0.92rem; }
-.china-dasha-period.is-current,
-.china-dasha-antar.is-current { font-weight: 700; }
-.china-dasha-antar.is-current { color: #9e2a2b; }
+.china-dasha-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.china-dasha-periods .china-dasha-scroll { overflow-x: auto; }
+.china-dasha .china-dasha-period-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.china-dasha .china-dasha-period-table th,
+.china-dasha .china-dasha-period-table td {
+  border: 1px solid #9e2a2b;
+  background: transparent;
+  padding: 0.18rem 0.22rem;
+  text-align: center;
+  font-weight: 500;
+  white-space: normal;
+  line-height: 1.35;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.china-dasha .china-dasha-period-table thead th {
+  width: auto;
+  color: #9e2a2b;
+  font-weight: 700;
+  font-size: 0.82rem;
+  background: rgba(158, 42, 43, 0.08);
+}
+.china-dasha .china-dasha-period-table td {
+  color: #2a2118;
+  font-size: 0.78rem;
+}
+.china-dasha .china-dasha-period-table td:nth-child(1),
+.china-dasha .china-dasha-period-table td:nth-child(2) {
+  width: 18%;
+  color: #9e2a2b;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.china-dasha .china-dasha-period-table td:nth-child(3),
+.china-dasha .china-dasha-period-table td:nth-child(4) { width: 32%; }
+.china-dasha .china-dasha-period-table tbody { break-inside: avoid; page-break-inside: avoid; }
+.china-dasha .china-dasha-period-table tr.china-dasha-maha th {
+  width: auto;
+  text-align: left;
+  color: #9e2a2b;
+  font-weight: 700;
+  font-size: 0.84rem;
+  background: rgba(158, 42, 43, 0.06);
+  white-space: normal;
+}
+.china-dasha .china-dasha-period-table tbody.is-current-maha tr.china-dasha-maha th {
+  background: rgba(158, 42, 43, 0.14);
+}
+.china-dasha .china-dasha-period-table tr.is-current td {
+  background: rgba(158, 42, 43, 0.16);
+  color: #9e2a2b;
+  font-weight: 700;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.china-dasha .china-dasha-period-table thead th,
+.china-dasha .china-dasha-period-table tr.china-dasha-maha th,
+.china-dasha .china-dasha-period-table tbody.is-current-maha tr.china-dasha-maha th {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
 .china-dasha-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .china-dasha table { width: 100%; min-width: 34rem; border-collapse: collapse; table-layout: auto; }
 .kundli-stack, .kundli-stack > *, .china-live { min-width: 0; max-width: 100%; }
@@ -551,6 +618,9 @@ a { color: inherit; }
   .china-graha tbody th { width: 3.8rem; font-size: 0.64rem; }
   .china-dasha th { width: 4.2rem; font-size: 0.72rem; }
   .china-dasha td { font-size: 0.74rem; }
+  .china-dasha .china-dasha-period-table thead th { width: auto; font-size: 0.72rem; padding: 0.14rem 0.12rem; }
+  .china-dasha .china-dasha-period-table td { font-size: 0.68rem; padding: 0.12rem 0.1rem; }
+  .china-dasha .china-dasha-period-table tr.china-dasha-maha th { width: auto; font-size: 0.74rem; }
 }
 .approval-banner {
   display: flex;
@@ -657,6 +727,9 @@ a { color: inherit; }
   .china-live-hidden { position: static; left: auto; width: auto; height: auto; overflow: visible; }
   .china-dasha-scroll { overflow: visible; }
   .china-dasha table { min-width: 0; width: 100%; }
+  .china-dasha .china-dasha-period-table { min-width: 0; width: 100%; }
+  .china-dasha .china-dasha-period-table tbody { break-inside: avoid; page-break-inside: avoid; }
+  .china-dasha .china-dasha-period-table tr { break-inside: avoid; page-break-inside: avoid; }
   .china-swipe-hint { display: none; }
   .china-lines p,
   .china-flow {
