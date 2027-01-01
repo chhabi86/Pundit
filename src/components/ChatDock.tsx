@@ -158,6 +158,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
   const [placeId, setPlaceId] = useState("");
   const [consent, setConsent] = useState(false);
   const [question, setQuestion] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
   emailRef.current = email;
   signedInRef.current = Boolean(data);
 
@@ -342,13 +343,22 @@ export function ChatDock({ lang }: { lang: Lang }) {
               <label className="chat-consent"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} required />{t.consent}</label>
               <p><Link href="/terms">{t.terms}</Link></p>
               <button type="submit" disabled={busy || !consent}>{t.save}</button>
-              <button type="button" className="chat-signout" onClick={() => void run(async () => {
-                if (!window.confirm(t.deleteConfirm)) return;
-                await requestJson("/api/chat", "DELETE", undefined, t.unavailable, lang);
-                setData(null);
-                setSent(false);
-                setEmail("");
-              })}>{t.deleteAccount}</button>
+              <button type="button" className="chat-signout" onClick={() => setConfirmDelete(true)}>{t.deleteAccount}</button>
+              {confirmDelete ? (
+                <div className="inline-confirm">
+                  <p>{t.deleteConfirm}</p>
+                  <div className="inline-confirm-actions">
+                    <button type="button" onClick={() => void run(async () => {
+                      await requestJson("/api/chat", "DELETE", undefined, t.unavailable, lang);
+                      setConfirmDelete(false);
+                      setData(null);
+                      setSent(false);
+                      setEmail("");
+                    })}>{t.deleteAccount}</button>
+                    <button type="button" className="chat-signout" onClick={() => setConfirmDelete(false)}>{lang === "hi" ? "रद्द करें" : lang === "ne" ? "रद्द गर्नुहोस्" : "Cancel"}</button>
+                  </div>
+                </div>
+              ) : null}
             </form>
           ) : null}
           {!loading && !locked && data?.birth ? (
@@ -375,13 +385,22 @@ export function ChatDock({ lang }: { lang: Lang }) {
                 <button type="submit" disabled={busy || !question.trim()}>{busy ? t.busy : t.send}</button>
               </form>
               <button type="button" className="chat-signout" onClick={() => void run(async () => { await requestJson("/api/chat/auth/signout", "POST", undefined, t.unavailable, lang); setData(null); setSent(false); await load(); })}>{t.signout}</button>
-              <button type="button" className="chat-signout" onClick={() => void run(async () => {
-                if (!window.confirm(t.deleteConfirm)) return;
-                await requestJson("/api/chat", "DELETE", undefined, t.unavailable, lang);
-                setData(null);
-                setSent(false);
-                setEmail("");
-              })}>{t.deleteAccount}</button>
+              <button type="button" className="chat-signout" onClick={() => setConfirmDelete(true)}>{t.deleteAccount}</button>
+              {confirmDelete ? (
+                <div className="inline-confirm">
+                  <p>{t.deleteConfirm}</p>
+                  <div className="inline-confirm-actions">
+                    <button type="button" onClick={() => void run(async () => {
+                      await requestJson("/api/chat", "DELETE", undefined, t.unavailable, lang);
+                      setConfirmDelete(false);
+                      setData(null);
+                      setSent(false);
+                      setEmail("");
+                    })}>{t.deleteAccount}</button>
+                    <button type="button" className="chat-signout" onClick={() => setConfirmDelete(false)}>{lang === "hi" ? "रद्द करें" : lang === "ne" ? "रद्द गर्नुहोस्" : "Cancel"}</button>
+                  </div>
+                </div>
+              ) : null}
             </>
           ) : null}
         </div>

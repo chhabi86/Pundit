@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "@/lib/site";
 
 const REASONS = {
@@ -45,6 +45,12 @@ export function ContentReport({
   const [note, setNote] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    formRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [open]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -57,34 +63,37 @@ export function ContentReport({
     });
     setBusy(false);
     setStatus(response.ok
-      ? tx("Report sent. We review reports within 24 hours.", "उजुरी पठाइयो। हामी २४ घण्टाभित्र समीक्षा गर्छौं।", "रिपोर्ट भेज दी गई। हम २४ घंटे में समीक्षा करते हैं।")
+      ? tx("Thanks, we'll review within 24 hours", "धन्यवाद, हामी २४ घण्टाभित्र समीक्षा गर्छौं", "धन्यवाद, हम २४ घंटे में समीक्षा करेंगे")
       : tx("The report could not be sent.", "उजुरी पठाउन सकिएन।", "रिपोर्ट नहीं भेजी जा सकी।"));
-    if (response.ok) setOpen(false);
+    if (response.ok) {
+      setOpen(false);
+      setNote("");
+    }
   }
 
   return (
     <div className="content-report">
-      <button className="btn btn-ghost" type="button" onClick={() => setOpen((value) => !value)}>
+      <button className="btn btn-ghost" type="button" onClick={() => { setStatus(""); setOpen((value) => !value); }}>
         {tx("Report", "उजुरी", "रिपोर्ट")}
       </button>
       {open ? (
-        <form className="mt-2 grid gap-2" onSubmit={(event) => void submit(event)}>
+        <form ref={formRef} className="content-report-form" onSubmit={(event) => void submit(event)}>
           <label>
-            {tx("Reason", "कारण", "कारण")}
+            <span>{tx("Reason", "कारण", "कारण")}</span>
             <select value={reason} onChange={(event) => setReason(event.target.value)}>
               {REASONS[lang].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
           <label>
-            {tx("Note (optional)", "टिप्पणी (ऐच्छिक)", "टिप्पणी (वैकल्पिक)")}
-            <textarea maxLength={500} rows={2} value={note} onChange={(event) => setNote(event.target.value)} />
+            <span>{tx("Note (optional)", "टिप्पणी (ऐच्छिक)", "टिप्पणी (वैकल्पिक)")}</span>
+            <textarea maxLength={500} rows={3} value={note} onChange={(event) => setNote(event.target.value)} />
           </label>
           <button className="btn btn-primary w-fit" type="submit" disabled={busy}>
             {tx("Send report", "उजुरी पठाउनुहोस्", "रिपोर्ट भेजें")}
           </button>
         </form>
       ) : null}
-      {status ? <p role="status">{status}</p> : null}
+      {status ? <p className="content-report-status" role="status">{status}</p> : null}
     </div>
   );
 }

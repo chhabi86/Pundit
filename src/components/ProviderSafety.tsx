@@ -10,6 +10,7 @@ export function ProviderSafety({ listingId, lang, name }: { listingId: string; l
   const ne = lang === "ne";
   const tx = (english: string, nepali: string, hindi: string) => (hi ? hindi : ne ? nepali : english);
   const [blocked, setBlocked] = useState(false);
+  const [confirmBlock, setConfirmBlock] = useState(false);
 
   useEffect(() => {
     const sync = () => setBlocked(readBlockedProviders().includes(listingId));
@@ -32,9 +33,22 @@ export function ProviderSafety({ listingId, lang, name }: { listingId: string; l
   return (
     <div className="provider-safety flex flex-wrap items-start gap-3">
       <ContentReport lang={lang} targetType="listing" targetId={listingId} listingId={listingId} excerpt={name} />
-      <button className="btn btn-ghost" type="button" onClick={() => blockProvider(listingId)}>
+      <button className="btn btn-ghost" type="button" onClick={() => setConfirmBlock(true)}>
         {tx("Block this provider", "यो प्रदायक ब्लक गर्नुहोस्", "इस प्रदाता को ब्लॉक करें")}
       </button>
+      {confirmBlock ? (
+        <div className="inline-confirm">
+          <p>{tx(`Hide ${name} on this device?`, `${name} यस यन्त्रमा लुकाउने?`, `${name} को इस डिवाइस पर छिपाएँ?`)}</p>
+          <div className="inline-confirm-actions">
+            <button className="btn btn-primary" type="button" onClick={() => blockProvider(listingId)}>
+              {tx("Block", "ब्लक गर्नुहोस्", "ब्लॉक करें")}
+            </button>
+            <button className="btn btn-ghost" type="button" onClick={() => setConfirmBlock(false)}>
+              {tx("Cancel", "रद्द गर्नुहोस्", "रद्द करें")}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

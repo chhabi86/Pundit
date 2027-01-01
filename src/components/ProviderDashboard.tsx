@@ -34,6 +34,7 @@ export function ProviderDashboard({
   const hi = lang === "hi";
   const ne = lang === "ne";
   const [message, setMessage] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [doc, setDoc] = useState<string[]>([]);
   const copy = ownerCopy(lang);
   const publicHref = listing.kind === "temple" ? `/temples/${listing.id}` : listing.roles?.split(",").includes("pandit") ? `/pandits/${listing.id}` : `/jyotish/${listing.id}`;
@@ -274,20 +275,27 @@ export function ProviderDashboard({
         ) : null}
       </form>
       {message ? <p role="status">{message}</p> : null}
-      <button
-        className="btn w-fit"
-        type="button"
-        onClick={() => {
-          const ok = window.confirm(hi ? "प्रदाता लॉगिन हटाएँ और सूची अप्रकाशित करें?" : ne ? "प्रदायक प्रवेश हटाएर सूची अप्रकाशित गर्ने?" : "Delete provider login and unpublish this listing?");
-          if (!ok) return;
-          void fetch("/api/provider/delete", { method: "POST" }).then((response) => {
-            if (response.ok) window.location.href = "/provider";
-            else setMessage(hi ? "खाता हटाया नहीं जा सका।" : ne ? "खाता मेटाउन सकिएन।" : "The account could not be deleted.");
-          });
-        }}
-      >
+      <button className="btn w-fit" type="button" onClick={() => setConfirmDelete(true)}>
         {hi ? "खाता हटाएँ" : ne ? "खाता मेटाउनुहोस्" : "Delete my account"}
       </button>
+      {confirmDelete ? (
+        <div className="inline-confirm">
+          <p>{hi ? "प्रदाता लॉगिन हटाएँ और सूची अप्रकाशित करें?" : ne ? "प्रदायक प्रवेश हटाएर सूची अप्रकाशित गर्ने?" : "Delete provider login and unpublish this listing?"}</p>
+          <div className="inline-confirm-actions">
+            <button className="btn btn-primary" type="button" onClick={() => {
+              void fetch("/api/provider/delete", { method: "POST" }).then((response) => {
+                if (response.ok) window.location.href = "/provider";
+                else setMessage(hi ? "खाता हटाया नहीं जा सका।" : ne ? "खाता मेटाउन सकिएन।" : "The account could not be deleted.");
+              });
+            }}>
+              {hi ? "खाता हटाएँ" : ne ? "खाता मेटाउनुहोस्" : "Delete my account"}
+            </button>
+            <button className="btn btn-ghost" type="button" onClick={() => setConfirmDelete(false)}>
+              {hi ? "रद्द करें" : ne ? "रद्द गर्नुहोस्" : "Cancel"}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
