@@ -1,6 +1,7 @@
 import { GRAHA_EN, NAKSHATRAS, PADA_SYLLABLES, PADA_SYLLABLES_NE, nakshatraIndex, padaIndex } from "./constants";
 import { vimshottari } from "./dasha";
 import { grahaPositions, lagnaSidereal, lahiriAyanamsa, sunriseAt } from "./ephemeris";
+import { currentGochar } from "./gochar";
 import { dayLagnaTable, jyotihSaraLagna, lagnaBoundary, type LagnaWorking } from "./jyotih-sara-lagna";
 import { addDays, localToUtc as zonedLocalToUtc } from "../localtime";
 import { RASHIS } from "../rashis";
@@ -89,6 +90,7 @@ export function computeKundli(input: BirthInput) {
     moonSyllableNe: PADA_SYLLABLES_NE[nak][pada],
     positions,
     dasha,
+    gochar: currentGochar(lagnaRashi, moon.rashi),
     houseSystem: "whole-sign" as const,
     saral,
     china,

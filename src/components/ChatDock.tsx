@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { ChatMarkdown } from "@/components/ChatMarkdown";
 import { readChatJson } from "@/lib/chat-http";
 import { KUNDLI_CHAT_HANDOFF_EVENT, readKundliChatBirth, sameKundliChatBirth } from "@/lib/kundli-chat-handoff";
 import { neDigits } from "@/lib/jyotish/sambat";
@@ -342,7 +343,9 @@ export function ChatDock({ lang }: { lang: Lang }) {
               <div className="chat-log" aria-live="polite">
                 {data.messages.length === 0 ? <p>{t.empty}</p> : null}
                 {data.messages.map((message, index) => (
-                  <p key={`${message.role}-${index}`} className={message.role === "user" ? "chat-user" : "chat-assistant"}>{message.content}</p>
+                  <p key={`${message.role}-${index}`} className={message.role === "user" ? "chat-user" : "chat-assistant"}>
+                    {message.role === "assistant" ? <ChatMarkdown text={message.content} /> : message.content}
+                  </p>
                 ))}
               </div>
               <form className="chat-form" onSubmit={(event: FormEvent) => { event.preventDefault(); ask(question); }}>
