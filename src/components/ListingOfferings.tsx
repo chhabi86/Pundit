@@ -1,3 +1,4 @@
+import { ContentReport } from "@/components/ContentReport";
 import { OrderForm } from "@/components/OrderForm";
 import { sql } from "@/lib/db";
 import { pageDigits, sampleImageFor } from "@/lib/sample-images";
@@ -64,6 +65,8 @@ export async function ListingOfferings({ listingId, lang, temple, owner = false 
                 {item.delivery_time ? ` · ${pageDigits(item.delivery_time, lang)}` : ""}
               </p>
               <OrderForm lang={lang} listingId={listingId} offeringId={item.id} actionLabel={tx("Order", "अर्डर गर्नुहोस्", "ऑर्डर करें")} />
+              <ContentReport lang={lang} targetType="offering" targetId={item.id} listingId={listingId} excerpt={item.title} />
+              {photo ? <ContentReport lang={lang} targetType="image" targetId={photo.id} listingId={listingId} excerpt={item.title} /> : null}
             </div>
           </article>
         );
@@ -83,6 +86,7 @@ export async function ListingOfferings({ listingId, lang, temple, owner = false 
               {puja.duration ? ` · ${pageDigits(puja.duration, lang)}` : ""}
             </p>
             <OrderForm lang={lang} listingId={listingId} pujaId={puja.id} actionLabel={tx("Order", "अर्डर गर्नुहोस्", "ऑर्डर करें")} />
+            <ContentReport lang={lang} targetType="puja" targetId={puja.id} listingId={listingId} excerpt={puja.name} />
           </div>
         </article>
       ))}
