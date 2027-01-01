@@ -93,18 +93,13 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.match(nepali, /त्रिभागी दशा/);
   assert.match(nepali, /योगिनी दशा/);
   assert.match(nepali, /विंशोत्तरी दशा/);
-  assert.match(nepali, /दशा–अन्तरदशा तालिका/);
+  assert.match(nepali, /विंशोत्तरी सामान्य/);
+  assert.match(nepali, /विंशोत्तरी भुक्त/);
+  assert.doesNotMatch(nepali, /दशा–अन्तरदशा तालिका/);
   assert.doesNotMatch(nepali, /विंशोत्तरी महादशा र अन्तरदशा/);
   assert.ok(nepali.indexOf("विंशोत्तरी सामान्य") < nepali.indexOf("विंशोत्तरी भुक्त"));
-  assert.ok(nepali.indexOf("विंशोत्तरी भुक्त") < nepali.indexOf("दशा–अन्तरदशा तालिका"));
-  assert.match(nepali, /china-dasha-period-table/);
-  assert.match(nepali, />महादशा</);
-  assert.match(nepali, />अन्तरदशा</);
-  assert.match(nepali, />देखि</);
-  assert.match(nepali, />सम्म</);
-  assert.match(nepali, /china-dasha-maha/);
-  assert.equal((nepali.match(/china-dasha-maha/g) ?? []).length, 9);
-  assert.match(nepali, /<tr class="is-current">/);
+  assert.doesNotMatch(nepali, /china-dasha-period-table/);
+  assert.doesNotMatch(nepali, /china-dasha-maha/);
   assert.doesNotMatch(nepali, /china-dasha-antar/);
   assert.match(nepali, /ग्रह स्पष्ट/);
   assert.doesNotMatch(nepali, /होरा कुण्डली/);
@@ -125,19 +120,14 @@ test("Cheena scroll renders the sample banner, lotus invocation, and bilingual d
   assert.equal(english.split("Date of birth").length, 2);
   assert.doesNotMatch(english, /Cheena day|Clock date/);
   assert.match(english, /Traditional|Graha Spashta|Tribhagi Dasha|Yogini Dasha|Vimshottari Dasha/);
-  assert.match(english, />Mahadasha</);
-  assert.match(english, />Antardasha</);
-  assert.match(english, />From</);
-  assert.match(english, />To</);
+  assert.doesNotMatch(english, /Dasha–Antardasha table/);
+  assert.doesNotMatch(english, /china-dasha-period-table/);
   const hindi = renderToStaticMarkup(
     createElement(ChinaScroll, { china, childName: "", fatherName: "", motherName: "", lang: "hi", sample: true }),
   );
-  assert.match(hindi, /दशा–अंतर्दशा तालिका/);
+  assert.doesNotMatch(hindi, /दशा–अंतर्दशा तालिका/);
   assert.doesNotMatch(hindi, /विंशोत्तरी महादशा और अंतर्दशा/);
-  assert.match(english, /Dasha–Antardasha table/);
-  assert.match(hindi, />अंतर्दशा</);
-  assert.match(hindi, />से</);
-  assert.match(hindi, />तक</);
+  assert.doesNotMatch(hindi, /china-dasha-period-table/);
   assert.match(english, /Asha/);
   assert.doesNotMatch(english, /परम्परागत नेपाली चिनाको नमुना/);
   assert.doesNotMatch(nepali, /[०-९]·[०-९]/);

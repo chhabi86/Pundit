@@ -99,9 +99,10 @@ test("the traditional chino carries BS dasha periods and marks the current ones"
   const nepali = renderToStaticMarkup(
     createElement(ChinaScroll, { china: sample.china, childName: "", fatherName: "", motherName: "", lang: "ne", sample: true }),
   );
-  assert.match(nepali, /china-dasha-period-table/);
-  assert.match(nepali, /<tbody class="is-current-maha">/);
-  assert.match(nepali, /<tr class="is-current">/);
+  assert.doesNotMatch(nepali, /china-dasha-period-table/);
+  assert.doesNotMatch(nepali, /दशा–अन्तरदशा तालिका/);
+  assert.match(nepali, /विंशोत्तरी सामान्य/);
+  assert.match(nepali, /विंशोत्तरी भुक्त/);
 });
 
 test("chat markdown marks bold spans and leaves raw HTML as text", () => {
