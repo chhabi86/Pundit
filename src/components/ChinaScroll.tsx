@@ -340,9 +340,11 @@ export function ChinaScroll({
     : ne
       ? china.syllable
       : china.syllableEn;
-  const cheenaDay = ne
-    ? <>{hi ? "चीना का दिन" : "चिनाको दिन"} <b>{neDigits(china.birthDate)}</b>{china.clockDateDiffers ? <> · {hi ? "घड़ी की तिथि" : "घडीको मिति"} <b>{neDigits(china.clockDate)}</b></> : null}</>
-    : <>Cheena day <b>{china.birthDateEn}</b>{china.clockDateDiffers ? <> · Clock date <b>{china.clockDateEn}</b></> : null}</>;
+  const cheenaDay = hi
+    ? <>जन्म दिनांक <b>{neDigits(china.clockDate)}</b></>
+    : ne
+      ? <>जन्म मिति <b>{neDigits(china.clockDate)}</b></>
+      : <>Date of birth <b>{china.clockDateEn}</b></>;
   const blank = "______";
 
   return (
