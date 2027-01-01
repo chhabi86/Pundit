@@ -2,14 +2,11 @@ import { birthPlaceFromId } from "./birth-place";
 import { computeKundli } from "./jyotish/chart";
 import { dignityOf, GRAHA_LABEL, type Dignity, type GrahaId } from "./jyotish/chat-analysis";
 import { NAKSHATRAS, nakshatraIndex, padaIndex } from "./jyotish/constants";
-import { aspectsFrom, grahaPositions } from "./jyotish/ephemeris";
+import { aspectsFrom } from "./jyotish/ephemeris";
+import { currentGochar } from "./jyotish/gochar";
 import { drekkanaSign, navamshaSign } from "./jyotish/varga";
 import { RASHIS } from "./rashis";
 
-const ORDER = ["ketu", "shukra", "surya", "chandra", "mangal", "rahu", "guru", "shani", "budha"] as const;
-const YEARS: Record<string, number> = {
-  ketu: 7, shukra: 20, surya: 6, chandra: 10, mangal: 7, rahu: 18, guru: 16, shani: 19, budha: 17,
-};
 const SIGN_LORD = ["mangal", "shukra", "budha", "chandra", "surya", "budha", "shukra", "mangal", "guru", "shani", "shani", "guru"];
 
 /** BPHS ch. 3 vv. 51-54. Applied only when the graha is not already exalted or debilitated. */
@@ -36,26 +33,6 @@ function dignityFor(id: GrahaId, sign: number, degree: number): Dignity {
 
 function chartHouses(rows: { houseEn: string; rashiEn: string; planetsEn: string[] }[] | undefined) {
   return (rows ?? []).map((row) => ({ house: Number(row.houseEn), sign: row.rashiEn, grahas: row.planetsEn }));
-}
-
-function currentPratyantar(antar: { lord: string; start: string; end: string }, on = new Date()) {
-  const start = new Date(`${antar.start}T00:00:00Z`);
-  const end = new Date(`${antar.end}T00:00:00Z`);
-  const span = Math.max(end.getTime() - start.getTime(), 1);
-  const lordIndex = ORDER.indexOf(antar.lord as (typeof ORDER)[number]);
-  const periods = [];
-  let cursor = start.getTime();
-  for (let i = 0; i < 9; i += 1) {
-    const lord = ORDER[(lordIndex + i) % 9];
-    const next = i === 8 ? end.getTime() : cursor + span * (YEARS[lord] / 120);
-    periods.push({
-      lord,
-      start: new Date(cursor).toISOString().slice(0, 10),
-      end: new Date(next).toISOString().slice(0, 10),
-    });
-    cursor = next;
-  }
-  return periods.find((period) => on >= new Date(`${period.start}T00:00:00Z`) && on < new Date(`${period.end}T00:00:00Z`)) ?? periods[0];
 }
 
 export function buildChatKundali(date: string, time: string, placeId: string) {
@@ -120,10 +97,6 @@ export function buildChatKundali(date: string, time: string, placeId: string) {
   });
   const china = chart.china;
   const currentAntar = chart.dasha.currentAntardasha;
-  const transitAt = new Date();
-  const transits = grahaPositions(transitAt);
-  const shaniTransit = transits.find((item) => item.id === "shani");
-  const shaniMoonHouse = shaniTransit ? ((shaniTransit.rashi - moon.rashi + 12) % 12) + 1 : 0;
   return {
     birth: {
       date,
@@ -149,19 +122,7 @@ export function buildChatKundali(date: string, time: string, placeId: string) {
       const together = grahas.filter((graha) => graha.sign === sign).map((graha) => graha.id);
       return together.length > 1 ? [{ sign, grahas: together }] : [];
     }),
-    gochar: {
-      asOf: transitAt.toISOString().slice(0, 10),
-      grahas: transits.map((item) => ({
-        id: item.id,
-        sign: RASHIS[item.rashi].en,
-        degree: round(item.degree),
-        houseFromLagna: ((item.rashi - lagnaSign + 12) % 12) + 1,
-        houseFromMoon: ((item.rashi - moon.rashi + 12) % 12) + 1,
-        retrograde: item.retrograde,
-      })),
-      sadeSati: shaniMoonHouse === 12 ? "rising" : shaniMoonHouse === 1 ? "peak" : shaniMoonHouse === 2 ? "setting" : null,
-      dhaiya: shaniMoonHouse === 8,
-    },
+    gochar: currentGochar(lagnaSign, moon.rashi),
     yogas: chart.saral ? {
       beneficsInKendra: chart.saral.highlights.beneficsInKendra,
       maleficsInUpachaya: chart.saral.highlights.maleficsUpachaya,
@@ -193,12 +154,11 @@ export function buildChatKundali(date: string, time: string, placeId: string) {
       system: "Vimshottari",
       birthLord: chart.dasha.birthLord,
       balanceYears: round(chart.dasha.balanceYears),
-      mahadashas: chart.dasha.mahadashas,
+      mahadashas: chart.dasha.timeline,
       currentMahadasha: chart.dasha.currentMahadasha,
-      antardashas: (chart.saral?.vimshottari.find((row) => row.lord === chart.dasha.currentMahadasha.lord)?.antardashas
-        ?? chart.dasha.antardashas).map((row) => ({ lord: row.lord, start: row.start, end: row.end })),
+      antardashas: chart.dasha.antardashas,
       currentAntardasha: currentAntar,
-      currentPratyantar: currentPratyantar(currentAntar),
+      currentPratyantar: chart.dasha.currentPratyantar,
     },
   };
 }

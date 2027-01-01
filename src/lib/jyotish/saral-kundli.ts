@@ -4,6 +4,7 @@ import { RASHIS } from "../rashis";
 import { GRAHA_EN, GRAHA_NE, NAKSHATRAS, houseFrom, nakshatraIndex, padaIndex } from "./constants";
 import { grahaPositions, sunriseAt, sunsetAt } from "./ephemeris";
 import { adToBs, formatBs } from "./sambat";
+import type { vimshottari } from "./dasha";
 import { drekkanaNumber, horaIsSun, navamshaSign } from "./varga";
 
 const YEAR_MS = 365.25636 * 24 * 60 * 60 * 1000;
@@ -170,6 +171,15 @@ function iso(date: Date) {
   return date.toISOString().slice(0, 10);
 }
 
+function spanParts(start: string, end: string) {
+  const daysTotal = Math.max(0, Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000));
+  const years = Math.floor(daysTotal / 365.25636);
+  const afterYears = daysTotal - Math.round(years * 365.25636);
+  const months = Math.floor(Math.max(0, afterYears) / 30.436);
+  const days = Math.max(0, Math.round(afterYears - months * 30.436));
+  return { years, months, days };
+}
+
 function vargaOf(syllable: string) {
   const first = syllable[0] ?? "";
   if ("अआइईउऊएऐओऔअंअः".includes(first) || first === "अ") return { en: "Garuda", ne: "गरुड", index: 0 };
@@ -198,6 +208,7 @@ export function buildSaralReport(input: {
   lagnaDegree: number;
   moonSidereal: number;
   positions: { id: string; rashi: number; degree: number; house: number; retrograde: boolean; sidereal: number }[];
+  dasha: ReturnType<typeof vimshottari>;
 }) {
   const bs = adToBs(input.date);
   const shaka = bs.year - 135;
@@ -297,36 +308,22 @@ export function buildSaralReport(input: {
     }
   }
 
-  const vimLord = NAKSHATRAS[nak].lord;
-  const vimIndex = VIM.findIndex((row) => row.id === vimLord);
-  const vimBalance = VIM[vimIndex].years * bhogyaFraction;
-  const vimshottari = [];
-  cursor = new Date(input.when.getTime() - (VIM[vimIndex].years - vimBalance) * YEAR_MS);
-  for (let i = 0; i < 9; i += 1) {
-    const maha = VIM[(vimIndex + i) % 9];
-    const mahaEnd = addYears(cursor, maha.years);
-    const antars = [];
-    let antarCursor = cursor;
-    for (let j = 0; j < 9; j += 1) {
-      const antar = VIM[(vimIndex + i + j) % 9];
-      const product = antar.years * maha.multiplier;
-      const years = Math.floor(product / 360);
-      const rem = product % 360;
-      const months = Math.floor(rem / 30);
-      const days = rem % 30;
-      const spanYears = years + months / 12 + days / 365.25636;
-      const antarEnd = addYears(antarCursor, spanYears);
-      antars.push({ lord: antar.id, start: iso(antarCursor), end: iso(antarEnd), years, months, days });
-      antarCursor = antarEnd;
-    }
-    vimshottari.push({ lord: maha.id, start: iso(cursor), end: iso(mahaEnd), years: maha.years, antardashas: antars });
-    cursor = mahaEnd;
-  }
+  const vimBalance = input.dasha.balanceYears;
+  const vimshottari = input.dasha.timeline.map((maha) => ({
+    lord: maha.lord,
+    start: maha.start,
+    end: maha.end,
+    years: VIM.find((row) => row.id === maha.lord)?.years ?? 0,
+    antardashas: maha.antardashas.map((antar) => {
+      const span = spanParts(antar.start, antar.end);
+      return { lord: antar.lord, start: antar.start, end: antar.end, ...span };
+    }),
+  }));
 
   const now = new Date();
   const currentTrib = tribhagi.find((row) => now >= new Date(row.start) && now < new Date(row.end)) ?? tribhagi[0];
   const currentYog = yogini.find((row) => now >= new Date(row.start) && now < new Date(row.end)) ?? yogini[0];
-  const currentVim = vimshottari.find((row) => now >= new Date(row.start) && now < new Date(row.end)) ?? vimshottari[0];
+  const currentVim = vimshottari.find((row) => row.lord === input.dasha.currentMahadasha.lord && row.start === input.dasha.currentMahadasha.start) ?? vimshottari[0];
 
   const kendra = [1, 4, 7, 10];
   const beneficsInKendra = grahas.filter((graha) => graha.benefic && kendra.includes(graha.house));
@@ -417,6 +414,7 @@ export function buildSaralReport(input: {
     vimshottari,
     vimBalance,
     currentVim,
+    currentAntar: input.dasha.currentAntardasha,
     bhavas: BHAVA.map((bhava, index) => ({
       ...bhava,
       lord: houseLord(index + 1),

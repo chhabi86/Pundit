@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { BirthPlaceFields } from "@/components/BirthPlaceFields";
 import { writeKundliChatBirth } from "@/lib/kundli-chat-handoff";
 import { ChinaScroll } from "@/components/ChinaScroll";
+import { KundliDashaGochar } from "@/components/KundliDashaGochar";
 import { KundliReport } from "@/components/KundliReport";
 import { PremiumAccessForm } from "@/components/PremiumAccessForm";
 import { messages } from "@/lib/i18n";
@@ -11,6 +12,7 @@ import type { PremiumFeature } from "@/lib/premium";
 import { nowInZone } from "@/lib/localtime";
 import { birthPlaceLabel, birthPlaceZone } from "@/lib/birth-place-client";
 import { GRAHA_EN, GRAHA_NE } from "@/lib/jyotish/constants";
+import { adToBs, formatBs } from "@/lib/jyotish/sambat";
 import type { Lang } from "@/lib/site";
 
 function neDigits(value: string | number, ne: boolean) {
@@ -80,6 +82,14 @@ type Chart = {
     balanceYears: number;
     currentMahadasha: { lord: string; start: string; end: string };
     currentAntardasha: { lord: string; start: string; end: string };
+    currentPratyantar: { lord: string; start: string; end: string };
+    timeline: { lord: string; start: string; end: string; antardashas: { lord: string; start: string; end: string }[] }[];
+  };
+  gochar: {
+    asOf: string;
+    grahas: { id: string; sign: string; signNe: string; degree: number; houseFromLagna: number; houseFromMoon: number; retrograde: boolean }[];
+    sadeSati: "rising" | "peak" | "setting" | null;
+    dhaiya: boolean;
   };
   saral: Parameters<typeof KundliReport>[0]["report"] | null;
   china: China | null;
@@ -87,6 +97,15 @@ type Chart = {
 
 function grahaName(id: string, lang: Lang): string {
   return (lang === "en" ? GRAHA_EN[id] : GRAHA_NE[id]) ?? id;
+}
+
+function summaryDate(day: string, lang: Lang) {
+  if (lang !== "ne") return neDigits(day, lang !== "en");
+  try {
+    return formatBs(adToBs(day), "ne");
+  } catch {
+    return `${neDigits(day, true)} ईस्वी`;
+  }
 }
 
 export function KundliForm({
@@ -409,11 +428,19 @@ export function KundliForm({
             {neDigits(chart.dasha.balanceYears.toFixed(2), ne)}.
             <br />
             {m.currentMahadasha}: {grahaName(chart.dasha.currentMahadasha.lord, lang)},{" "}
-            {neDigits(chart.dasha.currentMahadasha.start, ne)} – {neDigits(chart.dasha.currentMahadasha.end, ne)}.
+            {summaryDate(chart.dasha.currentMahadasha.start, lang)} – {summaryDate(chart.dasha.currentMahadasha.end, lang)}.
             <br />
             {m.currentAntardasha}: {grahaName(chart.dasha.currentAntardasha.lord, lang)},{" "}
-            {neDigits(chart.dasha.currentAntardasha.start, ne)} – {neDigits(chart.dasha.currentAntardasha.end, ne)}.
+            {summaryDate(chart.dasha.currentAntardasha.start, lang)} – {summaryDate(chart.dasha.currentAntardasha.end, lang)}.
           </p>
+          <KundliDashaGochar
+            timeline={chart.dasha.timeline}
+            currentMahadasha={chart.dasha.currentMahadasha}
+            currentAntardasha={chart.dasha.currentAntardasha}
+            currentPratyantar={chart.dasha.currentPratyantar}
+            gochar={chart.gochar}
+            lang={lang}
+          />
         </section>
       ) : null}
       {chart?.saral && view === "report" && !detailLocked ? <KundliReport report={chart.saral} lang={lang} /> : null}
