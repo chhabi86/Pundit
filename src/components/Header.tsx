@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PlacePicker } from "./PlacePicker";
+import { MobileNav } from "./MobileNav";
 import { ACCOUNT_LINKS, PRIMARY_NAV, type NavText } from "@/lib/nav";
 import { brandName, type Lang } from "@/lib/site";
 
@@ -68,6 +69,7 @@ export function Header({
 
   return (
     <header className="site-header sticky top-0 z-30">
+      <div className="site-header-wide">
       <div className="site-ornament" aria-hidden="true" />
       <div className="shell flex items-center gap-2 py-2 lg:py-3">
         <Link href="/" className="mr-auto min-w-0 no-underline" aria-label={brandName(lang)}>
@@ -123,6 +125,18 @@ export function Header({
           );
         })}
       </nav>
+      </div>
+      <MobileNav
+        lang={lang}
+        language={language}
+        english={english}
+        nepali={nepali}
+        hindi={hindi}
+        placeId={placeId}
+        placeLabel={placeLabel}
+        timeZoneLabel={timeZoneLabel}
+        hidePremium={hidePremium}
+      />
     </header>
   );
 }

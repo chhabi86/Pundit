@@ -148,6 +148,10 @@ export function ChatDock({ lang }: { lang: Lang }) {
   const emailRef = useRef("");
   const signedInRef = useRef(false);
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    document.body.classList.toggle("chat-open", open);
+    return () => document.body.classList.remove("chat-open");
+  }, [open]);
   const [data, setData] = useState<ChatData | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
