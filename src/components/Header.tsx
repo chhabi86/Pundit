@@ -40,6 +40,7 @@ export function Header({
   placeLabel,
   timeZoneLabel,
   accountLabel,
+  hidePremium = false,
 }: {
   lang: Lang;
   language: string;
@@ -50,6 +51,7 @@ export function Header({
   placeLabel: string;
   timeZoneLabel: string;
   accountLabel: string;
+  hidePremium?: boolean;
 }) {
   const pathname = usePathname();
   const registerLabel = lang === "hi" ? "पंजीकरण" : lang === "ne" ? "दर्ता गर्नुहोस्" : "Register";
@@ -57,7 +59,7 @@ export function Header({
 
   const account = (
     <nav className="site-account" aria-label={accountLabel}>
-      {ACCOUNT_LINKS.map((item) => (
+      {ACCOUNT_LINKS.filter((item) => !(hidePremium && item.en === "Premium access")).map((item) => (
         <Link key={item.en} href={item.href} className="site-account-link no-underline">
           <NavLabel lang={lang} text={item} />
         </Link>
