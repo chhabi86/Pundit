@@ -10,6 +10,7 @@ import { panchangForDay } from "@/lib/jyotish/panchang";
 import { patroDayExtras } from "@/lib/jyotish/patro-day-details";
 import { localClock, windowsForDay } from "@/lib/jyotish/muhurta-bhaskar";
 import { isAdhikaMasa } from "@/lib/jyotish/lagan";
+import { malmasForDay, malmasMarker, malmasNote, malmasOverlapping, malmasRange, malmasTitle } from "@/lib/jyotish/malmas";
 import { saitWindowsForDay } from "@/lib/jyotish/jyotih-sara-sait";
 import { eclipseBadge, eclipseContactLabel, eclipseDurationLabel, eclipseOnDay, eclipseTitle, eclipsesForMonth } from "@/lib/jyotish/eclipse";
 import { panchakDateLabel, panchakDurationLabel, panchakEndLine, panchakForMonth, panchakStartLine } from "@/lib/jyotish/panchak";
@@ -98,6 +99,9 @@ export function PatroCalendar({
   const selectedPanchak = panchakWindows.filter((window) => day === window.startDay || day === window.endDay);
   const extras = patroDayExtras(day, place, selected);
   const adhika = isAdhikaMasa(place, day);
+  const monthDays = english ? englishDays : Array.from({ length }, (_, index) => bsToAd(bs.year, bs.month, index + 1));
+  const monthMalmas = malmasOverlapping(place, monthDays);
+  const todayMalmas = malmasForDay(place, todayKey);
   const sait = [
 
         ...(["bibaha", "bratabandha"] as const).flatMap((kind) =>
@@ -181,7 +185,17 @@ export function PatroCalendar({
           {english ? monthName : `${monthName} ${digits(bs.year, lang)}`}
         </h3>
         <p className="patro-loho">{lohoBannerLabel(lohoYear, lang)}</p>
+        {todayMalmas ? (
+          <p className="patro-malmas-today">{malmasTitle(todayMalmas, lang)} · {malmasRange(todayMalmas, place, lang)}</p>
+        ) : null}
       </div>
+      {monthMalmas.map((span) => (
+        <div key={span.start.toISOString()} className="patro-malmas-banner">
+          <p className="patro-malmas-title">{malmasTitle(span, lang)}</p>
+          <p>{malmasRange(span, place, lang)}</p>
+          <p>{malmasNote(lang)}</p>
+        </div>
+      ))}
       {suryaWindows.length || panchakWindows.length || eclipseWindows.length ? (
         <div className="patro-notice-table-wrap mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={lang === "hi" ? "सूर्य गोचर, पंचक और ग्रहण" : lang === "ne" ? "सूर्य गोचर, पञ्चक र ग्रहण" : "Transit, Panchak, and eclipse"}>
           <table className="patro-notice-table">
@@ -283,6 +297,7 @@ export function PatroCalendar({
               {eventBadge ? <span className="patro-badge mt-0.5 block text-[0.58rem] leading-3">{eventBadge}</span> : null}
               {suryaBadge ? <span className="patro-badge mt-0.5 block text-[0.58rem] leading-3">{suryaBadge}</span> : null}
               {eclipseBadgeText ? <span className="patro-badge mt-0.5 block text-[0.58rem] leading-3">{eclipseBadgeText}</span> : null}
+              {isAdhikaMasa(place, ad) ? <span className="patro-badge patro-malmas-mark mt-0.5 block text-[0.58rem] leading-3">{malmasMarker(lang)}</span> : null}
               {isToday ? <span className="sr-only">{t(lang, "todayMark")}</span> : null}
             </Link>
           );
@@ -340,6 +355,7 @@ export function PatroCalendar({
               ))}
             </ul>
           ) : null}
+          {adhika ? <p className="patro-malmas-detail">{malmasMarker(lang)}</p> : null}
         </div>
       ) : null}
       {showPanchang ? (
@@ -356,6 +372,7 @@ export function PatroCalendar({
           sait={sait}
         />
       ) : null}
+      {showPanchang && adhika ? <p className="patro-malmas-detail">{malmasMarker(lang)}</p> : null}
       </div>
     </section>
   );
