@@ -92,6 +92,7 @@ export function MobileNav({
   const [placeOpen, setPlaceOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [hintOpen, setHintOpen] = useState(false);
   const placeTitleId = useId();
   const moreTitleId = useId();
   const chip = placeChipLabel(placeId, lang);
@@ -100,10 +101,44 @@ export function MobileNav({
   const closeLabel = lang === "hi" ? "बंद करें" : lang === "ne" ? "बन्द गर्नुहोस्" : "Close";
   const doneLabel = lang === "hi" ? "हो गया" : lang === "ne" ? "भयो" : "Done";
   const placeTitle = lang === "hi" ? "स्थान" : lang === "ne" ? "स्थान" : "Place";
+  const changeLabel = lang === "hi" ? "बदलें" : lang === "ne" ? "बदल्नुहोस्" : "Change";
+  const changeAria = lang === "hi" ? "स्थान बदलें" : lang === "ne" ? "स्थान बदल्नुहोस्" : "Change location";
+  const hintText = lang === "hi"
+    ? "देश और क्षेत्र बदलने के लिए यहाँ टैप करें"
+    : lang === "ne"
+      ? "देश र क्षेत्र बदल्न यहाँ थिच्नुहोस्"
+      : "Tap to change your country and region";
+
+  function rememberPlaceHint() {
+    try { localStorage.setItem("mandav-place-hint", "1"); } catch { /* private mode */ }
+    setHintOpen(false);
+  }
+
+  function openPlacePicker() {
+    rememberPlaceHint();
+    setMoreOpen(false);
+    setPlaceOpen(true);
+  }
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    try {
+      if (localStorage.getItem("mandav-place-hint") === "1") return;
+    } catch { /* private mode */ }
+    setHintOpen(true);
+    const timer = window.setTimeout(() => rememberPlaceHint(), 6000);
+    const onTap = () => rememberPlaceHint();
+    document.addEventListener("pointerdown", onTap);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("pointerdown", onTap);
+    };
+  }, [mounted]);
 
   useEffect(() => {
     setPlaceOpen(false);
@@ -133,9 +168,15 @@ export function MobileNav({
         <Link href="/" className="mobile-brand no-underline" aria-label={brandName(lang)}>
           <Logo compact lang={lang} />
         </Link>
-        <button type="button" className="mobile-place-chip" aria-haspopup="dialog" aria-expanded={placeOpen} onClick={() => { setMoreOpen(false); setPlaceOpen((value) => !value); }}>
-          {chip}
-        </button>
+        <div className="mobile-place-wrap">
+          <button type="button" className="mobile-place-chip" aria-label={changeAria} aria-haspopup="dialog" aria-expanded={placeOpen} onClick={openPlacePicker}>
+            <svg className="mobile-place-pin" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="10" r="2.2" fill="currentColor"/></svg>
+            <span className="mobile-place-name">{chip}</span>
+            <span className="mobile-place-change">{changeLabel}</span>
+            <svg className="mobile-place-chevron" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4"/></svg>
+          </button>
+          {hintOpen ? <p className="mobile-place-hint" role="status">{hintText}</p> : null}
+        </div>
         <LanguageSwitcher lang={lang} english={english} nepali={nepali} hindi={hindi} label={language} />
       </div>
 
