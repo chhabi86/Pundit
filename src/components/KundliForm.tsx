@@ -145,6 +145,7 @@ export function KundliForm({
   const [loading, setLoading] = useState(true);
   const edited = useRef(false);
   const requestId = useRef(0);
+  const gateRef = useRef<HTMLDivElement>(null);
 
   async function calculate(nextDate: string, nextTime: string, nextPlaceId: string, nextNames = names, rememberForChat = false) {
     const id = ++requestId.current;
@@ -203,9 +204,14 @@ export function KundliForm({
     });
   }
 
+  function revealGate() {
+    window.setTimeout(() => gateRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 0);
+  }
+
   function printCheena() {
     if (printLocked) {
       setGate("print");
+      revealGate();
       return;
     }
     setView("cheena");
@@ -216,10 +222,16 @@ export function KundliForm({
     if (detailLocked) {
       setGate("detail");
       setView("report");
+      revealGate();
       return;
     }
     setView("report");
   }
+
+  useEffect(() => {
+    if (!gate) return;
+    gateRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [gate]);
 
   return (
     <div className="kundli-stack grid min-w-0 max-w-full gap-6">
@@ -363,15 +375,17 @@ export function KundliForm({
       ) : null}
 
       {gate ? (
-        <PremiumAccessForm
-          lang={lang}
-          reason={gate === "print" ? m.premiumPrintNeed : m.premiumDetailNeed}
-          onUnlocked={() => {
-            setUnlocked(true);
-            setGate(null);
-            window.location.reload();
-          }}
-        />
+        <div ref={gateRef}>
+          <PremiumAccessForm
+            lang={lang}
+            reason={gate === "print" ? m.premiumPrintNeed : m.premiumDetailNeed}
+            onUnlocked={() => {
+              setUnlocked(true);
+              setGate(null);
+              window.location.reload();
+            }}
+          />
+        </div>
       ) : null}
 
       {chart && view === "report" && !detailLocked ? (
