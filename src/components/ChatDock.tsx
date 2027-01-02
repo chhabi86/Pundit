@@ -21,6 +21,7 @@ type ChatData = {
 const COPY = {
   en: {
     open: "Open kundali chat",
+    ask: "Ask Jotish",
     close: "Close chat",
     title: "Kundali chat",
     lead: "Ask about the kundali calculated for your birth details.",
@@ -52,6 +53,7 @@ const COPY = {
   },
   ne: {
     open: "कुण्डली कुराकानी खोल्नुहोस्",
+    ask: "ज्योतिषीलाई सोध्नुहोस्",
     close: "कुराकानी बन्द गर्नुहोस्",
     title: "कुण्डली कुराकानी",
     lead: "आफ्नो जन्म विवरणबाट बनेको कुण्डलीबारे सोध्नुहोस्।",
@@ -83,6 +85,7 @@ const COPY = {
   },
   hi: {
     open: "कुंडली बातचीत खोलें",
+    ask: "ज्योतिषी से पूछें",
     close: "बातचीत बंद करें",
     title: "कुंडली बातचीत",
     lead: "अपने जन्म विवरण से बनी कुंडली के बारे में पूछें।",
@@ -414,6 +417,7 @@ export function ChatDock({ lang }: { lang: Lang }) {
         onClick={() => { if (open) closeChat(); else setOpen(true); }}
       >
         <span aria-hidden="true">✦</span>
+        <span className="chat-fab-label">{t.ask}</span>
       </button>
     </div>
   );
