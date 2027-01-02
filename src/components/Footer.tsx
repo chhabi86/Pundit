@@ -13,6 +13,7 @@ export function Footer({
   rights,
   adminLink,
   contact,
+  hidePremium = false,
 }: {
   lang: Lang;
   profile: SiteProfile;
@@ -20,6 +21,7 @@ export function Footer({
   rights: string;
   adminLink: string;
   contact: string;
+  hidePremium?: boolean;
 }) {
   const address = lang === "en" ? profile.address_en : profile.address_ne;
   return (
@@ -39,7 +41,7 @@ export function Footer({
           </div>
           <div>
             <p className="font-semibold">{lang === "hi" ? "और" : lang === "ne" ? "थप" : "More"}</p>
-            {FOOTER_LINKS.map((item) => (
+            {FOOTER_LINKS.filter((item) => !(hidePremium && item.en === "Premium access")).map((item) => (
               <p key={`${item.href}-${item.en}`}>
                 <Link href={item.href}>{navLabel(lang, item)}</Link>
               </p>
