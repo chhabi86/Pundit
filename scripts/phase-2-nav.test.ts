@@ -80,7 +80,18 @@ test("the header keeps the production Register button", () => {
   assert.match(header, /पण्डित · ज्योतिषी · मन्दिर/);
   assert.match(header, /पंडित · ज्योतिष · मंदिर/);
   assert.match(header, /mobile-nav/);
+  assert.match(header, /MobileNav/);
   assert.doesNotMatch(header, /site-drawer/);
+});
+
+test("phone navigation keeps every current page reachable", async () => {
+  const { moreMenuItems, placeChipLabel } = await import("../src/lib/mobile-nav");
+  const labels = moreMenuItems(false).map((item) => item.en);
+  for (const label of ["Lagan & Sait", "Festivals", "Ekadashi", "About", "Services", "Matching", "Ask a Question", "Jyotish", "Pandits", "Temples", "Book Appointment", "Contact", "Register", "Provider sign-in", "Terms of Use", "Privacy policy", "Premium access"]) {
+    assert.equal(labels.includes(label), true, label);
+  }
+  assert.equal(moreMenuItems(true).some((item) => item.en === "Premium access"), false);
+  assert.equal(placeChipLabel("etna-oh", "en"), "Ohio, US");
 });
 
 test("language and place cookies keep their names", () => {
