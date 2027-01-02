@@ -117,7 +117,7 @@ export function MobileNav({
   function openPlacePicker() {
     rememberPlaceHint();
     setMoreOpen(false);
-    setPlaceOpen(true);
+    setPlaceOpen((value) => !value);
   }
 
   useEffect(() => {
