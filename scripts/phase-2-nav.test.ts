@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ACCOUNT_LINKS, breadcrumbsFor, chromeHrefs, EXISTING_PUBLIC_URLS, PRIMARY_NAV, primaryHrefs } from "../src/lib/nav";
+import { ACCOUNT_LINKS, breadcrumbsFor, chromeHrefs, EXISTING_PUBLIC_URLS, FOOTER_LINKS, PRIMARY_NAV, primaryHrefs } from "../src/lib/nav";
 import { LANG_COOKIE } from "../src/lib/site";
 import { PLACE_COOKIE } from "../src/lib/place";
 
@@ -80,7 +80,24 @@ test("the header keeps the production Register button", () => {
   assert.match(header, /पण्डित · ज्योतिषी · मन्दिर/);
   assert.match(header, /पंडित · ज्योतिष · मंदिर/);
   assert.match(header, /mobile-nav/);
+  assert.match(header, /MobileNav/);
   assert.doesNotMatch(header, /site-drawer/);
+});
+
+test("phone navigation keeps every current page reachable", async () => {
+  const { moreMenuItems, placeChipLabel } = await import("../src/lib/mobile-nav");
+  const labels = moreMenuItems(false).map((item) => item.en);
+  for (const label of ["Ekadashi", "About", "Services", "Ask a Question", "Jyotish", "Book Appointment", "Contact", "Register", "Provider sign-in", "Privacy policy", "Premium access"]) {
+    assert.equal(labels.includes(label), true, label);
+  }
+  if (FOOTER_LINKS.some((item) => item.href === "/terms")) {
+    assert.equal(labels.includes("Terms of Use"), true);
+  }
+  for (const label of ["Lagan & Sait", "Festivals", "Matching", "Pandits", "Temples"]) {
+    assert.equal(labels.includes(label), false, label);
+  }
+  assert.equal(moreMenuItems(true).some((item) => item.en === "Premium access"), false);
+  assert.equal(placeChipLabel("etna-oh", "en"), "Ohio, US");
 });
 
 test("language and place cookies keep their names", () => {
