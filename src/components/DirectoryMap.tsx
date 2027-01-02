@@ -114,11 +114,11 @@ export function DirectoryMap({
 
     async function draw() {
       try {
-        const config = (await fetch("/api/maps-config").then((response) => response.json())) as { engine?: string; key?: string | null };
+        const config = (await fetch("/api/maps-config").then((response) => response.json())) as { engine?: string };
         if (cancelled || !el) return;
         const start = center ?? (markers[0] ? { latitude: markers[0].latitude, longitude: markers[0].longitude } : { latitude: 39.966687, longitude: -82.734094 });
-        if (config.engine === "google" && config.key) {
-          await loadScript(`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(config.key)}`);
+        if (config.engine === "google") {
+          await loadScript("/api/maps-script");
           if (cancelled || !window.google) return;
           const map = new window.google.maps.Map(el, { center: { lat: start.latitude, lng: start.longitude }, zoom: 10, mapTypeControl: false, streetViewControl: false });
           const bounds = new window.google.maps.LatLngBounds();
