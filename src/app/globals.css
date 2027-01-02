@@ -1331,19 +1331,54 @@ a { color: inherit; }
   .mobile-brand { min-width: 0; flex: 1 1 auto; }
   .mobile-brand .brand-mark { width: 28px; height: 28px; }
   .mobile-brand .brand-title { font-size: 0.92rem; }
+  .mobile-place-wrap { position: relative; flex: 0 1 auto; min-width: 0; }
   .mobile-place-chip {
-    flex: 0 1 auto;
-    max-width: 6.6rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    border: 1px solid #e4c48a;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.18rem;
+    max-width: 8.4rem;
+    border: 1.5px solid #9b1c31;
     border-radius: 999px;
-    background: #fff;
+    background: #fff4d6;
     color: #1e2952;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.26rem 0.38rem;
+    box-shadow: 0 1px 0 rgba(155, 28, 49, 0.12);
+  }
+  .mobile-place-chip:active { background: #f6d27a; }
+  .mobile-place-pin, .mobile-place-chevron { flex: 0 0 auto; color: #9b1c31; }
+  .mobile-place-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-place-change { flex: 0 0 auto; color: #9b1c31; font-size: 0.62rem; }
+  .mobile-place-hint {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 50;
+    width: max-content;
+    max-width: min(14.5rem, calc(100vw - 1.2rem));
+    margin: 0;
+    padding: 0.38rem 0.5rem;
+    border: 1px solid #9b1c31;
+    border-radius: 0.55rem;
+    background: #1e2952;
+    color: #fff8f1;
     font-size: 0.72rem;
     font-weight: 700;
-    padding: 0.28rem 0.45rem;
+    line-height: 1.25;
+    box-shadow: 0 8px 18px rgba(28, 37, 65, 0.22);
+  }
+  .mobile-place-hint::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    right: 1.1rem;
+    width: 8px;
+    height: 8px;
+    background: #1e2952;
+    border-left: 1px solid #9b1c31;
+    border-top: 1px solid #9b1c31;
+    transform: rotate(45deg);
   }
   .site-header-phone .lang-switch { flex: 0 0 auto; padding: 0.1rem; }
   .site-header-phone .lang-switch button { padding: 0.18rem 0.32rem; font-size: 0.68rem; }
