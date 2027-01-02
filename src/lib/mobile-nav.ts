@@ -9,7 +9,15 @@ export const MOBILE_TABS = [
   { href: "/rashifal", en: "Daily Rashifal", ne: "दैनिक राशिफल", hi: "दैनिक राशिफल", shortEn: "Rashifal", shortNe: "राशिफल", shortHi: "राशिफल" },
 ] as const;
 
-const TAB_HREFS = new Set<string>(MOBILE_TABS.map((tab) => tab.href));
+export const MOBILE_SECONDARY_TABS = [
+  { href: "/lagan", en: "Lagan & Sait", ne: "लगन र साइत", hi: "लग्न और साइत", shortEn: "Lagan & Sait", shortNe: "लगन र साइत", shortHi: "लग्न और साइत" },
+  { href: "/festivals", en: "Festivals", ne: "चाडपर्व", hi: "पर्व", shortEn: "Festivals", shortNe: "चाडपर्व", shortHi: "पर्व" },
+  { href: "/matching", en: "Matching", ne: "गुण मिलान", hi: "गुण मिलान", shortEn: "Matching", shortNe: "गुण मिलान", shortHi: "गुण मिलान" },
+  { href: "/pandits", en: "Pandits", ne: "पण्डित", hi: "पंडित", shortEn: "Pandits", shortNe: "पण्डित", shortHi: "पंडित" },
+  { href: "/temples", en: "Temples", ne: "मन्दिर", hi: "मंदिर", shortEn: "Temples", shortNe: "मन्दिर", shortHi: "मंदिर" },
+] as const;
+
+const TAB_HREFS = new Set<string>([...MOBILE_TABS, ...MOBILE_SECONDARY_TABS].map((tab) => tab.href));
 
 const COUNTRY_SHORT: Record<string, { en: string; ne: string }> = {
   Australia: { en: "AU", ne: "अष्ट्रेलिया" },
@@ -54,5 +62,5 @@ export function tabIsActive(pathname: string, href: string) {
 }
 
 export function moreTabIsActive(pathname: string) {
-  return !MOBILE_TABS.some((tab) => tabIsActive(pathname, tab.href));
+  return ![...MOBILE_TABS, ...MOBILE_SECONDARY_TABS].some((tab) => tabIsActive(pathname, tab.href));
 }
