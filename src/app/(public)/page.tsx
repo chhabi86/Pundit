@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { AppStoreBadge } from "@/components/AppStoreBadge";
+import { isNativeAppUserAgent } from "@/lib/native-app";
 import { PatroCalendar } from "@/components/PatroCalendar";
 import { getLang } from "@/lib/lang";
 import { t } from "@/lib/i18n";
@@ -19,6 +22,7 @@ export function generateMetadata() {
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ day?: string; open?: string; bsYear?: string; bsMonth?: string }> }) {
   const lang = await getLang();
+  const inNativeApp = isNativeAppUserAgent((await headers()).get("user-agent"));
   const profile = await getProfile();
   const place = await getPlace();
   const params = await searchParams;
@@ -99,6 +103,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 {t(lang, "navTemples")}
               </Link>
             </div>
+            {inNativeApp ? null : <AppStoreBadge label={t(lang, "getTheApp")} alt={t(lang, "appStoreBadgeAlt")} />}
           </div>
         </div>
       </section>
