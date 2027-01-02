@@ -98,6 +98,7 @@ export function MobileNav({
   const moreItems = moreMenuItems(hidePremium);
   const moreLabel = lang === "hi" ? "और" : lang === "ne" ? "थप" : "More";
   const closeLabel = lang === "hi" ? "बंद करें" : lang === "ne" ? "बन्द गर्नुहोस्" : "Close";
+  const doneLabel = lang === "hi" ? "हो गया" : lang === "ne" ? "भयो" : "Done";
   const placeTitle = lang === "hi" ? "स्थान" : lang === "ne" ? "स्थान" : "Place";
 
   useEffect(() => {
@@ -132,7 +133,7 @@ export function MobileNav({
         <Link href="/" className="mobile-brand no-underline" aria-label={brandName(lang)}>
           <Logo compact lang={lang} />
         </Link>
-        <button type="button" className="mobile-place-chip" aria-haspopup="dialog" aria-expanded={placeOpen} onClick={() => { setMoreOpen(false); setPlaceOpen(true); }}>
+        <button type="button" className="mobile-place-chip" aria-haspopup="dialog" aria-expanded={placeOpen} onClick={() => { setMoreOpen(false); setPlaceOpen((value) => !value); }}>
           {chip}
         </button>
         <LanguageSwitcher lang={lang} english={english} nepali={nepali} hindi={hindi} label={language} />
@@ -141,11 +142,18 @@ export function MobileNav({
       {mounted ? createPortal(
         <>
           {placeOpen ? (
-            <div className="mobile-sheet" role="presentation" onClick={() => setPlaceOpen(false)}>
-              <div className="mobile-sheet-card" role="dialog" aria-modal="true" aria-labelledby={placeTitleId} onClick={(event) => event.stopPropagation()}>
-                <div className="mobile-sheet-head">
+            <div className="mobile-place-drop" role="presentation" onClick={() => setPlaceOpen(false)}>
+              <div
+                className="mobile-place-panel"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={placeTitleId}
+                style={{ top: `${Math.round(document.querySelector(".site-header")?.getBoundingClientRect().bottom ?? 56)}px` }}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="mobile-place-panel-head">
                   <h2 id={placeTitleId}>{placeTitle}</h2>
-                  <button type="button" className="mobile-sheet-close" onClick={() => setPlaceOpen(false)}>{closeLabel}</button>
+                  <button type="button" className="mobile-sheet-close" onClick={() => setPlaceOpen(false)}>{doneLabel}</button>
                 </div>
                 <PlacePicker lang={lang} placeId={placeId} label={placeLabel} timeZoneLabel={timeZoneLabel} />
               </div>
