@@ -79,17 +79,23 @@ function sunriseCached(place: Place, day: string) {
 
 const lunarSpanCache = new Map<string, { start: number; end: number; adhika: boolean }>();
 
-export function isAdhikaMasa(place: Place, day: string) {
+export function adhikaMasaSpan(place: Place, day: string) {
   const sunrise = sunriseCached(place, day);
   const span = lunarSpanCache.get(place.id);
-  if (span && sunrise.getTime() >= span.start && sunrise.getTime() < span.end) return span.adhika;
+  if (span && sunrise.getTime() >= span.start && sunrise.getTime() < span.end) {
+    return { start: new Date(span.start), end: new Date(span.end), adhika: span.adhika };
+  }
   const previous = findNewMoon(sunrise, -1);
   const next = findNewMoon(new Date(previous.getTime() + 36 * 60 * 60 * 1000), 1);
   const startRashi = rashiIndex(sunMoon(previous).sun);
   const endRashi = rashiIndex(sunMoon(new Date(next.getTime() - 60 * 60 * 1000)).sun);
   const adhika = startRashi === endRashi;
   lunarSpanCache.set(place.id, { start: previous.getTime(), end: next.getTime(), adhika });
-  return adhika;
+  return { start: previous, end: next, adhika };
+}
+
+export function isAdhikaMasa(place: Place, day: string) {
+  return adhikaMasaSpan(place, day).adhika;
 }
 
 function combustPlanet(positions: ReturnType<typeof grahaPositions>, planet: "guru" | "shukra") {
